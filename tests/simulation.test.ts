@@ -240,7 +240,7 @@ test('save round trips deterministically, migrates v1, and rejects invalid order
     const broken=JSON.parse(g.serialize());change(broken);assert.throws(()=>Game.deserialize(JSON.stringify(broken)),/damaged/);
   }
   const old=new Game(803,'standard',{start:'settlement'});const legacy:any=JSON.parse(old.serialize());legacy.version=1;delete legacy.options;delete legacy.market;
-  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,4);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
+  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,5);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
 });
 
 test('every trainable variant and technology has an executable upgrade chain',()=>{

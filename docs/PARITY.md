@@ -1,12 +1,12 @@
 # Functional parity workstream
 
-The user's goal is functional parity with Age of Empires II, with visual fidelity secondary. The first Crown & Conquest release is a prototype, not completion of that goal.
+The user's goal is functional parity with Age of Empires II: Definitive Edition and assets matching DE exactly. The first Crown & Conquest release is a prototype, not completion of that goal.
 
 ## Reference and evidence
 
 The user selected **Age of Empires II: Definitive Edition** on 2026-12-13. This supersedes the earlier provisional Conquerors baseline. A precise DE game build is not yet pinned; the secondary DE tech-tree snapshot is pinned at `e56728e76b7d08301fba7b18d5f16bc8554c109a`. Earlier HD/classic fixtures remain regression evidence, not DE parity evidence. Generic rules and numbers should be cross-checked against documented game data; edition differences must remain explicit. The public [Siege Engineers tech-tree project](https://github.com/SiegeEngineers/aoe2techtree) is a secondary reference, with its [HD 5.8 snapshot](https://github.com/SiegeEngineers/aoe2techtree/tree/b78805ea84d4728066ef4aaf49dc5071c11d24b4) useful for identifying pre-DE structures. It is not an authoritative Conquerors 1.0c fixture.
 
-No proprietary game executable, artwork, sound, or campaign is included. Procedural art is temporary while functional systems are developed. Numerical and behavioral tests prove the behavior of this implementation; they do not by themselves prove equivalence to the original game.
+No proprietary executable, sound, or original campaign is included. A separately downloaded public DE sprite pack now supplies actual extracted artwork to the local build; resized exports do not meet exact-pixel fidelity. The importer, provenance, and hashes are committed; the Microsoft artwork itself is gitignored. See [ASSETS.md](ASSETS.md). Numerical and behavioral tests prove the behavior of this implementation; they do not by themselves prove equivalence to the original game.
 
 ## Coverage at the start of this workstream
 
@@ -53,16 +53,16 @@ Validation includes economic and combat scenarios, a real river-crossing siege v
 | System | Remaining difference |
 | --- | --- |
 | Data provenance | HP, base attack, armor, range and resource costs were cross-checked against `data/data.json` in the pinned HD 5.8 tree (blob `4a377701c833033cf0a4fb194ed58cb77e734790`). Speeds, work rates, timings, bonuses and exclusions need a complete chosen-edition fixture. |
-| Roster | Only three civilizations; no eagles, petards, civilization-specific ships, Outposts or fortified-wall technology. The common naval roster, fishing, transports and trade are implemented. |
-| Civilizations | Initial bonus/exclusion lists are incomplete and have not been certified against Conquerors 1.0c. |
+| Roster | Only three civilizations; no eagles or civilization-specific ships. Petards, Outposts, Bombard Towers and fortified walls are implemented. The common naval roster, fishing, transports and trade are implemented. |
+| Civilizations | Initial bonus/exclusion lists are incomplete and still require a complete DE build comparison. |
 | Combat | Instant damage with cosmetic arrows; deterministic moving-target accuracy penalty; simplified splash, bonus armor, building armor, garrison arrows and minimum-range behavior. No elevation bonuses or projectile interception. |
 | Monks | Deterministic 4–10-second conversion thresholds, doubled by Faith/building targets; not the original interval/probability algorithm. Relic income and transport are implemented. |
-| Units/orders | Formations set destination offsets without full cohesion. Gates use owner-specific passability. Transport boarding/unloading is implemented. No infantry garrison inside rams or full attack/defensive stance equivalence. |
+| Units/orders | Formations set destination offsets without full cohesion. Gates use owner-specific passability. Transport boarding/unloading is implemented. Infantry can board rams; full attack/defensive stance equivalence remains unverified. |
 | Economy | Hunting/herding are simplified; no full deer fleeing or original animal pathfinding. Farm upgrades and reseeding work, but farm walking/gather-cycle timing needs reference comparison. |
 | Maps/fog | Seeded layouts are not original RMS scripts. No elevation, map editor, or remembered enemy-building snapshots. |
 | AI | Scripted economic priorities, research and raids; resource/objective knowledge is not constrained by a complete scouting model. Difficulty and recovery need wider seed/full-match testing. |
-| Multiplayer/scenarios | No lobby, synchronized multiplayer, replay, diplomacy, original scenarios or campaign support yet. |
-| Presentation | Procedural art and synthesized sounds remain temporary; no pixel/sound parity claim. |
+| Multiplayer/scenarios | No lobby, synchronized multiplayer, replay or diplomacy. Original DE scenarios remain absent. A campaign engine, three original Loire missions, saved progression, Death Match and Regicide are implemented. |
+| Presentation | Actual DE sprite exports now render the supported army, buildings, terrain and resources. Native resolution, missing heroes/King, construction/death animation, exact UI art and original sounds remain absent; no pixel/sound parity claim. |
 
 The next milestones are the remaining common systems and broader civilization/data coverage, multiplayer/scenarios, and reference acceptance testing. Keep the goal active.
 
@@ -86,3 +86,12 @@ The defense fixture records shared numeric facts from the earlier HD snapshot. B
 ### Revised priority from user examples
 
 The user supplied the official [civilizations and game modes page](https://www.ageofempires.com/learn-to-play/civilizations-game-modes-aoe2/) and screenshots of battlefield art, branching technology trees, historical campaigns and the main menu. Treat mode navigation, playable campaign objectives/progression, different match rules and richer visual presentation as deliverables alongside simulation coverage. A visible menu entry alone is not implementation of a game mode. The provided web page could not be fetched from the restricted executor; the supplied images were available for visual reference.
+
+
+### DE presentation and mode checkpoint
+
+- Four main-menu destinations, three skirmish modes (Random Map, Death Match, Regicide), and three original campaign missions with explicit objectives, scripted ambush/waves, hero survival, and browser-local unlocks. Original DE campaigns are still missing.
+- A connected technology tree with age columns, civilization exclusions, building filters, prerequisite lines, and card details. Only the three implemented civilizations and 98 technology definitions are represented.
+- Optional real DE atlases from `sk8erlucas/aoe2-replays` at `88bcd1de957e319d152c08e5caa9065c77d9aa23`, with a reproducible importer, checksum receipt, anchored multipart buildings, age/civilization variants, masks for team colors, directional movement/attack/work animation, ship sail layers, terrain blending, and sprite portraits. See ASSETS.md for resolution and missing-content boundaries.
+- Save schema 5 stores mission state and mode, including ambush flags and reinforcement timers. Version 1–4 migration is retained.
+- Verification includes a real escort combat victory, regicide outcomes while armies survive, protected King conversion/training, campaign loss conditions, timer boundaries, save corruption rejection, browser progression, sprite rendering, hit testing and no-pack fallback. These tests establish implementation behavior, not parity with DE.

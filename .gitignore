@@ -4,3 +4,5 @@ test-results/
 playwright-report/
 *.log
 .DS_Store
+# Optional third-party Microsoft artwork. Rebuild with npm run assets:de.
+public/de-assets/

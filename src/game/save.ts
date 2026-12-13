@@ -1,3 +1,4 @@
+import { SCENARIOS, GAME_MODES } from './scenarios';
 import { BUILDINGS, CIVILIZATIONS, DEFAULT_OPTIONS, NODE_NAMES, TECHS, UNITS } from './data';
 import type { GameState, Order, Owner, Point, Tech } from './types';
 
@@ -9,7 +10,7 @@ export function readSave(json: string): GameState {
   const fail = (): never => { throw new Error('This saved game is damaged or from an incompatible version.'); };
   const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
   const own = (dictionary: object, key: unknown) => typeof key === 'string' && Object.hasOwn(dictionary, key);
-  if (!raw || ![1, 2, 3, 4].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
+  if (!raw || ![1, 2, 3, 4, 5].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
   if (!Array.isArray(raw.units) || raw.units.length > 1000 || !Array.isArray(raw.buildings) || raw.buildings.length > 5000 || !Array.isArray(raw.nodes) || raw.nodes.length > raw.size ** 2) fail();
   if (raw.version === 1) {
     raw.version = 2; raw.options = { ...DEFAULT_OPTIONS, start: 'settlement', map: 'rivers', victory: 'strongholds' };
@@ -20,6 +21,7 @@ export function readSave(json: string): GameState {
   }
   if (raw.version === 2) { raw.version = 3; for (const u of raw.units) if (u) u.cargo = []; }
   if (raw.version === 3) { raw.version = 4; for (const b of raw.buildings) if (b) b.attackTarget = null; }
+  if (raw.version === 4) { raw.version = 5; if (raw.options) { raw.options.mode = 'randomMap'; raw.options.scenario = null; } raw.scenario = null; }
   const state = raw as GameState, size = state.size;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
@@ -37,7 +39,9 @@ export function readSave(json: string): GameState {
   if (!finite(state.time) || state.time < 0 || !finite(state.seed) || !integer(state.nextId) || !['relaxed', 'standard', 'veteran'].includes(state.difficulty) || !['playing', 'victory', 'defeat'].includes(state.status)) fail();
   if (!Array.isArray(state.terrain) || state.terrain.length !== size * size || !state.terrain.every(n => [0,1,2,3,4].includes(n)) || !Array.isArray(state.fog) || state.fog.length !== size * size || !state.fog.every(n => [0,1,2].includes(n))) fail();
   const options = state.options;
-  if (!options || !['standard', 'settlement'].includes(options.start) || !['arabia', 'blackForest', 'rivers', 'islands', 'coastal'].includes(options.map) || !own(CIVILIZATIONS, options.civilization) || !own(CIVILIZATIONS, options.enemyCivilization) || ![25, 50, 75, 100, 125, 150, 175, 200].includes(options.populationLimit) || !['conquest', 'standard', 'strongholds'].includes(options.victory)) fail();
+  if (!options || !own(GAME_MODES,options.mode) || options.mode === 'campaign' && !own(SCENARIOS,options.scenario) || options.mode !== 'campaign' && options.scenario !== null || !['standard', 'settlement'].includes(options.start) || !['arabia', 'blackForest', 'rivers', 'islands', 'coastal'].includes(options.map) || !own(CIVILIZATIONS, options.civilization) || !own(CIVILIZATIONS, options.enemyCivilization) || ![25, 50, 75, 100, 125, 150, 175, 200].includes(options.populationLimit) || !['conquest', 'standard', 'strongholds'].includes(options.victory)) fail();
+  const scenario = state.scenario;
+  if (options.mode === 'campaign') { if (!scenario || scenario.id !== options.scenario || !integer(scenario.heroId) || !Array.isArray(scenario.targets) || scenario.targets.length < 1 || scenario.targets.length > 3 || !scenario.targets.every(integer) || !Array.isArray(scenario.flags) || scenario.flags.some(f => f !== 'ambush') || !finite(scenario.nextWave) || scenario.nextWave < 0 || !integer(scenario.waves)) fail(); } else if (scenario !== null) fail();
   if (!state.market || !['food','wood','stone'].every(k => finite((state.market as any)[k]) && (state.market as any)[k] >= 20 && (state.market as any)[k] <= 999)) fail();
   for (const owner of [1,2] as Owner[]) {
     const p = state.players?.[owner], timer = state.victoryTimers?.[owner];
@@ -60,6 +64,11 @@ export function readSave(json: string): GameState {
     }
   }
   if (state.nextId <= Math.max(0,...ids)) fail();
+  if(scenario){
+    const hero=state.units.find(u=>u.id===scenario.heroId);
+    if(scenario.heroId>=state.nextId||hero&&hero.kind!=='commander'||state.status==='playing'&&(!hero||hero.owner!==1)||scenario.targets.length!==(scenario.id==='orleansSiege'?3:1)||new Set(scenario.targets).size!==scenario.targets.length||scenario.targets.some(id=>id>=state.nextId)||new Set(scenario.flags).size!==scenario.flags.length)fail();
+    for(const id of scenario.targets){const target=state.buildings.find(b=>b.id===id);if(target&&(target.kind!==(scenario.id==='orleansSiege'?'tower':'townCenter')||target.owner!==(scenario.id==='orleansSiege'?2:1)))fail();}
+  }
   const storedRelics = new Set<number>(), garrisoned = new Set<number>();
   const checkRelic = (id: number) => { if (storedRelics.has(id) || !state.nodes.some(n => n.id === id && n.kind === 'relic' && n.amount === 0)) fail(); storedRelics.add(id); };
   for (const b of state.buildings) {

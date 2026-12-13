@@ -9,7 +9,7 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
   | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon'
-  | 'fireShip' | 'fastFireShip' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard';
+  | 'fireShip' | 'fastFireShip' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard' | 'king' | 'commander';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
   | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
 export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic' | 'shoreFish' | 'deepFish';
@@ -29,12 +29,15 @@ export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarro
   | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';
-export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade';
+export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade' | 'king';
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
 export type Civilization = 'britons' | 'franks' | 'byzantines';
 export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal';
-export interface MatchOptions { start: 'standard' | 'settlement'; map: MapKind; civilization: Civilization; enemyCivilization: Civilization; populationLimit: number; victory: 'conquest' | 'standard' | 'strongholds'; }
+export type ScenarioId = 'orleansRoad' | 'orleansSiege' | 'orleansRelief';
+export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'campaign';
+export interface ScenarioProgress { id: ScenarioId; heroId: number; targets: number[]; flags: string[]; nextWave: number; waves: number; }
+export interface MatchOptions { mode: GameMode; scenario: ScenarioId | null; start: 'standard' | 'settlement'; map: MapKind; civilization: Civilization; enemyCivilization: Civilization; populationLimit: number; victory: 'conquest' | 'standard' | 'strongholds'; }
 
 export interface UnitDefinition {
   name: string; description: string; hp: number; attack: number; range: number;
@@ -45,7 +48,7 @@ export interface UnitDefinition {
   base?: UnitKind; upgrade?: Tech; minRange?: number; splash?: number; vision?: number;
   civilization?: Civilization;
   domain?: 'land' | 'water'; cargo?: number; suicide?: boolean;
-  attackGround?: boolean; cutsTrees?: 'single' | 'area'; splashAllies?: boolean; wallBonus?: number;
+  scenarioOnly?: boolean; population?: number; attackGround?: boolean; cutsTrees?: 'single' | 'area'; splashAllies?: boolean; wallBonus?: number;
 }
 export interface BuildingDefinition {
   name: string; description: string; size: number; hp: number; cost: Cost;
@@ -99,11 +102,11 @@ export interface Player {
 export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
 export interface GameState {
-  version: 4; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 5; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';
   ai: { nextThink: number; nextRaid: number; raids: number }; fogTimer: number;
-  options: MatchOptions; market: Record<'food' | 'wood' | 'stone', number>;
+  scenario: ScenarioProgress | null; options: MatchOptions; market: Record<'food' | 'wood' | 'stone', number>;
   victoryTimers: Record<Owner, { wonder: number; relic: number }>;
 }

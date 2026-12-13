@@ -4,7 +4,7 @@ The production game is a static TypeScript/Vite application. It needs no game se
 
 ## Simulation
 
-- `src/game/engine.ts` owns version 3 match state, orders, movement, gathering, production, combat, conversion, relics, markets, garrisoning, repair, and victory. The browser advances fixed 50 ms ticks. Normal speed is 1.7 game seconds per real second; dialogs, hidden tabs, and manual pause suspend simulation.
+- `src/game/engine.ts` owns version 5 match state, orders, movement, gathering, production, combat, conversion, relics, markets, garrisoning, repair, and victory. The browser advances fixed 50 ms ticks. Normal speed is 1.7 game seconds per real second; dialogs, hidden tabs, and manual pause suspend simulation.
 - `data.ts`, `units.ts`, and `technologies.ts` define the supported roster. `rules.ts` computes effective stats, civilization costs, prerequisite checks, upgrades, gathering/carrying capacity, and damage from melee/pierce armor and class bonuses.
 - `map.ts` creates seeded 96×96 land, coastal and island layouts with a standard opening and 60×60 established settlements for the earlier scenario. The map families are implementations inspired by their named styles, not the original random-map scripts.
 - `pathfinding.ts` uses grid A* with diagonal corner checks. Each owner has a land grid so unlocked gates permit friendly passage; a separate water grid constrains ships. Bridge/shallows tiles admit both domains. Resource deposits and solid buildings obstruct movement; farms, fish traps, livestock and relics do not. Dock placement requires a mixed land/water footprint and production waits for an adjacent water launch tile. Units use local separation, not the original game's collision/formation algorithm.
@@ -15,16 +15,19 @@ The production game is a static TypeScript/Vite application. It needs no game se
 
 ## Rendering and interaction
 
-- `src/render/art.ts` creates original building, unit, resource, and portrait art from geometric primitives.
+- `src/render/de-assets.ts` adapts the pinned optional DE atlases. It preserves sprite anchors, Town Center subparts, architecture/age variants, team-color masks, directional unit/work animation and separately anchored sails. Images load on demand with a 192 MiB decoded-image budget and a 32 MiB tint-cache budget. Missing or failed pages fall back to original artwork.
+- `src/render/art.ts` supplies the original geometric fallback and uses DE sprites for portraits when available.
+- `src/game/scenarios.ts` initializes modes and original missions, evaluates objectives and fires persisted scripted events. Campaign games bypass the skirmish AI.
+- `src/ui/chronicle.ts` composes menu scenery from available sprites and draws the original campaign map; `technology-tree.ts` renders age columns and prerequisite connectors.
 - `src/render/renderer.ts` projects the world isometrically, sorts entities by depth, caches terrain variants and static sprites, draws fog and effects, and maintains the minimap. Unit movement/work animations use eight cached phases with a 512-sprite limit. Sprite alpha masks make building/resource selection follow visible artwork. Fish shoals have an elliptical selection area covering the school; explored resources remain commandable outside current vision.
 - `src/main.ts` connects simulation, canvas input, DOM panels, dialogs, keyboard/touch controls, and persistence.
 - `src/ui/icons.ts` supplies inline SVG icons; `src/ui/audio.ts` supplies optional synthesized cues.
 
-The renderer does not advance simulation. Rendering effects and notifications are not required for gameplay. No external fonts, images, or audio are fetched.
+The renderer does not advance simulation. Rendering effects and notifications are not required for gameplay. No external fonts or audio are fetched. The optional DE pack is fetched from the same origin; browsers do not fetch artwork from GitHub. Without a pack, the original procedural renderer remains playable.
 
 ## Saves
 
-`src/game/save.ts` validates and migrates saves. The browser stores one versioned JSON save in `localStorage`, using `crown-and-conquest:save:v1`. The storage key is retained for compatibility; the internal schema is now version 3. Version 1 saves migrate to established-settlement rules; version 2 units gain empty cargo lists. Saves include match options, map, entities, economy, queued orders, upgrades, production, garrisons, transport passengers and landing orders, trade routes and cargo, relic locations, market prices, victory timers, fog, time, and AI schedule. Transient effects are discarded on load. Manual saves and autosaves share the same slot. Autosaves occur every 30 simulated seconds during active play.
+`src/game/save.ts` validates and migrates saves. The browser stores one versioned JSON save in `localStorage`, using `crown-and-conquest:save:v1`. The storage key is retained for compatibility; the internal schema is now version 5. Version 1 saves migrate to established-settlement rules; version 2 units gain empty cargo lists, version 3 buildings gain focus-fire state, and version 4 games acquire Random Map defaults and null scenario progress. Campaign hero/target references and triggers are validated in version 5. Saves include match options, map, entities, economy, queued orders, upgrades, production, garrisons, transport passengers and landing orders, trade routes and cargo, relic locations, market prices, victory timers, fog, time, and AI schedule. Transient effects are discarded on load. Manual saves and autosaves share the same slot. Autosaves occur every 30 simulated seconds during active play.
 
 The loader validates map dimensions, entity kinds, coordinates, queue contents, resource records, and other required fields before replacing the current game. Browser storage may be unavailable or cleared by privacy settings; manual save/load errors are shown in the interface. Saves are local to the current origin/browser, not synchronized to GitHub.
 
@@ -36,11 +39,11 @@ With the development server running, `node scripts/benchmark.mjs` measures a cro
 
 ## Known limitations
 
-- Functional parity is unfinished. The current build supports three civilizations and common land/naval systems. Unique naval units, the full civilization roster, diplomacy, multiplayer, campaigns, and an editor remain absent.
-- No original-game binary/save/network compatibility; the numeric secondary reference is HD 5.8 rather than an authoritative Conquerors 1.0c data fixture.
+- Functional parity is unfinished. The current build supports three civilizations and common land/naval systems. Unique naval units, the full civilization roster, diplomacy, multiplayer, the original DE campaigns, and an editor remain absent.
+- No original-game binary/save/network compatibility; the inherited numeric fixtures are HD 5.8; a DE secondary snapshot is pinned, but a complete DE build comparison is pending.
 - AI knows resource locations and enemy objectives without a complete scouting model. It has no sophisticated counter selection or coordinated siege tactics.
-- Terrain elevation, projectile travel/collision, exact accuracy/conversion distributions, siege garrisoning, formation cohesion, and original pathfinding behavior remain incomplete.
+- Terrain elevation, projectile travel/collision, exact accuracy/conversion distributions, formation cohesion, and original pathfinding behavior remain incomplete.
 - Fog remembers terrain/resources; enemy structures are not yet remembered as last-seen snapshots. Herdable visibility and animal movement need further refinement.
 - Maximum configured population is 200 per side. Local avoidance can still crowd narrow passages. Large-match performance remains a separate acceptance item.
-- The shared procedural architectural style, animations, interface, and sounds remain visibly different from the target game.
+- The optional pack supplies actual DE architectural and unit art. Missing animations, native-resolution exports, original interface assets, King/commander sprites and sounds remain visual/audio gaps.
 - Mouse/keyboard is primary. The minimap is hidden on narrow portrait screens. Canvas play is not fully screen-reader accessible; HTML controls and dialogs are labeled.

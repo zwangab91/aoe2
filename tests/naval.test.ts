@@ -89,7 +89,7 @@ test('sinking a loaded transport removes passengers; saves reject inconsistent c
   for(const change of [(raw:any)=>raw.units.find((u:any)=>u.id===ship.id).cargo.push(v.id),(raw:any)=>raw.units.find((u:any)=>u.id===v.id).owner=2]){const raw=JSON.parse(g.serialize());change(raw);assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/damaged/);}
   ship.hp=0;advance(g,1);assert.equal(g.get(v.id),undefined);assert.equal(g.get(ship.id),undefined);
   const old=JSON.parse(new Game(803).serialize());old.version=2;for(const u of old.units)delete u.cargo;
-  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,4);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
+  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,5);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
 });
 
 test('naval counters, demolition blast, shore bombardment and technology effects work in simulation',()=>{

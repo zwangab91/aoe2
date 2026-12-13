@@ -89,6 +89,7 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
 }
 export function unitRequirement(kind: UnitKind, p: Player): string | null {
   const d = UNITS[kind], civ = CIVILIZATIONS[p.civilization];
+  if (d.scenarioOnly) return 'This unit cannot be trained.';
   if (d.civilization && d.civilization !== p.civilization || civ.unavailableUnits.includes(d.base ?? kind) || d.upgrade && civ.unavailable.includes(d.upgrade)) return 'Unavailable to this civilization.';
   if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age - 1] + '.';
   if (d.upgrade && !has(p, d.upgrade)) return 'Requires ' + TECHS[d.upgrade].name + '.';

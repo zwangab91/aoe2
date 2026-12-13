@@ -70,3 +70,15 @@ Full functional parity remains active work. Remaining civilizations, unique nava
 ## Defense and siege checkpoint
 
 Added 1 unit, 2 buildings and 6 technologies (56 / 24 / 98 totals). Implemented ram infantry cargo, siege ground attacks, trebuchet commands, defensive focus fire, fortification upgrades and schema 4 persistence. New tests cover numeric secondary-reference facts and actual combat/construction/cargo interactions, plus Chromium boarding/unloading and siege controls. User has now selected Definitive Edition; classic/HD evidence is retained with its limitations.
+
+
+## Definitive Edition assets, modes and original campaign checkpoint
+
+- Curated a pinned public DE export source without requiring a user-provided archive. Imported 12,641 frames across 220 atlas pages; mapped all 56 ordinary units and the 24 building types (farm terrain included) for the three implemented civilizations. The King and original campaign commander retain fallback art.
+- Added a reproducible importer and SHA-256 lock for 441 source files (31,029,715 bytes). A second import verified all cached files without downloads and reproduced the manifest hash. Raw Microsoft artwork remains outside Git; provenance, source rights limitations and exact fidelity boundaries are recorded in ASSETS.md.
+- Replaced battlefield graphics with anchored DE buildings, age/architecture variants, team masks, directional walk/attack/work sprites, hull/sail layers, resources and textured terrain when the pack is installed. Menu scenery and portraits also use the imported sprites. Missing-page/no-pack fallback remains playable.
+- Added Random Map, Death Match and Regicide selection; a main menu; three original Loire missions with scripted objectives/ambushes/reinforcements, survival conditions and persistent progression; and a connected civilization technology tree. These missions are not the DE campaigns. Multiplayer remains in development.
+- Added King/commander entities, Castle cavalry garrisoning, campaign objective markers, save schema 5, legacy migrations and validation of mission references. Totals: 58 units including two scenario-only entities, 24 buildings, 98 technologies.
+- Local validation: 54 simulation/asset checks pass; all 17 Chromium cases pass after updating two stale test expectations for the new menu and civilization selection. Includes a real escort victory through combat and movement, campaign unlock/save/load, Regicide outcomes, DE masks/selection, asset integrity and fallback behavior. Production build passes. Screenshots of the imported battlefield were inspected. The advisory 400-unit benchmark measured 45 ms median / 70 ms p95 frame time and about 30 MiB decoded asset cache on this Cloud host; large-battle performance still falls short of a 60 FPS target.
+
+Exact DE graphics remain incomplete: the public source is resized, and native-resolution files, original UI icons/menu art, King/commander sprites and several animation categories are absent. Full functional parity, the full DE content roster, original campaigns and multiplayer remain active work.

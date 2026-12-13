@@ -33,7 +33,7 @@ export const NODE_NAMES: Record<NodeKind, string> = { tree: 'Tree', berries: 'Be
 export const RESOURCE_NAMES: Record<Resource, string> = { food: 'Food', wood: 'Wood', gold: 'Gold', stone: 'Stone' };
 export const STARTING_RESOURCES = { food: 200, wood: 200, gold: 100, stone: 200 };
 export const MAX_POPULATION = 200;
-export const DEFAULT_OPTIONS: MatchOptions = { start: 'standard', map: 'arabia', civilization: 'britons', enemyCivilization: 'franks', populationLimit: 200, victory: 'conquest' };
+export const DEFAULT_OPTIONS: MatchOptions = { mode: 'randomMap', scenario: null, start: 'standard', map: 'arabia', civilization: 'britons', enemyCivilization: 'franks', populationLimit: 200, victory: 'conquest' };
 export const AGE_BUILDINGS: Record<number, BuildingKind[]> = { 1: ['mill', 'lumberCamp', 'miningCamp', 'barracks', 'dock'], 2: ['market', 'blacksmith', 'archery', 'stable'], 3: ['monastery', 'university', 'siegeWorkshop'] };
 export const CIVILIZATIONS: Record<Civilization, { name: string; description: string; unique: UnitKind; unavailable: Tech[]; unavailableUnits: UnitKind[] }> = {
   britons: { name: 'Britons', description: 'Shepherds work 25% faster. Foot archers gain range in Castle and Imperial Age. Ranges work 20% faster. Town Centers cost half wood from Castle Age.', unique: 'longbowman', unavailable: ['paladin', 'hussar', 'bloodlines', 'heavyCamel', 'heavyCavalryArcher', 'blastFurnace', 'plateBardingArmor', 'thumbRing', 'siegeOnager', 'eliteCannonGalleon', 'bombardTower', 'treadmillCrane'], unavailableUnits: ['camel', 'handCannoneer', 'bombardCannon'] },

@@ -1,5 +1,6 @@
+import { deAssets } from './de-assets';
 import { BUILDINGS, UNITS } from '../game/data';
-import type { Building, BuildingKind, ResourceNode, Unit, UnitKind } from '../game/types';
+import type { Building, BuildingKind, ResourceNode, Unit, UnitKind, Civilization } from '../game/types';
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -27,7 +28,7 @@ function box(ctx: Ctx, x: number, y: number, w: number, d: number, h: number, le
   polygon(ctx, [iso(x, y, z + h), iso(x + w, y, z + h), iso(x + w, y + d, z + h), iso(x, y + d, z + h)], top, '#665d45', .6);
 }
 function roof(ctx: Ctx, x: number, y: number, w: number, d: number, base: number, height: number, owner: number, thatch = false) {
-  const colors = thatch ? { dark: '#685d35', mid: '#b19955', light: '#c7b06c' } : owner === 1 ? blue : red;
+  const colors = thatch ? { dark: '#685d35', mid: '#b19955', light: '#c7b06c' } : { dark: '#52392c', mid: '#895c3b', light: '#bb8959' };
   const e = .15;
   const left = iso(x - e, y + d + e, base), right = iso(x + w + e, y + d + e, base), apex = iso(x + w / 2, y + d + e, base + height);
   polygon(ctx, [left, right, apex], '#d3c09a', '#524a34', 1);
@@ -45,9 +46,18 @@ function roof(ctx: Ctx, x: number, y: number, w: number, d: number, base: number
     const yy = y - e + i / (d * 8) * (d + 2 * e);
     line(ctx, iso(x - e, yy, base), iso(x + w / 2, yy, base + height), '#15292224', .55);
   }
+  for (let row=1;row<13;row++) {const t=row/13;for(let yy=y-e+(row%2)*.07;yy<y+d+e;yy+=.15){
+    const end=Math.min(yy+.12,y+d+e),shade=((row*17+Math.round(yy*100))%4===0)?'#e0bd8150':'#20180e35';
+    line(ctx,iso(x-e+(w/2+e)*t,yy,base+height*t),iso(x-e+(w/2+e)*t,end,base+height*t),shade,1.5);
+    line(ctx,iso(x+w+e-(w/2+e)*t,yy,base+height*t),iso(x+w+e-(w/2+e)*t,end,base+height*t),shade,1.2);
+  }}
   line(ctx, iso(x + w / 2, y - e, base + height), apex, colors.light, 2);
 }
 function masonry(ctx: Ctx, x: number, y: number, w: number, d: number, h: number, z = 0) {
+  for(let row=0;row<Math.floor(h/6);row++)for(let col=0;col<Math.ceil(w/.3);col++) {
+    const xx=x+col*.3+(row%2)*.15,ww=Math.min(.27,x+w-xx);if(ww<=0)continue;
+    polygon(ctx,[iso(xx,y+d,z+row*6+1),iso(xx+ww,y+d,z+row*6+1),iso(xx+ww,y+d,z+row*6+5),iso(xx,y+d,z+row*6+5)],(row*11+col*7)%3?'#f0e3bf13':'#242a2420');
+  }
   for (let height = 9; height < h; height += 9) {
     line(ctx, iso(x, y + d, height + z), iso(x + w, y + d, height + z), '#4b483a33', .8);
     line(ctx, iso(x + w, y, height + z), iso(x + w, y + d, height + z), '#443d343b', .8);
@@ -317,7 +327,7 @@ function drawHorse(ctx: Ctx, x: number, y: number, facing: number, coat: string,
 export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' | 'id' | 'order' | 'carrying' | 'carryKind' | 'work' | 'cooldown'> & Partial<Pick<Unit, 'packed'>>, time: number, moving = false, large = false) {
   const { owner, facing } = unit, colors = owner === 1 ? blue : red, definition = UNITS[unit.kind];
   const base = definition.base ?? unit.kind;
-  const kind = base === 'longbowman' || base === 'cavalryArcher' ? 'archer' : base === 'cataphract' || base === 'camel' ? 'knight' : base;
+  const kind = base === 'commander' ? 'knight' : base === 'longbowman' || base === 'cavalryArcher' ? 'archer' : base === 'cataphract' || base === 'camel' ? 'knight' : base;
   const phase = moving ? time * 11 + unit.id : 0;
   ctx.save(); if (large) ctx.scale(2.6, 2.6);
   ellipse(ctx, 0, 1, kind === 'knight' || kind === 'scout' || kind === 'ram' ? 17 : 8, 4, '#26372c35');
@@ -379,6 +389,9 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     }
     ctx.restore(); return;
   }
+  if (kind === 'king') {
+    polygon(ctx,[[-5,-25],[5,-25],[10,0],[-9,0]],colors.dark,'#a98a4d'); polygon(ctx,[[-4,-24],[3,-24],[4,-1],[-4,-1]],'#d7c49d'); ellipse(ctx,0,-29,4,5,'#d1ad7e'); polygon(ctx,[[-5,-32],[-6,-39],[-2,-36],[0,-40],[3,-36],[6,-39],[5,-32]],'#d5b15d','#75592c'); line(ctx,[9,0],[11,-31],'#d1b26b',2);ctx.restore();return;
+  }
   if (kind === 'petard') {
     line(ctx,[-4,-12],[-6,0],'#514437',4); line(ctx,[4,-12],[7,-1],'#514437',4); polygon(ctx,[[-6,-26],[5,-26],[7,-11],[-6,-11]],colors.mid); ellipse(ctx,0,-31,4,5,'#cfad79'); ellipse(ctx,0,-35,5,2,'#6a5033');
     ctx.save(); ctx.translate(8,-12); barrel(ctx,0,0); ctx.restore(); line(ctx,[8,-23],[13,-28],'#c7ac6b',1); ellipse(ctx,13,-28,2,2,'#f0bf57'); ctx.restore(); return;
@@ -438,6 +451,7 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
       line(ctx, [8, -1], [10, -45 - swing / 3], '#92744a', 1.8);
       polygon(ctx, [[8, -43 - swing / 3], [10, -51 - swing / 3], [12, -43 - swing / 3]], '#d0d4be', '#586b5c', .7);
     } else { line(ctx, [8, -13], [15, -30], '#bfc8b2', 3); if (kind === 'throwingAxeman') polygon(ctx,[[12,-32],[21,-30],[20,-23],[13,-24]],'#bdc3ad','#46554a'); }
+    if (unit.kind === 'commander') { line(ctx,[-4,-36],[3,-36],'#e9c660',3); line(ctx,[0,-41],[0,-34],'#ecd47d',2); }
     if (definition.upgrade) line(ctx,[-4,-33],[3,-33],'#e2ce88',2);
     polygon(ctx, [[-10, -21], [-3, -23], [-1, -14], [-5, -9], [-10, -13]], colors.mid, '#c4b477', 1);
     line(ctx, [-6, -20], [-5, -13], '#d3c58f', 1.2);
@@ -508,7 +522,8 @@ export function drawResource(ctx: Ctx, node: Pick<ResourceNode, 'kind' | 'varian
   }
 }
 
-export function createPortrait(kind: UnitKind | BuildingKind, owner = 1, level = 0): string {
+export function createPortrait(kind: UnitKind | BuildingKind, owner = 1, level = 0, civilization:Civilization='britons', age=3): string {
+  const exact=deAssets.portrait(kind,owner,level,civilization,age);if(exact)return exact;
   const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 144;
   const ctx = canvas.getContext('2d')!;
   const gradient = ctx.createRadialGradient(80, 62, 5, 80, 62, 95); gradient.addColorStop(0, '#445a4d'); gradient.addColorStop(1, '#1d2a24');

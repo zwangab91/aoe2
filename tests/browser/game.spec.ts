@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function begin(page: Page) {
-  await page.goto('/?test=1');
+  await page.goto('/?test=1');await page.getByRole('button',{name:/^Single Player/}).click();
   await page.getByRole('button', { name: 'Begin your reign' }).click();
   await expect(page.locator('#dialog')).not.toBeVisible();
 }
@@ -15,7 +15,7 @@ async function screenPoint(page: Page, point: { x: number; y: number }, z = 0) {
 
 test('island setup, shoreline dock construction, ship production, fishing and save/load work through the UI', async ({ page }) => {
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/?test=1');await page.locator('#map-type').selectOption('islands');await page.getByRole('button',{name:'Begin your reign'}).click();
+  await page.goto('/?test=1');await page.getByRole('button',{name:/^Single Player/}).click();await page.locator('#map-type').selectOption('islands');await page.getByRole('button',{name:'Begin your reign'}).click();
   const site=await page.evaluate(()=>{
     const d=(window as any).__rts,g=d.game;g.state.ai.nextThink=1e9;g.state.fog.fill(2);g.state.players[1].resources={food:2000,wood:2000,gold:2000,stone:2000};
     const v=g.units(1)[0];let site:any;
@@ -40,7 +40,7 @@ test('island setup, shoreline dock construction, ship production, fishing and sa
 });
 
 test('land units board a transport by right-click and the unload command lands them on the rival island', async ({page})=>{
-  await page.goto('/?test=1');await page.locator('#map-type').selectOption('islands');await page.getByRole('button',{name:'Begin your reign'}).click();
+  await page.goto('/?test=1');await page.getByRole('button',{name:/^Single Player/}).click();await page.locator('#map-type').selectOption('islands');await page.getByRole('button',{name:'Begin your reign'}).click();
   const setup=await page.evaluate(()=>{
     const d=(window as any).__rts,g=d.game;g.state.ai.nextThink=1e9;g.state.fog.fill(2);
     const sea=g.openPoint({x:48,y:48},1,'water'),ship=g.addUnit('transportShip',1,sea.x,sea.y),home=g.landingPoint(ship,g.buildings(1)[0]);Object.assign(ship,home.water);
@@ -152,7 +152,8 @@ test('the final victory screen appears and a fresh skirmish resets the match', a
   await begin(page);
   await page.evaluate(() => { const game = (window as any).__rts.game; for (const entity of [...game.buildings(2),...game.units(2)]) entity.hp = 0; });
   await expect(page.getByRole('heading', { name: 'A kingdom, forged.' })).toBeVisible();
-  await page.getByRole('button', { name: 'Begin a new chronicle' }).click();
+  await page.getByRole('button', { name: 'Return to main menu' }).click();
+  await page.getByRole('button', { name: /^Single Player/ }).click();
   await page.locator('#difficulty').selectOption('relaxed');
   await page.getByRole('button', { name: 'Start a new skirmish' }).click();
   await expect(page.locator('#difficulty-label')).toHaveText('Relaxed skirmish');
@@ -174,7 +175,7 @@ test('small screens retain usable controls without horizontal overflow', async (
 });
 
 test('match settings and the technology tree expose civilization-specific rules', async ({ page }) => {
-  await page.goto('/?test=1');
+  await page.goto('/?test=1');await page.getByRole('button',{name:/^Single Player/}).click();
   await page.locator('#civilization').selectOption('byzantines');
   await page.locator('#enemy-civilization').selectOption('britons');
   await page.locator('#map-type').selectOption('blackForest');

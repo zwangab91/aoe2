@@ -3,6 +3,7 @@ import { BUILDINGS, UNITS } from '../game/data';
 import { Game } from '../game/engine';
 import type { Building, BuildingKind, Entity, Point, Unit } from '../game/types';
 import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
+import { deAssets } from './de-assets';
 
 export interface RenderOptions {
   selected: Set<number>; hover: number | null; showHealth: boolean;
@@ -28,6 +29,8 @@ export class Renderer {
   frame = 0;
   lastMini = -1;
   mapSize = 96;
+  assets = deAssets;
+  private assetRevision = -1;
   constructor(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.minimap = minimap; this.miniCtx = minimap.getContext('2d')!;
@@ -76,11 +79,11 @@ export class Renderer {
         if (Math.abs(dx) < (UNITS[entity.kind].domain === 'water' ? 43 : 13) * this.zoom && Math.abs(dy) < (UNITS[entity.kind].domain === 'water' ? 44 : 22) * this.zoom) candidates.push({ entity, depth, distance: dx * dx + dy * dy });
       } else if (entity.entity === 'building') {
         const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
-        if (Math.abs(localX) < 180 && localY > -230 && localY < 100 && this.pixelHit(this.buildingSprite(entity,buildingLevel(entity.kind,game.state.players[entity.owner])), localX + 180, localY + 230)) candidates.push({ entity, depth, distance: Math.abs(localX) + Math.abs(localY) });
+        if (Math.abs(localX) < 256 && localY > -384 && localY < 128 && this.pixelHit(this.buildingSprite(entity,game), localX + 256, localY + 384)) candidates.push({ entity, depth, distance: Math.abs(localX) + Math.abs(localY) });
       } else {
         const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
         const shoal = entity.kind === 'deepFish' || entity.kind === 'shoreFish';
-        if (shoal ? (localX/26)**2 + (localY/12)**2 < 1 : Math.abs(localX) < 60 && localY > -130 && localY < 20 && this.pixelHit(this.resourceSprite(entity.kind, entity.variant, false), localX + 60, localY + 130)) candidates.push({ entity, depth, distance: localX * localX + localY * localY });
+        if (shoal ? (localX/26)**2 + (localY/12)**2 < 1 : Math.abs(localX) < 100 && localY > -200 && localY < 56 && this.pixelHit(this.resourceSprite(entity.kind, entity.variant, false), localX + 100, localY + 200)) candidates.push({ entity, depth, distance: localX * localX + localY * localY });
       }
     }
     return candidates.sort((a, b) => b.depth - a.depth || a.distance - b.distance)[0]?.entity;
@@ -98,19 +101,29 @@ export class Renderer {
     const key = `${kind}:${variant}:${depleted}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
-      sprite = document.createElement('canvas'); sprite.width = 120; sprite.height = 150;
-      const ctx = sprite.getContext('2d')!; ctx.translate(60, 130);
-      drawResource(ctx, { kind: kind as 'tree', variant, amount: depleted ? 0 : 100, id: 0 });
+      sprite = document.createElement('canvas'); sprite.width = 200; sprite.height = 256;
+      const ctx = sprite.getContext('2d')!; ctx.translate(100, 200);
+      const node = { kind: kind as 'tree', variant, amount: depleted ? 0 : 100, id: 0 };
+      if(!deAssets.drawResource(ctx,node))drawResource(ctx,node);
       this.sprites.set(key, sprite);
     }
     return sprite;
   }
-  private buildingSprite(building: Building, level = 0): HTMLCanvasElement {
-    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}:${level}`;
+  private buildingSprite(building: Building, game:Game): HTMLCanvasElement {
+    const player=game.state.players[building.owner],level=buildingLevel(building.kind,player);
+    let shape=2;
+    if(building.kind==='wall'||building.kind==='palisade'){
+      const neighbors=game.state.buildings.filter(b=>b.owner===building.owner&&b.id!==building.id&&['wall','palisade','gate'].includes(b.kind));
+      const has=(dx:number,dy:number)=>neighbors.some(b=>Math.abs(b.x-building.x-dx)<.2&&Math.abs(b.y-building.y-dy)<.2);
+      if(has(1,0)&&has(-1,0))shape=1;else if(has(0,1)&&has(0,-1))shape=0;
+      else if(has(1,-1)&&has(-1,1))shape=3;else if(has(1,1)&&has(-1,-1))shape=4;
+    }
+    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}:${level}:${player.civilization}:${player.age}:${shape}:${building.kind==='house'?building.id%3:0}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
-      sprite = document.createElement('canvas'); sprite.width = 360; sprite.height = 330;
-      const ctx = sprite.getContext('2d')!; ctx.translate(180, 230); drawBuilding(ctx, { ...building, progress: 1 },0,level);
+      sprite = document.createElement('canvas'); sprite.width = 512; sprite.height = 512;
+      const ctx = sprite.getContext('2d')!; ctx.translate(256, 384);
+      if(!deAssets.drawBuilding(ctx,building,player.civilization,player.age,level,shape))drawBuilding(ctx, { ...building, progress: 1 },0,level);
       this.sprites.set(key, sprite);
     }
     return sprite;
@@ -133,19 +146,27 @@ export class Renderer {
     return sprite;
   }
 
-  private terrainSprite(type: number, variant: number, patch: number, above: boolean, below: boolean): HTMLCanvasElement {
-    const key = `terrain:${type}:${variant}:${patch}:${above}:${below}`;
+  private terrainSprite(type: number, variant: number, patch: number, above: boolean, below: boolean, x=0,y=0,edges=0): HTMLCanvasElement {
+    const texture=type===0?'g_grs':type===1?'g_ds3':type===2?'g_wtr':type===4?'g_bch':null;
+    const key = deAssets.status==='ready'&&texture?`de-terrain:${texture}:${x%16}:${y%16}:${edges}`:`terrain:${type}:${variant}:${patch}:${above}:${below}`;
     let sprite=this.sprites.get(key);if(sprite)return sprite;
     sprite=document.createElement('canvas');sprite.width=72;sprite.height=44;
     const ctx=sprite.getContext('2d')!;ctx.translate(36,7);const r=variant/8;
+    if(edges)deAssets.drawTerrain(ctx,'g_grs',x,y);
+    if(texture&&deAssets.drawTerrain(ctx,texture,x,y,edges)){this.sprites.set(key,sprite);return sprite;}
     const color=type===-1?'#20372e':type===2?`rgb(${63+r*5},${97+r*7},${95+r*6})`:type===1?`rgb(${137+r*8+patch},${132+r*7+patch},${92+r*8})`:type===4?`rgb(${146+r*8},${144+r*7},${105+r*5})`:type===3?'#a8a68b':`rgb(${110+r*3+patch},${130+r*4+patch},${78+r*3+patch})`;
     polygon(ctx,[[0,0],[32,16],[0,32],[-32,16]],color,color,.65);
+    if(type!==-1&&type!==3) {
+      ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(32,16);ctx.lineTo(0,32);ctx.lineTo(-32,16);ctx.closePath();ctx.clip();
+      for(let i=0;i<650;i++){const x=hash(i,variant+17)*64-32,y=hash(i+701,variant+31)*32,n=hash(i+2000,variant+51);ctx.fillStyle=type===2?(n>.5?'#c2d4af12':'#113b4318'):n>.62?'#dfc98525':n>.25?'#203e241a':'#715b3220';ctx.fillRect(x,y,1+n*2,.6+n);}
+      ctx.restore();
+    }
     if(type===3){
       for(let j=0;j<4;j++){const a=iso(j/4,0),b=iso(j/4,1);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle='#656e5c55';ctx.lineWidth=.8;ctx.stroke();}
       if(!above){ctx.beginPath();ctx.moveTo(...iso(0,0,5));ctx.lineTo(...iso(1,0,5));ctx.strokeStyle='#c4c3a6';ctx.lineWidth=5;ctx.stroke();}
       if(!below){ctx.beginPath();ctx.moveTo(...iso(0,1,5));ctx.lineTo(...iso(1,1,5));ctx.strokeStyle='#888e77';ctx.lineWidth=5;ctx.stroke();}
     }else if(type!==2&&type!==-1){
-      for(let i=0;i<6;i++){const a=hash(variant+i*17,1),b=hash(variant,1+i*13),q=iso(a,b);
+      for(let i=0;i<28;i++){const a=hash(variant+i*17,1),b=hash(variant,1+i*13),q=iso(a,b);
         if(type===0&&a>.3){ctx.strokeStyle=i%2?'#c0c08b45':'#4b693b35';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(q[0]-2,q[1]);ctx.lineTo(q[0]-3,q[1]-3);ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]+1,q[1]-4);ctx.stroke();}
         else{ctx.fillStyle=type===1?'#d6c79735':'#80914b35';ctx.fillRect(q[0],q[1],2,1);}
       }
@@ -155,6 +176,7 @@ export class Renderer {
 
   draw(game: Game, options: RenderOptions, realTime: number) {
     const ctx = this.ctx, state = game.state, z = this.zoom;
+    if(this.assetRevision!==deAssets.revision){this.sprites.clear();this.masks=new WeakMap();this.assetRevision=deAssets.revision;}
     this.mapSize = state.size;
     ctx.fillStyle = '#26392d'; ctx.fillRect(0, 0, this.width, this.height);
     const corners = [[-160, -160], [this.width + 160, -160], [-160, this.height + 180], [this.width + 160, this.height + 180]].map(([x, y]) => this.screenToWorld(x, y));
@@ -167,7 +189,8 @@ export class Renderer {
       if (fog === 0) { ctx.drawImage(this.terrainSprite(-1,0,0,false,false),p[0]-36,p[1]-7); continue; }
       const variant=Math.floor(hash(x,y,state.seed)*8), patch=Math.round(Math.sin(x*.6+y*.18)*4+Math.cos(y*.5-x*.2)*3);
       const above=type===3&&y>0&&state.terrain[(y-1)*state.size+x]===3, below=type===3&&state.terrain[(y+1)*state.size+x]===3;
-      ctx.drawImage(this.terrainSprite(type,variant,patch,above,below),p[0]-36,p[1]-7);
+      const edges=type===1?[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].reduce((bits,[xx,yy],i)=>bits|(state.terrain[yy*state.size+xx]!==type?1<<i:0),0):0;
+      ctx.drawImage(this.terrainSprite(type,variant,patch,above,below,x,y,edges),p[0]-36,p[1]-7);
       if (type === 2) {
         ctx.strokeStyle='rgba(169,195,170,.10)';ctx.lineWidth=1;
         const xx=p[0]-7+Math.sin(realTime*.4+x)*4;ctx.beginPath();ctx.moveTo(xx,p[1]+15);ctx.lineTo(xx+14,p[1]+16);ctx.stroke();
@@ -201,14 +224,15 @@ export class Renderer {
       }
       if (entity.entity === 'resource') {
         if (state.fog[Math.floor(entity.y) * state.size + Math.floor(entity.x)] === 1) ctx.globalAlpha = .48;
-        ctx.drawImage(this.resourceSprite(entity.kind, entity.variant, entity.amount <= 0), -60, -130);
+        if(!['deepFish','shoreFish'].includes(entity.kind)||!deAssets.drawResource(ctx,entity,realTime))ctx.drawImage(this.resourceSprite(entity.kind, entity.variant, entity.amount <= 0), -100, -200);
       } else if (entity.entity === 'building') {
         ctx.save(); ctx.scale(1.03, .5); ctx.fillStyle = '#26342624'; ctx.beginPath(); ctx.ellipse(8, 6, BUILDINGS[entity.kind].size * 29, BUILDINGS[entity.kind].size * 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        if (entity.progress < 1 || entity.kind === 'mill' || entity.kind === 'farm') drawBuilding(ctx, entity, realTime);
-        else ctx.drawImage(this.buildingSprite(entity,buildingLevel(entity.kind,game.state.players[entity.owner])), -180, -230);
+        if(entity.progress<1)ctx.globalAlpha=.35+entity.progress*.65;
+        ctx.drawImage(this.buildingSprite(entity,game), -256, -384);
+        ctx.globalAlpha=1;
         if (entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);
       } else {
-        ctx.drawImage(this.unitSprite(entity,realTime),-60,-110);
+        if(!deAssets.drawUnit(ctx,entity,game,realTime))ctx.drawImage(this.unitSprite(entity,realTime),-60,-110);
         if (entity.relicId) { ctx.fillStyle = '#f4d97d'; ctx.fillRect(-2, -48, 4, 12); ctx.fillRect(-5, -45, 10, 3); }
       }
       if (entity.entity !== 'resource' && (selected || hovered || options.showHealth || state.time - entity.lastHit < 5 || entity.entity === 'building' && entity.progress < 1)) {
@@ -230,7 +254,8 @@ export class Renderer {
     if (options.placement) {
       const { kind, x, y, valid } = options.placement, p = iso(x, y), half = BUILDINGS[kind].size / 2;
       ctx.save(); ctx.translate(...p); ctx.globalAlpha = .6;
-      drawBuilding(ctx, { kind, owner: 1, progress: 1, id: -1 }, realTime);
+      const player=game.state.players[1];
+      if(!deAssets.drawBuilding(ctx,{kind,owner:1,id:-1},player.civilization,player.age,buildingLevel(kind,player)))drawBuilding(ctx, { kind, owner: 1, progress: 1, id: -1 }, realTime);
       polygon(ctx, [iso(-half, -half), iso(half, -half), iso(half, half), iso(-half, half)], valid ? '#89bd7f45' : '#cb605d65', valid ? '#b3d89d' : '#ed9c88', 2);
       ctx.restore();
     }
@@ -297,6 +322,7 @@ export class Renderer {
       const r = entity.entity === 'building' ? BUILDINGS[entity.kind].size * 1.9 : 2.6;
       ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r);
     }
+    if(game.state.scenario)for(const id of game.state.scenario.targets){const target=game.get(id);if(!target)continue;const p=this.miniPoint(target.x,target.y);ctx.strokeStyle='#ffdd76';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.stroke();}
     const corners = [[0, 0], [this.width, 0], [this.width, this.height], [0, this.height]].map(([x, y]) => this.screenToWorld(x, y)).map(p => this.miniPoint(p.x, p.y));
     ctx.strokeStyle = '#f2e4ae'; ctx.lineWidth = 1.7; ctx.beginPath(); corners.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
   }

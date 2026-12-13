@@ -1,3 +1,4 @@
+import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './scenarios';
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
 import { findPath } from './pathfinding';
@@ -22,16 +23,18 @@ export class Game {
   private grids: Record<Owner, Uint8Array>;
   constructor(seed = 803, difficulty: Difficulty = 'standard', options: Partial<MatchOptions> = {}) {
     const settings = { ...DEFAULT_OPTIONS, ...options };
+    if (settings.mode === 'campaign') { settings.scenario = settings.scenario ?? 'orleansRoad'; settings.map = 'arabia'; settings.start = 'standard'; settings.civilization = 'franks'; settings.enemyCivilization = 'britons'; seed = SCENARIOS[settings.scenario].seed; } else settings.scenario = null;
+    if (settings.mode === 'deathMatch' || settings.mode === 'regicide') settings.start = 'standard';
     if (settings.start === 'settlement') settings.map = 'rivers';
     const size = settings.start === 'settlement' ? 60 : 96;
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 4, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      version: 5, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], difficulty, status: 'playing', fogTimer: 0,
       ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
-      options: settings, market: { food: 100, wood: 100, stone: 130 }, victoryTimers: { 1: { wonder: 0, relic: 0 }, 2: { wonder: 0, relic: 0 } },
+      scenario: null, options: settings, market: { food: 100, wood: 100, stone: 130 }, victoryTimers: { 1: { wonder: 0, relic: 0 }, 2: { wonder: 0, relic: 0 } },
     };
     this.blocked = new Uint8Array(size * size);
     this.waterBlocked = new Uint8Array(size * size);
@@ -51,10 +54,11 @@ export class Game {
         if (owner === 2) this.addBuilding('castle', owner, b.x + 1, b.y - 7);
       }
     }
+    initializeMode(this);
     this.state.nodes = this.state.nodes.filter(n => !this.state.buildings.some(b => entityDistance(n, b) < .4));
     this.rebuildGrid();
     for (const unit of this.state.units) { Object.assign(unit, this.openPoint(unit, unit.owner)); unit.anchor = { x: unit.x, y: unit.y }; }
-    this.updateFog(); this.notify('Build your economy, advance through four ages, and conquer your rival.', 'info');
+    this.updateFog(); if (settings.mode === 'randomMap') this.notify('Build your economy, advance through four ages, and conquer your rival.', 'info');
   }
   addBuilding(kind: BuildingKind, owner: Owner, x: number, y: number, complete = true): Building {
     const hp = buildingStats(kind, this.state.players[owner]).hp;
@@ -71,7 +75,7 @@ export class Game {
   get(id: number): Entity | undefined { return this.state.units.find(e => e.id === id) ?? this.state.buildings.find(e => e.id === id) ?? this.state.nodes.find(e => e.id === id); }
   units(owner: Owner): Unit[] { return this.state.units.filter(u => u.owner === owner && u.hp > 0); }
   buildings(owner: Owner): Building[] { return this.state.buildings.filter(b => b.owner === owner && b.hp > 0); }
-  population(owner: Owner): number { return this.units(owner).length; }
+  population(owner: Owner): number { return this.units(owner).reduce((n,u)=>n+(UNITS[u.kind].population ?? 1),0); }
   capacity(owner: Owner): number { return Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
   reservedPopulation(owner: Owner): number { return this.population(owner) + this.buildings(owner).reduce((sum, b) => sum + b.queue.filter(q => q.type === 'unit').length, 0); }
   cost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, owner: Owner = 1): Cost { return adjustedCost(type, kind, this.state.players[owner]); }
@@ -328,7 +332,8 @@ export class Game {
     for (const u of this.state.units) if (u.hp > 0) this.updateUnit(u, dt);
     this.updateAnimals(dt); this.separateUnits(); this.cleanup();
     this.state.fogTimer -= dt; if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
-    if (this.state.time >= this.state.ai.nextThink) { updateAI(this); this.state.ai.nextThink = this.state.time + 3; }
+    if (this.state.options.mode !== 'campaign' && this.state.time >= this.state.ai.nextThink) { updateAI(this); this.state.ai.nextThink = this.state.time + 3; }
+    if (this.state.scenario) updateScenario(this);
     this.checkVictory(dt);
   }
   private move(u: Unit, target: Point, dt: number, range = .55, footprint = 0): boolean {
@@ -422,7 +427,8 @@ export class Game {
     }
     if (order.type === 'garrison' && target.entity === 'building') {
       const cap = BUILDINGS[target.kind].garrison ?? 0;
-      if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || ['cavalry', 'camel', 'cavalryArcher', 'siege', 'ship', 'trade'].includes(UNITS[u.kind].class) || target.kind === 'monastery' && u.kind !== 'monk') { this.finish(u); return; }
+      const unitClass=UNITS[u.kind].class;
+      if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || ['siege','ship','trade'].includes(unitClass) || ['cavalry','camel','cavalryArcher'].includes(unitClass) && target.kind!=='castle' || target.kind === 'monastery' && u.kind !== 'monk') { this.finish(u); return; }
       if (this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) { this.deposit(u); u.garrisonedIn = target.id; target.garrison.push(u.id); u.x = target.x; u.y = target.y; this.finish(u); } return;
     }
     if (order.type === 'heal' && u.kind === 'monk' && target.entity === 'unit') { if (target.owner !== u.owner || target.hp >= target.maxHp || isMechanical(target.kind)) this.finish(u); else this.heal(u, target, dt); return; }
@@ -496,7 +502,7 @@ export class Game {
   private heal(u: Unit, target: Unit, dt: number) { if (this.move(u, target, dt, 4)) target.hp = Math.min(target.maxHp, target.hp + dt * (this.state.players[u.owner].civilization === 'byzantines' ? 3.75 : 2.5)); }
   private convert(u: Unit, target: Unit | Building, dt: number) {
     const p = this.state.players[u.owner], enemy = this.state.players[target.owner], techs = p.techs;
-    if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (target.kind === 'monk' && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && !techs.includes('redemption'))) { this.finish(u); return; }
+    if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (['king','commander'].includes(target.kind) || target.kind === 'monk' && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && !techs.includes('redemption'))) { this.finish(u); return; }
     if (u.faith < 99.999) return;
     if (!this.move(u, target, dt, target.entity === 'building' ? .9 : unitStats(u.kind, p).range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0)) { u.work = 0; return; }
     u.work += dt;
@@ -639,9 +645,9 @@ export class Game {
   }
   private checkVictory(dt: number) {
     const { options } = this.state;
-    const eliminated = (o: Owner) => this.state.players[o].resigned || (options.victory === 'strongholds' ? !this.buildings(o).some(b => b.kind === 'townCenter' || o === 2 && b.kind === 'castle') : !this.units(o).length && !this.buildings(o).some(b => !['wall', 'gate', 'palisade', 'farm', 'fishTrap'].includes(b.kind)));
-    let winner: Owner | null = eliminated(1) ? 2 : eliminated(2) ? 1 : null;
-    if (options.victory === 'standard') for (const o of [1, 2] as Owner[]) {
+    const eliminated = (o: Owner) => this.state.players[o].resigned || (options.mode === 'regicide' ? !this.units(o).some(u => u.kind === 'king') : (options.victory === 'strongholds' ? !this.buildings(o).some(b => b.kind === 'townCenter' || o === 2 && b.kind === 'castle') : !this.units(o).length && !this.buildings(o).some(b => !['wall', 'gate', 'palisade', 'farm', 'fishTrap'].includes(b.kind))));
+    let winner: Owner | null = this.state.players[1].resigned ? 2 : this.state.players[2].resigned ? 1 : options.mode === 'campaign' ? scenarioWinner(this) : eliminated(1) ? 2 : eliminated(2) ? 1 : null;
+    if (options.mode !== 'campaign' && options.mode !== 'regicide' && options.victory === 'standard') for (const o of [1, 2] as Owner[]) {
       const timer = this.state.victoryTimers[o], bs = this.buildings(o);
       timer.wonder = bs.some(b => b.kind === 'wonder' && b.progress === 1) ? timer.wonder + dt : 0;
       const total = this.state.nodes.filter(n => n.kind === 'relic').length;
