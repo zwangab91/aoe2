@@ -233,3 +233,15 @@ test('Shift queues map commands and dragging the wall tool places connected sect
   const sections=await page.evaluate(()=>(window as any).__rts.game.buildings(1).filter((v:any)=>v.kind==='palisade').length);
   expect(sections).toBeGreaterThanOrEqual(3);
 });
+
+test('infantry board a ram, unload through its command card, and siege can target ground', async ({page})=>{
+ await begin(page);
+ const fixture=await page.evaluate(()=>{const d=(window as any).__rts,g=d.game;g.state.ai.nextThink=1e9;g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.rebuildGrid();const ram=g.addUnit('ram',1,40.5,40.5),u=g.addUnit('militia',1,39.5,40.5);ram.stance=u.stance='noAttack';d.select([u.id]);d.renderer.center(ram);return {id:ram.id,x:ram.x,y:ram.y,u:u.id};});
+ const point=await screenPoint(page,fixture,15);await page.mouse.click(point.x,point.y,{button:'right'});
+ await page.evaluate(()=>{for(let i=0;i<20;i++)(window as any).__rts.game.tick(.1);});
+ expect(await page.evaluate(id=>(window as any).__rts.game.get(id).cargo.length,fixture.id)).toBe(1);
+ await page.evaluate(id=>(window as any).__rts.select([id]),fixture.id);await page.getByRole('button',{name:'Unload (1)',exact:true}).click();const dest=await screenPoint(page,{x:42.5,y:40.5});await page.mouse.click(dest.x,dest.y);
+ await page.evaluate(()=>{for(let i=0;i<150;i++)(window as any).__rts.game.tick(.1);});expect(await page.evaluate(id=>(window as any).__rts.game.get(id).garrisonedIn,fixture.u)).toBeNull();
+ const target=await page.evaluate(()=>{const d=(window as any).__rts,g=d.game,u=g.addUnit('trebuchet',1,40.5,46.5);u.stance='noAttack';d.select([u.id]);d.renderer.center(u);return {id:u.id,x:46.5,y:46.5};});
+ await page.getByRole('button',{name:'Deploy',exact:true}).click();await page.evaluate(()=>{for(let i=0;i<52;i++)(window as any).__rts.game.tick(.1);});await expect(page.getByRole('button',{name:'Pack',exact:true})).toBeVisible();await page.getByRole('button',{name:'Attack ground',exact:true}).click();const hit=await screenPoint(page,target);await page.mouse.click(hit.x,hit.y);await expect.poll(()=>page.evaluate(id=>(window as any).__rts.game.get(id).order.type,target.id)).toBe('attackGround');
+});

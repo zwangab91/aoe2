@@ -6,8 +6,10 @@ const count = (p: Player, ...techs: Tech[]) => techs.reduce((n, t) => n + Number
 export const isMounted = (kind: UnitKind) => ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
 export const isInfantry = (kind: UnitKind) => ['infantry', 'spearman'].includes(UNITS[kind].class);
 export const isShip = (kind: UnitKind) => UNITS[kind].domain === 'water';
+export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
 export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].class === 'siege' || kind === 'tradeCart';
-export const cargoCapacity = (kind: UnitKind, p: Player) => (UNITS[kind].cargo ?? 0) + (UNITS[kind].cargo ? Number(has(p, 'careening')) * 5 + Number(has(p, 'dryDock')) * 10 : 0);
+export const cargoCapacity = (kind: UnitKind, p: Player) => (UNITS[kind].cargo ?? 0) + (kind === 'transportShip' ? Number(has(p, 'careening')) * 5 + Number(has(p, 'dryDock')) * 10 : 0);
+export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== carrier.id && passenger.owner === carrier.owner && !passenger.garrisonedIn && !carrier.garrisonedIn && !passenger.cargo.length && (carrier.kind === 'transportShip' ? !isShip(passenger.kind) : isRam(carrier.kind) && isInfantry(passenger.kind));
 export function resolvedUnit(kind: UnitKind, p: Player): UnitKind {
   let current = UNITS[kind].base ?? kind;
   for (let i = 0; i < 6; i++) {
@@ -17,7 +19,7 @@ export function resolvedUnit(kind: UnitKind, p: Player): UnitKind {
   }
   return current;
 }
-export function unitStats(kind: UnitKind, p: Player) {
+export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo'>) {
   const d = UNITS[kind], s = { ...d };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
   const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && kind !== 'handCannoneer' || (d.base ?? kind) === 'galley';
@@ -50,16 +52,29 @@ export function unitStats(kind: UnitKind, p: Player) {
   if (has(p, 'beardedAxe') && (d.base ?? kind) === 'throwingAxeman') s.range++;
   if (has(p, 'siegeEngineers') && d.class === 'siege' && d.range > 2) s.range++;
   if (kind === 'monk') { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
+  if (isRam(kind)) s.speed += (unit?.cargo.length ?? 0) * .05;
   return s;
 }
 export function buildingStats(kind: BuildingKind, p: Player) {
-  const d = BUILDINGS[kind], n = count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
-  let hp = d.hp, attack = d.attack ?? 0;
-  if (kind === 'tower') { if (has(p, 'keep')) { hp = 2250; attack = 7; } else if (has(p, 'guardTower')) { hp = 1500; attack = 6; } if (has(p, 'yeomen')) attack += 2; }
-  hp *= 1 + n * .1 + (p.civilization === 'byzantines' ? p.age * .1 : 0);
-  return { hp: Math.round(hp), attack: attack ? attack + arrows + Number(has(p, 'chemistry')) : 0, range: (d.range ?? 0) + arrows,
-    armor: (d.meleeArmor ?? 0) + n, pierceArmor: (d.pierceArmor ?? 0) + n,
-    vision: (kind === 'townCenter' || kind === 'castle' ? 8 : 6) + 4 * count(p, 'townWatch', 'townPatrol') };
+  const d = BUILDINGS[kind], n = ['wall','gate','palisade'].includes(kind) ? 0 : count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
+  let hp = d.hp, attack = d.attack ?? 0, armor = d.meleeArmor ?? 0, pierceArmor = d.pierceArmor ?? 0;
+  if (kind === 'tower') { if (has(p, 'keep')) { hp = 2250; attack = 8; armor = 3; pierceArmor = 9; } else if (has(p, 'guardTower')) { hp = 1500; attack = 7; armor = 2; pierceArmor = 8; } if (has(p, 'yeomen')) attack += 2; }
+  if (kind === 'wall' && has(p,'fortifiedWall')) { hp = 3000; armor = 12; pierceArmor = 12; }
+  hp *= 1.1 ** n * (p.civilization === 'byzantines' ? 1 + p.age * .1 : 1) * (kind === 'castle' && has(p,'hoardings') ? 1.21 : 1);
+  const vision = d.vision ?? (kind === 'townCenter' || kind === 'castle' ? 8 : 6);
+  return { hp: Math.round(hp), attack: attack ? attack + (kind === 'bombardTower' ? 0 : arrows + Number(has(p, 'chemistry'))) : 0,
+    range: attack ? (d.range ?? 0) + (kind === 'townCenter' ? 0 : arrows) : 0, armor: armor + n, pierceArmor: pierceArmor + n, bonusArmor: n * 3,
+    vision: vision + (kind === 'outpost' ? (p.age-1)*2 : 0) + 4 * count(p, 'townWatch', 'townPatrol') };
+}
+export const buildingLevel = (kind: BuildingKind, p: Player) => kind === 'tower' ? has(p,'keep') ? 2 : Number(has(p,'guardTower')) : kind === 'wall' ? Number(has(p,'fortifiedWall')) : 0;
+export const buildingName = (kind: BuildingKind, p: Player) => kind === 'tower' ? ['Watch Tower','Guard Tower','Keep'][buildingLevel(kind,p)] : kind === 'wall' && has(p,'fortifiedWall') ? 'Fortified Wall' : BUILDINGS[kind].name;
+export function buildingRequirement(kind: BuildingKind, owner: Owner, state: GameState): string | null {
+  const d = BUILDINGS[kind], p = state.players[owner];
+  if (d.requiresTechs?.some(t => CIVILIZATIONS[p.civilization].unavailable.includes(t))) return 'Unavailable to this civilization.';
+  if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age-1] + '.';
+  const missingTech = d.requiresTechs?.find(t => !has(p,t)); if (missingTech) return 'Requires ' + TECHS[missingTech].name + '.';
+  const missing = d.requires?.find(k => !state.buildings.some(b => b.owner === owner && b.kind === k && b.hp > 0 && b.progress === 1));
+  return missing ? 'Requires ' + BUILDINGS[missing].name + '.' : null;
 }
 export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, p: Player): Cost {
   const cost = { ...(type === 'unit' ? UNITS[kind as UnitKind].cost : type === 'building' ? BUILDINGS[kind as BuildingKind].cost : TECHS[kind as Tech].cost) };
@@ -113,18 +128,25 @@ export function gatherRate(p: Player, source: ResourceNode | Building, kind: Uni
 }
 export function attackDamage(attacker: Unit | Building, target: Unit | Building, state: GameState): number {
   const p = state.players[attacker.owner], enemy = state.players[target.owner];
-  const a = attacker.entity === 'unit' ? unitStats(attacker.kind, p) : buildingStats(attacker.kind, p);
+  const a = attacker.entity === 'unit' ? unitStats(attacker.kind, p, attacker) : buildingStats(attacker.kind, p);
   const d = target.entity === 'unit' ? unitStats(target.kind, enemy) : buildingStats(target.kind, enemy);
   const damageType = attacker.entity === 'unit' ? UNITS[attacker.kind].damageType : 'pierce';
   let bonus = 0;
   if (attacker.entity === 'unit') {
     const def = UNITS[attacker.kind], targetClass = target.entity === 'building' ? 'building' : UNITS[target.kind].class;
     bonus = def.bonuses?.[targetClass] ?? 0;
+    if (target.entity === 'building') {
+      if (isRam(attacker.kind)) bonus += attacker.cargo.length * 10;
+      if (attacker.kind === 'villager' && has(p,'sappers')) bonus += 15;
+      if (['wall','palisade','gate'].includes(target.kind)) bonus += def.wallBonus ?? 0;
+    }
     if ((def.base ?? attacker.kind) === 'cataphract' && has(p, 'logistica') && ['infantry', 'spearman'].includes(targetClass)) bonus += 6;
     if (target.entity === 'unit' && (UNITS[target.kind].base ?? target.kind) === 'cataphract' && isMounted(target.kind)) bonus = Math.max(0, bonus - (target.kind === 'eliteCataphract' ? 16 : 12));
     if (def.class === 'siege' && target.entity === 'building' && has(p, 'siegeEngineers')) bonus += (a.attack + bonus) * .2;
   }
-  return Math.max(1, Math.max(0, a.attack - (damageType === 'pierce' ? d.pierceArmor : d.armor)) + bonus);
+  if (target.entity === 'building') bonus = Math.max(0,bonus - buildingStats(target.kind,enemy).bonusArmor);
+  const amount = Math.max(1, Math.max(0, a.attack - (damageType === 'pierce' ? d.pierceArmor : d.armor)) + bonus);
+  return amount * (attacker.entity === 'building' && has(p,'heatedShot') && target.entity === 'unit' && isShip(target.kind) ? attacker.kind === 'castle' ? 1.25 : ['tower','bombardTower'].includes(attacker.kind) ? 2 : 1 : 1);
 }
 export function refreshStats(entity: Unit | Building, p: Player) {
   const hp = entity.entity === 'unit' ? unitStats(entity.kind, p).hp : buildingStats(entity.kind, p).hp;

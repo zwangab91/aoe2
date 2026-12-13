@@ -1,3 +1,4 @@
+import { buildingLevel } from '../game/rules';
 import { BUILDINGS, UNITS } from '../game/data';
 import { Game } from '../game/engine';
 import type { Building, BuildingKind, Entity, Point, Unit } from '../game/types';
@@ -75,7 +76,7 @@ export class Renderer {
         if (Math.abs(dx) < (UNITS[entity.kind].domain === 'water' ? 43 : 13) * this.zoom && Math.abs(dy) < (UNITS[entity.kind].domain === 'water' ? 44 : 22) * this.zoom) candidates.push({ entity, depth, distance: dx * dx + dy * dy });
       } else if (entity.entity === 'building') {
         const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
-        if (Math.abs(localX) < 180 && localY > -230 && localY < 100 && this.pixelHit(this.buildingSprite(entity), localX + 180, localY + 230)) candidates.push({ entity, depth, distance: Math.abs(localX) + Math.abs(localY) });
+        if (Math.abs(localX) < 180 && localY > -230 && localY < 100 && this.pixelHit(this.buildingSprite(entity,buildingLevel(entity.kind,game.state.players[entity.owner])), localX + 180, localY + 230)) candidates.push({ entity, depth, distance: Math.abs(localX) + Math.abs(localY) });
       } else {
         const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
         const shoal = entity.kind === 'deepFish' || entity.kind === 'shoreFish';
@@ -104,12 +105,12 @@ export class Renderer {
     }
     return sprite;
   }
-  private buildingSprite(building: Building): HTMLCanvasElement {
-    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}`;
+  private buildingSprite(building: Building, level = 0): HTMLCanvasElement {
+    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}:${level}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas'); sprite.width = 360; sprite.height = 330;
-      const ctx = sprite.getContext('2d')!; ctx.translate(180, 230); drawBuilding(ctx, { ...building, progress: 1 });
+      const ctx = sprite.getContext('2d')!; ctx.translate(180, 230); drawBuilding(ctx, { ...building, progress: 1 },0,level);
       this.sprites.set(key, sprite);
     }
     return sprite;
@@ -204,7 +205,7 @@ export class Renderer {
       } else if (entity.entity === 'building') {
         ctx.save(); ctx.scale(1.03, .5); ctx.fillStyle = '#26342624'; ctx.beginPath(); ctx.ellipse(8, 6, BUILDINGS[entity.kind].size * 29, BUILDINGS[entity.kind].size * 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         if (entity.progress < 1 || entity.kind === 'mill' || entity.kind === 'farm') drawBuilding(ctx, entity, realTime);
-        else ctx.drawImage(this.buildingSprite(entity), -180, -230);
+        else ctx.drawImage(this.buildingSprite(entity,buildingLevel(entity.kind,game.state.players[entity.owner])), -180, -230);
         if (entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);
       } else {
         ctx.drawImage(this.unitSprite(entity,realTime),-60,-110);

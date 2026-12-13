@@ -66,3 +66,7 @@ Naval play, remaining civilizations, multiplayer, scenarios/campaigns, exact rul
 - Verification now covers 38 simulation scenarios and 11 Chromium interaction cases. New coverage includes ship reference data, map separation, docking, fishing, traps, transports, trade, ship repair/conversion, naval counters and both controlled/standard-start AI crossings. Browser cases exercise island fishing, persistence, boarding and landing. Type checking and the production build pass.
 
 Full functional parity remains active work. Remaining civilizations, unique naval units, defensive/command gaps, multiplayer, diplomacy, scenarios/campaigns and exact reference behavior are not complete.
+
+## Defense and siege checkpoint
+
+Added 1 unit, 2 buildings and 6 technologies (56 / 24 / 98 totals). Implemented ram infantry cargo, siege ground attacks, trebuchet commands, defensive focus fire, fortification upgrades and schema 4 persistence. New tests cover numeric secondary-reference facts and actual combat/construction/cargo interactions, plus Chromium boarding/unloading and siege controls. User has now selected Definitive Edition; classic/HD evidence is retained with its limitations.

@@ -105,7 +105,7 @@ function crenels(ctx: Ctx, x: number, y: number, w: number, d: number, height: n
   }
 }
 
-export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner' | 'progress' | 'id'> & Partial<Pick<Building, 'gateOpen'>>, time = 0) {
+export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner' | 'progress' | 'id'> & Partial<Pick<Building, 'gateOpen'>>, time = 0, level = 0) {
   const { kind, owner } = building, size = BUILDINGS[kind].size, s = size / 2;
   ctx.save();
   if (kind !== 'dock' && kind !== 'fishTrap') polygon(ctx, [iso(-s - .1, -s - .1), iso(s + .1, -s - .1), iso(s + .1, s + .1), iso(-s - .1, s + .1)], kind === 'farm' ? '#77664a' : '#897e5c', '#a2946b', 1);
@@ -125,7 +125,14 @@ export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner'
     box(ctx, -.6, -.2, 1.2, .65, 7, '#b5ac87', '#807b62', '#d3c49b');
     flag(ctx, -s, s, h, owner, time); ctx.restore(); return;
   }
-  if (kind === 'dock') {
+  if (kind === 'outpost') {
+    for (const [x,y] of [[-.35,-.35],[.35,-.35],[.35,.35],[-.35,.35]]) line(ctx,iso(x,y),iso(x,y,57),'#71553a',4);
+    line(ctx,iso(-.35,.35,4),iso(.35,.35,48),'#9c7849',2); line(ctx,iso(.35,.35,4),iso(-.35,.35,48),'#9c7849',2);
+    box(ctx,-.5,-.5,1,1,8,'#9c7a4d','#634d33','#bfa477',48); roof(ctx,-.55,-.55,1.1,1.1,67,17,owner,true); flag(ctx,0,0,86,owner,time);
+  } else if (kind === 'bombardTower') {
+    crenels(ctx,-.7,-.7,1.4,1.4,72); door(ctx,-.2,.71,.4,21);
+    const p=iso(0,.5,70); line(ctx,[p[0]-5,p[1]+2],[p[0]+27,p[1]+11],'#303b35',11); ellipse(ctx,p[0]+27,p[1]+11,4,6,'#151e19'); flag(ctx,-.4,-.3,84,owner,time);
+  } else if (kind === 'dock') {
     for (const x of [-1.2, .7]) {
       box(ctx,x,-1.4,.5,2.8,8,'#94744e','#594c36','#b1996d');
       for (let y=-1.35;y<1.4;y+=.22) line(ctx,iso(x,y,9),iso(x+.5,y,9),'#5f5239',1);
@@ -146,9 +153,9 @@ export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner'
       line(ctx, iso(-.4, -.3, 35), iso(.4, .4, 35), '#b9b699', 7);
       if (!building.gateOpen) for (let i = -.3; i <= .4; i += .13) line(ctx, iso(i, i), iso(i, i, 32), '#65533b', 4);
     } else {
-      box(ctx, -.45, -.45, .9, .9, wood ? 23 : 35, wood ? '#a08050' : '#b7b49a', wood ? '#6d5739' : '#818b7a', wood ? '#b59460' : '#c9c5a7');
+      box(ctx, -.45, -.45, .9, .9, wood ? 23 : 35 + level * 10, wood ? '#a08050' : '#b7b49a', wood ? '#6d5739' : '#818b7a', wood ? '#b59460' : '#c9c5a7');
       if (wood) for (let i = -.4; i < .5; i += .2) line(ctx, iso(i,.46),iso(i,.46,29), '#6c5739', 2);
-      else { masonry(ctx,-.45,-.45,.9,.9,35); for (const x of [-.4,.25]) box(ctx,x,.25,.15,.2,8,'#b8b7a0','#878f7d','#d0c8aa',35); }
+      else { masonry(ctx,-.45,-.45,.9,.9,35+level*10); for (const x of [-.4,.25]) box(ctx,x,.25,.15,.2,8,'#b8b7a0','#878f7d','#d0c8aa',35+level*10); }
     }
   } else if (kind === 'market') {
     box(ctx, -1.6, -1.6, 3.2, 1.2, 36); roof(ctx,-1.7,-1.7,3.4,1.4,37,27,owner,true);
@@ -218,9 +225,10 @@ export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner'
       box(ctx, -.65, 1.53, 1.3, .7, 3, '#bab99e', '#858c7c', '#c5bea0');
     } else {
       box(ctx, -.68, -.68, 1.36, 1.36, 5, '#a7ad99', '#768173', '#bbbca5');
-      crenels(ctx, -.55, -.55, 1.1, 1.1, 76);
+      crenels(ctx, -.55, -.55, 1.1, 1.1, 76+level*12);
+      if (level) { box(ctx,-.65,-.65,1.3,1.3,7,'#b7b49b','#788476','#d4ceb3',52); window(ctx,-.15,.56,72,'front',.2,12); }
       window(ctx, -.15, .56, 49, 'front', .2, 14); window(ctx, .56, -.12, 49, 'side', .2, 14);
-      door(ctx, -.15, .56, .3, 19); flag(ctx, 0, 0, 91, owner, time);
+      door(ctx, -.15, .56, .3, 19); flag(ctx, 0, 0, 91+level*12, owner, time);
     }
   } else if (kind === 'mill') {
     box(ctx, -.65, -.6, 1.3, 1.2, 48, '#c7b997', '#9a8e70', '#d7c6a0'); masonry(ctx, -.65, -.6, 1.3, 1.2, 20); timber(ctx, -.65, -.6, 1.3, 1.2, 48);
@@ -371,6 +379,10 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     }
     ctx.restore(); return;
   }
+  if (kind === 'petard') {
+    line(ctx,[-4,-12],[-6,0],'#514437',4); line(ctx,[4,-12],[7,-1],'#514437',4); polygon(ctx,[[-6,-26],[5,-26],[7,-11],[-6,-11]],colors.mid); ellipse(ctx,0,-31,4,5,'#cfad79'); ellipse(ctx,0,-35,5,2,'#6a5033');
+    ctx.save(); ctx.translate(8,-12); barrel(ctx,0,0); ctx.restore(); line(ctx,[8,-23],[13,-28],'#c7ac6b',1); ellipse(ctx,13,-28,2,2,'#f0bf57'); ctx.restore(); return;
+  }
   if (kind === 'monk') {
     polygon(ctx,[[-5,-27],[5,-27],[10,0],[-9,0]],'#d4c8a3','#625d48');
     polygon(ctx,[[-5,-27],[2,-27],[4,-1],[-3,-1]],colors.mid);
@@ -496,7 +508,7 @@ export function drawResource(ctx: Ctx, node: Pick<ResourceNode, 'kind' | 'varian
   }
 }
 
-export function createPortrait(kind: UnitKind | BuildingKind, owner = 1): string {
+export function createPortrait(kind: UnitKind | BuildingKind, owner = 1, level = 0): string {
   const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 144;
   const ctx = canvas.getContext('2d')!;
   const gradient = ctx.createRadialGradient(80, 62, 5, 80, 62, 95); gradient.addColorStop(0, '#445a4d'); gradient.addColorStop(1, '#1d2a24');
@@ -505,7 +517,7 @@ export function createPortrait(kind: UnitKind | BuildingKind, owner = 1): string
   ctx.translate(80, 118);
   if (kind in BUILDINGS) {
     const factor = kind === 'townCenter' || kind === 'castle' ? .72 : 1;
-    ctx.scale(factor, factor); drawBuilding(ctx, { kind: kind as BuildingKind, owner: owner as 1 | 2, progress: 1, id: 0 });
+    ctx.scale(factor, factor); drawBuilding(ctx, { kind: kind as BuildingKind, owner: owner as 1 | 2, progress: 1, id: 0 },0,level);
   } else drawUnit(ctx, { kind: kind as UnitKind, owner: owner as 1 | 2, facing: 1, id: 0, order: { type: 'idle' }, carrying: 0, carryKind: 'food', work: 0, cooldown: 0 }, 0, false, true);
   return canvas.toDataURL();
 }

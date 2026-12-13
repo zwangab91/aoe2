@@ -4,7 +4,7 @@ The user's goal is functional parity with Age of Empires II, with visual fidelit
 
 ## Reference and evidence
 
-The provisional baseline is classic **Age of Empires II: The Conquerors**. A user-specified edition/build supersedes this assumption. Generic rules and numbers should be cross-checked against documented game data; modern Definitive Edition changes must not silently be described as classic parity. The public [Siege Engineers tech-tree project](https://github.com/SiegeEngineers/aoe2techtree) is a secondary reference, with its [HD 5.8 snapshot](https://github.com/SiegeEngineers/aoe2techtree/tree/b78805ea84d4728066ef4aaf49dc5071c11d24b4) useful for identifying pre-DE structures. It is not an authoritative Conquerors 1.0c fixture.
+The user selected **Age of Empires II: Definitive Edition** on 2026-12-13. This supersedes the earlier provisional Conquerors baseline. A precise DE game build is not yet pinned; the secondary DE tech-tree snapshot is pinned at `e56728e76b7d08301fba7b18d5f16bc8554c109a`. Earlier HD/classic fixtures remain regression evidence, not DE parity evidence. Generic rules and numbers should be cross-checked against documented game data; edition differences must remain explicit. The public [Siege Engineers tech-tree project](https://github.com/SiegeEngineers/aoe2techtree) is a secondary reference, with its [HD 5.8 snapshot](https://github.com/SiegeEngineers/aoe2techtree/tree/b78805ea84d4728066ef4aaf49dc5071c11d24b4) useful for identifying pre-DE structures. It is not an authoritative Conquerors 1.0c fixture.
 
 No proprietary game executable, artwork, sound, or campaign is included. Procedural art is temporary while functional systems are developed. Numerical and behavioral tests prove the behavior of this implementation; they do not by themselves prove equivalence to the original game.
 
@@ -76,3 +76,13 @@ Islands has disconnected landmasses; Coastal retains a land route beside a sea. 
 `tests/fixtures/naval-reference.json` pins numeric HP/attack/armor/cost/range facts to the secondary HD 5.8 commit cited above; the simulation test compares the shared classic ship roster against those independent facts. The fixture excludes later units and does not certify classic timings or mechanics. Behavioral scenarios cover dock placement/launch blocking, finite fishing/traps, trade round trips, capacity, unloading, sinking, save references, ship counters, bombardment, and AI crossings. Chromium tests exercise new-map setup, actual shoreline placement, fishing orders, persistence, boarding and unloading.
 
 Remaining naval differences: trade payout uses `round(distance² × 0.01)` pending primary-reference calibration; naval movement, training/research times, gather rates, splash/bonus armor, transport conversion/death behavior and bridge passage need classic-edition comparison. Ships share instant-hit combat. Fishing/trade AI remains a basic policy; no dedicated dock repair or coordinated multi-transport landing strategy. These are explicit partial implementations, not a parity claim.
+
+### Defenses and siege checkpoint
+
+Added Outposts, Bombard Towers, Petards, Fortified Wall, Hoardings, Heated Shot, Sappers and Treadmill Crane. Corrected tower upgrades and Town Center range. Infantry can board rams, increasing movement and building damage; rams unload survivors when destroyed. Added defensive-building focus fire, attack-ground, explicit trebuchet packing/deployment, upgraded defense names/art, and save schema 4. Eight new simulation scenarios and a Chromium interaction cover this checkpoint. The existing suite passed except two expected save-schema assertions, subsequently updated and rerun.
+
+The defense fixture records shared numeric facts from the earlier HD snapshot. Bonuses, splash, timings, civilization exclusions, and tree cutting require DE revalidation. Graphics still use original procedural art.
+
+### Revised priority from user examples
+
+The user supplied the official [civilizations and game modes page](https://www.ageofempires.com/learn-to-play/civilizations-game-modes-aoe2/) and screenshots of battlefield art, branching technology trees, historical campaigns and the main menu. Treat mode navigation, playable campaign objectives/progression, different match rules and richer visual presentation as deliverables alongside simulation coverage. A visible menu entry alone is not implementation of a game mode. The provided web page could not be fetched from the restricted executor; the supplied images were available for visual reference.

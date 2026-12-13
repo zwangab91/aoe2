@@ -9,9 +9,9 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
   | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon'
-  | 'fireShip' | 'fastFireShip' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon';
+  | 'fireShip' | 'fastFireShip' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
-  | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap';
+  | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
 export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic' | 'shoreFish' | 'deepFish';
 export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
   | 'doubleBitAxe' | 'bowSaw' | 'twoManSaw' | 'horseCollar' | 'heavyPlow' | 'cropRotation'
@@ -25,7 +25,8 @@ export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarro
   | 'ballistics' | 'chemistry' | 'siegeEngineers' | 'masonry' | 'architecture' | 'guardTower' | 'keep' | 'murderHoles'
   | 'sanctity' | 'fervor' | 'redemption' | 'atonement' | 'blockPrinting' | 'illumination' | 'theocracy' | 'faith' | 'herbalMedicine'
   | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
-  | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan';
+  | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
+  | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';
 export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade';
@@ -44,6 +45,7 @@ export interface UnitDefinition {
   base?: UnitKind; upgrade?: Tech; minRange?: number; splash?: number; vision?: number;
   civilization?: Civilization;
   domain?: 'land' | 'water'; cargo?: number; suicide?: boolean;
+  attackGround?: boolean; cutsTrees?: 'single' | 'area'; splashAllies?: boolean; wallBonus?: number;
 }
 export interface BuildingDefinition {
   name: string; description: string; size: number; hp: number; cost: Cost;
@@ -51,6 +53,7 @@ export interface BuildingDefinition {
   requires?: BuildingKind[]; garrison?: number; attack?: number; range?: number;
   meleeArmor?: number; pierceArmor?: number;
   placement?: 'land' | 'water' | 'shore'; builder?: UnitKind;
+  requiresTechs?: Tech[]; vision?: number; cooldown?: number;
 }
 export interface TechDefinition {
   name: string; description: string; cost: Cost; time: number; age: number; building: BuildingKind;
@@ -59,7 +62,9 @@ export interface TechDefinition {
 }
 export type Order =
   | { type: 'idle' }
+  | { type: 'pack' | 'unpack' }
   | { type: 'move' | 'attackMove'; x: number; y: number }
+  | { type: 'attackGround'; x: number; y: number }
   | { type: 'patrol'; x: number; y: number; origin: Point; returning: boolean }
   | { type: 'unload'; x: number; y: number; land: Point }
   | { type: 'trade'; home: number; partner: number; returning: boolean; loaded: number }
@@ -79,7 +84,7 @@ export interface Building extends Point {
   entity: 'building'; id: number; kind: BuildingKind; owner: Owner; hp: number; maxHp: number;
   progress: number; queue: Production[]; rally: Point | null; cooldown: number; lastHit: number;
   amount: number;
-  garrison: number[]; relics: number[]; gateOpen: boolean; gateLocked: boolean; autoReseed: boolean; rallyTarget: number | null;
+  garrison: number[]; relics: number[]; gateOpen: boolean; gateLocked: boolean; autoReseed: boolean; rallyTarget: number | null; attackTarget: number | null;
 }
 export interface ResourceNode extends Point {
   entity: 'resource'; id: number; kind: NodeKind; resource: Resource; amount: number; variant: number;
@@ -94,7 +99,7 @@ export interface Player {
 export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
 export interface GameState {
-  version: 3; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 4; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';

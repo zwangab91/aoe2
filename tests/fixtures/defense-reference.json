@@ -1,0 +1,198 @@
+{
+  "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/b78805ea84d4728066ef4aaf49dc5071c11d24b4/data/data.json",
+  "note": "Secondary HD 5.8 numeric facts for shared classic units/buildings/tech costs. Does not validate original age effects, timings, bonuses or attack algorithms.",
+  "units": {
+    "Battering Ram": {
+      "Attack": 2,
+      "Cost": {
+        "Gold": 75,
+        "Wood": 160
+      },
+      "GarrisonCapacity": 4,
+      "HP": 175,
+      "ID": 35,
+      "MeleeArmor": 0,
+      "Name": "Battering Ram",
+      "PierceArmor": 180,
+      "Range": 0,
+      "internal_name": "BTRAM"
+    },
+    "Capped Ram": {
+      "Attack": 3,
+      "Cost": {
+        "Gold": 75,
+        "Wood": 160
+      },
+      "GarrisonCapacity": 5,
+      "HP": 200,
+      "ID": 422,
+      "MeleeArmor": 0,
+      "Name": "Capped Ram",
+      "PierceArmor": 190,
+      "Range": 0,
+      "internal_name": "CBATR"
+    },
+    "Siege Ram": {
+      "Attack": 4,
+      "Cost": {
+        "Gold": 75,
+        "Wood": 160
+      },
+      "GarrisonCapacity": 6,
+      "HP": 270,
+      "ID": 548,
+      "MeleeArmor": 0,
+      "Name": "Siege Ram",
+      "PierceArmor": 195,
+      "Range": 0,
+      "internal_name": "SGRAM"
+    },
+    "Petard": {
+      "Attack": 25,
+      "Cost": {
+        "Food": 65,
+        "Gold": 20
+      },
+      "GarrisonCapacity": 0,
+      "HP": 50,
+      "ID": 440,
+      "MeleeArmor": 0,
+      "Name": "Petard",
+      "PierceArmor": 2,
+      "Range": 0,
+      "internal_name": "PETARD"
+    }
+  },
+  "buildings": {
+    "Outpost": {
+      "Attack": 0,
+      "Cost": {
+        "Stone": 5,
+        "Wood": 25
+      },
+      "GarrisonCapacity": 0,
+      "HP": 500,
+      "ID": 598,
+      "MeleeArmor": 0,
+      "Name": "Outpost",
+      "PierceArmor": 0,
+      "Range": 0,
+      "internal_name": "WCTWX"
+    },
+    "Bombard Tower": {
+      "Attack": 120,
+      "Cost": {
+        "Gold": 100,
+        "Stone": 125
+      },
+      "GarrisonCapacity": 5,
+      "HP": 2220,
+      "ID": 236,
+      "MeleeArmor": 3,
+      "Name": "Bombard Tower",
+      "PierceArmor": 9,
+      "Range": 8,
+      "internal_name": "WCTW4"
+    },
+    "Guard Tower": {
+      "Attack": 7,
+      "Cost": {
+        "Stone": 125,
+        "Wood": 50
+      },
+      "GarrisonCapacity": 5,
+      "HP": 1500,
+      "ID": 234,
+      "MeleeArmor": 2,
+      "Name": "Guard Tower",
+      "PierceArmor": 8,
+      "Range": 8,
+      "internal_name": "WCTW2"
+    },
+    "Keep": {
+      "Attack": 8,
+      "Cost": {
+        "Stone": 125,
+        "Wood": 50
+      },
+      "GarrisonCapacity": 5,
+      "HP": 2250,
+      "ID": 235,
+      "MeleeArmor": 3,
+      "Name": "Keep",
+      "PierceArmor": 9,
+      "Range": 8,
+      "internal_name": "WCTW3"
+    },
+    "Fortified Wall": {
+      "Attack": 0,
+      "Cost": {
+        "Stone": 5
+      },
+      "GarrisonCapacity": 0,
+      "HP": 3000,
+      "ID": 155,
+      "MeleeArmor": 12,
+      "Name": "Fortified Wall",
+      "PierceArmor": 12,
+      "Range": 0,
+      "internal_name": "WALL3"
+    }
+  },
+  "techs": {
+    "Fortified Wall": {
+      "Cost": {
+        "Food": 200,
+        "Wood": 100
+      },
+      "ID": 194,
+      "Name": "Fortified Wall",
+      "internal_name": "Fortified Wall"
+    },
+    "Bombard Tower": {
+      "Cost": {
+        "Food": 800,
+        "Wood": 400
+      },
+      "ID": 64,
+      "Name": "Bombard Tower",
+      "internal_name": "Bombard Tower"
+    },
+    "Hoardings": {
+      "Cost": {
+        "Food": 400,
+        "Wood": 400
+      },
+      "ID": 379,
+      "Name": "Hoardings",
+      "internal_name": "Hoardings"
+    },
+    "Heated Shot": {
+      "Cost": {
+        "Food": 350,
+        "Gold": 100
+      },
+      "ID": 380,
+      "Name": "Heated Shot",
+      "internal_name": "Heated Shot"
+    },
+    "Sappers": {
+      "Cost": {
+        "Food": 400,
+        "Gold": 200
+      },
+      "ID": 321,
+      "Name": "Sappers",
+      "internal_name": "Sappers"
+    },
+    "Treadmill Crane": {
+      "Cost": {
+        "Food": 300,
+        "Wood": 200
+      },
+      "ID": 54,
+      "Name": "Treadmill Crane",
+      "internal_name": "Stone cutting"
+    }
+  }
+}

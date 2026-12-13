@@ -9,7 +9,7 @@ export function readSave(json: string): GameState {
   const fail = (): never => { throw new Error('This saved game is damaged or from an incompatible version.'); };
   const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
   const own = (dictionary: object, key: unknown) => typeof key === 'string' && Object.hasOwn(dictionary, key);
-  if (!raw || ![1, 2, 3].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
+  if (!raw || ![1, 2, 3, 4].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
   if (!Array.isArray(raw.units) || raw.units.length > 1000 || !Array.isArray(raw.buildings) || raw.buildings.length > 5000 || !Array.isArray(raw.nodes) || raw.nodes.length > raw.size ** 2) fail();
   if (raw.version === 1) {
     raw.version = 2; raw.options = { ...DEFAULT_OPTIONS, start: 'settlement', map: 'rivers', victory: 'strongholds' };
@@ -19,14 +19,15 @@ export function readSave(json: string): GameState {
     for (const b of raw.buildings) if (b) Object.assign(b, { garrison: [], relics: [], gateOpen: false, gateLocked: false, autoReseed: true, rallyTarget: null });
   }
   if (raw.version === 2) { raw.version = 3; for (const u of raw.units) if (u) u.cargo = []; }
+  if (raw.version === 3) { raw.version = 4; for (const b of raw.buildings) if (b) b.attackTarget = null; }
   const state = raw as GameState, size = state.size;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
   const integer = (n: unknown) => Number.isInteger(n) && (n as number) >= 0;
   const order = (o: Order): boolean => {
     if (!o || typeof o !== 'object') return false;
-    if (o.type === 'idle') return true;
-    if (o.type === 'move' || o.type === 'attackMove') return !!point(o);
+    if (o.type === 'idle' || o.type === 'pack' || o.type === 'unpack') return true;
+    if (o.type === 'move' || o.type === 'attackMove' || o.type === 'attackGround') return !!point(o);
     if (o.type === 'patrol') return !!point(o) && !!point(o.origin) && typeof o.returning === 'boolean';
     if (o.type === 'unload') return !!point(o) && !!point(o.land);
     if (o.type === 'trade') return integer(o.home) && integer(o.partner) && o.home !== o.partner && typeof o.returning === 'boolean' && finite(o.loaded) && o.loaded >= 0 && o.loaded <= 1000;
@@ -51,7 +52,7 @@ export function readSave(json: string): GameState {
     } else {
       if (![1,2].includes(e.owner) || !finite(e.hp) || !finite(e.maxHp) || e.maxHp <= 0 || !finite(e.cooldown) || !finite(e.lastHit)) fail();
       if (e.entity === 'building') {
-        if (!own(BUILDINGS, e.kind) || !finite(e.progress) || e.progress < 0 || e.progress > 1 || !finite(e.amount) || e.amount < 0 || !Array.isArray(e.queue) || e.queue.length > 15 || e.rally !== null && !point(e.rally) || !Array.isArray(e.garrison) || !e.garrison.every(integer) || !Array.isArray(e.relics) || !e.relics.every(integer) || typeof e.gateOpen !== 'boolean' || typeof e.gateLocked !== 'boolean' || typeof e.autoReseed !== 'boolean' || e.rallyTarget !== null && !integer(e.rallyTarget)) fail();
+        if (!own(BUILDINGS, e.kind) || !finite(e.progress) || e.progress < 0 || e.progress > 1 || !finite(e.amount) || e.amount < 0 || !Array.isArray(e.queue) || e.queue.length > 15 || e.rally !== null && !point(e.rally) || !Array.isArray(e.garrison) || !e.garrison.every(integer) || !Array.isArray(e.relics) || !e.relics.every(integer) || typeof e.gateOpen !== 'boolean' || typeof e.gateLocked !== 'boolean' || typeof e.autoReseed !== 'boolean' || e.rallyTarget !== null && !integer(e.rallyTarget) || e.attackTarget !== null && !integer(e.attackTarget)) fail();
         for (const q of e.queue) if (!q || !(q.type === 'unit' ? own(UNITS,q.kind) : q.type === 'tech' && own(TECHS,q.kind)) || !finite(q.elapsed) || !finite(q.duration) || q.duration <= 0 || q.elapsed < 0) fail();
       } else if (e.entity === 'unit') {
         if (!own(UNITS, e.kind) || !order(e.order) || !Array.isArray(e.orders) || e.orders.length > 100 || !e.orders.every(order) || !Array.isArray(e.path) || e.path.length > size * size || !e.path.every(point) || !finite(e.pathTimer) || !finite(e.carrying) || e.carrying < 0 || !['food','wood','gold','stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing) || !['aggressive','defensive','standGround','noAttack'].includes(e.stance) || !['line','box','spread','flank'].includes(e.formation) || !point(e.anchor) || e.garrisonedIn !== null && !integer(e.garrisonedIn) || !finite(e.faith) || e.faith < 0 || e.faith > 100 || e.relicId !== null && !integer(e.relicId) || typeof e.packed !== 'boolean' || !Array.isArray(e.cargo) || e.cargo.length > 20 || !e.cargo.every(integer)) fail();
@@ -68,8 +69,9 @@ export function readSave(json: string): GameState {
   for (const carrier of state.units) {
     // Converted transports can retain more passengers than their new owner's
     // technology allows boarding. The absolute 20-unit limit is checked above.
-    if (carrier.cargo.length && carrier.kind !== 'transportShip' || carrier.garrisonedIn && carrier.cargo.length) fail();
-    for (const id of carrier.cargo) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.id !== carrier.id && u.garrisonedIn === carrier.id && u.owner === carrier.owner && UNITS[u.kind].domain !== 'water')) fail(); garrisoned.add(id); }
+    const ram = (UNITS[carrier.kind].base ?? carrier.kind) === 'ram';
+    if (carrier.cargo.length && carrier.kind !== 'transportShip' && !ram || carrier.garrisonedIn && carrier.cargo.length || ram && carrier.cargo.length > (UNITS[carrier.kind].cargo ?? 0)) fail();
+    for (const id of carrier.cargo) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.id !== carrier.id && u.garrisonedIn === carrier.id && u.owner === carrier.owner && UNITS[u.kind].domain !== 'water' && (!ram || ['infantry','spearman'].includes(UNITS[u.kind].class)))) fail(); garrisoned.add(id); }
   }
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || !finite(state.fogTimer) || !integer(state.eventId)) fail();
