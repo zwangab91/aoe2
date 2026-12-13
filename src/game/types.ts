@@ -108,7 +108,7 @@ export interface Player {
 export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
 export interface GameState {
-  version: 7; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 8; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';

@@ -1,0 +1,4116 @@
+{
+  "source": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "scope": "Current base building stats, costs, times and help. Exact game build is not published."
+  },
+  "buildings": {
+    "townCenter": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 5,
+          "Class": 3
+        },
+        {
+          "Amount": 3,
+          "Class": 31
+        }
+      ],
+      "Attack": 5,
+      "Attacks": [
+        {
+          "Amount": 5,
+          "Class": 3
+        }
+      ],
+      "Cost": {
+        "Stone": 100,
+        "Wood": 275
+      },
+      "GarrisonCapacity": 15,
+      "HP": 2400,
+      "ID": 109,
+      "LanguageNameId": 5164,
+      "LineOfSight": 8,
+      "MeleeArmor": 3,
+      "MinRange": 0,
+      "PierceArmor": 5,
+      "Range": 6,
+      "ReloadTime": 2,
+      "TrainTime": 100,
+      "internal_name": "RTWC"
+    },
+    "house": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": -2,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 40
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 25
+      },
+      "GarrisonCapacity": 0,
+      "HP": 550,
+      "ID": 70,
+      "LanguageNameId": 5344,
+      "LineOfSight": 2,
+      "MeleeArmor": -2,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 25,
+      "internal_name": "HOUS"
+    },
+    "barracks": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 175
+      },
+      "GarrisonCapacity": 10,
+      "HP": 1200,
+      "ID": 12,
+      "LanguageNameId": 5135,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 50,
+      "internal_name": "Barracks Age1"
+    },
+    "archery": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 175
+      },
+      "GarrisonCapacity": 10,
+      "HP": 1500,
+      "ID": 87,
+      "LanguageNameId": 5128,
+      "LineOfSight": 6,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 8,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 50,
+      "internal_name": "ARRG"
+    },
+    "stable": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 175
+      },
+      "GarrisonCapacity": 10,
+      "HP": 1500,
+      "ID": 101,
+      "LanguageNameId": 5171,
+      "LineOfSight": 6,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 8,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 50,
+      "internal_name": "STBL"
+    },
+    "mill": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 100
+      },
+      "GarrisonCapacity": 0,
+      "HP": 600,
+      "ID": 68,
+      "LanguageNameId": 5157,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 35,
+      "internal_name": "MILL"
+    },
+    "lumberCamp": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 100
+      },
+      "GarrisonCapacity": 0,
+      "HP": 600,
+      "ID": 562,
+      "LanguageNameId": 5464,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 35,
+      "internal_name": "SMIL"
+    },
+    "miningCamp": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 100
+      },
+      "GarrisonCapacity": 0,
+      "HP": 600,
+      "ID": 584,
+      "LanguageNameId": 5487,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 35,
+      "internal_name": "MINE"
+    },
+    "tower": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 13
+        },
+        {
+          "Amount": 1,
+          "Class": 31
+        }
+      ],
+      "Attack": 5,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 5,
+          "Class": 16
+        },
+        {
+          "Amount": 5,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 30
+        }
+      ],
+      "Cost": {
+        "Stone": 125,
+        "Wood": 35
+      },
+      "GarrisonCapacity": 5,
+      "HP": 850,
+      "ID": 79,
+      "LanguageNameId": 5178,
+      "LineOfSight": 10,
+      "MeleeArmor": 1,
+      "MinRange": 1,
+      "PierceArmor": 7,
+      "Range": 8,
+      "ReloadTime": 2,
+      "TrainTime": 80,
+      "internal_name": "WCTW"
+    },
+    "castle": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 26
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 8,
+          "Class": 11
+        },
+        {
+          "Amount": 8,
+          "Class": 4
+        },
+        {
+          "Amount": 11,
+          "Class": 3
+        },
+        {
+          "Amount": 8,
+          "Class": 31
+        }
+      ],
+      "Attack": 11,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 11,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 17
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 1
+        }
+      ],
+      "Cost": {
+        "Stone": 650,
+        "Wood": 0
+      },
+      "GarrisonCapacity": 20,
+      "HP": 4800,
+      "ID": 82,
+      "LanguageNameId": 5142,
+      "LineOfSight": 11,
+      "MeleeArmor": 8,
+      "MinRange": 1,
+      "PierceArmor": 11,
+      "Range": 8,
+      "ReloadTime": 2,
+      "TrainTime": 200,
+      "internal_name": "CSTL"
+    },
+    "blacksmith": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 150
+      },
+      "GarrisonCapacity": 0,
+      "HP": 1800,
+      "ID": 103,
+      "LanguageNameId": 5131,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 40,
+      "internal_name": "BLAC"
+    },
+    "market": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 175
+      },
+      "GarrisonCapacity": 10,
+      "HP": 1800,
+      "ID": 84,
+      "LanguageNameId": 5161,
+      "LineOfSight": 6,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 8,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 60,
+      "internal_name": "MRKT"
+    },
+    "monastery": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 175
+      },
+      "GarrisonCapacity": 10,
+      "HP": 2100,
+      "ID": 104,
+      "LanguageNameId": 5138,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 40,
+      "internal_name": "CRCH"
+    },
+    "siegeWorkshop": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 200
+      },
+      "GarrisonCapacity": 10,
+      "HP": 1500,
+      "ID": 49,
+      "LanguageNameId": 5169,
+      "LineOfSight": 6,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 8,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 40,
+      "internal_name": "SIWS"
+    },
+    "university": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 9,
+          "Class": 3
+        },
+        {
+          "Amount": 2,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 200
+      },
+      "GarrisonCapacity": 0,
+      "HP": 2100,
+      "ID": 209,
+      "LanguageNameId": 5176,
+      "LineOfSight": 6,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 9,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 60,
+      "internal_name": "UNIV"
+    },
+    "palisade": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 5,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 22
+        },
+        {
+          "Amount": 2,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 40
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 3
+      },
+      "GarrisonCapacity": 0,
+      "HP": 150,
+      "ID": 72,
+      "LanguageNameId": 5202,
+      "LineOfSight": 2,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 5,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 7,
+      "internal_name": "WALL"
+    },
+    "wall": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 16,
+          "Class": 11
+        },
+        {
+          "Amount": 8,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 13
+        },
+        {
+          "Amount": 0,
+          "Class": 22
+        },
+        {
+          "Amount": 8,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Stone": 5
+      },
+      "GarrisonCapacity": 0,
+      "HP": 1080,
+      "ID": 117,
+      "LanguageNameId": 5203,
+      "LineOfSight": 2,
+      "MeleeArmor": 8,
+      "MinRange": 0,
+      "PierceArmor": 10,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 10,
+      "internal_name": "WALL2"
+    },
+    "gate": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 20,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 13
+        },
+        {
+          "Amount": 0,
+          "Class": 22
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Stone": 30
+      },
+      "GarrisonCapacity": 0,
+      "HP": 1650,
+      "ID": 487,
+      "LanguageNameId": 5185,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 70,
+      "internal_name": "GTAX2"
+    },
+    "wonder": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 0
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 3
+        },
+        {
+          "Amount": 3,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Gold": 1000,
+        "Stone": 1000,
+        "Wood": 1000
+      },
+      "GarrisonCapacity": 0,
+      "HP": 4800,
+      "ID": 276,
+      "LanguageNameId": 5182,
+      "LineOfSight": 8,
+      "MeleeArmor": 3,
+      "MinRange": 0,
+      "PierceArmor": 10,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 3500,
+      "internal_name": "WNDR"
+    },
+    "dock": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 3,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 30
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        }
+      ],
+      "Cost": {
+        "Wood": 150
+      },
+      "GarrisonCapacity": 5,
+      "HP": 1800,
+      "ID": 45,
+      "LanguageNameId": 5144,
+      "LineOfSight": 8,
+      "MeleeArmor": 0,
+      "MinRange": 1,
+      "PierceArmor": 7,
+      "Range": 6,
+      "ReloadTime": 3,
+      "TrainTime": 35,
+      "internal_name": "DOCK"
+    },
+    "fishTrap": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 10,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 100
+      },
+      "GarrisonCapacity": 0,
+      "HP": 250,
+      "ID": 199,
+      "LanguageNameId": 5495,
+      "LineOfSight": 1,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 40,
+      "internal_name": "FTRAP"
+    },
+    "outpost": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Stone": 5,
+        "Wood": 25
+      },
+      "GarrisonCapacity": 0,
+      "HP": 500,
+      "ID": 598,
+      "LanguageNameId": 5504,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 15,
+      "internal_name": "WCTWX"
+    },
+    "bombardTower": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 9,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 13
+        },
+        {
+          "Amount": 0,
+          "Class": 23
+        },
+        {
+          "Amount": 3,
+          "Class": 31
+        }
+      ],
+      "Attack": 120,
+      "Attacks": [
+        {
+          "Amount": 40,
+          "Class": 16
+        },
+        {
+          "Amount": 120,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 30
+        }
+      ],
+      "Cost": {
+        "Gold": 100,
+        "Stone": 125,
+        "Wood": 0
+      },
+      "GarrisonCapacity": 5,
+      "HP": 2220,
+      "ID": 236,
+      "LanguageNameId": 5156,
+      "LineOfSight": 10,
+      "MeleeArmor": 3,
+      "MinRange": 1,
+      "PierceArmor": 9,
+      "Range": 8,
+      "ReloadTime": 6,
+      "TrainTime": 80,
+      "internal_name": "WCTW4"
+    },
+    "farm": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 60
+      },
+      "GarrisonCapacity": 0,
+      "HP": 480,
+      "ID": 50,
+      "LanguageNameId": 5149,
+      "LineOfSight": 1,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 15,
+      "internal_name": "FARM"
+    }
+  },
+  "upgrades": {
+    "155": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 24,
+          "Class": 11
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 12,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 13
+        },
+        {
+          "Amount": 0,
+          "Class": 22
+        },
+        {
+          "Amount": 12,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Stone": 5
+      },
+      "GarrisonCapacity": 0,
+      "HP": 3000,
+      "ID": 155,
+      "LanguageNameId": 5204,
+      "LineOfSight": 2,
+      "MeleeArmor": 12,
+      "MinRange": 0,
+      "PierceArmor": 12,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 10,
+      "internal_name": "WALL3"
+    },
+    "234": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 13
+        },
+        {
+          "Amount": 2,
+          "Class": 31
+        }
+      ],
+      "Attack": 7,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 7,
+          "Class": 16
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 30
+        }
+      ],
+      "Cost": {
+        "Stone": 125,
+        "Wood": 35
+      },
+      "GarrisonCapacity": 5,
+      "HP": 1500,
+      "ID": 234,
+      "LanguageNameId": 5154,
+      "LineOfSight": 10,
+      "MeleeArmor": 2,
+      "MinRange": 1,
+      "PierceArmor": 8,
+      "Range": 8,
+      "ReloadTime": 2,
+      "TrainTime": 80,
+      "internal_name": "WCTW2"
+    },
+    "235": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 9,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 13
+        },
+        {
+          "Amount": 3,
+          "Class": 31
+        }
+      ],
+      "Attack": 8,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 8,
+          "Class": 16
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 1,
+          "Class": 30
+        }
+      ],
+      "Cost": {
+        "Stone": 125,
+        "Wood": 35
+      },
+      "GarrisonCapacity": 5,
+      "HP": 2250,
+      "ID": 235,
+      "LanguageNameId": 5155,
+      "LineOfSight": 10,
+      "MeleeArmor": 3,
+      "MinRange": 1,
+      "PierceArmor": 9,
+      "Range": 8,
+      "ReloadTime": 2,
+      "TrainTime": 80,
+      "internal_name": "WCTW3"
+    }
+  },
+  "technologyHelp": {
+    "50": "Research <b>Masonry</b> (\u2039cost\u203a)<br>\nBuildings +10% HP, +1 melee/+1 pierce armor and +3 building armor.",
+    "51": "Research <b>Architecture</b> (\u2039cost\u203a)<br>\nBuildings +10% HP, +1 melee/+1 pierce armor and +3 building armor.",
+    "194": "Upgrade to <b>Fortified Wall</b> (\u2039cost\u203a)<br>\nUpgrades Stone Walls and Stone Gates to Fortified Walls and Gates, which are stronger.",
+    "379": "Research <b>Hoardings</b> (\u2039cost\u203a)<br>\nCastles, Kreposts and Donjons +1,000 HP."
+  },
+  "ageSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "gameUpdate": 147949,
+    "scope": "Older supplementary age variants, automatic effects, Masonry/Architecture target classes, Fortified Gate. Never overrides newer base Dock/Fish Trap stats or Hoardings help."
+  },
+  "ageUnitIds": {
+    "townCenter": [
+      109,
+      71,
+      141,
+      142
+    ],
+    "house": [
+      70,
+      463,
+      464,
+      465
+    ],
+    "barracks": [
+      12,
+      498,
+      132,
+      20
+    ],
+    "archery": [
+      87,
+      87,
+      10,
+      14
+    ],
+    "stable": [
+      101,
+      101,
+      86,
+      153
+    ],
+    "mill": [
+      68,
+      129,
+      130,
+      131
+    ],
+    "lumberCamp": [
+      562,
+      563,
+      564,
+      565
+    ],
+    "miningCamp": [
+      584,
+      585,
+      586,
+      587
+    ],
+    "blacksmith": [
+      103,
+      105,
+      18,
+      19
+    ],
+    "market": [
+      84,
+      84,
+      116,
+      137
+    ],
+    "monastery": [
+      104,
+      30,
+      31,
+      32
+    ],
+    "dock": [
+      45,
+      133,
+      47,
+      51
+    ],
+    "university": [
+      209,
+      209,
+      209,
+      210
+    ],
+    "siegeWorkshop": [
+      150,
+      150,
+      150,
+      150
+    ]
+  },
+  "ageUnits": {
+    "10": {
+      "ID": 10,
+      "Name": "ARRG3",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "12": {
+      "ID": 12,
+      "Name": "Barracks Age1",
+      "Class": 3,
+      "HitPoints": 1200,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "14": {
+      "ID": 14,
+      "Name": "ARRG4",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "18": {
+      "ID": 18,
+      "Name": "BLAC3",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "19": {
+      "ID": 19,
+      "Name": "BLAC4",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "20": {
+      "ID": 20,
+      "Name": "Barracks Age4",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "30": {
+      "ID": 30,
+      "Name": "CRCH2",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "31": {
+      "ID": 31,
+      "Name": "CRCH3",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "32": {
+      "ID": 32,
+      "Name": "CRCH4",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "45": {
+      "ID": 45,
+      "Name": "DOCK",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "47": {
+      "ID": 47,
+      "Name": "DOCK3",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "49": {
+      "ID": 49,
+      "Name": "SIWS",
+      "Class": 3,
+      "HitPoints": 1500,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "50": {
+      "ID": 50,
+      "Name": "FARM",
+      "Class": 49,
+      "HitPoints": 480,
+      "LineOfSight": 1,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "51": {
+      "ID": 51,
+      "Name": "DOCK4",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "68": {
+      "ID": 68,
+      "Name": "MILL",
+      "Class": 3,
+      "HitPoints": 600,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "70": {
+      "ID": 70,
+      "Name": "HOUS",
+      "Class": 3,
+      "HitPoints": 550,
+      "LineOfSight": 2,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": -2
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": -2
+        },
+        {
+          "Class": 40,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "71": {
+      "ID": 71,
+      "Name": "RTWC2",
+      "Class": 3,
+      "HitPoints": 2400,
+      "LineOfSight": 8,
+      "GarrisonCapacity": 15,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 4
+        },
+        {
+          "Class": 3,
+          "Amount": 6
+        },
+        {
+          "Class": 31,
+          "Amount": 4
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "72": {
+      "ID": 72,
+      "Name": "WALL",
+      "Class": 27,
+      "HitPoints": 150,
+      "LineOfSight": 2,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 5
+        },
+        {
+          "Class": 22,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        },
+        {
+          "Class": 40,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "79": {
+      "ID": 79,
+      "Name": "WCTW",
+      "Class": 52,
+      "HitPoints": 850,
+      "LineOfSight": 10,
+      "GarrisonCapacity": 5,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "82": {
+      "ID": 82,
+      "Name": "CSTL",
+      "Class": 3,
+      "HitPoints": 4800,
+      "LineOfSight": 11,
+      "GarrisonCapacity": 20,
+      "Armours": [
+        {
+          "Class": 26,
+          "Amount": 0
+        },
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 8
+        },
+        {
+          "Class": 4,
+          "Amount": 8
+        },
+        {
+          "Class": 3,
+          "Amount": 11
+        },
+        {
+          "Class": 31,
+          "Amount": 8
+        }
+      ],
+      "GarrisonType": 15
+    },
+    "84": {
+      "ID": 84,
+      "Name": "MRKT",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "86": {
+      "ID": 86,
+      "Name": "STBL3",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "87": {
+      "ID": 87,
+      "Name": "ARRG",
+      "Class": 3,
+      "HitPoints": 1500,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "101": {
+      "ID": 101,
+      "Name": "STBL",
+      "Class": 3,
+      "HitPoints": 1500,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "103": {
+      "ID": 103,
+      "Name": "BLAC",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "104": {
+      "ID": 104,
+      "Name": "CRCH",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "105": {
+      "ID": 105,
+      "Name": "BLAC2",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "109": {
+      "ID": 109,
+      "Name": "RTWC",
+      "Class": 3,
+      "HitPoints": 2400,
+      "LineOfSight": 8,
+      "GarrisonCapacity": 15,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 5
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "116": {
+      "ID": 116,
+      "Name": "MRKT3",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "117": {
+      "ID": 117,
+      "Name": "WALL2",
+      "Class": 27,
+      "HitPoints": 1080,
+      "LineOfSight": 2,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 16
+        },
+        {
+          "Class": 4,
+          "Amount": 8
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 22,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 8
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "129": {
+      "ID": 129,
+      "Name": "MILL2",
+      "Class": 3,
+      "HitPoints": 800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "130": {
+      "ID": 130,
+      "Name": "MILL3",
+      "Class": 3,
+      "HitPoints": 1000,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "131": {
+      "ID": 131,
+      "Name": "MILL4",
+      "Class": 3,
+      "HitPoints": 1000,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "132": {
+      "ID": 132,
+      "Name": "Barracks Age3",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "133": {
+      "ID": 133,
+      "Name": "DOCK2",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "137": {
+      "ID": 137,
+      "Name": "MRKT4",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "141": {
+      "ID": 141,
+      "Name": "RTWC3",
+      "Class": 3,
+      "HitPoints": 2400,
+      "LineOfSight": 8,
+      "GarrisonCapacity": 15,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 5
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 5
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "142": {
+      "ID": 142,
+      "Name": "RTWC4",
+      "Class": 3,
+      "HitPoints": 2400,
+      "LineOfSight": 8,
+      "GarrisonCapacity": 15,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 6
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 6
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "150": {
+      "ID": 150,
+      "Name": "SIWS4",
+      "Class": 3,
+      "HitPoints": 1800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "153": {
+      "ID": 153,
+      "Name": "STBL4",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "155": {
+      "ID": 155,
+      "Name": "WALL3",
+      "Class": 27,
+      "HitPoints": 3000,
+      "LineOfSight": 2,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 24
+        },
+        {
+          "Class": 4,
+          "Amount": 12
+        },
+        {
+          "Class": 3,
+          "Amount": 12
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 22,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 12
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "199": {
+      "ID": 199,
+      "Name": "FTRAP",
+      "Class": 49,
+      "HitPoints": 50,
+      "LineOfSight": 1,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 10
+        },
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "209": {
+      "ID": 209,
+      "Name": "UNIV",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "210": {
+      "ID": 210,
+      "Name": "UNIV4",
+      "Class": 3,
+      "HitPoints": 2100,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "234": {
+      "ID": 234,
+      "Name": "WCTW2",
+      "Class": 52,
+      "HitPoints": 1500,
+      "LineOfSight": 10,
+      "GarrisonCapacity": 5,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "235": {
+      "ID": 235,
+      "Name": "WCTW3",
+      "Class": 52,
+      "HitPoints": 2250,
+      "LineOfSight": 10,
+      "GarrisonCapacity": 5,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "236": {
+      "ID": 236,
+      "Name": "WCTW4",
+      "Class": 52,
+      "HitPoints": 2220,
+      "LineOfSight": 10,
+      "GarrisonCapacity": 5,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 23,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 11
+    },
+    "276": {
+      "ID": 276,
+      "Name": "WNDR",
+      "Class": 3,
+      "HitPoints": 4800,
+      "LineOfSight": 8,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 0,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "463": {
+      "ID": 463,
+      "Name": "HOUS2",
+      "Class": 3,
+      "HitPoints": 750,
+      "LineOfSight": 2,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": -1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": -1
+        },
+        {
+          "Class": 40,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "464": {
+      "ID": 464,
+      "Name": "HOUS3",
+      "Class": 3,
+      "HitPoints": 900,
+      "LineOfSight": 2,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        },
+        {
+          "Class": 40,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "465": {
+      "ID": 465,
+      "Name": "HOUS4",
+      "Class": 3,
+      "HitPoints": 900,
+      "LineOfSight": 2,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        },
+        {
+          "Class": 40,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "487": {
+      "ID": 487,
+      "Name": "GTAX2",
+      "Class": 39,
+      "HitPoints": 1650,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 20
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 0
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 22,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "488": {
+      "ID": 488,
+      "Name": "GTAX3",
+      "Class": 39,
+      "HitPoints": 4000,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 20
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 0
+        },
+        {
+          "Class": 13,
+          "Amount": 0
+        },
+        {
+          "Class": 22,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "498": {
+      "ID": 498,
+      "Name": "Barracks Age2",
+      "Class": 3,
+      "HitPoints": 1500,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 10,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "562": {
+      "ID": 562,
+      "Name": "SMIL",
+      "Class": 3,
+      "HitPoints": 600,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "563": {
+      "ID": 563,
+      "Name": "SMIL2",
+      "Class": 3,
+      "HitPoints": 800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "564": {
+      "ID": 564,
+      "Name": "SMIL3",
+      "Class": 3,
+      "HitPoints": 1000,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "565": {
+      "ID": 565,
+      "Name": "SMIL4",
+      "Class": 3,
+      "HitPoints": 1000,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "584": {
+      "ID": 584,
+      "Name": "MINE",
+      "Class": 3,
+      "HitPoints": 600,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 7
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "585": {
+      "ID": 585,
+      "Name": "MINE2",
+      "Class": 3,
+      "HitPoints": 800,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 1
+        },
+        {
+          "Class": 3,
+          "Amount": 8
+        },
+        {
+          "Class": 31,
+          "Amount": 1
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "586": {
+      "ID": 586,
+      "Name": "MINE3",
+      "Class": 3,
+      "HitPoints": 1000,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 2
+        },
+        {
+          "Class": 3,
+          "Amount": 9
+        },
+        {
+          "Class": 31,
+          "Amount": 2
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "587": {
+      "ID": 587,
+      "Name": "MINE4",
+      "Class": 3,
+      "HitPoints": 1000,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 3
+        },
+        {
+          "Class": 3,
+          "Amount": 10
+        },
+        {
+          "Class": 31,
+          "Amount": 3
+        }
+      ],
+      "GarrisonType": 0
+    },
+    "598": {
+      "ID": 598,
+      "Name": "WCTWX",
+      "Class": 3,
+      "HitPoints": 500,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
+    }
+  },
+  "ageTechnologies": {
+    "50": {
+      "Name": "Masonry",
+      "RequiredTechs": [
+        102,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 1,
+      "ResearchTime": 50,
+      "ResearchLocation": 209,
+      "EffectID": 50,
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 3,
+          "C": 0,
+          "D": "1.1"
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 3,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 3,
+          "C": 8,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 3,
+          "C": 8,
+          "D": 2819
+        },
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 52,
+          "C": 0,
+          "D": "1.1"
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 8,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 8,
+          "D": 2819
+        }
+      ]
+    },
+    "51": {
+      "Name": "Architecture",
+      "RequiredTechs": [
+        103,
+        50,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 2,
+      "ResearchTime": 70,
+      "ResearchLocation": 209,
+      "EffectID": 51,
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 3,
+          "C": 0,
+          "D": "1.1"
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 3,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 3,
+          "C": 8,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 3,
+          "C": 8,
+          "D": 2819
+        },
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 52,
+          "C": 0,
+          "D": "1.1"
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 8,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 8,
+          "D": 2819
+        }
+      ]
+    },
+    "71": {
+      "Name": "Walls HP castle age",
+      "RequiredTechs": [
+        102,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 1,
+      "ResearchTime": 0,
+      "ResearchLocation": -1,
+      "EffectID": 292,
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 117,
+          "B": -1,
+          "C": 0,
+          "D": "1.66667"
+        },
+        {
+          "Type": 5,
+          "A": 487,
+          "B": -1,
+          "C": 0,
+          "D": "1.66667"
+        }
+      ]
+    },
+    "72": {
+      "Name": "Palisade Walls HP feudal age",
+      "RequiredTechs": [
+        101,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 1,
+      "ResearchTime": 0,
+      "ResearchLocation": -1,
+      "EffectID": 293,
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 72,
+          "B": -1,
+          "C": 0,
+          "D": "1.66667"
+        }
+      ]
+    },
+    "101": {
+      "Name": "Middle Age",
+      "RequiredTechs": [
+        104,
+        659,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 2,
+      "ResearchTime": 130,
+      "ResearchLocation": 109,
+      "EffectID": 101,
+      "EffectCommands": [
+        {
+          "Type": 3,
+          "A": 109,
+          "B": 71,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 103,
+          "B": 105,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 68,
+          "B": 129,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 104,
+          "B": 30,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 45,
+          "B": 133,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 70,
+          "B": 463,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 12,
+          "B": 498,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 562,
+          "B": 563,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 584,
+          "B": 585,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 4,
+          "A": 598,
+          "B": -1,
+          "C": 1,
+          "D": 2
+        }
+      ]
+    },
+    "102": {
+      "Name": "Feudal Age",
+      "RequiredTechs": [
+        101,
+        660,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 2,
+      "ResearchTime": 160,
+      "ResearchLocation": 109,
+      "EffectID": 102,
+      "EffectCommands": [
+        {
+          "Type": 3,
+          "A": 87,
+          "B": 10,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 12,
+          "B": 132,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 103,
+          "B": 18,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 104,
+          "B": 31,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 45,
+          "B": 47,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 84,
+          "B": 116,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 68,
+          "B": 130,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 101,
+          "B": 86,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 109,
+          "B": 141,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 70,
+          "B": 464,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 562,
+          "B": 564,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 584,
+          "B": 586,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 4,
+          "A": 598,
+          "B": -1,
+          "C": 1,
+          "D": 2
+        },
+        {
+          "Type": 5,
+          "A": 79,
+          "B": -1,
+          "C": 0,
+          "D": "1.2"
+        }
+      ]
+    },
+    "103": {
+      "Name": "Imperial Age",
+      "RequiredTechs": [
+        102,
+        661,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 2,
+      "ResearchTime": 190,
+      "ResearchLocation": 109,
+      "EffectID": 103,
+      "EffectCommands": [
+        {
+          "Type": 3,
+          "A": 109,
+          "B": 142,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 84,
+          "B": 137,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 70,
+          "B": 465,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 209,
+          "B": 210,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 562,
+          "B": 565,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 103,
+          "B": 19,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 12,
+          "B": 20,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 68,
+          "B": 131,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 87,
+          "B": 14,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 101,
+          "B": 153,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 104,
+          "B": 32,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 5,
+          "A": 49,
+          "B": -1,
+          "C": 0,
+          "D": "1.16667"
+        },
+        {
+          "Type": 3,
+          "A": 45,
+          "B": 51,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 584,
+          "B": 587,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 4,
+          "A": 598,
+          "B": -1,
+          "C": 1,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 49,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 49,
+          "B": -1,
+          "C": 8,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 150,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 150,
+          "B": -1,
+          "C": 8,
+          "D": 769
+        },
+        {
+          "Type": 5,
+          "A": 150,
+          "B": -1,
+          "C": 0,
+          "D": "1.16667"
+        },
+        {
+          "Type": 4,
+          "A": 49,
+          "B": -1,
+          "C": 48,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 49,
+          "B": -1,
+          "C": 49,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 150,
+          "B": -1,
+          "C": 48,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 150,
+          "B": -1,
+          "C": 49,
+          "D": 1
+        }
+      ]
+    },
+    "194": {
+      "Name": "Fortified Wall",
+      "RequiredTechs": [
+        102,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 1,
+      "ResearchTime": 50,
+      "ResearchLocation": 209,
+      "EffectID": 187,
+      "EffectCommands": [
+        {
+          "Type": 3,
+          "A": 117,
+          "B": 155,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 487,
+          "B": 488,
+          "C": -1,
+          "D": 0
+        }
+      ]
+    },
+    "712": {
+      "Name": "Upgrade Rams",
+      "RequiredTechs": [
+        104,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "RequiredTechCount": 1,
+      "ResearchTime": 0,
+      "ResearchLocation": -1,
+      "EffectID": 749,
+      "EffectCommands": [
+        {
+          "Type": 3,
+          "A": 49,
+          "B": 150,
+          "C": -1,
+          "D": 0
+        }
+      ]
+    }
+  }
+}

@@ -8,7 +8,7 @@ Source: [AoE2 Replays](https://github.com/sk8erlucas/aoe2-replays/tree/88bcd1de9
 
 - `assets/de-source.json` records the source pin, entity-ID mapping, selected terrain, and missing categories.
 - `scripts/curate-de-assets.mjs` downloads static JSON/WebP only, checks generation compatibility and WebP signatures, extracts the referenced frame subset, and checks SHA-256 integrity against `assets/de-assets.lock.json`.
-- The current selection has **12,913 frames, 228 atlas pages, and 457 source files** including base/color-mask pages, terrain and manifests: **31,401,599 bytes** before the generated subset manifest.
+- The current selection has **12,917 frames, 228 atlas pages, and 457 source files** including base/color-mask pages, terrain and manifests: **31,401,599 bytes** before the generated subset manifest.
 - `public/de-assets/` is deliberately gitignored. Run `npm run assets:de` to reproduce it, then `npm run build`. No API key, game installation or paid generation service is needed.
 - In this Cloud environment, Node 24 needs `NODE_USE_ENV_PROXY=1 npm run assets:de` to use the configured network proxy. Normal direct internet connections need no extra variable.
 - Re-running verifies cached bytes. An importer/source selection change must deliberately run the affected `node scripts/curate-de-assets.mjs --update-lock` or `node scripts/curate-de-ui.mjs --update-lock` after review; unexpected source file hashes still fail.
@@ -46,3 +46,5 @@ For that reason, raw artwork is kept out of this repository. A local build conta
 ## Verification boundary
 
 Installed-pack tests verify every downloaded file against the lock, the generated manifest hash, and frame/page references. Chromium checks render the imported sprites, distinguish team-color outputs, select a Castle through its actual visible silhouette, and verify that missing assets preserve a working game. The battlefield was visually inspected at standard and Castle Age with the real pack. These checks prove integration, not artistic equivalence or original-game rule parity.
+
+Fortified Gate (DE ID 488) is included alongside Gate 487. Fortified Wall research changes the in-world gate artwork; this adds four referenced frames using already curated atlas pages. The gate command portrait still uses the base Gate icon.

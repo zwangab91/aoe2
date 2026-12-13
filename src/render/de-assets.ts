@@ -100,6 +100,7 @@ export class DEAssets {
     let id=buildingIds[b.kind];if(id==null)return false;
     if(b.kind==='tower'&&level)id=level===1?234:235;
     if(b.kind==='wall'&&level)id=155;
+    if(b.kind==='gate'&&level)id=488;
     const ages=this.pack.civilizations[civ].buildings[id];
     const parts=ages?.[age]??ages?.[1];if(!parts)return false;
     const variant=b.kind==='house'?Math.abs(b.id)%3:shape;

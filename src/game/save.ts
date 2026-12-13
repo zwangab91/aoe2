@@ -12,9 +12,10 @@ export function readSave(json: string): GameState {
   const fail = (): never => { throw new Error('This saved game is damaged or from an incompatible version.'); };
   const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
   const own = (dictionary: object, key: unknown) => typeof key === 'string' && Object.hasOwn(dictionary, key);
-  if (!raw || ![1, 2, 3, 4, 5, 6, 7].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
+  if (!raw || ![1, 2, 3, 4, 5, 6, 7, 8].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
   const legacyNaval = raw.version <= 5;
   const legacyLand = raw.version <= 6;
+  const legacyBuildings = raw.version <= 7;
   if (!Array.isArray(raw.units) || raw.units.length > 1000 || !Array.isArray(raw.buildings) || raw.buildings.length > 5000 || !Array.isArray(raw.nodes) || raw.nodes.length > raw.size ** 2) fail();
   if (raw.version === 1) {
     raw.version = 2; raw.options = { ...DEFAULT_OPTIONS, start: 'settlement', map: 'rivers', victory: 'strongholds' };
@@ -28,6 +29,7 @@ export function readSave(json: string): GameState {
   if (raw.version === 4) { raw.version = 5; if (raw.options) { raw.options.mode = 'randomMap'; raw.options.scenario = null; } raw.scenario = null; }
   if (raw.version === 5) raw.version = 6;
   if (raw.version === 6) raw.version = 7;
+  if (raw.version === 7) raw.version = 8;
   const state = raw as GameState, size = state.size;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
@@ -93,11 +95,15 @@ export function readSave(json: string): GameState {
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || !finite(state.fogTimer) || !integer(state.eventId)) fail();
   if (!Array.isArray(state.events) || state.events.length > 100 || !state.events.every(e => e && typeof e.text === 'string' && finite(e.time) && integer(e.id) && ['info','success','warning','battle'].includes(e.type))) fail();
-  if (legacyLand) {
+  if (legacyBuildings) {
     for (const b of state.buildings) if (b.progress < 1 && !b.paidCost) {
       const p = state.players[b.owner]; b.paidCost = adjustedCost('building', b.kind, p);
-      if (p.civilization === 'franks' && b.kind === 'castle') b.paidCost.stone = 487;
+      if (legacyLand && p.civilization === 'franks' && b.kind === 'castle') b.paidCost.stone = 487;
+      if (b.kind === 'tower') b.paidCost.wood = 50;
+      if (b.kind === 'palisade') b.paidCost.wood = 2;
     }
+  }
+  if (legacyLand) {
     // Refund the price from the old rules, not the newly adopted DE price.
     const oldTechCosts: Partial<Record<Tech, Cost>> = {
       warGalley: { food: 230, gold: 100 }, galleon: { food: 400, wood: 315 },
@@ -127,6 +133,9 @@ export function readSave(json: string): GameState {
       }
     }
   }
+  // Preserve damage (and proportional foundation HP) when adopting age variants.
+  // Dead buildings remain dead; a second load of a schema-8 save changes nothing.
+  if (legacyBuildings) for (const b of state.buildings) if (b.hp > 0) refreshStats(b, state.players[b.owner]);
   // Reconstruct the global research reservation list from the validated queues.
   for (const o of [1,2] as Owner[]) state.players[o].research = state.buildings.filter(b => b.owner === o).flatMap(b => b.queue.filter(q => q.type === 'tech').map(q => q.kind as Tech));
   return state;

@@ -159,8 +159,8 @@ export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner'
   } else if (kind === 'wall' || kind === 'palisade' || kind === 'gate') {
     const wood = kind === 'palisade';
     if (kind === 'gate') {
-      crenels(ctx, -.95, -.85, .55, .55, 43); crenels(ctx, .4, .4, .55, .55, 43);
-      line(ctx, iso(-.4, -.3, 35), iso(.4, .4, 35), '#b9b699', 7);
+      crenels(ctx, -.95, -.85, .55, .55, 43 + level * 10); crenels(ctx, .4, .4, .55, .55, 43 + level * 10);
+      line(ctx, iso(-.4, -.3, 35 + level * 10), iso(.4, .4, 35 + level * 10), '#b9b699', 7);
       if (!building.gateOpen) for (let i = -.3; i <= .4; i += .13) line(ctx, iso(i, i), iso(i, i, 32), '#65533b', 4);
     } else {
       box(ctx, -.45, -.45, .9, .9, wood ? 23 : 35 + level * 10, wood ? '#a08050' : '#b7b49a', wood ? '#6d5739' : '#818b7a', wood ? '#b59460' : '#c9c5a7');

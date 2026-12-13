@@ -68,10 +68,12 @@ test('fishing ships build, work and reseed traps with one worker per trap',()=>{
   const a=g.addUnit('fishingShip',1,43.5,45.5),b=g.addUnit('fishingShip',1,45.5,45.5);g.rebuildGrid();
   assert.match(g.place('fishTrap',44.5,45.5,[g.units(1)[0].id]) as string,/fishing ship/i);
   const trap=g.place('fishTrap',44.5,45.5,[a.id]);if(typeof trap==='string')assert.fail(trap);
-  advance(g,20);assert.equal(trap.progress,1);assert.equal(a.order.type,'gather');assert.ok(trap.amount<715);
+  advance(g,20);assert.ok(Math.abs(trap.progress-.5)<.001);assert.equal(trap.maxHp,250);assert.ok(trap.hp<130);
+  advance(g,20.2);assert.equal(trap.progress,1);assert.equal(a.order.type,'gather');advance(g,1);assert.ok(trap.amount<715);
   g.state.fog.fill(2);g.command([b.id],trap,trap.id);advance(g,2);assert.equal(b.order.type,'idle');
   trap.amount=0;a.carrying=0;g.setOrder(a,{type:'gather',target:trap.id});const before=g.state.players[1].resources.wood;
-  advance(g,18);assert.equal(trap.progress,1);assert.equal(g.state.players[1].resources.wood,before-100);assert.ok(trap.amount>710);
+  advance(g,20);assert.ok(trap.progress<.501);assert.ok(trap.hp<130);assert.deepEqual(trap.paidCost,{wood:100});
+  advance(g,20.3);assert.equal(trap.progress,1);assert.equal(g.state.players[1].resources.wood,before-100);assert.ok(trap.amount>710);
 });
 
 test('transports enforce capacity, preserve passengers and queued orders through save, and unload across water',()=>{
@@ -90,7 +92,7 @@ test('sinking a loaded transport removes passengers; saves reject inconsistent c
   for(const change of [(raw:any)=>raw.units.find((u:any)=>u.id===ship.id).cargo.push(v.id),(raw:any)=>raw.units.find((u:any)=>u.id===v.id).owner=2]){const raw=JSON.parse(g.serialize());change(raw);assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/damaged/);}
   ship.hp=0;advance(g,1);assert.equal(g.get(v.id),undefined);assert.equal(g.get(ship.id),undefined);
   const old=JSON.parse(new Game(803).serialize());old.version=2;for(const u of old.units)delete u.cargo;
-  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,7);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
+  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,8);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
 });
 
 test('naval counters, demolition blast, shore bombardment and technology effects work in simulation',()=>{
@@ -220,7 +222,7 @@ test('v5 naval saves retain paid queues, advanced ships, cargo and completed upg
   const old=coast(),dock=old.addBuilding('dock',1,39.5,40.5),fire=old.addUnit('fireShip',1,44,42);
   old.completeResearch(1,'feudal');old.completeResearch(1,'castleAge');const raw=JSON.parse(old.serialize());raw.version=5;
   raw.buildings.find((b:any)=>b.id===dock.id).queue=[{type:'tech',kind:'warGalley',duration:50,elapsed:10},{type:'unit',kind:'demolitionShip',duration:31,elapsed:0}];
-  const g=Game.deserialize(JSON.stringify(raw));assert.equal(g.state.version,7);const migrated=g.get(dock.id)!;assert.equal(migrated.entity,'building');if(migrated.entity!=='building')return;
+  const g=Game.deserialize(JSON.stringify(raw));assert.equal(g.state.version,8);const migrated=g.get(dock.id)!;assert.equal(migrated.entity,'building');if(migrated.entity!=='building')return;
   assert.deepEqual(migrated.queue[0].paidCost,{food:230,gold:100});assert.deepEqual(migrated.queue[1].paidCost,{wood:70,gold:50});assert.equal((g.get(fire.id) as any).kind,'fireShip');
   const before={...g.state.players[1].resources};g.cancelProduction(dock.id,0);assert.equal(g.state.players[1].resources.food,before.food+230);
   migrated.queue[0].elapsed=migrated.queue[0].duration;g.tick(.1);assert.ok(g.units(1).some(u=>u.kind==='demolitionShip'),'legacy advanced production never downgrades');

@@ -18,6 +18,8 @@ Conquest eliminates enemy units and non-wall economic/military buildings. Standa
 
 The game includes **62 unit variants (including the King and campaign commander), 24 buildings, and 106 active technology definitions** (plus three legacy definitions for saved games). Civilization restrictions reduce the available roster. Production and Research tabs separate commands; the technology tree shows prerequisites, costs, completed upgrades, and unavailable technologies. The compact HUD places icon commands at bottom left, selection details beside them, and the minimap at bottom right. Hover or focus commands for costs, prerequisites and hotkeys; scroll to reach additional actions. On portrait screens the minimap stays visible and selection details move below the commands. Frame textures, fonts and menus still differ from DE.
 
+Building HP and armor now advance with the age. Fortified Wall upgrades gates as well as walls, Hoardings adds 1,000 Castle HP, and the selection panel shows building attack, armor and range. Base building numbers follow the pinned DE tech-tree data; age effects use a separately pinned update 147949 extraction. These sources and remaining differences are recorded in the parity checklist.
+
 | Control | Action |
 | --- | --- |
 | Click / drag | Select one unit / a group |

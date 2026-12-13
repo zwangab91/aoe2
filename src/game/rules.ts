@@ -1,4 +1,5 @@
 import { AGE_BUILDINGS, AGE_NAMES, BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
+import { BUILDING_AGES } from './building-ages';
 import type { Building, BuildingKind, Cost, Entity, GameState, Owner, Player, ResourceNode, Tech, Unit, UnitKind } from './types';
 
 const has = (p: Player, t: Tech) => p.techs.includes(t);
@@ -68,18 +69,22 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   return s;
 }
 export function buildingStats(kind: BuildingKind, p: Player) {
-  const d = BUILDINGS[kind], n = ['wall','gate','palisade'].includes(kind) ? 0 : count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
+  const d = BUILDINGS[kind], n = ['wall','gate','palisade','farm','fishTrap'].includes(kind) ? 0 : count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
   let hp = d.hp, attack = d.attack ?? 0, armor = d.meleeArmor ?? 0, pierceArmor = d.pierceArmor ?? 0;
+  const age = BUILDING_AGES[kind]?.[p.age - 1];
+  if (age) [hp, armor, pierceArmor] = age;
   if (kind === 'tower') { if (has(p, 'keep')) { hp = 2250; attack = 8; armor = 3; pierceArmor = 9; } else if (has(p, 'guardTower')) { hp = 1500; attack = 7; armor = 2; pierceArmor = 8; } if (has(p, 'yeomen')) attack += 2; }
   if (kind === 'wall' && has(p,'fortifiedWall')) { hp = 3000; armor = 12; pierceArmor = 12; }
-  hp *= 1.1 ** n * (p.civilization === 'byzantines' ? 1 + p.age * .1 : 1) * (kind === 'castle' && has(p,'hoardings') ? 1.21 : 1);
+  if (kind === 'gate' && has(p,'fortifiedWall')) hp = 4000;
+  hp *= 1.1 ** n * (p.civilization === 'byzantines' ? 1 + p.age * .1 : 1);
+  if (kind === 'castle' && has(p,'hoardings')) hp += 1000;
   const vision = d.vision ?? (kind === 'townCenter' || kind === 'castle' ? 8 : 6);
   return { hp: Math.round(hp), attack: attack ? attack + (kind === 'bombardTower' ? 0 : arrows + Number(has(p, 'chemistry'))) : 0,
     range: attack ? (d.range ?? 0) + (kind === 'townCenter' ? 0 : arrows) : 0, armor: armor + n, pierceArmor: pierceArmor + n, bonusArmor: n * 3,
-    vision: vision + (kind === 'outpost' ? (p.age-1)*2 : 0) + 4 * count(p, 'townWatch', 'townPatrol') };
+    vision: vision + (kind === 'outpost' ? (p.age-1)*2 : 0) + (attack ? arrows : 0) + 4 * count(p, 'townWatch', 'townPatrol') };
 }
-export const buildingLevel = (kind: BuildingKind, p: Player) => kind === 'tower' ? has(p,'keep') ? 2 : Number(has(p,'guardTower')) : kind === 'wall' ? Number(has(p,'fortifiedWall')) : 0;
-export const buildingName = (kind: BuildingKind, p: Player) => kind === 'tower' ? ['Watch Tower','Guard Tower','Keep'][buildingLevel(kind,p)] : kind === 'wall' && has(p,'fortifiedWall') ? 'Fortified Wall' : BUILDINGS[kind].name;
+export const buildingLevel = (kind: BuildingKind, p: Player) => kind === 'tower' ? has(p,'keep') ? 2 : Number(has(p,'guardTower')) : ['wall','gate'].includes(kind) ? Number(has(p,'fortifiedWall')) : 0;
+export const buildingName = (kind: BuildingKind, p: Player) => kind === 'tower' ? ['Watch Tower','Guard Tower','Keep'][buildingLevel(kind,p)] : ['wall','gate'].includes(kind) && has(p,'fortifiedWall') ? kind === 'wall' ? 'Fortified Wall' : 'Fortified Gate' : BUILDINGS[kind].name;
 export function buildingRequirement(kind: BuildingKind, owner: Owner, state: GameState): string | null {
   const d = BUILDINGS[kind], p = state.players[owner];
   if (d.requiresTechs?.some(t => CIVILIZATIONS[p.civilization].unavailable.includes(t))) return 'Unavailable to this civilization.';

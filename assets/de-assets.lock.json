@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 12913,
+  "frames": 12917,
   "pages": 228,
-  "packSha256": "f2cb5c9b20646230a2bc857b694e68e10ebe02a8d001c1dbac1ac53ab8366ef1",
+  "packSha256": "8a2d8cdf0321044a7afd9b6ddf7b537056a6339d55a33e033525287832cedd33",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",

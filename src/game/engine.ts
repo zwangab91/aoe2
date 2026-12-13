@@ -30,7 +30,7 @@ export class Game {
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 7, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      version: 8, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], difficulty, status: 'playing', fogTimer: 0,
       ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
@@ -476,7 +476,14 @@ export class Game {
       if (target.entity === 'building') {
         if (this.farmOccupied(target.id, u.id)) { const replacement = this.nearestResource(u, 'food'); this.transition(u, replacement ? { type: 'gather', target: replacement.id } : { type: 'idle' }); return; }
         if (target.progress < 1) { this.transition(u, { type: 'build', target: target.id }); return; }
-        if (target.amount <= 0 && target.autoReseed && this.pay(this.cost('building', target.kind, u.owner), u.owner)) { target.progress = 0; target.amount = target.kind === 'fishTrap' ? 715 : farmFood(p); this.transition(u, { type: 'build', target: target.id }); return; }
+        if (target.amount <= 0 && target.autoReseed) {
+          const paidCost = this.cost('building', target.kind, u.owner);
+          if (this.pay(paidCost, u.owner)) {
+            target.progress = 0; target.hp = 1; target.paidCost = paidCost;
+            target.amount = target.kind === 'fishTrap' ? 715 : farmFood(p);
+            this.transition(u, { type: 'build', target: target.id }); return;
+          }
+        }
       }
       if (u.carrying >= carryCapacity(p, target, u.kind) - 1e-6 || target.amount <= 0) { this.returnResources(u, target.id); return; }
       if (target.entity === 'resource' && (target.hp ?? 0) > 0) {
