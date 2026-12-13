@@ -104,3 +104,7 @@ Added a pinned DE numeric/help/tree/availability fixture with source blob hashes
 Validation: 62 Node simulation/asset checks and all 21 Chromium interaction cases passed. The final tree adjustment, which displays both ship branches and their prerequisites, passed all three affected browser cases. TypeScript and the final production build pass. A production naval fixture was visually inspected at 1440×900 and 516×991; imported ships, Dock research, queue icons and the full Dock tree render with no application errors, failed HTTP assets or horizontal overflow. The production build does not expose the development inspection API.
 
 Remaining naval gaps include the Hulk line, Dromon volleys, Siphons/Incendiaries, marine gold resources and exact projectile/blast/work-rate behavior. These are recorded in PARITY.md; the goal remains active and no functional or pixel parity is claimed.
+
+### Menu-close input correction
+
+The first GitHub run of the naval checkpoint exposed an intermittent camera-input failure. A deterministic browser regression reproduced it: `dialog.close()` queues a later `close` event, whose handler cleared a movement key pressed after the menu had already disappeared. The close handler now preserves fresh battlefield input and ignores an older close event if another dialog is open. Opening/canceling a dialog still clears held keys synchronously. The new regression fails before this correction and passes afterward; the original camera/control-group/save test passes as well.

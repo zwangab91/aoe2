@@ -289,3 +289,16 @@ test('DE dock research upgrades both ship lines, persists, and links the naval t
   await expect(page.locator('[data-node="tech-warGalley"]')).toHaveClass(/researched/);
   await page.locator('[data-node="unit-fireShip"]').click();await expect(page.locator('#tree-info')).toContainText('Requires Warships');
 });
+
+test('camera input pressed immediately after closing a menu survives the delayed close event',async({page})=>{
+  await begin(page);await page.getByRole('button',{name:'Open game menu'}).click();
+  const afterClose=await page.evaluate(()=>new Promise<number>(resolve=>{
+    const dialog=document.querySelector<HTMLDialogElement>('#dialog')!,world=document.querySelector<HTMLCanvasElement>('#world')!;
+    dialog.addEventListener('close',()=>requestAnimationFrame(()=>resolve((window as any).__rts.renderer.camera.x)),{once:true});
+    // HTMLDialogElement.close() queues its close event. Press the key in that gap.
+    dialog.querySelector<HTMLButtonElement>('[data-action="close"]')!.click();world.focus();
+    world.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  }));
+  try{await expect.poll(()=>page.evaluate(()=>(window as any).__rts.renderer.camera.x)).toBeGreaterThan(afterClose);}
+  finally{await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowRight',bubbles:true})));}
+});

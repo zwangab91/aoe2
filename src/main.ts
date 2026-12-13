@@ -240,7 +240,12 @@ class App {
       if (!this.started) { event.preventDefault(); return; }
       this.activeModal = ''; this.keys.clear();
     });
-    this.dialog.addEventListener('close', () => { this.keys.clear(); this.activeModal = ''; $('#world').focus({ preventScroll: true }); });
+    this.dialog.addEventListener('close', () => {
+      // Opening/canceling clears held keys synchronously. A queued close event
+      // must preserve fresh battlefield input and leave a newly opened dialog alone.
+      if (this.dialog.open) return;
+      this.activeModal = ''; $('#world').focus({ preventScroll: true });
+    });
   }
 
   keydown(event: KeyboardEvent) {
