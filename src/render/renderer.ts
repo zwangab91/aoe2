@@ -1,0 +1,279 @@
+import { BUILDINGS } from '../game/data';
+import { Game } from '../game/engine';
+import type { Building, BuildingKind, Entity, Point } from '../game/types';
+import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
+
+export interface RenderOptions {
+  selected: Set<number>; hover: number | null; showHealth: boolean;
+  placement: { kind: BuildingKind; x: number; y: number; valid: boolean } | null;
+  drag: { start: Point; end: Point } | null;
+  marker: { x: number; y: number; time: number; attack: boolean } | null;
+}
+const hash = (x: number, y: number, seed = 0) => {
+  let h = Math.imul(x + seed, 374761393) ^ Math.imul(y, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 4294967295;
+};
+
+export class Renderer {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  minimap: HTMLCanvasElement;
+  miniCtx: CanvasRenderingContext2D;
+  width = 0; height = 0; zoom = 1;
+  camera: Point = { x: 15.5, y: 28 };
+  sprites = new Map<string, HTMLCanvasElement>();
+  masks = new WeakMap<HTMLCanvasElement, Uint8ClampedArray>();
+  frame = 0;
+  lastMini = -1;
+  constructor(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement) {
+    this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false })!;
+    this.minimap = minimap; this.miniCtx = minimap.getContext('2d')!;
+    this.resize();
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    this.width = rect.width; this.height = rect.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(rect.width * dpr); this.canvas.height = Math.round(rect.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.minimap.width = 480; this.minimap.height = 272;
+  }
+  worldToScreen(x: number, y: number, z = 0): Point {
+    const p = iso(x - this.camera.x, y - this.camera.y, z);
+    return { x: this.width / 2 + p[0] * this.zoom, y: this.height / 2 + p[1] * this.zoom };
+  }
+  screenToWorld(x: number, y: number): Point {
+    const a = (x - this.width / 2) / (32 * this.zoom), b = (y - this.height / 2) / (16 * this.zoom);
+    return { x: (a + b) / 2 + this.camera.x, y: (b - a) / 2 + this.camera.y };
+  }
+  pan(dx: number, dy: number) {
+    const a = dx / (32 * this.zoom), b = dy / (16 * this.zoom);
+    this.camera.x = Math.max(1, Math.min(59, this.camera.x + (a + b) / 2));
+    this.camera.y = Math.max(1, Math.min(59, this.camera.y + (b - a) / 2));
+  }
+  setZoom(value: number, anchor?: Point) {
+    const before = anchor ? this.screenToWorld(anchor.x, anchor.y) : null;
+    this.zoom = Math.min(1.65, Math.max(.55, value));
+    if (before && anchor) {
+      const after = this.screenToWorld(anchor.x, anchor.y);
+      this.camera.x += before.x - after.x; this.camera.y += before.y - after.y;
+    }
+  }
+  center(point: Point) { this.camera = { x: point.x, y: point.y }; }
+
+  hitTest(game: Game, sx: number, sy: number): Entity | undefined {
+    const candidates: { entity: Entity; depth: number; distance: number }[] = [];
+    for (const entity of [...game.state.units, ...game.state.buildings, ...game.state.nodes]) {
+      if (!game.isVisible(entity) || entity.entity === 'resource' && entity.amount <= 0) continue;
+      const p = this.worldToScreen(entity.x, entity.y);
+      const depth = entity.x + entity.y + (entity.entity === 'building' ? entity.kind === 'farm' ? -15 : BUILDINGS[entity.kind].size / 2 - .6 : 0);
+      if (entity.entity === 'unit') {
+        const dx = sx - p.x, dy = sy - (p.y - 17 * this.zoom);
+        if (Math.abs(dx) < 13 * this.zoom && Math.abs(dy) < 22 * this.zoom) candidates.push({ entity, depth, distance: dx * dx + dy * dy });
+      } else if (entity.entity === 'building') {
+        const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
+        if (Math.abs(localX) < 180 && localY > -230 && localY < 100 && this.pixelHit(this.buildingSprite(entity), localX + 180, localY + 230)) candidates.push({ entity, depth, distance: Math.abs(localX) + Math.abs(localY) });
+      } else {
+        const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
+        if (Math.abs(localX) < 60 && localY > -130 && localY < 20 && this.pixelHit(this.resourceSprite(entity.kind, entity.variant, false), localX + 60, localY + 130)) candidates.push({ entity, depth, distance: localX * localX + localY * localY });
+      }
+    }
+    return candidates.sort((a, b) => b.depth - a.depth || a.distance - b.distance)[0]?.entity;
+  }
+
+  private pixelHit(sprite: HTMLCanvasElement, x: number, y: number): boolean {
+    x = Math.floor(x); y = Math.floor(y);
+    if (x < 0 || y < 0 || x >= sprite.width || y >= sprite.height) return false;
+    let mask = this.masks.get(sprite);
+    if (!mask) { mask = sprite.getContext('2d')!.getImageData(0, 0, sprite.width, sprite.height).data; this.masks.set(sprite, mask); }
+    return mask[(y * sprite.width + x) * 4 + 3] > 70;
+  }
+
+  private resourceSprite(kind: string, variant: number, depleted: boolean): HTMLCanvasElement {
+    const key = `${kind}:${variant}:${depleted}`;
+    let sprite = this.sprites.get(key);
+    if (!sprite) {
+      sprite = document.createElement('canvas'); sprite.width = 120; sprite.height = 150;
+      const ctx = sprite.getContext('2d')!; ctx.translate(60, 130);
+      drawResource(ctx, { kind: kind as 'tree', variant, amount: depleted ? 0 : 100, id: 0 });
+      this.sprites.set(key, sprite);
+    }
+    return sprite;
+  }
+  private buildingSprite(building: Building): HTMLCanvasElement {
+    const key = `${building.kind}:${building.owner}`;
+    let sprite = this.sprites.get(key);
+    if (!sprite) {
+      sprite = document.createElement('canvas'); sprite.width = 360; sprite.height = 330;
+      const ctx = sprite.getContext('2d')!; ctx.translate(180, 230); drawBuilding(ctx, { ...building, progress: 1 });
+      this.sprites.set(key, sprite);
+    }
+    return sprite;
+  }
+
+  draw(game: Game, options: RenderOptions, realTime: number) {
+    const ctx = this.ctx, state = game.state, z = this.zoom;
+    ctx.fillStyle = '#26392d'; ctx.fillRect(0, 0, this.width, this.height);
+    const corners = [[-160, -160], [this.width + 160, -160], [-160, this.height + 180], [this.width + 160, this.height + 180]].map(([x, y]) => this.screenToWorld(x, y));
+    const minX = Math.max(0, Math.floor(Math.min(...corners.map(p => p.x)))), maxX = Math.min(state.size - 1, Math.ceil(Math.max(...corners.map(p => p.x))));
+    const minY = Math.max(0, Math.floor(Math.min(...corners.map(p => p.y)))), maxY = Math.min(state.size - 1, Math.ceil(Math.max(...corners.map(p => p.y))));
+    ctx.save(); ctx.translate(this.width / 2, this.height / 2); ctx.scale(z, z);
+    const camera = iso(this.camera.x, this.camera.y); ctx.translate(-camera[0], -camera[1]);
+    for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
+      const p = iso(x, y), type = state.terrain[y * state.size + x], fog = state.fog[y * state.size + x];
+      const r = hash(x, y, state.seed), patch = Math.sin(x * .6 + y * .18) * 4 + Math.cos(y * .5 - x * .2) * 3;
+      let color: string;
+      if (type === 2) color = `rgb(${63 + r * 5},${97 + r * 7},${95 + r * 6})`;
+      else if (type === 1) color = `rgb(${137 + r * 8 + patch},${132 + r * 7 + patch},${92 + r * 8})`;
+      else if (type === 4) color = `rgb(${146 + r * 8},${144 + r * 7},${105 + r * 5})`;
+      else if (type === 3) color = '#a8a68b';
+      else color = `rgb(${110 + r * 3 + patch},${130 + r * 4 + patch},${78 + r * 3 + patch})`;
+      polygon(ctx, [[p[0], p[1]], [p[0] + 32, p[1] + 16], [p[0], p[1] + 32], [p[0] - 32, p[1] + 16]], color, color, .65);
+      if (type === 3) {
+        for (let j = 0; j < 4; j++) {
+          const v = j / 4;
+          const a = iso(x + v, y), b = iso(x + v, y + 1);
+          ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.strokeStyle = '#656e5c55'; ctx.lineWidth = .8; ctx.stroke();
+        }
+        const above = y > 0 ? state.terrain[(y - 1) * state.size + x] : 0;
+        const below = state.terrain[(y + 1) * state.size + x];
+        if (above !== 3) { const a = iso(x, y, 5), b = iso(x + 1, y, 5); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.strokeStyle = '#c4c3a6'; ctx.lineWidth = 5; ctx.stroke(); }
+        if (below !== 3) { const a = iso(x, y + 1, 5), b = iso(x + 1, y + 1, 5); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.strokeStyle = '#888e77'; ctx.lineWidth = 5; ctx.stroke(); }
+      } else if (type === 2) {
+        ctx.strokeStyle = `rgba(169,195,170,${.08 + Math.sin(realTime + r * 5) * .04})`; ctx.lineWidth = 1;
+        for (let i = 0; i < 3; i++) { const yy = p[1] + 7 + i * 8; const xx = p[0] - 7 + Math.sin(realTime * .4 + x + i) * 4; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 14, yy + 1); ctx.stroke(); }
+      } else {
+        for (let i = 0; i < 6; i++) {
+          const a = hash(x + i * 17, y, state.seed), b = hash(x, y + i * 13, state.seed);
+          const q = iso(x + a, y + b);
+          if (type === 0 && a > .3) {
+            ctx.strokeStyle = i % 2 ? '#c0c08b45' : '#4b693b35'; ctx.lineWidth = .8;
+            ctx.beginPath(); ctx.moveTo(q[0] - 2, q[1]); ctx.lineTo(q[0] - 3, q[1] - 3); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] + 1, q[1] - 4); ctx.stroke();
+          } else { ctx.fillStyle = type === 1 ? '#d6c79735' : '#80914b35'; ctx.fillRect(q[0], q[1], 2, 1); }
+        }
+      }
+      if (fog < 2) polygon(ctx, [[p[0], p[1]], [p[0] + 32, p[1] + 16], [p[0], p[1] + 32], [p[0] - 32, p[1] + 16]], fog === 0 ? '#20372e' : '#1b332b65', fog === 0 ? '#20372e' : undefined, .65);
+    }
+    const visible = [...state.nodes, ...state.buildings, ...state.units].filter(e => {
+      const p = iso(e.x, e.y);
+      const sx = (p[0] - camera[0]) * z + this.width / 2, sy = (p[1] - camera[1]) * z + this.height / 2;
+      if (sx < -180 || sy < -40 || sx > this.width + 180 || sy > this.height + 180) return false;
+      const fog = state.fog[Math.floor(e.y) * state.size + Math.floor(e.x)];
+      return e.entity === 'unit' ? e.owner === 1 || fog === 2 : e.entity === 'building' ? e.owner === 1 || fog === 2 : fog > 0;
+    }).sort((a, b) => {
+      const da = a.x + a.y + (a.entity === 'building' ? a.kind === 'farm' ? -15 : BUILDINGS[a.kind].size / 2 - .6 : 0);
+      const db = b.x + b.y + (b.entity === 'building' ? b.kind === 'farm' ? -15 : BUILDINGS[b.kind].size / 2 - .6 : 0);
+      return da - db;
+    });
+    for (const entity of visible) {
+      const p = iso(entity.x, entity.y), selected = options.selected.has(entity.id), hovered = options.hover === entity.id;
+      ctx.save(); ctx.translate(...p);
+      if (selected || hovered) {
+        const owner = entity.entity === 'resource' ? 0 : entity.owner;
+        ctx.strokeStyle = owner === 2 ? '#e4a187' : selected ? '#e5dc9d' : '#efebcb9c'; ctx.fillStyle = owner === 2 ? '#c6635d1f' : '#e7d99d16'; ctx.lineWidth = selected ? 1.8 : 1;
+        ctx.beginPath();
+        if (entity.entity === 'building') {
+          const half = BUILDINGS[entity.kind].size / 2 + .15;
+          ctx.moveTo(...iso(-half, -half)); ctx.lineTo(...iso(half, -half)); ctx.lineTo(...iso(half, half)); ctx.lineTo(...iso(-half, half)); ctx.closePath();
+        } else ctx.ellipse(0, 1, entity.entity === 'unit' ? 14 : 22, entity.entity === 'unit' ? 7 : 11, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      if (entity.entity === 'resource') {
+        if (state.fog[Math.floor(entity.y) * state.size + Math.floor(entity.x)] === 1) ctx.globalAlpha = .48;
+        ctx.drawImage(this.resourceSprite(entity.kind, entity.variant, entity.amount <= 0), -60, -130);
+      } else if (entity.entity === 'building') {
+        ctx.save(); ctx.scale(1.03, .5); ctx.fillStyle = '#26342624'; ctx.beginPath(); ctx.ellipse(8, 6, BUILDINGS[entity.kind].size * 29, BUILDINGS[entity.kind].size * 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        if (entity.progress < 1 || entity.kind === 'mill' || entity.kind === 'farm') drawBuilding(ctx, entity, realTime);
+        else ctx.drawImage(this.buildingSprite(entity), -180, -230);
+        if (entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);
+      } else drawUnit(ctx, entity, realTime, entity.path.length > 0);
+      if (entity.entity !== 'resource' && (selected || hovered || options.showHealth || state.time - entity.lastHit < 5 || entity.entity === 'building' && entity.progress < 1)) {
+        const building = entity.entity === 'building';
+        const width = building ? 54 : 27;
+        const y = building ? entity.kind === 'farm' ? -20 : entity.kind === 'townCenter' || entity.kind === 'castle' ? -130 : -83 : ['knight', 'scout', 'ram'].includes(entity.kind) ? -65 : -53;
+        ctx.fillStyle = '#182b24d9'; ctx.fillRect(-width / 2 - 1, y - 1, width + 2, 6);
+        ctx.fillStyle = entity.hp / entity.maxHp > .5 ? entity.owner === 1 ? '#98b791' : '#c57e68' : '#d7ad63';
+        ctx.fillRect(-width / 2, y, width * Math.max(0, entity.hp / entity.maxHp), 4);
+        if (building && entity.progress < 1) { ctx.fillStyle = '#ceb77d'; ctx.fillRect(-width / 2, y + 8, width * entity.progress, 2); }
+      }
+      ctx.restore();
+    }
+    for (const entity of state.buildings) if (options.selected.has(entity.id) && entity.rally) {
+      const p = iso(entity.rally.x, entity.rally.y); ctx.strokeStyle = '#ddcb8b'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
+      const start = iso(entity.x, entity.y); ctx.beginPath(); ctx.moveTo(...start); ctx.lineTo(...p); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(p[0], p[1] - 24); ctx.stroke(); polygon(ctx, [[p[0], p[1] - 24], [p[0] + 16, p[1] - 20], [p[0], p[1] - 15]], '#cdb676');
+    }
+    if (options.placement) {
+      const { kind, x, y, valid } = options.placement, p = iso(x, y), half = BUILDINGS[kind].size / 2;
+      ctx.save(); ctx.translate(...p); ctx.globalAlpha = .6;
+      drawBuilding(ctx, { kind, owner: 1, progress: 1, id: -1 }, realTime);
+      polygon(ctx, [iso(-half, -half), iso(half, -half), iso(half, half), iso(-half, half)], valid ? '#89bd7f45' : '#cb605d65', valid ? '#b3d89d' : '#ed9c88', 2);
+      ctx.restore();
+    }
+    for (const effect of state.effects) {
+      if (!game.isExplored(effect)) continue;
+      const start = iso(effect.x, effect.y), t = 1 - effect.life / effect.maxLife;
+      ctx.save();
+      if (effect.kind === 'arrow') {
+        const target = iso(effect.tx!, effect.ty!), x = start[0] + (target[0] - start[0]) * t, y = start[1] + (target[1] - start[1]) * t - Math.sin(t * Math.PI) * 35 - 20;
+        ctx.strokeStyle = '#e6d8a7'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - (target[0] - start[0]) * .06, y - (target[1] - start[1]) * .06 + 2); ctx.stroke();
+      } else if (effect.kind === 'hit') {
+        const target = iso(effect.tx!, effect.ty!, 18); ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#f4d8a1'; ctx.lineWidth = 2;
+        for (let i = 0; i < 5; i++) { const a = i * 1.25; ctx.beginPath(); ctx.moveTo(target[0] + Math.cos(a) * 3, target[1] + Math.sin(a) * 3); ctx.lineTo(target[0] + Math.cos(a) * (8 + t * 8), target[1] + Math.sin(a) * (8 + t * 8)); ctx.stroke(); }
+      } else {
+        ctx.globalAlpha = 1 - t; ctx.strokeStyle = effect.kind === 'complete' ? '#e5d49b' : '#9e9877'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(start[0], start[1], 15 + t * 40, 7 + t * 20, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (options.marker && realTime - options.marker.time < .8) {
+      const marker = options.marker, p = iso(marker.x, marker.y), t = (realTime - marker.time) / .8;
+      ctx.globalAlpha = 1 - t; ctx.strokeStyle = marker.attack ? '#edab89' : '#eee3af'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(p[0], p[1], 8 + i * 6 + t * 12, 4 + i * 3 + t * 6, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    // Soft lens falloff keeps the center readable without obscuring map interaction.
+    const vignette = ctx.createRadialGradient(this.width / 2, this.height / 2, this.width * .15, this.width / 2, this.height / 2, this.width * .65);
+    vignette.addColorStop(0, '#15281b00'); vignette.addColorStop(1, '#14271d55'); ctx.fillStyle = vignette; ctx.fillRect(0, 0, this.width, this.height);
+    if (options.drag) {
+      const { start, end } = options.drag; ctx.fillStyle = '#d5dbb41a'; ctx.strokeStyle = '#e3d9a6'; ctx.lineWidth = 1;
+      ctx.fillRect(start.x, start.y, end.x - start.x, end.y - start.y); ctx.strokeRect(start.x + .5, start.y + .5, end.x - start.x, end.y - start.y);
+    }
+    if (++this.frame % 5 === 0) this.drawMinimap(game);
+  }
+
+  private smoke(ctx: CanvasRenderingContext2D, id: number, time: number) {
+    for (let i = 0; i < 4; i++) {
+      const t = (time * .35 + i / 4 + id * .17) % 1;
+      ctx.fillStyle = `rgba(45,43,35,${(1 - t) * .35})`; ctx.beginPath(); ctx.ellipse(10 + Math.sin(t * 5) * 8, -48 - t * 50, 4 + t * 12, 5 + t * 11, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  miniPoint(x: number, y: number): Point { return { x: 240 + (x - y) * 3.7, y: 16 + (x + y) * 2 }; }
+  miniToWorld(x: number, y: number): Point {
+    const rect = this.minimap.getBoundingClientRect();
+    const a = (x / rect.width * 480 - 240) / 3.7, b = (y / rect.height * 272 - 16) / 2;
+    return { x: Math.max(0, Math.min(59, (a + b) / 2)), y: Math.max(0, Math.min(59, (b - a) / 2)) };
+  }
+  drawMinimap(game: Game) {
+    const ctx = this.miniCtx, { size, terrain, fog } = game.state;
+    ctx.clearRect(0, 0, 480, 272);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const p = this.miniPoint(x, y), f = fog[y * size + x], type = terrain[y * size + x];
+      const color = f === 0 ? '#28372e' : type === 2 ? '#608f91' : type === 3 ? '#bebda1' : type === 1 ? '#a5a079' : '#7e8c5e';
+      polygon(ctx, [[p.x, p.y], [p.x + 3.9, p.y + 2.1], [p.x, p.y + 4.2], [p.x - 3.9, p.y + 2.1]], color);
+      if (f === 1) polygon(ctx, [[p.x, p.y], [p.x + 4, p.y + 2], [p.x, p.y + 4], [p.x - 4, p.y + 2]], '#172b2266');
+    }
+    for (const node of game.state.nodes) if (node.amount > 0 && game.isExplored(node)) {
+      const p = this.miniPoint(node.x, node.y); ctx.fillStyle = node.kind === 'tree' ? '#3f5b3e' : node.kind === 'gold' ? '#d1b566' : node.kind === 'stone' ? '#b6bc9d' : '#8d7155'; ctx.fillRect(p.x - 1.5, p.y - 1, 3, 3);
+    }
+    for (const entity of [...game.state.buildings, ...game.state.units]) if (game.isVisible(entity)) {
+      const p = this.miniPoint(entity.x, entity.y); ctx.fillStyle = entity.owner === 1 ? '#8dcedd' : '#e28d76';
+      const r = entity.entity === 'building' ? BUILDINGS[entity.kind].size * 1.9 : 2.6;
+      ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r);
+    }
+    const corners = [[0, 0], [this.width, 0], [this.width, this.height], [0, this.height]].map(([x, y]) => this.screenToWorld(x, y)).map(p => this.miniPoint(p.x, p.y));
+    ctx.strokeStyle = '#f2e4ae'; ctx.lineWidth = 1.7; ctx.beginPath(); corners.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
+  }
+}

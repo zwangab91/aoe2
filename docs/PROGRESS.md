@@ -22,6 +22,15 @@
 - Added resource-driven enemy production, difficulty-dependent raids, and victory/defeat.
 - Added validated save serialization and nine passing simulation tests; TypeScript checks pass.
 
+## Milestone 3 — Playable browser interface
+
+- Added a procedural isometric world: timber buildings, stone defenses, animated windmills and crops, forests, resource deposits, cavalry, infantry, and siege.
+- Added an original medieval interface, scenario briefing, contextual command cards, production queues, minimap, objectives, and result screens.
+- Connected click/drag selection, contextual orders, construction previews, camera controls, control groups, hotkeys, synthesized cues, and touch controls.
+- Added manual saves, autosaves, reload, difficulty selection, pause/speed controls, and an in-game field guide.
+- Added browser integration tests and fixed resource targeting by checking visible sprite pixels in render order.
+- Captured the actual game and briefing in `docs/screenshots/`.
+
 ## Explicit limits
 
 This is a compact original RTS. Multiplayer, historical campaigns, multiple civilizations, mod support, and compatibility with Age of Empires II saves or assets are outside this initial implementation.

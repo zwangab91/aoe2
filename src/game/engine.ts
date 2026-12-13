@@ -51,6 +51,7 @@ export class Game {
     for (const [x, y] of [[42, 25], [43, 24], [40, 22], [42, 32], [44, 33], [46, 17], [46, 18]]) this.addUnit('villager', 2, x + .5, y + .5);
     for (let i = 0; i < 3; i++) this.addUnit('spearman', 2, 40.5 + i, 31.5);
     this.rebuildGrid();
+    for (const unit of this.state.units) Object.assign(unit, this.openPoint(unit));
     this.updateFog();
     this.notify('Welcome to the Borderlands. Your settlement awaits.', 'info');
   }

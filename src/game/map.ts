@@ -33,9 +33,16 @@ export function generateMap(seed: number, size = 60): { terrain: number[]; nodes
       terrain[y * size + x] = type;
     }
   }
+  const deposits: [NodeKind, number, number][] = [
+    ['berries', 10, 23], ['gold', 22, 25], ['stone', 19, 35],
+    ['berries', 41, 23], ['gold', 49, 33], ['stone', 38, 32],
+    ['gold', 24, 9], ['gold', 35, 45], ['stone', 10, 44],
+  ];
   const addNode = (kind: NodeKind, x: number, y: number) => {
     x = Math.floor(x) + .5; y = Math.floor(y) + .5;
-    if (x < 2 || y < 2 || x > size - 2 || y > size - 2 || terrainAt({ size, terrain }, x, y) !== 0 || nodes.some(n => n.x === x && n.y === y)) return;
+    const ground = terrainAt({ size, terrain }, x, y);
+    if (x < 2 || y < 2 || x > size - 2 || y > size - 2 || (kind === 'tree' ? ground !== 0 : ground === 2 || ground === 3) || nodes.some(n => n.x === x && n.y === y)) return;
+    if (kind === 'tree' && deposits.some(([, cx, cy]) => Math.hypot(x - cx - 1, y - cy - 1) < 3)) return;
     const resource: Resource = kind === 'tree' ? 'wood' : kind === 'berries' ? 'food' : kind;
     nodes.push({ entity: 'resource', id: id++, kind, resource, x, y, amount: kind === 'tree' ? 180 : kind === 'berries' ? 225 : 600, variant: Math.floor(random() * 8) });
   };
@@ -48,11 +55,7 @@ export function generateMap(seed: number, size = 60): { terrain: number[]; nodes
       if (Math.hypot(x - cx, y - cy) < r && random() > .28 && !bases.some(b => Math.hypot(x - b.x, y - b.y) < 7)) addNode('tree', x, y);
     }
   }
-  for (const [kind, cx, cy] of [
-    ['berries', 11, 25], ['gold', 22, 25], ['stone', 19, 35],
-    ['berries', 41, 23], ['gold', 49, 33], ['stone', 38, 32],
-    ['gold', 24, 9], ['gold', 35, 45], ['stone', 10, 44],
-  ] as [NodeKind, number, number][]) {
+  for (const [kind, cx, cy] of deposits) {
     for (let i = 0; i < 7; i++) addNode(kind, cx + (i % 3), cy + Math.floor(i / 3));
   }
   return { terrain, nodes };
