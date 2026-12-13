@@ -39,6 +39,17 @@
 - Added a GitHub Actions workflow for simulation, production-build, and browser checks.
 - Documented local setup, controls, static hosting, save behavior, architecture, provenance, and known limitations.
 
-## Explicit limits
+## Milestone 5 — Functional parity workstream
 
-This is a compact original RTS. Multiplayer, historical campaigns, multiple civilizations, mod support, and compatibility with Age of Empires II saves or assets are outside this initial implementation.
+The user clarified that functional parity is the required outcome. The original prototype was insufficient; its scope is no longer the completion criterion. The goal remains active under [PARITY.md](PARITY.md).
+
+- Replaced the accelerated opening with three villagers, one scout, standard resources, slower gathering/training, finite farms, livestock/hunting, and four ages with building prerequisites.
+- Added 42 unit variants, 20 buildings, and 82 technology definitions; chained upgrades modify existing units and future production. Added melee/pierce armor, counter bonuses, minimum range, siege splash, and trebuchet deployment.
+- Added queued orders, stances, destination formations, patrol/guard/follow, repair, garrison/ungarrison, wall dragging, gates, markets, monks, conversions, relic income, Wonder/relic victory and resignation.
+- Added Britons, Franks and Byzantines with initial bonuses and restrictions; seeded Arabia, Black Forest and Rivers layouts; configurable start, population and victory conditions.
+- Added production/research tabs, a civilization technology tree, scrollable command palettes, expanded art, dynamic minimap dimensions, and version 1 save migration.
+- Fixed workers stalling at interaction-range boundaries and AI construction blocking production access lanes.
+- Expanded verification to 26 simulation scenarios and 9 Chromium interaction cases, including actual siege victory, four-age progression, standard-start AI, saves, market/garrison UI, wall dragging, queued commands, and portrait layout.
+- Longer controlled AI matches reached Imperial Age without free resources. This is development validation, not proof of competitive AI or original-game equivalence.
+
+Naval play, remaining civilizations, multiplayer, scenarios/campaigns, exact rules verification and visual fidelity remain outstanding. The goal has not been marked complete.

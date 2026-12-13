@@ -4,13 +4,13 @@ The production game is a static TypeScript/Vite application. It needs no game se
 
 ## Simulation
 
-- `src/game/engine.ts` owns match state and commands. The browser advances a fixed 50 ms tick and caps catch-up after stalls. A hidden tab, open dialog, or manual pause suspends simulation.
-- `src/game/data.ts` defines costs, timings, statistics, age requirements, and production buildings.
-- `src/game/map.ts` generates reproducible terrain and resource placement from a numeric seed. The authored valley has three river crossings; changing the seed varies vegetation and resource variants, not the river topology.
-- `src/game/pathfinding.ts` implements grid A* with a binary heap and diagonal corner checks. Water, non-farm buildings, and resource nodes are obstacles. Units separate locally; they do not block the global pathfinding grid.
-- Units carry explicit orders and paths. Villagers collect resources into a finite inventory, deliver to appropriate drop-off buildings, and resume work. Building completion changes housing capacity. Training reserves population before spawning.
-- The opponent gathers resources, pays for buildings, research, and units, and sends timed attack parties. Difficulty changes raid timing and the worker target. Initial opponent infrastructure includes a keep to provide a clear final objective.
-- Combat includes range, armor, cooldowns, spear bonuses against cavalry, siege bonuses against buildings, defensive fire, retaliation, and terminal victory/defeat.
+- `src/game/engine.ts` owns version 2 match state, orders, movement, gathering, production, combat, conversion, relics, markets, garrisoning, repair, and victory. The browser advances fixed 50 ms ticks. Normal speed is 1.7 game seconds per real second; dialogs, hidden tabs, and manual pause suspend simulation.
+- `data.ts`, `units.ts`, and `technologies.ts` define the supported roster. `rules.ts` computes effective stats, civilization costs, prerequisite checks, upgrades, gathering/carrying capacity, and damage from melee/pierce armor and class bonuses.
+- `map.ts` creates seeded 96×96 land layouts with a standard opening and 60×60 established settlements for the earlier scenario. The map families are implementations inspired by their named styles, not the original random-map scripts.
+- `pathfinding.ts` uses grid A* with diagonal corner checks. Each owner has a grid so unlocked gates permit friendly passage. Resource deposits and non-farm buildings obstruct movement; livestock and relics do not. Units use local separation, not the original game's collision/formation algorithm.
+- Orders can be queued. Automatic drop-off/resume transitions preserve queued commands. Farms admit one farmer, have finite food, and can spend wood to reseed. Multiple builders have diminishing returns.
+- `opponent.ts` operates the same economy and command API. It trains workers, builds age prerequisites, farms, upgrades and military buildings, and launches raids. It receives no periodic resource grants. Building spacing preserves production access lanes. Difficulty primarily changes raid timing and attack thresholds.
+- Combat supports upgrade chains, counter bonuses, minimum ranges, armor classes, deployed trebuchets, siege splash, and defensive garrison fire. Hit timing, projectile accuracy and conversion probability are simplified deterministic approximations, explicitly tracked in PARITY.md.
 
 ## Rendering and interaction
 
@@ -23,7 +23,7 @@ The renderer does not advance simulation. Rendering effects and notifications ar
 
 ## Saves
 
-The browser stores one versioned JSON save in `localStorage`, using `crown-and-conquest:save:v1`. Saves include map, entities, player economy, orders, production/research queues, fog, time, and AI schedule. Transient effects are discarded on load. Manual saves and autosaves share the same slot. Autosaves occur every 30 simulated seconds during active play.
+`src/game/save.ts` validates and migrates saves. The browser stores one versioned JSON save in `localStorage`, using `crown-and-conquest:save:v1`. The storage key is retained for compatibility; the internal schema is now version 2. Version 1 saves migrate to established-settlement rules. Saves include match options, map, entities, economy, queued orders, upgrades, production, garrisons, relic locations, market prices, victory timers, fog, time, and AI schedule. Transient effects are discarded on load. Manual saves and autosaves share the same slot. Autosaves occur every 30 simulated seconds during active play.
 
 The loader validates map dimensions, entity kinds, coordinates, queue contents, resource records, and other required fields before replacing the current game. Browser storage may be unavailable or cleared by privacy settings; manual save/load errors are shown in the interface. Saves are local to the current origin/browser, not synchronized to GitHub.
 
@@ -33,11 +33,11 @@ The loader validates map dimensions, entity kinds, coordinates, queue contents, 
 
 ## Known limitations
 
-- One single-player scenario with three difficulty settings; no multiplayer or campaign.
-- No historical civilization roster, diplomacy, trading, naval units, elevation, repair, or garrison commands.
-- All buildings use a shared original architectural style; art and balance are intentionally independent of commercial games.
-- Fog remembers explored terrain and resources; enemy units and structures are only displayed while visible.
-- Maximum population is 100 per side. Unit avoidance is simple and can crowd narrow bridges.
-- Mouse/keyboard is the primary control scheme. Touch supports selection, contextual commands, panning, and zoom buttons; the minimap is hidden on narrow portrait screens.
-- Canvas gameplay is visual and is not fully screen-reader accessible. HTML commands, dialogs, and status messages are labeled and keyboard navigable.
-- Saves are schema version 1 and are not compatible with other games.
+- Functional parity is unfinished. The current build supports three civilizations and common land systems. Naval units, transports, trade routes, the full civilization roster, diplomacy, multiplayer, campaigns, and an editor remain absent.
+- No original-game binary/save/network compatibility; the numeric secondary reference is HD 5.8 rather than an authoritative Conquerors 1.0c data fixture.
+- AI knows resource locations and enemy objectives without a complete scouting model. It has no sophisticated counter selection or coordinated siege tactics.
+- Terrain elevation, projectile travel/collision, exact accuracy/conversion distributions, siege garrisoning, formation cohesion, and original pathfinding behavior remain incomplete.
+- Fog remembers terrain/resources; enemy structures are not yet remembered as last-seen snapshots. Herdable visibility and animal movement need further refinement.
+- Maximum configured population is 200 per side. Local avoidance can still crowd narrow passages. Large-match performance remains a separate acceptance item.
+- The shared procedural architectural style, animations, interface, and sounds remain visibly different from the target game.
+- Mouse/keyboard is primary. The minimap is hidden on narrow portrait screens. Canvas play is not fully screen-reader accessible; HTML controls and dialogs are labeled.

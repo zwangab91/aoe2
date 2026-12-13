@@ -25,6 +25,7 @@ export class Renderer {
   masks = new WeakMap<HTMLCanvasElement, Uint8ClampedArray>();
   frame = 0;
   lastMini = -1;
+  mapSize = 96;
   constructor(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.minimap = minimap; this.miniCtx = minimap.getContext('2d')!;
@@ -49,8 +50,8 @@ export class Renderer {
   }
   pan(dx: number, dy: number) {
     const a = dx / (32 * this.zoom), b = dy / (16 * this.zoom);
-    this.camera.x = Math.max(1, Math.min(59, this.camera.x + (a + b) / 2));
-    this.camera.y = Math.max(1, Math.min(59, this.camera.y + (b - a) / 2));
+    this.camera.x = Math.max(1, Math.min(this.mapSize - 1, this.camera.x + (a + b) / 2));
+    this.camera.y = Math.max(1, Math.min(this.mapSize - 1, this.camera.y + (b - a) / 2));
   }
   setZoom(value: number, anchor?: Point) {
     const before = anchor ? this.screenToWorld(anchor.x, anchor.y) : null;
@@ -65,7 +66,7 @@ export class Renderer {
   hitTest(game: Game, sx: number, sy: number): Entity | undefined {
     const candidates: { entity: Entity; depth: number; distance: number }[] = [];
     for (const entity of [...game.state.units, ...game.state.buildings, ...game.state.nodes]) {
-      if (!game.isVisible(entity) || entity.entity === 'resource' && entity.amount <= 0) continue;
+      if (!game.isVisible(entity) || entity.entity === 'resource' && entity.amount <= 0 || entity.entity === 'unit' && entity.garrisonedIn) continue;
       const p = this.worldToScreen(entity.x, entity.y);
       const depth = entity.x + entity.y + (entity.entity === 'building' ? entity.kind === 'farm' ? -15 : BUILDINGS[entity.kind].size / 2 - .6 : 0);
       if (entity.entity === 'unit') {
@@ -102,7 +103,7 @@ export class Renderer {
     return sprite;
   }
   private buildingSprite(building: Building): HTMLCanvasElement {
-    const key = `${building.kind}:${building.owner}`;
+    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas'); sprite.width = 360; sprite.height = 330;
@@ -114,6 +115,7 @@ export class Renderer {
 
   draw(game: Game, options: RenderOptions, realTime: number) {
     const ctx = this.ctx, state = game.state, z = this.zoom;
+    this.mapSize = state.size;
     ctx.fillStyle = '#26392d'; ctx.fillRect(0, 0, this.width, this.height);
     const corners = [[-160, -160], [this.width + 160, -160], [-160, this.height + 180], [this.width + 160, this.height + 180]].map(([x, y]) => this.screenToWorld(x, y));
     const minX = Math.max(0, Math.floor(Math.min(...corners.map(p => p.x)))), maxX = Math.min(state.size - 1, Math.ceil(Math.max(...corners.map(p => p.x))));
@@ -156,6 +158,7 @@ export class Renderer {
       if (fog < 2) polygon(ctx, [[p[0], p[1]], [p[0] + 32, p[1] + 16], [p[0], p[1] + 32], [p[0] - 32, p[1] + 16]], fog === 0 ? '#20372e' : '#1b332b65', fog === 0 ? '#20372e' : undefined, .65);
     }
     const visible = [...state.nodes, ...state.buildings, ...state.units].filter(e => {
+      if (e.entity === 'unit' && e.garrisonedIn || e.entity === 'resource' && e.amount <= 0 && e.kind !== 'tree') return false;
       const p = iso(e.x, e.y);
       const sx = (p[0] - camera[0]) * z + this.width / 2, sy = (p[1] - camera[1]) * z + this.height / 2;
       if (sx < -180 || sy < -40 || sx > this.width + 180 || sy > this.height + 180) return false;
@@ -187,7 +190,10 @@ export class Renderer {
         if (entity.progress < 1 || entity.kind === 'mill' || entity.kind === 'farm') drawBuilding(ctx, entity, realTime);
         else ctx.drawImage(this.buildingSprite(entity), -180, -230);
         if (entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);
-      } else drawUnit(ctx, entity, realTime, entity.path.length > 0);
+      } else {
+        drawUnit(ctx, entity, realTime, entity.path.length > 0);
+        if (entity.relicId) { ctx.fillStyle = '#f4d97d'; ctx.fillRect(-2, -48, 4, 12); ctx.fillRect(-5, -45, 10, 3); }
+      }
       if (entity.entity !== 'resource' && (selected || hovered || options.showHealth || state.time - entity.lastHit < 5 || entity.entity === 'building' && entity.progress < 1)) {
         const building = entity.entity === 'building';
         const width = building ? 54 : 27;
@@ -250,25 +256,26 @@ export class Renderer {
     }
   }
 
-  miniPoint(x: number, y: number): Point { return { x: 240 + (x - y) * 3.7, y: 16 + (x + y) * 2 }; }
+  miniPoint(x: number, y: number): Point { const scale = 60 / this.mapSize; return { x: 240 + (x - y) * 3.7 * scale, y: 16 + (x + y) * 2 * scale }; }
   miniToWorld(x: number, y: number): Point {
     const rect = this.minimap.getBoundingClientRect();
-    const a = (x / rect.width * 480 - 240) / 3.7, b = (y / rect.height * 272 - 16) / 2;
-    return { x: Math.max(0, Math.min(59, (a + b) / 2)), y: Math.max(0, Math.min(59, (b - a) / 2)) };
+    const scale = 60 / this.mapSize;
+    const a = (x / rect.width * 480 - 240) / (3.7 * scale), b = (y / rect.height * 272 - 16) / (2 * scale);
+    return { x: Math.max(0, Math.min(this.mapSize - 1, (a + b) / 2)), y: Math.max(0, Math.min(this.mapSize - 1, (b - a) / 2)) };
   }
   drawMinimap(game: Game) {
-    const ctx = this.miniCtx, { size, terrain, fog } = game.state;
+    const ctx = this.miniCtx, { size, terrain, fog } = game.state, scale = 60 / size;
     ctx.clearRect(0, 0, 480, 272);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const p = this.miniPoint(x, y), f = fog[y * size + x], type = terrain[y * size + x];
       const color = f === 0 ? '#28372e' : type === 2 ? '#608f91' : type === 3 ? '#bebda1' : type === 1 ? '#a5a079' : '#7e8c5e';
-      polygon(ctx, [[p.x, p.y], [p.x + 3.9, p.y + 2.1], [p.x, p.y + 4.2], [p.x - 3.9, p.y + 2.1]], color);
-      if (f === 1) polygon(ctx, [[p.x, p.y], [p.x + 4, p.y + 2], [p.x, p.y + 4], [p.x - 4, p.y + 2]], '#172b2266');
+      polygon(ctx, [[p.x, p.y], [p.x + 3.9 * scale, p.y + 2.1 * scale], [p.x, p.y + 4.2 * scale], [p.x - 3.9 * scale, p.y + 2.1 * scale]], color);
+      if (f === 1) polygon(ctx, [[p.x, p.y], [p.x + 4 * scale, p.y + 2 * scale], [p.x, p.y + 4 * scale], [p.x - 4 * scale, p.y + 2 * scale]], '#172b2266');
     }
     for (const node of game.state.nodes) if (node.amount > 0 && game.isExplored(node)) {
       const p = this.miniPoint(node.x, node.y); ctx.fillStyle = node.kind === 'tree' ? '#3f5b3e' : node.kind === 'gold' ? '#d1b566' : node.kind === 'stone' ? '#b6bc9d' : '#8d7155'; ctx.fillRect(p.x - 1.5, p.y - 1, 3, 3);
     }
-    for (const entity of [...game.state.buildings, ...game.state.units]) if (game.isVisible(entity)) {
+    for (const entity of [...game.state.buildings, ...game.state.units]) if (game.isVisible(entity) && !(entity.entity === 'unit' && entity.garrisonedIn)) {
       const p = this.miniPoint(entity.x, entity.y); ctx.fillStyle = entity.owner === 1 ? '#8dcedd' : '#e28d76';
       const r = entity.entity === 'building' ? BUILDINGS[entity.kind].size * 1.9 : 2.6;
       ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r);

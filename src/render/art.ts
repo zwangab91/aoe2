@@ -1,4 +1,4 @@
-import { BUILDINGS } from '../game/data';
+import { BUILDINGS, UNITS } from '../game/data';
 import type { Building, BuildingKind, ResourceNode, Unit, UnitKind } from '../game/types';
 
 export const TILE_W = 64;
@@ -105,7 +105,7 @@ function crenels(ctx: Ctx, x: number, y: number, w: number, d: number, height: n
   }
 }
 
-export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner' | 'progress' | 'id'>, time = 0) {
+export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner' | 'progress' | 'id'> & Partial<Pick<Building, 'gateOpen'>>, time = 0) {
   const { kind, owner } = building, size = BUILDINGS[kind].size, s = size / 2;
   ctx.save();
   polygon(ctx, [iso(-s - .1, -s - .1), iso(s + .1, -s - .1), iso(s + .1, s + .1), iso(-s - .1, s + .1)], kind === 'farm' ? '#77664a' : '#897e5c', '#a2946b', 1);
@@ -125,7 +125,42 @@ export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner'
     box(ctx, -.6, -.2, 1.2, .65, 7, '#b5ac87', '#807b62', '#d3c49b');
     flag(ctx, -s, s, h, owner, time); ctx.restore(); return;
   }
-  if (kind === 'farm') {
+  if (kind === 'wall' || kind === 'palisade' || kind === 'gate') {
+    const wood = kind === 'palisade';
+    if (kind === 'gate') {
+      crenels(ctx, -.95, -.85, .55, .55, 43); crenels(ctx, .4, .4, .55, .55, 43);
+      line(ctx, iso(-.4, -.3, 35), iso(.4, .4, 35), '#b9b699', 7);
+      if (!building.gateOpen) for (let i = -.3; i <= .4; i += .13) line(ctx, iso(i, i), iso(i, i, 32), '#65533b', 4);
+    } else {
+      box(ctx, -.45, -.45, .9, .9, wood ? 23 : 35, wood ? '#a08050' : '#b7b49a', wood ? '#6d5739' : '#818b7a', wood ? '#b59460' : '#c9c5a7');
+      if (wood) for (let i = -.4; i < .5; i += .2) line(ctx, iso(i,.46),iso(i,.46,29), '#6c5739', 2);
+      else { masonry(ctx,-.45,-.45,.9,.9,35); for (const x of [-.4,.25]) box(ctx,x,.25,.15,.2,8,'#b8b7a0','#878f7d','#d0c8aa',35); }
+    }
+  } else if (kind === 'market') {
+    box(ctx, -1.6, -1.6, 3.2, 1.2, 36); roof(ctx,-1.7,-1.7,3.4,1.4,37,27,owner,true);
+    for (const x of [-1.3,.4]) {
+      box(ctx,x,.2,1,.9,16,'#a38a59','#705e40','#c0a478');
+      roof(ctx,x-.05,.1,1.1,1.1,28,8,owner);
+      for (let i=0;i<4;i++) { const p=iso(x+.15+i*.2,1,19); ellipse(ctx,p[0],p[1],4,3,i%2?'#c0a34e':'#ad6551'); }
+    }
+    flag(ctx,0,-1,70,owner,time);
+  } else if (kind === 'monastery' || kind === 'university' || kind === 'wonder') {
+    const w = kind === 'wonder' ? 3.6 : 2.2, h = kind === 'wonder' ? 65 : 42;
+    box(ctx,-w/2,-1.2,w,2.4,h); masonry(ctx,-w/2,-1.2,w,2.4,h);
+    roof(ctx,-w/2-.1,-1.3,w+.2,2.6,h+1,30,owner);
+    door(ctx,-.3,1.21,.6,30);
+    for (const x of [-.8,.5]) window(ctx,x,1.22,27,'front',.25,16);
+    if (kind !== 'university') {
+      box(ctx,-.4,-1.1,.8,.8,h+56); roof(ctx,-.5,-1.2,1,1,h+57,25,owner);
+      const p=iso(0,-.7,h+90); line(ctx,[p[0],p[1]+8],[p[0],p[1]-8],'#d5bc79',3); line(ctx,[p[0]-5,p[1]-3],[p[0]+5,p[1]-3],'#d5bc79',3);
+    } else { box(ctx,-1.2,.5,.45,.45,72); roof(ctx,-1.3,.4,.65,.65,73,20,owner); }
+    flag(ctx,w/2,1.3,10,owner,time);
+  } else if (kind === 'siegeWorkshop') {
+    box(ctx,-1.6,-1.1,3.2,2.2,42); roof(ctx,-1.7,-1.2,3.4,2.4,43,28,owner);
+    door(ctx,-.65,1.11,1.3,36);
+    for (const x of [-1.5,1.5]) { const p=iso(x,1.6); ellipse(ctx,p[0],p[1]-8,10,13,'#584b34'); ellipse(ctx,p[0],p[1]-8,7,10,'#a28b57'); line(ctx,[p[0]-7,p[1]-8],[p[0]+7,p[1]-8],'#584b34',2); }
+    flag(ctx,0,-.3,75,owner,time);
+  } else if (kind === 'farm') {
     for (let row = 0; row < 8; row++) {
       const y = -s + .15 + row * .23;
       line(ctx, iso(-s + .08, y), iso(s - .08, y), '#4e472f', 3);
@@ -257,13 +292,41 @@ function drawHorse(ctx: Ctx, x: number, y: number, facing: number, coat: string,
   ctx.restore();
 }
 
-export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' | 'id' | 'order' | 'carrying' | 'carryKind' | 'work' | 'cooldown'>, time: number, moving = false, large = false) {
-  const { kind, owner, facing } = unit, colors = owner === 1 ? blue : red;
+export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' | 'id' | 'order' | 'carrying' | 'carryKind' | 'work' | 'cooldown'> & Partial<Pick<Unit, 'packed'>>, time: number, moving = false, large = false) {
+  const { owner, facing } = unit, colors = owner === 1 ? blue : red, definition = UNITS[unit.kind];
+  const base = definition.base ?? unit.kind;
+  const kind = base === 'longbowman' || base === 'cavalryArcher' ? 'archer' : base === 'cataphract' || base === 'camel' ? 'knight' : base;
   const phase = moving ? time * 11 + unit.id : 0;
   ctx.save(); if (large) ctx.scale(2.6, 2.6);
   ellipse(ctx, 0, 1, kind === 'knight' || kind === 'scout' || kind === 'ram' ? 17 : 8, 4, '#26372c35');
   ctx.scale(facing, 1);
-  const mounted = kind === 'knight' || kind === 'scout';
+  const mounted = ['cavalry','camel','cavalryArcher'].includes(definition.class);
+  if (definition.class === 'siege' && kind !== 'ram') {
+    ctx.scale(.75,.75);
+    for (const x of [-17,17]) { ellipse(ctx,x,0,6,9,'#443e2f'); ellipse(ctx,x,-1,3,6,'#a08b5b'); }
+    polygon(ctx,[[-23,-7],[4,-21],[23,-7],[-4,6]],'#a88d58','#51452f',2);
+    if (kind === 'trebuchet') {
+      line(ctx,[-15,-7],[0,-53],'#6c5536',5); line(ctx,[14,-7],[0,-53],'#6c5536',5);
+      line(ctx,[-14,unit.packed ? -28 : -76],[15,-23],'#b29a69',6);
+      polygon(ctx,[[5,-30],[19,-33],[22,-20],[8,-17]],'#615b49','#b8ad88');
+      if (!unit.packed) line(ctx,[-14,-76],[-23,-45],'#d0bb86',1);
+    } else if (kind === 'bombardCannon') {
+      line(ctx,[-12,-15],[25,-32],'#38483e',13); ellipse(ctx,25,-32,6,7,'#16281f');
+    } else if (kind === 'scorpion') {
+      line(ctx,[-18,-29],[18,-12],'#634b31',3); line(ctx,[0,-16],[15,-42],'#baa676',3);
+      line(ctx,[-18,-29],[18,-12],'#cbb78c',1); line(ctx,[4,-23],[20,-49],'#b5bba3',2);
+    } else {
+      line(ctx,[-10,-8],[5,-45],'#b49a62',5); ellipse(ctx,5,-45,9,4,'#574c34'); ellipse(ctx,5,-48,6,4,'#a3aa98');
+    }
+    ctx.restore(); return;
+  }
+  if (kind === 'monk') {
+    polygon(ctx,[[-5,-27],[5,-27],[10,0],[-9,0]],'#d4c8a3','#625d48');
+    polygon(ctx,[[-5,-27],[2,-27],[4,-1],[-3,-1]],colors.mid);
+    ellipse(ctx,0,-31,4,5,'#d3b88b'); ellipse(ctx,0,-34,5,3,'#8c8570');
+    line(ctx,[10,1],[12,-38],'#9c7849',2); line(ctx,[8,-33],[16,-33],'#d8c586',2);
+    ctx.restore(); return;
+  }
   if (kind === 'ram') {
     ctx.scale(.6, .6);
     for (const [x, y] of [[-1, -.3], [1, -.3], [-1, .5], [1, .5]]) {
@@ -274,7 +337,7 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     line(ctx, iso(-1.3, 0, 11), iso(-1.9, 0, 11), '#857657', 9);
     ctx.restore(); return;
   }
-  if (mounted) drawHorse(ctx, -2, -1, 1, kind === 'knight' ? '#9f9a7e' : '#8f7150', phase);
+  if (mounted) { drawHorse(ctx, -2, -1, 1, kind === 'knight' ? '#9f9a7e' : '#8f7150', phase); if (base === 'camel') ellipse(ctx,-5,-24,9,8,'#b39a6c'); }
   const yy = mounted ? -20 : Math.sin(phase * 2) * (moving ? 1 : .2);
   ctx.translate(0, yy);
   if (!mounted) {
@@ -300,18 +363,19 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
       if (unit.carryKind === 'wood') { line(ctx, [-9, -18], [-6, -6], '#8c6942', 5); line(ctx, [-7, -20], [-4, -8], '#b48c54', 3); }
       else ellipse(ctx, -8, -12, 5, 6, unit.carryKind === 'gold' ? '#b69b58' : unit.carryKind === 'stone' ? '#a0a68c' : '#a98650');
     }
-  } else if (kind === 'archer') {
+  } else if (kind === 'archer' || kind === 'handCannoneer') {
     polygon(ctx, [[-5, -27], [-4, -32], [1, -35], [5, -30], [4, -27]], colors.dark, '#354e40');
-    ctx.beginPath(); ctx.ellipse(10, -20, 6, 13, -.25, -1.5, 1.6); ctx.strokeStyle = '#aa8b57'; ctx.lineWidth = 2; ctx.stroke();
-    line(ctx, [11, -33], [9, -7], '#d7ccab', .7);
-    line(ctx, [5, -19], [19, -19], '#6a5435', 1);
+    if (kind === 'handCannoneer') line(ctx,[4,-17],[23,-28],'#4a554b',4);
+    else if (unit.kind === 'crossbowman' || unit.kind === 'arbalester') { line(ctx,[2,-17],[19,-28],'#715938',3); line(ctx,[8,-31],[20,-17],'#b0b39b',2); }
+    else { ctx.beginPath(); ctx.ellipse(10,-20,6,base === 'longbowman' ? 18 : 13,-.25,-1.5,1.6); ctx.strokeStyle='#aa8b57'; ctx.lineWidth=2; ctx.stroke(); line(ctx,[11,-33],[9,-7],'#d7ccab',.7); line(ctx,[5,-19],[19,-19],'#6a5435',1); }
   } else {
     polygon(ctx, [[-5, -27], [-4, -33], [2, -35], [5, -30], [4, -26]], '#9eaa9c', '#46564c', 1);
     line(ctx, [0, -33], [1, -26], '#d2d1b9', 1);
-    if (kind === 'spearman' || kind === 'knight') {
+    if (kind === 'spearman' || kind === 'knight' || kind === 'skirmisher') {
       line(ctx, [8, -1], [10, -45 - swing / 3], '#92744a', 1.8);
       polygon(ctx, [[8, -43 - swing / 3], [10, -51 - swing / 3], [12, -43 - swing / 3]], '#d0d4be', '#586b5c', .7);
-    } else line(ctx, [8, -13], [15, -28], '#bfc8b2', 2.5);
+    } else { line(ctx, [8, -13], [15, -30], '#bfc8b2', 3); if (kind === 'throwingAxeman') polygon(ctx,[[12,-32],[21,-30],[20,-23],[13,-24]],'#bdc3ad','#46554a'); }
+    if (definition.upgrade) line(ctx,[-4,-33],[3,-33],'#e2ce88',2);
     polygon(ctx, [[-10, -21], [-3, -23], [-1, -14], [-5, -9], [-10, -13]], colors.mid, '#c4b477', 1);
     line(ctx, [-6, -20], [-5, -13], '#d3c58f', 1.2);
   }
@@ -347,6 +411,20 @@ export function drawResource(ctx: Ctx, node: Pick<ResourceNode, 'kind' | 'varian
       ellipse(ctx, x, y, r, r * .75, '#4b6139'); ellipse(ctx, x - 2, y - 3, r * .75, r * .5, '#778445');
       for (let k = 0; k < 5; k++) ellipse(ctx, x + Math.sin(k * 4 + v) * r * .6, y + Math.cos(k * 4 + v) * r * .35, 1.9, 1.6, '#a75b4d');
     }
+  } else if (node.kind === 'sheep' || node.kind === 'boar' || node.kind === 'deer') {
+    if (node.amount <= 0) return;
+    const sheep = node.kind === 'sheep', boar = node.kind === 'boar', coat = sheep ? '#e4ddbf' : boar ? '#69533b' : '#b89664';
+    ellipse(ctx,0,1,15,5,'#25352d30');
+    for (const x of [-9,-5,6,10]) line(ctx,[x,-10],[x+1,0],boar?'#413b2d':'#7e7155',2);
+    ellipse(ctx,0,-12,boar ? 16 : 12,boar ? 9 : 7,coat); ellipse(ctx,12,-15,5,5,sheep?'#857e63':coat);
+    if (sheep) for (let i=0;i<5;i++) ellipse(ctx,-8+i*4,-16,5,4,'#ede5cb');
+    if (boar) line(ctx,[15,-11],[19,-17],'#dacb9a',2);
+    if (!sheep && !boar) { line(ctx,[13,-18],[11,-31],'#816e4e',2); line(ctx,[11,-27],[7,-31],'#816e4e',1.5); }
+  } else if (node.kind === 'relic') {
+    if (node.amount <= 0) return;
+    box(ctx,-.2,-.2,.4,.4,8,'#c7b787','#968764','#dfce93');
+    line(ctx,[0,-8],[0,-31],'#e6cb73',5); line(ctx,[-8,-24],[8,-24],'#e6cb73',4);
+    ellipse(ctx,0,-26,2,2,'#f9edaf');
   } else {
     if (node.amount <= 0) return;
     ellipse(ctx, 0, 1, 20, 8, '#39443830');
