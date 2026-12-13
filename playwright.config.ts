@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { existsSync } from 'node:fs';
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -11,7 +12,10 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:3000',
     viewport: { width: 1440, height: 900 },
     browserName: 'chromium',
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox', '--disable-dev-shm-usage'] },
+    launchOptions: {
+      executablePath: process.env.CHROMIUM_PATH || (!process.env.CI && existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+      args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

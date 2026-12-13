@@ -31,6 +31,14 @@
 - Added browser integration tests and fixed resource targeting by checking visible sprite pixels in render order.
 - Captured the actual game and briefing in `docs/screenshots/`.
 
+## Milestone 4 — Verification and delivery
+
+- All 11 simulation tests pass, including an actual combined-arms assault across the river that wins through combat and takes defensive losses.
+- All 6 Chromium integration tests pass: training/pause, canvas gathering orders, construction/age unlocks, camera/control groups/save/load/help, victory/restart, and a 390-pixel viewport.
+- Type checking and the optimized production build pass. The production JavaScript is approximately 96 KB (33 KB gzip); no external game assets are required.
+- Added a GitHub Actions workflow for simulation, production-build, and browser checks.
+- Documented local setup, controls, static hosting, save behavior, architecture, provenance, and known limitations.
+
 ## Explicit limits
 
 This is a compact original RTS. Multiplayer, historical campaigns, multiple civilizations, mod support, and compatibility with Age of Empires II saves or assets are outside this initial implementation.

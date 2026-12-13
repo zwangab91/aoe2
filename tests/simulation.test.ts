@@ -130,3 +130,35 @@ test('victory and defeat are terminal and require the appropriate strongholds', 
   defeat.tick(.05);
   assert.equal(defeat.state.status, 'defeat');
 });
+
+test('a combined army crosses the river and wins through real combat', () => {
+  const game = new Game(803, 'relaxed');
+  // A controlled siege fixture isolates pathfinding, targeting, defensive fire,
+  // armor, damage, destruction, and victory without random production timing.
+  game.state.units = game.state.units.filter(u => u.owner === 1 && u.kind === 'villager');
+  game.state.buildings = game.state.buildings.filter(b => b.owner === 1 || b.kind === 'townCenter' || b.kind === 'castle');
+  game.state.ai.nextThink = 1e9;
+  game.state.ai.nextRaid = 1e9;
+  game.rebuildGrid();
+  const army = [];
+  for (let i = 0; i < 12; i++) army.push(game.addUnit('knight', 1, 24.5 + i % 3, 26.5 + Math.floor(i / 3)));
+  for (let i = 0; i < 5; i++) army.push(game.addUnit('ram', 1, 23.5, 26.5 + i));
+  const target = game.buildings(2).find(b => b.kind === 'townCenter')!;
+  game.command(army.map(u => u.id), target, undefined, true);
+  let crossed = false;
+  for (let i = 0; i < 7000 && game.state.status === 'playing'; i++) {
+    game.tick(.05);
+    crossed ||= game.units(1).some(u => u.kind !== 'villager' && u.x > 33);
+  }
+  assert.ok(crossed, 'units must navigate an actual river crossing');
+  assert.ok(game.state.players[1].kills >= 2, 'both strongholds must be destroyed by damage');
+  assert.equal(game.state.status, 'victory');
+  assert.ok(game.state.players[1].lost > 0, 'enemy defensive fire must inflict real losses');
+});
+
+test('initial units are on walkable tiles across varied seeds', () => {
+  for (const seed of [1, 53, 803, 49351, 999999]) {
+    const game = new Game(seed);
+    for (const unit of game.state.units) assert.equal(game.blocked[Math.floor(unit.y) * game.state.size + Math.floor(unit.x)], 0, `${unit.kind} starts inside an obstacle for seed ${seed}`);
+  }
+});
