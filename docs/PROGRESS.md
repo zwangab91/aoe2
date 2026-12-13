@@ -14,6 +14,14 @@
 - Selection, contextual commands, minimap, fog of war, keyboard shortcuts, save/load.
 - Automated simulation and real-browser checks, production build, documented controls.
 
+## Milestone 2 — Simulation
+
+- Added a seeded river map with three crossings and a deterministic fixed-step simulation.
+- Implemented A* navigation with diagonal collision checks, fog of war, unit separation, resource hauling, and construction.
+- Added six unit types, twelve building types, production queues, housing, three ages, and three technologies.
+- Added resource-driven enemy production, difficulty-dependent raids, and victory/defeat.
+- Added validated save serialization and nine passing simulation tests; TypeScript checks pass.
+
 ## Explicit limits
 
 This is a compact original RTS. Multiplayer, historical campaigns, multiple civilizations, mod support, and compatibility with Age of Empires II saves or assets are outside this initial implementation.
