@@ -35,7 +35,12 @@ export function findPath(size: number, blocked: Uint8Array, start: Point, target
   const sx = Math.floor(start.x), sy = Math.floor(start.y);
   if (sx < 0 || sy < 0 || sx >= size || sy >= size) return [];
   const distance = (x: number, y: number) => Math.hypot(Math.max(0, Math.abs(x + .5 - target.x) - footprint), Math.max(0, Math.abs(y + .5 - target.y) - footprint));
+  // A point close to a tile corner can lie outside every tile center's radius.
+  // In that case reach its walkable tile, then finish at the actual point.
+  const tx = Math.floor(target.x), ty = Math.floor(target.y);
+  const exactPoint = footprint === 0 && distance(tx, ty) > range && tx >= 0 && ty >= 0 && tx < size && ty < size && !blocked[ty * size + tx];
   if (distance(sx, sy) <= range) return [];
+  if (exactPoint && sx === tx && sy === ty) return [{ ...target }];
   const open = new MinHeap();
   const scores = new Float32Array(size * size).fill(Infinity);
   const parent = new Int32Array(size * size).fill(-1);
@@ -48,10 +53,12 @@ export function findPath(size: number, blocked: Uint8Array, start: Point, target
     if (closed[current]) continue;
     closed[current] = 1;
     const x = current % size, y = Math.floor(current / size);
-    if (distance(x, y) <= range) {
+    if (distance(x, y) <= range || exactPoint && x === tx && y === ty) {
       const result: Point[] = [];
       for (let cursor = current; cursor !== first && cursor !== -1; cursor = parent[cursor]) result.push({ x: cursor % size + .5, y: Math.floor(cursor / size) + .5 });
-      return result.reverse();
+      result.reverse();
+      if (exactPoint && x === tx && y === ty) result.push({ ...target });
+      return result;
     }
     for (const [dx, dy] of directions) {
       const nx = x + dx, ny = y + dy, next = ny * size + nx;

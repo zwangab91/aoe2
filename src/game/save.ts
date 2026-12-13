@@ -1,7 +1,8 @@
 import { SCENARIOS, GAME_MODES } from './scenarios';
 import { BUILDINGS, CIVILIZATIONS, DEFAULT_OPTIONS, NODE_NAMES, TECHS, UNITS } from './data';
-import { adjustedCost, isShip, refreshStats, upgradedUnit } from './rules';
-import type { Cost, GameState, Order, Owner, Point, Tech, UnitKind } from './types';
+import { adjustedCost, grantFreeTechnologies, isShip, refreshStats, upgradedUnit } from './rules';
+import { LEGACY_LAND_TECH_COSTS, LEGACY_LAND_UNIT_COSTS } from './legacy-costs';
+import type { Cost, GameState, Order, Owner, Point, Resource, Tech, UnitKind } from './types';
 
 /** Saves are untrusted input; validate before exposing anything to the simulation. */
 export function readSave(json: string): GameState {
@@ -11,8 +12,9 @@ export function readSave(json: string): GameState {
   const fail = (): never => { throw new Error('This saved game is damaged or from an incompatible version.'); };
   const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
   const own = (dictionary: object, key: unknown) => typeof key === 'string' && Object.hasOwn(dictionary, key);
-  if (!raw || ![1, 2, 3, 4, 5, 6].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
+  if (!raw || ![1, 2, 3, 4, 5, 6, 7].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
   const legacyNaval = raw.version <= 5;
+  const legacyLand = raw.version <= 6;
   if (!Array.isArray(raw.units) || raw.units.length > 1000 || !Array.isArray(raw.buildings) || raw.buildings.length > 5000 || !Array.isArray(raw.nodes) || raw.nodes.length > raw.size ** 2) fail();
   if (raw.version === 1) {
     raw.version = 2; raw.options = { ...DEFAULT_OPTIONS, start: 'settlement', map: 'rivers', victory: 'strongholds' };
@@ -25,9 +27,11 @@ export function readSave(json: string): GameState {
   if (raw.version === 3) { raw.version = 4; for (const b of raw.buildings) if (b) b.attackTarget = null; }
   if (raw.version === 4) { raw.version = 5; if (raw.options) { raw.options.mode = 'randomMap'; raw.options.scenario = null; } raw.scenario = null; }
   if (raw.version === 5) raw.version = 6;
+  if (raw.version === 6) raw.version = 7;
   const state = raw as GameState, size = state.size;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
+  const paidCost = (c: unknown) => c === undefined || !!c && typeof c === 'object' && !Array.isArray(c) && Object.entries(c).every(([k, v]) => ['food', 'wood', 'gold', 'stone'].includes(k) && finite(v) && v >= 0);
   const integer = (n: unknown) => Number.isInteger(n) && (n as number) >= 0;
   const order = (o: Order): boolean => {
     if (!o || typeof o !== 'object') return false;
@@ -59,8 +63,9 @@ export function readSave(json: string): GameState {
     } else {
       if (![1,2].includes(e.owner) || !finite(e.hp) || !finite(e.maxHp) || e.maxHp <= 0 || !finite(e.cooldown) || !finite(e.lastHit)) fail();
       if (e.entity === 'building') {
+        if (!paidCost(e.paidCost)) fail();
         if (!own(BUILDINGS, e.kind) || !finite(e.progress) || e.progress < 0 || e.progress > 1 || !finite(e.amount) || e.amount < 0 || !Array.isArray(e.queue) || e.queue.length > 15 || e.rally !== null && !point(e.rally) || !Array.isArray(e.garrison) || !e.garrison.every(integer) || !Array.isArray(e.relics) || !e.relics.every(integer) || typeof e.gateOpen !== 'boolean' || typeof e.gateLocked !== 'boolean' || typeof e.autoReseed !== 'boolean' || e.rallyTarget !== null && !integer(e.rallyTarget) || e.attackTarget !== null && !integer(e.attackTarget)) fail();
-        for (const q of e.queue) if (!q || !(q.type === 'unit' ? own(UNITS,q.kind) : q.type === 'tech' && own(TECHS,q.kind)) || !finite(q.elapsed) || !finite(q.duration) || q.duration <= 0 || q.elapsed < 0 || q.paidCost !== undefined && (!q.paidCost || typeof q.paidCost !== 'object' || Array.isArray(q.paidCost) || !Object.entries(q.paidCost).every(([k,v]) => ['food','wood','gold','stone'].includes(k) && finite(v) && v >= 0))) fail();
+        for (const q of e.queue) if (!q || !(q.type === 'unit' ? own(UNITS,q.kind) : q.type === 'tech' && own(TECHS,q.kind)) || !finite(q.elapsed) || !finite(q.duration) || q.duration <= 0 || q.elapsed < 0 || !paidCost(q.paidCost)) fail();
       } else if (e.entity === 'unit') {
         if (!own(UNITS, e.kind) || !order(e.order) || !Array.isArray(e.orders) || e.orders.length > 100 || !e.orders.every(order) || !Array.isArray(e.path) || e.path.length > size * size || !e.path.every(point) || !finite(e.pathTimer) || !finite(e.carrying) || e.carrying < 0 || !['food','wood','gold','stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing) || !['aggressive','defensive','standGround','noAttack'].includes(e.stance) || !['line','box','spread','flank'].includes(e.formation) || !point(e.anchor) || e.garrisonedIn !== null && !integer(e.garrisonedIn) || !finite(e.faith) || e.faith < 0 || e.faith > 100 || e.relicId !== null && !integer(e.relicId) || typeof e.packed !== 'boolean' || !Array.isArray(e.cargo) || e.cargo.length > 20 || !e.cargo.every(integer)) fail();
       } else fail();
@@ -88,7 +93,11 @@ export function readSave(json: string): GameState {
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || !finite(state.fogTimer) || !integer(state.eventId)) fail();
   if (!Array.isArray(state.events) || state.events.length > 100 || !state.events.every(e => e && typeof e.text === 'string' && finite(e.time) && integer(e.id) && ['info','success','warning','battle'].includes(e.type))) fail();
-  if (legacyNaval) {
+  if (legacyLand) {
+    for (const b of state.buildings) if (b.progress < 1 && !b.paidCost) {
+      const p = state.players[b.owner]; b.paidCost = adjustedCost('building', b.kind, p);
+      if (p.civilization === 'franks' && b.kind === 'castle') b.paidCost.stone = 487;
+    }
     // Refund the price from the old rules, not the newly adopted DE price.
     const oldTechCosts: Partial<Record<Tech, Cost>> = {
       warGalley: { food: 230, gold: 100 }, galleon: { food: 400, wood: 315 },
@@ -97,15 +106,23 @@ export function readSave(json: string): GameState {
     };
     for (const b of state.buildings) for (const q of b.queue) if (!q.paidCost) {
       const p = state.players[b.owner];
-      q.paidCost = q.type === 'tech' && oldTechCosts[q.kind as Tech] ? { ...oldTechCosts[q.kind as Tech] } : adjustedCost(q.type, q.kind, p);
-      if (q.type === 'unit' && ['demolitionShip','heavyDemolitionShip'].includes(q.kind)) q.paidCost = { wood: p.techs.includes('shipwright') ? 56 : 70, gold: 50 };
+      const previousCost = q.type === 'tech' ? (legacyNaval ? oldTechCosts[q.kind as Tech] : undefined) ?? LEGACY_LAND_TECH_COSTS[q.kind as Tech] : LEGACY_LAND_UNIT_COSTS[q.kind as UnitKind];
+      q.paidCost = previousCost ? { ...previousCost } : adjustedCost(q.type, q.kind, p);
+      if (legacyNaval && q.type === 'unit' && ['demolitionShip','heavyDemolitionShip'].includes(q.kind)) q.paidCost = { wood: p.techs.includes('shipwright') ? 56 : 70, gold: 50 };
     }
+    // Its range bonus is now part of the base unit. Do not charge for a no-op.
+    for (const b of state.buildings) b.queue = b.queue.filter(q => {
+      if (q.type !== 'tech' || q.kind !== 'beardedAxe') return true;
+      for (const [resource, amount] of Object.entries(q.paidCost!)) state.players[b.owner].resources[resource as Resource] += amount;
+      return false;
+    });
     for (const owner of [1,2] as Owner[]) {
       const p = state.players[owner];
-      const inherited: Tech[] = p.techs.includes('fastFireShip') ? ['warGalley','galleon'] : [];
-      if (p.techs.includes('heavyDemolitionShip')) inherited.push('demolitionShip');
+      const inherited: Tech[] = legacyNaval && p.techs.includes('fastFireShip') ? ['warGalley','galleon'] : [];
+      if (legacyNaval && p.techs.includes('heavyDemolitionShip')) inherited.push('demolitionShip');
       for (const t of inherited) if (!p.techs.includes(t)) p.techs.push(t);
-      for (const u of state.units) if (u.owner === owner && isShip(u.kind as UnitKind) && u.hp > 0) {
+      grantFreeTechnologies(p);
+      for (const u of state.units) if (u.owner === owner && (!isShip(u.kind) || legacyNaval) && u.hp > 0) {
         u.kind = upgradedUnit(u.kind, p); refreshStats(u, p);
       }
     }

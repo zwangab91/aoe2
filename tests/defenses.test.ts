@@ -8,11 +8,9 @@ import type { BuildingKind, Tech, UnitKind } from '../src/game/types';
 const step=(g:Game,s:number)=>{for(let i=0;i<s*10;i++)g.tick(.1);};
 function field(){const g=new Game();g.state.ai.nextThink=1e9;g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.units=[];g.state.players[1].resources={food:10000,wood:10000,gold:10000,stone:10000};g.rebuildGrid();return g;}
 
-test('shared defense numeric facts agree with the independently pinned HD snapshot (DE validation pending)',()=>{
+test('defensive-building numeric facts retain the pinned HD snapshot pending DE building validation',()=>{
  const fixture=JSON.parse(readFileSync(new URL('./fixtures/defense-reference.json',import.meta.url),'utf8'));
- for(const kind of ['ram','cappedRam','siegeRam','petard'] as UnitKind[]){const d=UNITS[kind],r=fixture.units[d.name];assert.equal(d.hp,r.HP);assert.equal(d.attack,r.Attack);assert.equal(d.armor,r.MeleeArmor);assert.equal(d.pierceArmor,r.PierceArmor);assert.equal(d.cargo??0,r.GarrisonCapacity);assert.deepEqual(d.cost,Object.fromEntries(Object.entries(r.Cost).map(([k,v])=>[k.toLowerCase(),v])));}
  for(const kind of ['outpost','bombardTower'] as BuildingKind[]){const d=BUILDINGS[kind],r=fixture.buildings[d.name];assert.equal(d.hp,r.HP);assert.equal(d.attack??0,r.Attack);assert.deepEqual(d.cost,Object.fromEntries(Object.entries(r.Cost).map(([k,v])=>[k.toLowerCase(),v])));}
- for(const kind of ['fortifiedWall','bombardTower','hoardings','heatedShot','sappers','treadmillCrane'] as Tech[])assert.deepEqual(TECHS[kind].cost,Object.fromEntries(Object.entries(fixture.techs[TECHS[kind].name].Cost).map(([k,v])=>[k.toLowerCase(),v])));
 });
 
 test('fortifications upgrade existing and future defenses without repairing damage; TC range stays six',()=>{
@@ -34,15 +32,15 @@ test('Heated Shot, Sappers and Treadmill Crane affect the intended jobs',()=>{
  const building=g.addBuilding('house',1,50,50,false);g.rebuildGrid();g.completeResearch(1,'treadmillCrane');g.setOrder(villager,{type:'build',target:building.id});step(g,21);assert.equal(building.progress,1);assert.equal(p.resources.wood,10000);
 });
 
-test('rams carry infantry, gain speed and building damage, upgrade capacity and release queued troops',()=>{
- const g=field(),p=g.state.players[1],ram=g.addUnit('ram',1,40.5,40.5),wall=g.addBuilding('wall',2,45.5,40.5),men=Array.from({length:5},()=>g.addUnit('militia',1,40.5,40.5));ram.stance='noAttack';men.forEach(u=>{u.stance='noAttack';g.setOrder(u,{type:'board',target:ram.id});g.setOrder(u,{type:'move',x:39.5,y:39.5},true);});const base=attackDamage(ram,wall,g.state);step(g,.1);assert.equal(ram.cargo.length,4);assert.equal(unitStats('ram',p,ram).speed,.7);assert.equal(attackDamage(ram,wall,g.state),base+40);
- assert.equal(canBoard(g.addUnit('archer',1,40,40),ram),false);assert.equal(canBoard(ram,g.addUnit('transportShip',1,42,40)),false);g.completeResearch(1,'careening');assert.equal(cargoCapacity('ram',p),4);g.completeResearch(1,'cappedRam');assert.equal(cargoCapacity(ram.kind,p),5);g.setOrder(men[4],{type:'board',target:ram.id});step(g,.1);assert.equal(ram.cargo.length,5);
- const saved=Game.deserialize(g.serialize());assert.equal((saved.get(ram.id) as any).cargo.length,5);g.ungarrison(ram.id);assert.equal(ram.cargo.length,0);assert.ok(men.slice(0,4).every(u=>u.garrisonedIn===null&&u.order.type==='move'));
+test('rams carry six infantry, gain speed and building damage, retain cargo on upgrade and release queued troops',()=>{
+ const g=field(),p=g.state.players[1],ram=g.addUnit('ram',1,40.5,40.5),wall=g.addBuilding('wall',2,45.5,40.5),men=Array.from({length:7},()=>g.addUnit('militia',1,40.5,40.5));ram.stance='noAttack';men.forEach(u=>{u.stance='noAttack';g.setOrder(u,{type:'board',target:ram.id});g.setOrder(u,{type:'move',x:39.5,y:39.5},true);});const base=attackDamage(ram,wall,g.state);step(g,.1);assert.equal(ram.cargo.length,6);assert.equal(unitStats('ram',p,ram).speed,.6+6*.05);assert.equal(attackDamage(ram,wall,g.state),base+60);
+ assert.equal(canBoard(g.addUnit('archer',1,40,40),ram),false);assert.equal(canBoard(ram,g.addUnit('transportShip',1,42,40)),false);g.completeResearch(1,'careening');assert.equal(cargoCapacity('ram',p),6);g.completeResearch(1,'cappedRam');assert.equal(cargoCapacity(ram.kind,p),6);g.setOrder(men[6],{type:'board',target:ram.id});step(g,.1);assert.equal(ram.cargo.length,6);
+ const saved=Game.deserialize(g.serialize());assert.equal((saved.get(ram.id) as any).cargo.length,6);g.ungarrison(ram.id);assert.equal(ram.cargo.length,0);assert.ok(men.slice(0,6).every(u=>u.garrisonedIn===null&&u.order.type==='move'));
 });
 
 test('destroyed rams release infantry; corrupted ram passenger references are rejected',()=>{
  const g=field(),ram=g.addUnit('ram',1,40.5,40.5),u=g.addUnit('spearman',1,40.5,40.5);ram.stance=u.stance='noAttack';g.setOrder(u,{type:'board',target:ram.id});step(g,.1);const raw=JSON.parse(g.serialize());raw.units.find((e:any)=>e.id===u.id).kind='knight';assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/incompatible/);ram.hp=0;step(g,.1);assert.ok(g.get(u.id));assert.equal(u.garrisonedIn,null);
- const legacy=JSON.parse(g.serialize());legacy.version=3;legacy.buildings.forEach((b:any)=>delete b.attackTarget);assert.equal(Game.deserialize(JSON.stringify(legacy)).state.version,6);
+ const legacy=JSON.parse(g.serialize());legacy.version=3;legacy.buildings.forEach((b:any)=>delete b.attackTarget);assert.equal(Game.deserialize(JSON.stringify(legacy)).state.version,7);
 });
 
 test('attack ground hits friendly units, clears siege-onager trees, and trebuchets explicitly pack and deploy',()=>{

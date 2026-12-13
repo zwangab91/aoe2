@@ -327,7 +327,7 @@ function drawHorse(ctx: Ctx, x: number, y: number, facing: number, coat: string,
 export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' | 'id' | 'order' | 'carrying' | 'carryKind' | 'work' | 'cooldown'> & Partial<Pick<Unit, 'packed'>>, time: number, moving = false, large = false) {
   const { owner, facing } = unit, colors = owner === 1 ? blue : red, definition = UNITS[unit.kind];
   const base = definition.base ?? unit.kind;
-  const kind = base === 'commander' ? 'knight' : base === 'longbowman' || base === 'cavalryArcher' ? 'archer' : base === 'cataphract' || base === 'camel' ? 'knight' : base;
+  const kind = base === 'commander' ? 'knight' : base === 'longbowman' || base === 'cavalryArcher' || base === 'mountedCrossbowman' ? 'archer' : base === 'cataphract' || base === 'camel' ? 'knight' : base;
   const phase = moving ? time * 11 + unit.id : 0;
   ctx.save(); if (large) ctx.scale(2.6, 2.6);
   ellipse(ctx, 0, 1, kind === 'knight' || kind === 'scout' || kind === 'ram' ? 17 : 8, 4, '#26372c35');

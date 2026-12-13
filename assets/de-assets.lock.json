@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 12673,
-  "pages": 222,
-  "packSha256": "05195b27fe0b83031a20000b56487b4729bb611c12d080349387cbcd4b255559",
+  "frames": 12913,
+  "pages": 228,
+  "packSha256": "f2cb5c9b20646230a2bc857b694e68e10ebe02a8d001c1dbac1ac53ab8366ef1",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -723,6 +723,66 @@
       "path": "u_cav_cavalier_walkA-0.84dba9c44b.webp",
       "bytes": 163254,
       "sha256": "ef4887d931f7cac7f6bc825fe412ffbc92ec197af0bb3696520c6a22f0a4c20b"
+    },
+    {
+      "path": "u_cav_crossbowman_attackA-0-mask.cffbc67fad.webp",
+      "bytes": 13560,
+      "sha256": "bfeac29c0334ca54d725d7cc68add75883337cdfc94d27aacf560664f2b47087"
+    },
+    {
+      "path": "u_cav_crossbowman_attackA-0.3d2d3c9a30.webp",
+      "bytes": 27462,
+      "sha256": "cc9105dbbdb99beb495eefd5833e6bf9c9c2df5dec09172f19572b91c71e0cd9"
+    },
+    {
+      "path": "u_cav_crossbowman_heavy_attackA-0-mask.2687293059.webp",
+      "bytes": 16022,
+      "sha256": "4a9cb04c35c7ad6b4d1c2609ea9b265e3ba3421e37e4cdd9eca9ff6a28edbf40"
+    },
+    {
+      "path": "u_cav_crossbowman_heavy_attackA-0.68610a1912.webp",
+      "bytes": 27978,
+      "sha256": "b5f932955b0fb973907828ab02f2f10b9e00b791307c235d3317174f3e440fa9"
+    },
+    {
+      "path": "u_cav_crossbowman_heavy_idleA-0-mask.4d95f086b2.webp",
+      "bytes": 8334,
+      "sha256": "a2df1c2cd326c70770653465a7fbf7e4e7bd5b4810c2e9e3d9bf33d038c61af9"
+    },
+    {
+      "path": "u_cav_crossbowman_heavy_idleA-0.d45336667e.webp",
+      "bytes": 14446,
+      "sha256": "d95fc2857cf952afe9b5e6fe46a58341faf5a536260def6c747886fb12760343"
+    },
+    {
+      "path": "u_cav_crossbowman_heavy_walkA-0-mask.0540c3241a.webp",
+      "bytes": 24218,
+      "sha256": "171894ca246ea8f46e4c7bc459a64c425dcee26ed9729d3ecb4e4e90531c10d2"
+    },
+    {
+      "path": "u_cav_crossbowman_heavy_walkA-0.2451fde9ec.webp",
+      "bytes": 43708,
+      "sha256": "0ecb3e7848c398570886c4ffeebfaad09ead40b670fa499e995ab84f14dc08d1"
+    },
+    {
+      "path": "u_cav_crossbowman_idleA-0-mask.4e25195f13.webp",
+      "bytes": 7050,
+      "sha256": "b8b7cd3e28dac15094fd5665ab8111d3e0d82a08652913b7fd183c7d2f5886c6"
+    },
+    {
+      "path": "u_cav_crossbowman_idleA-0.d25d209a72.webp",
+      "bytes": 14100,
+      "sha256": "537804dc56056718c5ccf579cbfe7d36938fb35dbb6fe9348132681d97ca4e5b"
+    },
+    {
+      "path": "u_cav_crossbowman_walkA-0-mask.cbcf8b4fb6.webp",
+      "bytes": 20296,
+      "sha256": "0afcead0190fa630d991c3192b181edfefcc43f4461ae534a69c0337556f7e47"
+    },
+    {
+      "path": "u_cav_crossbowman_walkA-0.5eb077d12a.webp",
+      "bytes": 41982,
+      "sha256": "f23cbde585d541cb3945ba61fee7d2e1e74d6b3076840fe1df2c657e5d1e3d06"
     },
     {
       "path": "u_cav_hussar_attackA-0-mask.ef2e7da139.webp",

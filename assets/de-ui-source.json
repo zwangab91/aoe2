@@ -204,7 +204,15 @@
     "tech:gillnets": "img/Tech/41.png",
     "tech:clinkerConstruction": "img/Tech/142.png",
     "tech:carvelHull": "img/Tech/141.png",
-    "tech:demolitionShip": "img/Unit/84.png"
+    "tech:demolitionShip": "img/Unit/84.png",
+    "unit:mountedCrossbowman": "img/Unit/900.png",
+    "unit:heavyMountedCrossbowman": "img/Unit/901.png",
+    "tech:arson": "img/Tech/118.png",
+    "tech:gambesons": "img/Tech/116.png",
+    "tech:cranequins": "img/Tech/56.png",
+    "tech:ordonnanceCompanies": "img/Tech/33.png",
+    "tech:chivalry": "img/Tech/107.png",
+    "tech:heavyMountedCrossbowman": "img/Unit/901.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1037,7 +1045,8 @@
       "name": "Trebuchet (Packed)"
     },
     "tech:beardedAxe": {
-      "note": "Generic unique-technology crown for the implemented age; this legacy technology is absent from the pinned current DE tree."
+      "note": "Generic unique-technology crown for the implemented age; this legacy technology is absent from the pinned current DE tree.",
+      "legacy": "Compatibility only; replaced in this pinned DE reference by Ordonnance Companies."
     },
     "tech:cannonGalleon": {
       "note": "Legacy save compatibility only; not offered as separate DE research."
@@ -1074,6 +1083,44 @@
     },
     "tech:demolitionShip": {
       "upgradeTo": "demolitionShip"
+    },
+    "unit:mountedCrossbowman": {
+      "node_id": 2700,
+      "picture_index": 900,
+      "name": "Mounted Crossbowman"
+    },
+    "unit:heavyMountedCrossbowman": {
+      "node_id": 2701,
+      "picture_index": 901,
+      "name": "Heavy Mounted Crossbowman"
+    },
+    "tech:arson": {
+      "node_id": 602,
+      "picture_index": 118,
+      "name": "Arson"
+    },
+    "tech:gambesons": {
+      "node_id": 875,
+      "picture_index": 116,
+      "name": "Gambesons"
+    },
+    "tech:cranequins": {
+      "node_id": 1452,
+      "picture_index": 56,
+      "name": "Cranequins"
+    },
+    "tech:ordonnanceCompanies": {
+      "node_id": 1496,
+      "picture_index": 33,
+      "name": "Ordonnance Companies"
+    },
+    "tech:chivalry": {
+      "node_id": 493,
+      "picture_index": 107,
+      "name": "Chivalry"
+    },
+    "tech:heavyMountedCrossbowman": {
+      "upgradeTo": "heavyMountedCrossbowman"
     }
   },
   "missing": [

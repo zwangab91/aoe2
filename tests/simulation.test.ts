@@ -107,7 +107,7 @@ test('civilization bonuses and unavailable technologies affect economy and comba
   assert.equal(buildingStats('house',g.state.players[1]).hp,715);
   const s=g.addBuilding('stable',1,30,30);assert.match(g.research(s.id,'bloodlines')!,/Unavailable/);
   const f=fixture({civilization:'franks'});f.completeResearch(1,'feudal');assert.ok(f.state.players[1].techs.includes('horseCollar'));
-  assert.equal(unitStats('knight',f.state.players[1]).hp,120);assert.equal(f.cost('building','castle').stone,487);
+  assert.equal(unitStats('knight',f.state.players[1]).hp,120);assert.equal(f.cost('building','castle').stone,552);
 });
 
 test('queued construction finishes in order and housing only applies when complete',()=>{
@@ -240,7 +240,7 @@ test('save round trips deterministically, migrates v1, and rejects invalid order
     const broken=JSON.parse(g.serialize());change(broken);assert.throws(()=>Game.deserialize(JSON.stringify(broken)),/damaged/);
   }
   const old=new Game(803,'standard',{start:'settlement'});const legacy:any=JSON.parse(old.serialize());legacy.version=1;delete legacy.options;delete legacy.market;
-  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,6);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
+  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,7);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
 });
 
 test('every trainable variant and technology has an executable upgrade chain',()=>{

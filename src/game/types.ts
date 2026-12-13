@@ -9,6 +9,7 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
   | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon'
+  | 'mountedCrossbowman' | 'heavyMountedCrossbowman'
   | 'fireGalley' | 'fireShip' | 'fastFireShip' | 'demolitionRaft' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard' | 'king' | 'commander';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
   | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
@@ -27,6 +28,7 @@ export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarro
   | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
   | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull'
+  | 'heavyMountedCrossbowman' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'
   | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';
@@ -49,7 +51,8 @@ export interface UnitDefinition {
   base?: UnitKind; upgrade?: Tech; minRange?: number; splash?: number; vision?: number;
   civilization?: Civilization;
   domain?: 'land' | 'water'; cargo?: number; suicide?: boolean;
-  navalClass?: 'ranged'; navalBonus?: number; ramBonus?: number;
+  navalClass?: 'ranged'; navalBonus?: number; ramBonus?: number; ramArmor?: number;
+  packedStats?: { speed: number; armor: number; pierceArmor: number };
   scenarioOnly?: boolean; population?: number; attackGround?: boolean; cutsTrees?: 'single' | 'area'; splashAllies?: boolean; wallBonus?: number;
 }
 export interface BuildingDefinition {
@@ -89,7 +92,7 @@ export interface Production { kind: UnitKind | Tech; type: 'unit' | 'tech'; elap
 export interface Building extends Point {
   entity: 'building'; id: number; kind: BuildingKind; owner: Owner; hp: number; maxHp: number;
   progress: number; queue: Production[]; rally: Point | null; cooldown: number; lastHit: number;
-  amount: number;
+  amount: number; paidCost?: Cost;
   garrison: number[]; relics: number[]; gateOpen: boolean; gateLocked: boolean; autoReseed: boolean; rallyTarget: number | null; attackTarget: number | null;
 }
 export interface ResourceNode extends Point {
@@ -105,7 +108,7 @@ export interface Player {
 export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
 export interface GameState {
-  version: 6; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 7; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';

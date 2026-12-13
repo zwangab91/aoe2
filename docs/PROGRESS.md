@@ -108,3 +108,18 @@ Remaining naval gaps include the Hulk line, Dromon volleys, Siphons/Incendiaries
 ### Menu-close input correction
 
 The first GitHub run of the naval checkpoint exposed an intermittent camera-input failure. A deterministic browser regression reproduced it: `dialog.close()` queues a later `close` event, whose handler cleared a movement key pressed after the menu had already disappeared. The close handler now preserves fresh battlefield input and ignores an older close event if another dialog is open. Opening/canceling a dialog still clears held keys synchronously. The new regression fails before this correction and passes afterward; the original camera/control-group/save test passes as well.
+
+
+## Pinned DE land rules checkpoint
+
+Revalidated 46 ordinary land-unit base records and 94 land research prices/times against the same DE snapshot as the naval checkpoint. Corrected infantry, ranged, cavalry and siege values, six-passenger ram capacity and armor, Throwing Axeman range, and packed/deployed Trebuchet armor/movement. Added Mounted/Heavy Mounted Crossbowmen, their upgrade, Arson, Gambesons, Cranequins, Ordonnance Companies and Chivalry. The current build has 62 unit variants, 24 buildings and 106 active technologies plus three legacy save definitions.
+
+Availability for the implemented land/technology roster matches the three pinned civilization trees. Updated Briton Range work and Yeomen, Frankish mounted HP/foraging/castle discounts, free Byzantine sight research and healing, Sappers' ram bonus and Conscription's Siege Workshop exclusion. AI production includes the new mounted line. The source fixture records raw data, help text and tree entries; unspecified original effects are tracked separately in PARITY.md.
+
+Schema 7 preserves old land units, health damage and paid queues; refunds obsolete queued Bearded Axe research; and recovers former land prices for older queues. Construction records its payment so age-based castle discounts do not reprice foundation refunds; repeated deletion before cleanup cannot refund twice. Legacy Frankish foundations retain their former 487-stone basis. A regression also exposed and fixed movement to points near tile corners without weakening blocked-tile or diagonal-corner rules.
+
+Optional artwork covers all 60 ordinary roster variants: 12,913 frames, 228 pages, 457 source files and 31,401,599 source bytes. The UI pack has 205 mappings, 176 files and 906,551 bytes. New mounted crossbowmen have their own source sprites/portraits; Battering Ram is mapped to DE ID 1258. Microsoft artwork and inspection screenshots remain outside Git.
+
+Validation: all 72 Node simulation/asset checks pass. All 24 Chromium cases passed; the final construction-payment change then passed both affected construction and save/reload browser cases. TypeScript and production build pass. The production mounted-unit/Archery Range fixture and tree were visually inspected at 1440×900 and 516×991, with no application exceptions, failed asset requests, horizontal overflow or development API exposure. Existing standard-start land and island AI scenarios still pass. CI uses fallback artwork and omits the three installed-pack-only checks.
+
+This checkpoint does not complete DE parity. Building data, full armor-class/projectile/age effects, wider content and civilization coverage, original campaigns, multiplayer and exact visuals remain active work.

@@ -25,8 +25,8 @@ export function upgradedUnit(kind: UnitKind, p: Player): UnitKind {
   return current;
 }
 export const resolvedUnit = (kind: UnitKind, p: Player) => upgradedUnit(UNITS[kind].base ?? kind, p);
-export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo'>) {
-  const d = UNITS[kind], s = { ...d };
+export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' | 'packed'>) {
+  const d = UNITS[kind], s = { ...d, ...(unit?.packed ? d.packedStats : {}) };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
   const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && kind !== 'handCannoneer' || (d.base ?? kind) === 'galley';
   if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
@@ -48,14 +48,20 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo'>)
     if (has(p, 'husbandry')) s.speed *= 1.1;
   }
   if (isInfantry(kind) && has(p, 'squires')) s.speed *= 1.1;
+  if ((d.base ?? kind) === 'militia' && has(p, 'gambesons')) s.pierceArmor++;
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
-  if (p.civilization === 'franks' && (d.base ?? kind) === 'knight') { s.hp = Math.round(d.hp * 1.2); s.vision = (d.vision ?? 6) + 2; }
-  if (p.civilization === 'britons' && d.class === 'archer' && kind !== 'handCannoneer') s.range += Number(p.age >= 3) + Number(p.age >= 4) + Number(has(p, 'yeomen'));
+  if ((d.base ?? kind) === 'scout') s.vision = (d.vision ?? 4) + 2 * (p.age - 1);
+  if (p.civilization === 'franks') {
+    if (isMounted(kind) && p.age >= 2) s.hp = Math.round(s.hp * 1.2);
+    if ((d.base ?? kind) === 'knight') s.vision = (d.vision ?? 6) + 2;
+  }
+  if (p.civilization === 'britons' && d.class === 'archer' && kind !== 'handCannoneer') s.range += Number(p.age >= 3) + Number(p.age >= 4);
+  if (has(p, 'yeomen') && ['archer', 'skirmisher'].includes(d.class) && kind !== 'handCannoneer') s.range++;
+  if (has(p, 'cranequins') && (d.base ?? kind) === 'mountedCrossbowman') s.range++;
   if (has(p, 'thumbRing') && arrows && d.class !== 'skirmisher' && !isShip(kind)) s.cooldown /= d.class === 'cavalryArcher' ? 1.11 : 1.18;
   if (isShip(kind)) { s.pierceArmor += count(p, 'careening', 'dryDock'); s.speed *= 1.1 ** count(p, 'clinkerConstruction', 'carvelHull'); }
   if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireGalley') s.cooldown /= 1.25;
   if (['tradeCog', 'tradeCart'].includes(kind) && has(p, 'caravan')) s.speed *= 1.5;
-  if (has(p, 'beardedAxe') && (d.base ?? kind) === 'throwingAxeman') s.range++;
   if (has(p, 'siegeEngineers') && d.class === 'siege' && d.range > 2) s.range++;
   if (kind === 'monk') { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
   if (isRam(kind)) s.speed += (unit?.cargo.length ?? 0) * .05;
@@ -88,10 +94,24 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
   if (type === 'unit' && p.civilization === 'byzantines' && ['spearman', 'skirmisher', 'camel'].includes(UNITS[kind as UnitKind].class)) factor = .75;
   if (type === 'tech' && p.civilization === 'byzantines' && kind === 'imperialAge') factor = .67;
   for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
-  if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * .75);
+  if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * (p.age >= 4 ? .75 : .85));
   if (type === 'building' && p.civilization === 'britons' && p.age >= 3 && kind === 'townCenter') cost.wood = Math.floor(cost.wood! * .5);
   if (type === 'unit' && isShip(kind as UnitKind) && has(p, 'shipwright') && cost.wood) cost.wood = Math.floor(cost.wood * .8);
+  if (type === 'unit' && (UNITS[kind as UnitKind].base ?? kind) === 'mountedCrossbowman' && has(p, 'ordonnanceCompanies') && cost.gold) cost.gold = Math.floor(cost.gold * .6);
   return cost;
+}
+export function productionRate(building: BuildingKind, p: Player, type: 'unit' | 'tech', kind?: UnitKind) {
+  let rate = p.civilization === 'britons' && building === 'archery' ? 1.1 : 1;
+  if (building === 'stable' && has(p, 'chivalry')) rate *= 1.4;
+  if (type === 'unit') {
+    if (['barracks', 'archery', 'stable', 'castle'].includes(building) && has(p, 'conscription')) rate *= 1.33;
+    if (kind && isShip(kind) && has(p, 'shipwright')) rate *= 1.5;
+  }
+  return rate;
+}
+export function grantFreeTechnologies(p: Player) {
+  const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : [];
+  for (const [i, t] of free.entries()) if (p.age >= i + 2 && !has(p, t)) p.techs.push(t);
 }
 export function unitRequirement(kind: UnitKind, p: Player): string | null {
   const d = UNITS[kind], civ = CIVILIZATIONS[p.civilization];
@@ -127,7 +147,7 @@ export function gatherRate(p: Player, source: ResourceNode | Building, kind: Uni
     case 'tree': return .39 * (1 + count(p, 'doubleBitAxe', 'bowSaw') * .2 + Number(has(p, 'twoManSaw')) * .1);
     case 'gold': return .38 * (1 + count(p, 'goldMining', 'goldShaftMining') * .15);
     case 'stone': return .36 * (1 + count(p, 'stoneMining', 'stoneShaftMining') * .15);
-    case 'berries': return .31;
+    case 'berries': return .31 * (p.civilization === 'franks' ? 1.15 : 1);
     case 'sheep': return .33 * (p.civilization === 'britons' ? 1.25 : 1);
     case 'boar': case 'deer': return .408;
     case 'shoreFish': return .426;
@@ -137,7 +157,7 @@ export function gatherRate(p: Player, source: ResourceNode | Building, kind: Uni
 export function attackDamage(attacker: Unit | Building, target: Unit | Building, state: GameState): number {
   const p = state.players[attacker.owner], enemy = state.players[target.owner];
   const a = attacker.entity === 'unit' ? unitStats(attacker.kind, p, attacker) : buildingStats(attacker.kind, p);
-  const d = target.entity === 'unit' ? unitStats(target.kind, enemy) : buildingStats(target.kind, enemy);
+  const d = target.entity === 'unit' ? unitStats(target.kind, enemy, target) : buildingStats(target.kind, enemy);
   const damageType = attacker.entity === 'unit' ? UNITS[attacker.kind].damageType : 'pierce';
   let bonus = 0;
   if (attacker.entity === 'unit') {
@@ -145,11 +165,13 @@ export function attackDamage(attacker: Unit | Building, target: Unit | Building,
     bonus = def.bonuses?.[targetClass] ?? 0;
     if (target.entity === 'unit') {
       if (UNITS[target.kind].navalClass === 'ranged') bonus += def.navalBonus ?? 0;
-      if (isRam(target.kind)) bonus += def.ramBonus ?? 0;
+      if (isRam(target.kind)) bonus += Math.max(0, (def.ramBonus ?? 0) + Number(attacker.kind === 'villager' && has(p, 'sappers')) * 3 - (UNITS[target.kind].ramArmor ?? 0));
+      if ((def.base ?? attacker.kind) === 'mountedCrossbowman' && has(p, 'cranequins') && isInfantry(target.kind)) bonus += 2;
     }
     if (target.entity === 'building') {
       if (isRam(attacker.kind)) bonus += attacker.cargo.length * 10;
       if (attacker.kind === 'villager' && has(p,'sappers')) bonus += 15;
+      if (isInfantry(attacker.kind) && has(p, 'arson')) bonus += 2;
       if (['wall','palisade','gate'].includes(target.kind)) bonus += def.wallBonus ?? 0;
     }
     if ((def.base ?? attacker.kind) === 'cataphract' && has(p, 'logistica') && ['infantry', 'spearman'].includes(targetClass)) bonus += 6;

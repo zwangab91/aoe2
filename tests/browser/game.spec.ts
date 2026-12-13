@@ -278,7 +278,7 @@ test('DE dock research upgrades both ship lines, persists, and links the naval t
   await expect(page.locator('.queue-item')).toHaveCount(1);
   await page.keyboard.press('Control+s');await page.reload();await page.getByRole('button',{name:'Continue saved game'}).click();
   const saved=await page.evaluate(id=>{const g=(window as any).__rts.game;return {version:g.state.version,queue:g.get(id).queue,techs:g.state.players[1].techs};},ids.uni);
-  expect(saved.version).toBe(6);expect(saved.queue[0].kind).toBe('clinkerConstruction');expect(saved.queue[0].paidCost).toEqual({food:150,wood:100});expect(saved.techs).toContain('warGalley');
+  expect(saved.version).toBe(7);expect(saved.queue[0].kind).toBe('clinkerConstruction');expect(saved.queue[0].paidCost).toEqual({food:150,wood:100});expect(saved.techs).toContain('warGalley');
   await page.getByRole('button',{name:'Tech tree',exact:true}).click();await page.locator('#tree-building').selectOption('dock');
   await expect(page.locator('[data-node="unit-warGalley"]')).toHaveAttribute('data-parents','tech-warGalley');
   await expect(page.locator('[data-node="unit-galleon"]')).toHaveAttribute('data-parents','tech-galleon');

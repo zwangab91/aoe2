@@ -3,7 +3,7 @@
   "repository": "https://github.com/SiegeEngineers/aoe2techtree",
   "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
   "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git.",
-  "packSha256": "8e830493e1547280ca8050d62d7b2e16ae6b4d877f01a3556a53675da61ec8d1",
+  "packSha256": "9f6d0550cf0096f4396a2acb2588e3a806318190442fef587648a62ae4c71535",
   "files": [
     {
       "path": "data/trees/BRITONS.json",
@@ -261,6 +261,16 @@
       "sha256": "c01d41427592587d9ea9170eec7a0960947412f4fff9bdf4b0c2d31ae4e1a273"
     },
     {
+      "path": "img/Tech/116.png",
+      "bytes": 2179,
+      "sha256": "0fbe4f285e2575ca947615d6128202b505be1f03b87dcbff67ed1abf1b5123ca"
+    },
+    {
+      "path": "img/Tech/118.png",
+      "bytes": 2258,
+      "sha256": "6a3749bd908851dc1bafa3ac02a043c3b15b6fd77cd840e9ab65b38c1ff67a36"
+    },
+    {
       "path": "img/Tech/12.png",
       "bytes": 2382,
       "sha256": "941d4c794ac61ef235bbd0f2a7ce1bbdcee31260c281ef5850b01bdfcce6bb1d"
@@ -419,6 +429,11 @@
       "path": "img/Tech/51.png",
       "bytes": 3173,
       "sha256": "4592e28597a919bea28d522a637b7f8f8ae8e0ff17105a787e5541d3ba2754a7"
+    },
+    {
+      "path": "img/Tech/56.png",
+      "bytes": 2019,
+      "sha256": "390015f7d41c25b1055888cf37dc0e12a43adbe0e3b8b64c09bec4bcd02ded79"
     },
     {
       "path": "img/Tech/58.png",
@@ -844,6 +859,16 @@
       "path": "img/Unit/90.png",
       "bytes": 2050,
       "sha256": "ca01f17e470a43d1dfa6e4776e5dea6a54cc90c212fabf46307c05f13d852176"
+    },
+    {
+      "path": "img/Unit/900.png",
+      "bytes": 2405,
+      "sha256": "fb8b8085b8481fd8e78a030a3e4ec795ef33a085f1581992a37ec56152beb8f5"
+    },
+    {
+      "path": "img/Unit/901.png",
+      "bytes": 2439,
+      "sha256": "c3ea7e166c518898dcb672307d081e528e6767af7ac7d8696778ec9afe5a5ccd"
     },
     {
       "path": "img/Unit/91.png",
