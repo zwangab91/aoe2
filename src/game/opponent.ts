@@ -1,4 +1,5 @@
 import { BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
+import { cargoCapacity, isShip } from './rules';
 import type { Game } from './engine';
 import type { BuildingKind, Point, Resource, Tech, Unit, UnitKind } from './types';
 
@@ -15,13 +16,13 @@ export function updateAI(game: Game) {
       // Preserve a walkable lane around production buildings. Packing houses
       // edge-to-edge can otherwise trap every newly trained villager.
       if (kind !== 'farm' && game.buildings(2).some(b => b.kind !== 'farm' && Math.abs(b.x-x) < (BUILDINGS[b.kind].size+BUILDINGS[kind].size)/2+1 && Math.abs(b.y-y) < (BUILDINGS[b.kind].size+BUILDINGS[kind].size)/2+1)) continue;
-      if (!game.canPlace(kind, x, y, 2)) return typeof game.place(kind, x, y, [worker.id], 2) !== 'string';
+      if (!game.canPlace(kind, x, y, 2) && game.canReach(worker,{x,y},.85,half)) return typeof game.place(kind, x, y, [worker.id], 2) !== 'string';
     }
     return false;
   };
   if (!town) { if (villagers.length && p.age >= 3) build('townCenter'); return; }
   // Resume unfinished construction if a builder has been killed or diverted.
-  const orphan = bs.find(b => b.progress < 1 && !villagers.some(v => v.order.type === 'build' && v.order.target === b.id));
+  const orphan = bs.find(b => b.kind !== 'fishTrap' && b.progress < 1 && !villagers.some(v => v.order.type === 'build' && v.order.target === b.id));
   if (orphan) { const worker = villagers.find(v => !v.garrisonedIn && v.order.type !== 'build'); if (worker) game.setOrder(worker, { type: 'build', target: orphan.id }); }
   const gatherers = { food: 0, wood: 0, gold: 0, stone: 0 };
   for (const v of villagers) if (v.order.type === 'gather' || v.order.type === 'return') {
@@ -47,6 +48,9 @@ export function updateAI(game: Game) {
     const gold = game.state.nodes.filter(n => n.kind === 'gold').sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0]; build('miningCamp', gold);
   }
   const workerTarget = p.age === 1 ? 22 : p.age === 2 ? 32 : p.age === 3 ? 48 : 60;
+  const navalMap = ['islands','coastal'].includes(game.state.options.map);
+  if (navalMap && villagers.length >= 7 && !has('dock')) build('dock');
+  if (navalMap) updateNavy(game);
   if (!town.queue.length && villagers.length < workerTarget) game.train(town.id, 'villager');
   const nextAge: Tech | null = p.age === 1 ? 'feudal' : p.age === 2 ? 'castleAge' : p.age === 3 ? 'imperialAge' : null;
   if (nextAge && villagers.length >= workerTarget - 2 && !p.research.includes(nextAge)) game.research(town.id, nextAge);
@@ -55,24 +59,66 @@ export function updateAI(game: Game) {
   } else if (villagers.length > 16 && !has('barracks')) build('barracks');
   if (p.age >= 3) for (const kind of ['siegeWorkshop', 'monastery', 'university', 'castle'] as BuildingKind[]) if (!has(kind)) { build(kind); break; }
   // Farms replace exhausted natural food. One worker is reserved per farm.
-  const nearbyFood = game.state.nodes.filter(n => n.resource === 'food' && n.amount > 0 && Math.hypot(n.x-town.x,n.y-town.y) < 19).reduce((sum, n) => sum + n.amount, 0);
+  const nearbyFood = game.state.nodes.filter(n => n.resource === 'food' && !['deepFish','shoreFish'].includes(n.kind) && n.amount > 0 && Math.hypot(n.x-town.x,n.y-town.y) < 19).reduce((sum, n) => sum + n.amount, 0);
   const farms = bs.filter(b => b.kind === 'farm');
   if (has('mill') && nearbyFood < villagers.length * 35 && farms.length < Math.ceil(villagers.length * shares.food) && !farms.some(b => b.progress < 1)) build('farm', town);
   const urgentAge = nextAge && villagers.length >= workerTarget && p.resources.food < game.cost('tech', nextAge, 2).food!;
+  const infrastructure: BuildingKind[] = p.age >= 2 ? ['miningCamp','barracks','archery','blacksmith','stable','market'] : ['lumberCamp','mill'];
+  const needed = infrastructure.find(k => !game.buildings(2).some(b => b.kind === k));
+  const reserveWood = needed ? game.cost('building',needed,2).wood ?? 0 : 0;
+  const needsTransport = game.state.options.map === 'islands' && p.age >= 2 && !game.units(2).some(u => u.kind === 'transportShip');
   for (const b of bs) if (b.progress === 1 && !b.queue.length) {
     const research: Tech[] = b.kind === 'townCenter' ? ['loom', 'wheelbarrow', 'handCart'] : b.kind === 'lumberCamp' ? ['doubleBitAxe', 'bowSaw', 'twoManSaw'] : b.kind === 'mill' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : b.kind === 'miningCamp' ? ['goldMining', 'goldShaftMining'] :
-      b.kind === 'barracks' ? ['manAtArms', 'pikeman', 'halberdier'] : b.kind === 'archery' ? ['crossbowman', 'arbalester', 'eliteSkirmisher'] : b.kind === 'stable' ? ['bloodlines', 'cavalier', 'paladin', 'lightCavalry', 'husbandry'] : b.kind === 'blacksmith' ? ['fletching', 'forging', 'scaleMailArmor', 'scaleBardingArmor', 'bodkinArrow', 'ironCasting', 'chainBardingArmor', 'bracer'] : b.kind === 'siegeWorkshop' ? ['cappedRam', 'siegeRam', 'onager'] : [];
-    if (!urgentAge) for (const tech of research) if (!p.techs.includes(tech) && p.age >= TECHS[tech].age && !game.research(b.id, tech)) break;
+      b.kind === 'barracks' ? ['manAtArms', 'pikeman', 'halberdier'] : b.kind === 'archery' ? ['crossbowman', 'arbalester', 'eliteSkirmisher'] : b.kind === 'stable' ? ['bloodlines', 'cavalier', 'paladin', 'lightCavalry', 'husbandry'] : b.kind === 'blacksmith' ? ['fletching', 'forging', 'scaleMailArmor', 'scaleBardingArmor', 'bodkinArrow', 'ironCasting', 'chainBardingArmor', 'bracer'] : b.kind === 'siegeWorkshop' ? ['cappedRam', 'siegeRam', 'onager'] : b.kind === 'dock' ? ['warGalley','careening','galleon','fastFireShip','dryDock','shipwright'] : [];
+    if (!urgentAge && p.resources.wood >= reserveWood && (!needsTransport || b.kind !== 'dock')) for (const tech of research) if (!p.techs.includes(tech) && p.age >= TECHS[tech].age && !game.research(b.id, tech)) break;
     if (b.queue.length || p.age < 2 || urgentAge && game.units(2).filter(u => u.kind !== 'villager').length > 8) continue;
-    const kind: UnitKind | null = b.kind === 'barracks' ? 'spearman' : b.kind === 'archery' ? 'archer' : b.kind === 'stable' ? p.age >= 3 ? 'knight' : 'scout' : b.kind === 'siegeWorkshop' ? game.units(2).filter(u => (UNITS[u.kind].base ?? u.kind) === 'ram').length < 3 ? 'ram' : 'mangonel' : b.kind === 'castle' ? p.age === 4 ? 'trebuchet' : CIVILIZATIONS[p.civilization].unique : null;
-    if (kind) game.train(b.id, kind);
+    const kind: UnitKind | null = b.kind === 'barracks' ? 'spearman' : b.kind === 'archery' ? 'archer' : b.kind === 'stable' ? p.age >= 3 ? 'knight' : 'scout' : b.kind === 'siegeWorkshop' ? game.units(2).filter(u => (UNITS[u.kind].base ?? u.kind) === 'ram').length < 3 ? 'ram' : 'mangonel' : b.kind === 'castle' ? p.age === 4 ? 'trebuchet' : CIVILIZATIONS[p.civilization].unique : b.kind === 'dock' && game.units(2).filter(u => isShip(u.kind) && UNITS[u.kind].attack > 0).length < 10 ? p.age >= 3 && game.state.ai.raids % 2 ? 'fireShip' : 'galley' : null;
+    const holdingForTransport = needsTransport && (b.kind === 'dock' || game.units(2).filter(u => !isShip(u.kind) && u.kind !== 'villager').length >= 6);
+    if (kind && !holdingForTransport && p.resources.wood - (game.cost('unit',kind,2).wood ?? 0) >= reserveWood) game.train(b.id, kind);
   }
   if (game.state.time >= game.state.ai.nextRaid) {
-    const soldiers = game.units(2).filter(u => u.kind !== 'villager' && u.kind !== 'monk' && !u.garrisonedIn), target = game.buildings(1).find(b => b.kind === 'townCenter') ?? game.buildings(1)[0] ?? game.units(1)[0];
+    const soldiers = game.units(2).filter(u => u.kind !== 'villager' && UNITS[u.kind].attack > 0 && !isShip(u.kind) && !u.garrisonedIn && u.order.type !== 'board'), target = game.buildings(1).find(b => b.kind === 'townCenter') ?? game.buildings(1)[0] ?? game.units(1)[0];
     if (target && soldiers.length >= (game.state.difficulty === 'relaxed' ? 10 : 6)) {
-      soldiers.forEach(u => game.setOrder(u, { type: 'attackMove', x: target.x, y: target.y }));
+      soldiers.filter(u => game.canReach(u,target,1,target.entity === 'building' ? BUILDINGS[target.kind].size/2 : 0)).forEach(u => game.setOrder(u, { type: 'attackMove', x: target.x, y: target.y }));
       game.state.ai.raids++; game.notify('An enemy war party is advancing.', 'warning', target);
     }
     game.state.ai.nextRaid = game.state.time + (game.state.difficulty === 'relaxed' ? 240 : game.state.difficulty === 'veteran' ? 90 : 150);
+  }
+}
+
+function updateNavy(game: Game) {
+  const p = game.state.players[2], units = game.units(2), dock = game.buildings(2).find(b => b.kind === 'dock' && b.progress === 1), town = game.buildings(2).find(b => b.kind === 'townCenter');
+  if (!dock || !town) return;
+  const fishing = units.filter(u => u.kind === 'fishingShip'), transports = units.filter(u => u.kind === 'transportShip');
+  for (const boat of fishing) if (boat.order.type === 'idle') {
+    const fish = game.nearestResource(boat,'food');
+    if (fish) game.setOrder(boat,{type:'gather',target:fish.id});
+    else if (p.age >= 2 && game.canAfford({wood:100},2)) {
+      search: for (let r = 3; r < 14; r+=2) for (let i=0;i<16;i++) {
+        const x = Math.floor(dock.x+Math.cos(i*Math.PI/8)*r)+.5, y = Math.floor(dock.y+Math.sin(i*Math.PI/8)*r)+.5;
+        if (!game.canPlace('fishTrap',x,y,2) && game.canReach(boat,{x,y},1)) { game.place('fishTrap',x,y,[boat.id],2); break search; }
+      }
+    }
+  }
+  if (!dock.queue.length) {
+    if (fishing.length < (p.age === 1 ? 4 : 6)) game.train(dock.id,'fishingShip');
+    else if (game.state.options.map === 'islands' && p.age >= 2 && transports.length < 1) game.train(dock.id,'transportShip');
+  }
+  const enemyTown = game.buildings(1).find(b => b.kind === 'townCenter') ?? game.buildings(1).find(b => b.kind !== 'dock');
+  if (enemyTown) for (const ship of transports) {
+    if (ship.order.type === 'unload') continue;
+    const waiting = units.filter(u => u.order.type === 'board' && u.order.target === ship.id);
+    if (ship.cargo.length && (ship.cargo.length >= cargoCapacity(ship.kind,p) || !waiting.length)) { game.unloadAt(ship,enemyTown); continue; }
+    if (!ship.cargo.length && !waiting.length) {
+      const landing = game.landingPoint(ship,town); if (!landing) continue;
+      if (Math.hypot(ship.x-landing.water.x,ship.y-landing.water.y) > .5 && ship.order.type === 'idle') game.setOrder(ship,{type:'move',...landing.water});
+      const troops = units.filter(u => u.kind !== 'villager' && UNITS[u.kind].attack > 0 && !isShip(u.kind) && !u.garrisonedIn && u.order.type !== 'board' && Math.hypot(u.x-town.x,u.y-town.y)<24).slice(0,cargoCapacity(ship.kind,p));
+      if (troops.length >= 3) for (const u of troops) { game.setOrder(u,{type:'board',target:ship.id}); game.setOrder(u,{type:'attackMove',x:enemyTown.x,y:enemyTown.y},true); }
+    }
+  }
+  for (const ship of units.filter(u => isShip(u.kind) && UNITS[u.kind].attack > 0 && u.order.type === 'idle')) {
+    const target = [...game.units(1).filter(u => isShip(u.kind)), ...game.buildings(1).filter(b => b.kind === 'dock')].sort((a,b) => Math.hypot(ship.x-a.x,ship.y-a.y)-Math.hypot(ship.x-b.x,ship.y-b.y))[0];
+    if (target) game.setOrder(ship,{type:'attack',target:target.id});
+    else { const coast = game.landingPoint(ship,enemyTown ?? {x:24,y:48}); if (coast) game.setOrder(ship,{type:'attackMove',...coast.water}); }
   }
 }

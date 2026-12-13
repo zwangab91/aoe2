@@ -1,7 +1,7 @@
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
 import { findPath } from './pathfinding';
-import { adjustedCost, attackDamage, buildingStats, carryCapacity, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, techRequirement, unitRequirement, unitStats } from './rules';
+import { adjustedCost, attackDamage, buildingStats, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameState, MatchOptions, Order, Owner, Player, Point, Resource, ResourceNode, Stance, Tech, Unit, UnitKind } from './types';
@@ -18,20 +18,23 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 export class Game {
   state: GameState;
   blocked: Uint8Array;
+  waterBlocked: Uint8Array;
   private grids: Record<Owner, Uint8Array>;
   constructor(seed = 803, difficulty: Difficulty = 'standard', options: Partial<MatchOptions> = {}) {
     const settings = { ...DEFAULT_OPTIONS, ...options };
+    if (settings.start === 'settlement') settings.map = 'rivers';
     const size = settings.start === 'settlement' ? 60 : 96;
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 2, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      version: 3, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], difficulty, status: 'playing', fogTimer: 0,
       ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
       options: settings, market: { food: 100, wood: 100, stone: 130 }, victoryTimers: { 1: { wonder: 0, relic: 0 }, 2: { wonder: 0, relic: 0 } },
     };
     this.blocked = new Uint8Array(size * size);
+    this.waterBlocked = new Uint8Array(size * size);
     this.grids = { 1: new Uint8Array(size * size), 2: new Uint8Array(size * size) };
     for (const owner of [1, 2] as Owner[]) {
       const b = bases[owner - 1]; this.addBuilding('townCenter', owner, b.x, b.y);
@@ -55,14 +58,14 @@ export class Game {
   }
   addBuilding(kind: BuildingKind, owner: Owner, x: number, y: number, complete = true): Building {
     const hp = buildingStats(kind, this.state.players[owner]).hp;
-    const b: Building = { entity: 'building', id: this.state.nextId++, kind, owner, x, y, hp: complete ? hp : 1, maxHp: hp, progress: complete ? 1 : 0, queue: [], rally: null, cooldown: 0, lastHit: -100, amount: kind === 'farm' ? farmFood(this.state.players[owner]) : 0,
+    const b: Building = { entity: 'building', id: this.state.nextId++, kind, owner, x, y, hp: complete ? hp : 1, maxHp: hp, progress: complete ? 1 : 0, queue: [], rally: null, cooldown: 0, lastHit: -100, amount: kind === 'farm' ? farmFood(this.state.players[owner]) : kind === 'fishTrap' ? 715 : 0,
       garrison: [], relics: [], gateOpen: false, gateLocked: false, autoReseed: true, rallyTarget: null };
     this.state.buildings.push(b); return b;
   }
   addUnit(kind: UnitKind, owner: Owner, x: number, y: number): Unit {
     const hp = unitStats(kind, this.state.players[owner]).hp;
     const unit: Unit = { entity: 'unit', id: this.state.nextId++, kind, owner, x, y, hp, maxHp: hp, order: { type: 'idle' }, path: [], pathTimer: 0, cooldown: 0, work: 0, carrying: 0, carryKind: 'food', facing: 1, lastHit: -100,
-      orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet' };
+      orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet', cargo: [] };
     this.state.units.push(unit); return unit;
   }
   get(id: number): Entity | undefined { return this.state.units.find(e => e.id === id) ?? this.state.buildings.find(e => e.id === id) ?? this.state.nodes.find(e => e.id === id); }
@@ -76,15 +79,15 @@ export class Game {
   pay(cost: Cost, owner: Owner): boolean { if (!this.canAfford(cost, owner)) return false; for (const [key, value] of Object.entries(cost)) this.state.players[owner].resources[key as Resource] = Math.max(0, this.state.players[owner].resources[key as Resource] - value); return true; }
   notify(text: string, type: 'info' | 'success' | 'warning' | 'battle' = 'info', point?: Point) { this.state.events.push({ id: this.state.eventId++, time: this.state.time, text, type, ...point }); if (this.state.events.length > 60) this.state.events.shift(); }
   rebuildGrid() {
-    const { size } = this.state; this.blocked.fill(0);
-    this.state.terrain.forEach((type, index) => { if (type === 2) this.blocked[index] = 1; });
+    const { size } = this.state; this.blocked.fill(0); this.waterBlocked.fill(1);
+    this.state.terrain.forEach((type, index) => { if (type === 2) this.blocked[index] = 1; if (type === 2 || type === 3) this.waterBlocked[index] = 0; });
     for (const n of this.state.nodes) if (n.amount > 0 && ['tree', 'berries', 'gold', 'stone'].includes(n.kind)) this.blocked[Math.floor(n.y) * size + Math.floor(n.x)] = 1;
     this.grids[1].set(this.blocked); this.grids[2].set(this.blocked);
     for (const b of this.state.buildings) {
-      if (b.hp <= 0 || b.kind === 'farm') continue;
+      if (b.hp <= 0 || b.kind === 'farm' || b.kind === 'fishTrap') continue;
       const half = BUILDINGS[b.kind].size / 2;
       for (let y = Math.floor(b.y - half); y < b.y + half; y++) for (let x = Math.floor(b.x - half); x < b.x + half; x++) if (x >= 0 && y >= 0 && x < size && y < size) {
-        const i = y * size + x; this.blocked[i] = 1;
+        const i = y * size + x; this.blocked[i] = 1; this.waterBlocked[i] = 1;
         for (const owner of [1, 2] as Owner[]) this.grids[owner][i] = b.kind === 'gate' && b.owner === owner && b.progress === 1 && !b.gateLocked ? 0 : 1;
       }
     }
@@ -97,19 +100,24 @@ export class Game {
     const missing = def.requires?.find(k => !this.buildings(owner).some(b => b.kind === k && b.progress === 1));
     if (missing) return 'Requires ' + BUILDINGS[missing].name + '.';
     if (!this.canAfford(this.cost('building', kind, owner), owner)) return 'Not enough resources.';
+    let land = 0, water = 0;
     for (let gy = Math.floor(y - half); gy < y + half; gy++) for (let gx = Math.floor(x - half); gx < x + half; gx++) {
       if (gx < 1 || gy < 1 || gx >= this.state.size - 1 || gy >= this.state.size - 1) return 'Build inside the map.';
-      if (this.blocked[gy * this.state.size + gx] || terrainAt(this.state, gx, gy) === 3) return 'This site is obstructed.';
+      const tile = gy * this.state.size + gx, wet = terrainAt(this.state, gx, gy) === 2;
+      if (wet) water++; else land++;
+      if (def.placement === 'shore' ? (!wet && this.blocked[tile] || terrainAt(this.state,gx,gy) === 3) : def.placement === 'water' ? !wet || this.waterBlocked[tile] : this.blocked[tile] || terrainAt(this.state,gx,gy) === 3) return 'This site is obstructed.';
+      if (this.state.nodes.some(n => n.amount > 0 && Math.floor(n.x) === gx && Math.floor(n.y) === gy && !['sheep','boar','deer'].includes(n.kind))) return 'This site is obstructed.';
       if (owner === 1 && !this.isExplored({ x: gx, y: gy })) return 'Explore this area first.';
     }
+    if (def.placement === 'shore' && (!land || !water)) return 'Place a dock across a shoreline.';
     if (this.state.buildings.some(b => b.hp > 0 && Math.abs(b.x - x) < (BUILDINGS[b.kind].size + def.size) / 2 && Math.abs(b.y - y) < (BUILDINGS[b.kind].size + def.size) / 2)) return 'This site is occupied.';
     if (this.state.units.some(u => u.hp > 0 && !u.garrisonedIn && Math.abs(u.x - x) < half && Math.abs(u.y - y) < half)) return 'Move units away from the building site.';
     return null;
   }
   place(kind: BuildingKind, x: number, y: number, builders: number[], owner: Owner = 1, queued = false): Building | string {
     if (this.state.status !== 'playing') return 'The battle has ended.';
-    const workers = builders.map(id => this.get(id)).filter((u): u is Unit => u?.entity === 'unit' && u.owner === owner && u.kind === 'villager' && u.hp > 0 && !u.garrisonedIn);
-    if (!workers.length) return 'Select a villager to build.';
+    const workers = builders.map(id => this.get(id)).filter((u): u is Unit => u?.entity === 'unit' && u.owner === owner && u.kind === (BUILDINGS[kind].builder ?? 'villager') && u.hp > 0 && !u.garrisonedIn);
+    if (!workers.length) return 'Select a ' + UNITS[BUILDINGS[kind].builder ?? 'villager'].name.toLowerCase() + ' to build.';
     const error = this.canPlace(kind, x, y, owner); if (error) return error;
     this.pay(this.cost('building', kind, owner), owner); const b = this.addBuilding(kind, owner, x, y, false); this.rebuildGrid();
     workers.forEach(u => this.setOrder(u, { type: 'build', target: b.id }, queued));
@@ -135,7 +143,7 @@ export class Game {
     if (b.queue.length >= 15) return 'Production queue is full.';
     if (this.population(b.owner) >= this.capacity(b.owner)) return 'Population limit reached. Build another house.';
     if (!this.pay(this.cost('unit', kind, b.owner), b.owner)) return 'Not enough resources.';
-    const rate = (p.civilization === 'britons' && b.kind === 'archery' ? 1.2 : 1) * (kind !== 'villager' && p.techs.includes('conscription') ? 1.33 : 1);
+    const rate = (p.civilization === 'britons' && b.kind === 'archery' ? 1.2 : 1) * (['barracks','archery','stable','siegeWorkshop','castle'].includes(b.kind) && p.techs.includes('conscription') ? 1.33 : 1) * (isShip(kind) && p.techs.includes('shipwright') ? 1.35 : 1);
     b.queue.push({ kind, type: 'unit', elapsed: 0, duration: def.trainTime / rate }); return null;
   }
   research(buildingId: number, tech: Tech): string | null {
@@ -172,44 +180,112 @@ export class Game {
   private finish(unit: Unit) { this.transition(unit, unit.orders.shift() ?? { type: 'idle' }); unit.anchor = { x: unit.x, y: unit.y }; }
   setStance(ids: number[], stance: Stance) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) { u.stance = stance; u.anchor = { x: u.x, y: u.y }; } } }
   setFormation(ids: number[], formation: Formation) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) u.formation = formation; } }
-  command(ids: number[], point: Point, targetId?: number, attackMove = false, queued = false, mode?: 'garrison' | 'patrol' | 'guard' | 'follow') {
+  command(ids: number[], point: Point, targetId?: number, attackMove = false, queued = false, mode?: 'garrison' | 'patrol' | 'guard' | 'follow' | 'unload') {
     const target = targetId ? this.get(targetId) : undefined;
     const units = ids.map(id => this.get(id)).filter((e): e is Unit => e?.entity === 'unit' && e.owner === 1 && e.hp > 0 && !e.garrisonedIn);
     for (const [i, u] of units.entries()) {
       let order: Order;
-      if (mode === 'patrol') order = { type: 'patrol', ...point, origin: { x: u.x, y: u.y }, returning: false };
+      if (mode === 'unload' || u.kind === 'transportShip' && u.cargo.length && terrainAt(this.state, point.x, point.y) !== 2 && !(target?.entity === 'unit' && target.owner === u.owner)) {
+        this.unloadAt(u, point, queued); continue;
+      }
+      const route = target?.entity === 'building' ? this.tradeRoute(u, target) : null;
+      if (route) order = route;
+      else if (target?.entity === 'unit' && target.owner === u.owner && target.kind === 'transportShip' && !isShip(u.kind)) order = { type: 'board', target: target.id };
+      else if (mode === 'patrol') order = { type: 'patrol', ...point, origin: { x: u.x, y: u.y }, returning: false };
       else if (mode && target && target.entity !== 'resource' && target.owner === 1) order = { type: mode, target: target.id };
       else if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) order = { type: u.kind === 'monk' ? 'convert' : 'attack', target: target.id };
-      else if (u.kind === 'monk' && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0 && this.isVisible(target)) order = { type: 'relic', target: target.id };
+      else if (u.kind === 'monk' && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0 && this.isExplored(target)) order = { type: 'relic', target: target.id };
       else if (u.kind === 'monk' && target?.entity === 'unit' && target.owner === 1) order = { type: 'heal', target: target.id };
       else if (u.kind === 'monk' && u.relicId && target?.entity === 'building' && target.kind === 'monastery' && target.owner === 1) order = { type: 'relic', target: target.id };
-      else if (u.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.progress < 1) order = { type: 'build', target: target.id };
-      else if (u.kind === 'villager' && target && isGatherable(target) && this.isVisible(target) && (target.entity === 'resource' || target.owner === 1)) order = { type: 'gather', target: target.id };
+      else if (target?.entity === 'building' && u.kind === (BUILDINGS[target.kind].builder ?? 'villager') && target.owner === 1 && target.progress < 1) order = { type: 'build', target: target.id };
+      else if (target && canGather(u, target) && (target.entity === 'building' && target.autoReseed || isGatherable(target)) && (target.entity === 'resource' ? this.isExplored(target) : this.isVisible(target)) && (target.entity === 'resource' || target.owner === 1)) order = { type: 'gather', target: target.id };
       else if (u.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
-      else if (u.kind === 'villager' && target?.entity === 'unit' && target.owner === 1 && UNITS[target.kind].class === 'siege' && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
-      else if (u.kind === 'villager' && u.carrying > 0 && target?.entity === 'building' && target.owner === 1 && target.progress === 1 && (target.kind === 'townCenter' || target.kind === 'mill' && u.carryKind === 'food' || target.kind === 'lumberCamp' && u.carryKind === 'wood' || target.kind === 'miningCamp' && ['gold','stone'].includes(u.carryKind))) order = { type: 'return', target: target.id, resume: 0 };
+      else if (u.kind === 'villager' && target?.entity === 'unit' && target.owner === 1 && isMechanical(target.kind) && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
+      else if (u.carrying > 0 && target?.entity === 'building' && isDropoff(u, target)) order = { type: 'return', target: target.id, resume: 0 };
       else {
         const width = u.formation === 'line' ? Math.ceil(Math.sqrt(units.length) * 1.5) : Math.ceil(Math.sqrt(units.length)), spacing = u.formation === 'spread' ? 2 : .8;
         const x = (i % width - (width - 1) / 2) * spacing + (u.formation === 'flank' ? (i % 2 ? 3 : -3) : 0), y = (Math.floor(i / width) - Math.floor(units.length / width) / 2) * spacing;
-        order = { type: attackMove ? 'attackMove' : 'move', ...this.openPoint({ x: point.x + (units.length > 1 ? x : 0), y: point.y + (units.length > 1 ? y : 0) }, u.owner) };
+        order = { type: attackMove ? 'attackMove' : 'move', ...this.openPoint({ x: point.x + (units.length > 1 ? x : 0), y: point.y + (units.length > 1 ? y : 0) }, u.owner, isShip(u.kind) ? 'water' : 'land') };
       }
       this.setOrder(u, order, queued);
     }
     for (const id of ids) {
       const e = this.get(id);
-      if (e?.entity === 'building' && e.owner === 1) { e.rally = this.openPoint(point); e.rallyTarget = target?.id ?? null; }
+      if (e?.entity === 'building' && e.owner === 1) { e.rally = { ...point }; e.rallyTarget = target?.id ?? null; }
       if (e?.entity === 'resource' && e.kind === 'sheep' && e.owner === 1 && e.hp! > 0) e.destination = this.openPoint(point);
     }
   }
-  openPoint(point: Point, owner?: Owner): Point {
-    const { size } = this.state, grid = owner ? this.grids[owner] : this.blocked;
+  openPoint(point: Point, owner?: Owner, domain: 'land' | 'water' = 'land'): Point {
+    const { size } = this.state, grid = domain === 'water' ? this.waterBlocked : owner ? this.grids[owner] : this.blocked;
     const x = Math.max(1, Math.min(size - 2, Math.floor(point.x))), y = Math.max(1, Math.min(size - 2, Math.floor(point.y)));
-    for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    for (let r = 0; r < size; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
       const nx = x + dx, ny = y + dy;
       if (nx > 0 && ny > 0 && nx < size - 1 && ny < size - 1 && !grid[ny * size + nx]) return { x: nx + .5, y: ny + .5 };
     }
     return { x: x + .5, y: y + .5 };
+  }
+  gridFor(u: Pick<Unit, 'kind' | 'owner'>): Uint8Array { return isShip(u.kind) ? this.waterBlocked : this.grids[u.owner]; }
+  canReach(u: Pick<Unit, 'kind' | 'owner' | 'x' | 'y'>, point: Point, range = .65, footprint = 0): boolean {
+    const center = { x: Math.floor(u.x) + .5, y: Math.floor(u.y) + .5 };
+    if (Math.hypot(Math.max(0,Math.abs(center.x-point.x)-footprint),Math.max(0,Math.abs(center.y-point.y)-footprint)) <= range) return true;
+    return findPath(this.state.size,this.gridFor(u),u,point,range,footprint).length > 0;
+  }
+  spawnPoint(b: Building, kind: UnitKind): Point | null {
+    const grid = this.gridFor({kind,owner:b.owner}), half = BUILDINGS[b.kind].size/2, candidates: Point[] = [];
+    for (let y = Math.floor(b.y-half)-1; y <= b.y+half; y++) for (let x = Math.floor(b.x-half)-1; x <= b.x+half; x++) {
+      if (x < 1 || y < 1 || x >= this.state.size-1 || y >= this.state.size-1 || grid[y*this.state.size+x]) continue;
+      if (this.state.units.some(u => u.hp > 0 && !u.garrisonedIn && Math.hypot(u.x-x-.5,u.y-y-.5)<.4)) continue;
+      candidates.push({x:x+.5,y:y+.5});
+    }
+    return candidates.sort((a,bp) => distance(a,b.rally ?? {x:b.x,y:b.y+half+1})-distance(bp,b.rally ?? {x:b.x,y:b.y+half+1}))[0] ?? null;
+  }
+  landingPoint(ship: Unit, destination: Point): { water: Point; land: Point } | null {
+    const size = this.state.size, landGrid = this.grids[ship.owner], coast: {water:Point;land:Point}[] = [];
+    const goal = this.openPoint(destination,ship.owner);
+    for (let y = 1; y < size-1; y++) for (let x = 1; x < size-1; x++) if (!this.waterBlocked[y*size+x]) {
+      for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if (!landGrid[(y+dy)*size+x+dx] && this.state.terrain[(y+dy)*size+x+dx] !== 3) {
+        coast.push({water:{x:x+.5,y:y+.5},land:{x:x+dx+.5,y:y+dy+.5}});
+      }
+    }
+    coast.sort((a,b) => distance(a.land,goal)-distance(b.land,goal) || distance(a.water,ship)-distance(b.water,ship));
+    return coast.find(c => this.canReach({kind:'villager',owner:ship.owner,...c.land},goal,1) && this.canReach(ship,c.water)) ?? null;
+  }
+  unloadAt(ship: Unit, destination: Point, queued = false): boolean {
+    if (ship.kind !== 'transportShip' || !ship.cargo.length) return false;
+    const landing = this.landingPoint(ship,destination);
+    if (!landing) { if (ship.owner === 1) this.notify('No reachable landing on that shore.', 'warning'); return false; }
+    this.setOrder(ship,{type:'unload',...landing.water,land:landing.land},queued); return true;
+  }
+  private updateUnload(ship: Unit, order: Extract<Order,{type:'unload'}>, dt: number) {
+    if (ship.kind !== 'transportShip' || !ship.cargo.length) { this.finish(ship); return; }
+    if (!this.move(ship,order,dt,.15)) return;
+    const tile = Math.floor(order.land.y)*this.state.size+Math.floor(order.land.x);
+    if (this.grids[ship.owner][tile] || distance(ship,order.land)>1.6) return;
+    ship.work += dt; if (ship.work < .5) return; ship.work = 0;
+    // A single real shoreline tile is used for each passenger; normal separation
+    // handles disembarked units without ever placing them on water.
+    const u = this.get(ship.cargo.shift()!);
+    if (u?.entity === 'unit' && u.hp > 0) { u.garrisonedIn = null; Object.assign(u,order.land); this.finish(u); }
+    if (!ship.cargo.length) this.finish(ship);
+  }
+  tradeRoute(u: Unit, partner: Building): Extract<Order,{type:'trade'}> | null {
+    const kind = u.kind === 'tradeCog' ? 'dock' : u.kind === 'tradeCart' ? 'market' : null;
+    if (!kind || partner.kind !== kind || partner.owner === u.owner || partner.progress < 1 || partner.hp <= 0) return null;
+    const home = this.buildings(u.owner).filter(b => b.kind === kind && b.progress === 1).sort((a,b) => distance(u,a)-distance(u,b)).find(b => this.canReach(u,b,.9,BUILDINGS[b.kind].size/2));
+    return home ? { type:'trade',home:home.id,partner:partner.id,returning:false,loaded:0 } : null;
+  }
+  private updateTrade(u: Unit, order: Extract<Order,{type:'trade'}>, dt: number) {
+    const home = this.get(order.home), partner = this.get(order.partner), kind = u.kind === 'tradeCog' ? 'dock' : u.kind === 'tradeCart' ? 'market' : null;
+    if (!kind || home?.entity !== 'building' || partner?.entity !== 'building' || home.kind !== kind || partner.kind !== kind || home.owner !== u.owner || partner.owner === u.owner || home.hp <= 0 || partner.hp <= 0 || home.progress < 1 || partner.progress < 1) { this.finish(u); return; }
+    const destination = order.returning ? home : partner;
+    if (!this.move(u,destination,dt,.9,BUILDINGS[destination.kind].size/2)) return;
+    if (order.returning) { this.state.players[u.owner].resources.gold += order.loaded; this.state.players[u.owner].gathered.gold += order.loaded; order.loaded = 0; }
+    // Distance-based trade economy; exact classic coefficient still needs a
+    // primary-reference fixture (tracked in docs/PARITY.md).
+    else order.loaded = Math.max(1,Math.round(distance(home,partner) ** 2 * .01));
+    order.returning = !order.returning; u.path = []; u.pathTimer = 0;
+    if (!order.returning && u.orders.length) this.finish(u);
   }
   marketPrice(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): number { const fee = this.state.players[owner].techs.includes('guilds') ? .15 : .3; return buy ? Math.ceil(this.state.market[resource] * (1 + fee)) : Math.floor(this.state.market[resource] * (1 - fee)); }
   trade(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): string | null {
@@ -248,7 +324,7 @@ export class Game {
     if (d <= range) { u.path = []; return true; }
     if (u.kind === 'trebuchet' && !u.packed) { u.work += dt; if (u.work < 5) return false; u.packed = true; u.work = 0; }
     u.pathTimer -= dt;
-    const grid = this.grids[u.owner];
+    const grid = this.gridFor(u);
     if (u.pathTimer <= 0) {
       u.path = findPath(this.state.size, grid, u, target, range, footprint);
       // A* uses tile centers. A unit partway through its last tile must still
@@ -280,13 +356,13 @@ export class Game {
     u.cooldown = Math.max(0, u.cooldown - dt);
     const p = this.state.players[u.owner];
     if (u.kind === 'monk') u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
-    if (u.garrisonedIn) { u.hp = Math.min(u.maxHp, u.hp + dt * (p.techs.includes('herbalMedicine') ? .6 : .1)); return; }
+    if (u.garrisonedIn) { const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * (p.techs.includes('herbalMedicine') ? .6 : .1)); } return; }
     const order = u.order;
     if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {
       if (u.kind === 'monk') {
-        const hurt = this.units(u.owner).find(t => t.id !== u.id && !t.garrisonedIn && t.hp < t.maxHp && UNITS[t.kind].class !== 'siege' && distance(u, t) < 6);
+        const hurt = this.units(u.owner).find(t => t.id !== u.id && !t.garrisonedIn && t.hp < t.maxHp && !isMechanical(t.kind) && distance(u, t) < 6);
         if (hurt) { this.heal(u, hurt, dt); return; }
-      } else if (u.kind !== 'villager' && u.stance !== 'noAttack') {
+      } else if (u.kind !== 'villager' && UNITS[u.kind].attack > 0 && u.stance !== 'noAttack') {
         const stats = unitStats(u.kind, p), radius = u.stance === 'standGround' ? stats.range : Math.max(stats.range, 6);
         const enemy = this.enemyInRange(u, radius, stats.minRange ?? 0);
         if (enemy && (u.stance !== 'defensive' || distance(u.anchor, enemy) <= 6)) { this.fight(u, enemy, dt, u.stance !== 'standGround'); return; }
@@ -297,6 +373,8 @@ export class Game {
     if (order.type === 'patrol') {
       if (this.move(u, order.returning ? order.origin : order, dt)) { if (u.orders.length) this.finish(u); else { order.returning = !order.returning; u.pathTimer = 0; } } return;
     }
+    if (order.type === 'unload') { this.updateUnload(u, order, dt); return; }
+    if (order.type === 'trade') { this.updateTrade(u, order, dt); return; }
     if (!('target' in order)) return;
     const target = this.get(order.target);
     if (!target || !isAlive(target) || target.entity === 'unit' && target.garrisonedIn) {
@@ -312,9 +390,14 @@ export class Game {
       this.fight(u, target, dt); return;
     }
     if ((order.type === 'guard' || order.type === 'follow') && target.entity !== 'resource') { this.move(u, target, dt, 2, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return; }
-    if (order.type === 'repair' && u.kind === 'villager' && target.entity === 'unit' && target.owner === u.owner && UNITS[target.kind].class === 'siege') {
+    if (order.type === 'board' && target.entity === 'unit') {
+      if (target.owner !== u.owner || target.kind !== 'transportShip' || isShip(u.kind) || target.cargo.length >= cargoCapacity(target.kind,p)) { this.finish(u); return; }
+      if (this.move(u,target,dt,1.5)) { target.cargo.push(u.id); u.garrisonedIn = target.id; u.x = target.x; u.y = target.y; this.transition(u,{type:'idle'}); }
+      return;
+    }
+    if (order.type === 'repair' && u.kind === 'villager' && target.entity === 'unit' && target.owner === u.owner && isMechanical(target.kind)) {
       if (target.hp >= target.maxHp) { this.finish(u); return; }
-      if (!this.move(u,target,dt,.9)) return;
+      if (!this.move(u,target,dt,isShip(target.kind) ? 1.5 : .9)) return;
       const hp = Math.min(target.maxHp-target.hp,dt*3.125), cost: Cost = {};
       for (const [r,amount] of Object.entries(this.cost('unit',target.kind,u.owner))) cost[r as Resource] = amount * hp / target.maxHp * .5;
       if (this.pay(cost,u.owner)) target.hp += hp;
@@ -322,10 +405,10 @@ export class Game {
     }
     if (order.type === 'garrison' && target.entity === 'building') {
       const cap = BUILDINGS[target.kind].garrison ?? 0;
-      if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || ['cavalry', 'camel', 'cavalryArcher', 'siege'].includes(UNITS[u.kind].class) || target.kind === 'monastery' && u.kind !== 'monk') { this.finish(u); return; }
+      if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || ['cavalry', 'camel', 'cavalryArcher', 'siege', 'ship', 'trade'].includes(UNITS[u.kind].class) || target.kind === 'monastery' && u.kind !== 'monk') { this.finish(u); return; }
       if (this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) { this.deposit(u); u.garrisonedIn = target.id; target.garrison.push(u.id); u.x = target.x; u.y = target.y; this.finish(u); } return;
     }
-    if (order.type === 'heal' && u.kind === 'monk' && target.entity === 'unit') { if (target.owner !== u.owner || target.hp >= target.maxHp || UNITS[target.kind].class === 'siege') this.finish(u); else this.heal(u, target, dt); return; }
+    if (order.type === 'heal' && u.kind === 'monk' && target.entity === 'unit') { if (target.owner !== u.owner || target.hp >= target.maxHp || isMechanical(target.kind)) this.finish(u); else this.heal(u, target, dt); return; }
     if (order.type === 'convert' && u.kind === 'monk' && target.entity !== 'resource') { this.convert(u, target, dt); return; }
     if (order.type === 'relic' && u.kind === 'monk') {
       if (target.entity === 'resource' && target.kind === 'relic' && !u.relicId) {
@@ -336,8 +419,8 @@ export class Game {
         if (!this.move(u, target, dt, 1, BUILDINGS.monastery.size / 2)) return; target.relics.push(u.relicId); u.relicId = null; this.finish(u);
       } else this.finish(u); return;
     }
-    if ((order.type === 'build' || order.type === 'repair') && u.kind === 'villager' && target.entity === 'building' && target.owner === u.owner) {
-      if (order.type === 'build' && target.progress >= 1) { if (target.kind === 'farm' && !u.orders.length) this.transition(u, { type: 'gather', target: target.id }); else this.finish(u); return; }
+    if ((order.type === 'build' || order.type === 'repair') && target.entity === 'building' && u.kind === (BUILDINGS[target.kind].builder ?? 'villager') && target.owner === u.owner) {
+      if (order.type === 'build' && target.progress >= 1) { if (['farm','fishTrap'].includes(target.kind) && !u.orders.length) this.transition(u, { type: 'gather', target: target.id }); else this.finish(u); return; }
       if (order.type === 'repair' && target.hp >= target.maxHp) { this.finish(u); return; }
       if (!this.move(u, target, dt, .85, BUILDINGS[target.kind].size / 2)) return;
       u.work += dt;
@@ -353,21 +436,21 @@ export class Game {
       } return;
     }
     if (order.type === 'return' && target.entity === 'building') {
-      if (target.owner !== u.owner || target.progress < 1) { this.returnResources(u, order.resume); return; }
+      if (!isDropoff(u, target)) { this.returnResources(u, order.resume); return; }
       if (!this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) return;
       this.deposit(u); if (u.orders.length) { this.finish(u); return; }
-      const source = this.get(order.resume), replacement = source && isGatherable(source) ? source : this.nearestResource(u, u.carryKind);
+      const source = this.get(order.resume), replacement = source && canGather(u,source) && (source.entity === 'building' && source.autoReseed || isGatherable(source)) ? source : this.nearestResource(u, u.carryKind);
       this.transition(u, replacement ? { type: 'gather', target: replacement.id } : { type: 'idle' }); return;
     }
-    if (order.type === 'gather' && u.kind === 'villager' && (target.entity === 'resource' && target.kind !== 'relic' || target.entity === 'building' && target.kind === 'farm' && target.owner === u.owner)) {
+    if (order.type === 'gather' && canGather(u, target)) {
       const resource = target.entity === 'resource' ? target.resource : 'food';
       if (u.carrying > 0 && u.carryKind !== resource) { this.returnResources(u, target.id); return; } u.carryKind = resource;
       if (target.entity === 'building') {
         if (this.farmOccupied(target.id, u.id)) { const replacement = this.nearestResource(u, 'food'); this.transition(u, replacement ? { type: 'gather', target: replacement.id } : { type: 'idle' }); return; }
         if (target.progress < 1) { this.transition(u, { type: 'build', target: target.id }); return; }
-        if (target.amount <= 0 && target.autoReseed && this.pay(this.cost('building', 'farm', u.owner), u.owner)) { target.progress = 0; target.amount = farmFood(p); this.transition(u, { type: 'build', target: target.id }); return; }
+        if (target.amount <= 0 && target.autoReseed && this.pay(this.cost('building', target.kind, u.owner), u.owner)) { target.progress = 0; target.amount = target.kind === 'fishTrap' ? 715 : farmFood(p); this.transition(u, { type: 'build', target: target.id }); return; }
       }
-      if (u.carrying >= carryCapacity(p, target) - 1e-6 || target.amount <= 0) { this.returnResources(u, target.id); return; }
+      if (u.carrying >= carryCapacity(p, target, u.kind) - 1e-6 || target.amount <= 0) { this.returnResources(u, target.id); return; }
       if (target.entity === 'resource' && (target.hp ?? 0) > 0) {
         const range = target.kind === 'sheep' ? .8 : 4;
         if (!this.move(u, target, dt, range)) return;
@@ -376,7 +459,7 @@ export class Game {
       }
       const half = target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0;
       if (!this.move(u, target, dt, target.entity === 'resource' ? 1.15 : .4, half)) return;
-      const amount = Math.min(target.amount, gatherRate(p, target) * dt, carryCapacity(p, target) - u.carrying);
+      const amount = Math.min(target.amount, gatherRate(p, target, u.kind) * dt, carryCapacity(p, target, u.kind) - u.carrying);
       u.work += dt; u.carrying += amount; target.amount = Math.max(0, target.amount - amount);
       if (target.amount <= 1e-8) { target.amount = 0; this.rebuildGrid(); } return;
     }
@@ -384,12 +467,12 @@ export class Game {
   }
   farmOccupied(id: number, except: number): boolean { return this.state.units.some(u => u.hp > 0 && u.id !== except && (u.order.type === 'gather' && u.order.target === id && u.id < except || u.order.type === 'return' && u.order.resume === id)); }
   nearestResource(u: Unit, kind: Resource): ResourceNode | Building | undefined {
-    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => n.kind !== 'relic' && n.resource === kind && n.amount > 0 && (u.owner === 2 || this.isExplored(n)));
-    if (kind === 'food') candidates.push(...this.buildings(u.owner).filter(b => b.kind === 'farm' && b.progress === 1 && b.amount > 0 && !this.farmOccupied(b.id, u.id)));
-    return candidates.sort((a, b) => entityDistance(u, a) - entityDistance(u, b))[0];
+    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => canGather(u,n) && n.resource === kind && n.amount > 0 && (u.owner === 2 || this.isExplored(n)));
+    if (kind === 'food') candidates.push(...this.buildings(u.owner).filter(b => canGather(u,b) && b.progress === 1 && (b.amount > 0 || b.autoReseed && this.canAfford(this.cost('building',b.kind,u.owner),u.owner)) && !this.farmOccupied(b.id, u.id)));
+    return candidates.sort((a, b) => entityDistance(u, a) - entityDistance(u, b)).find(e => this.canReach(u,e,1.15,e.entity === 'building' ? BUILDINGS[e.kind].size/2 : 0));
   }
   private returnResources(u: Unit, resume: number) {
-    const drop = this.buildings(u.owner).filter(b => b.progress === 1 && (b.kind === 'townCenter' || b.kind === 'mill' && u.carryKind === 'food' || b.kind === 'lumberCamp' && u.carryKind === 'wood' || b.kind === 'miningCamp' && ['gold', 'stone'].includes(u.carryKind))).sort((a, b) => entityDistance(u, a) - entityDistance(u, b))[0];
+    const drop = this.buildings(u.owner).filter(b => isDropoff(u,b)).sort((a, b) => entityDistance(u, a) - entityDistance(u, b)).find(b => this.canReach(u,b,.9,BUILDINGS[b.kind].size/2));
     this.transition(u, drop ? { type: 'return', target: drop.id, resume } : { type: 'idle' });
   }
   private deposit(u: Unit) { const p = this.state.players[u.owner]; p.resources[u.carryKind] += u.carrying; p.gathered[u.carryKind] += u.carrying; u.carrying = 0; }
@@ -409,7 +492,7 @@ export class Game {
       this.ungarrison(target.id);
       for (const q of target.queue) if (q.type === 'tech') enemy.research = enemy.research.filter(t => t !== q.kind);
       target.queue = []; target.rally = null; target.rallyTarget = null;
-    } else this.setOrder(target, { type: 'idle' });
+    } else { this.setOrder(target, { type: 'idle' }); for (const id of target.cargo) { const passenger = this.get(id); if (passenger?.entity === 'unit') { passenger.owner = u.owner; refreshStats(passenger,p); this.setOrder(passenger,{ type: 'idle' }); } } }
     target.owner = u.owner; refreshStats(target, p); this.rebuildGrid(); this.finish(u);
     this.notify((u.owner === 1 ? 'Converted ' : 'Enemy converted ') + (target.entity === 'unit' ? UNITS[target.kind].name : BUILDINGS[target.kind].name) + '.', oldOwner === 1 ? 'battle' : 'success', target);
   }
@@ -424,10 +507,11 @@ export class Game {
     const movingTarget = target.entity === 'unit' && target.path.length > 0;
     // Deterministic accuracy schedule. Ballistics removes the moving-target penalty.
     const shot = Math.floor(this.state.time * 10) + u.id;
-    const missed = d.damageType === 'pierce' && d.class !== 'siege' && movingTarget && !p.techs.includes('ballistics') && shot % 4 === 0;
+    const missed = d.damageType === 'pierce' && d.class !== 'siege' && (d.base ?? u.kind) !== 'fireShip' && movingTarget && !p.techs.includes('ballistics') && shot % 4 === 0;
     if (!missed) this.damage(target, attackDamage(u, target, this.state), u);
     const splash = d.splash ?? ((d.base ?? u.kind) === 'cataphract' && p.techs.includes('logistica') ? .7 : 0);
-    if (splash) for (const other of [...this.state.units, ...this.state.buildings]) if (other.id !== target.id && other.id !== u.id && other.hp > 0 && !(other.entity === 'unit' && other.garrisonedIn) && entityDistance(target, other) < splash && (d.class === 'siege' || other.owner !== u.owner)) this.damage(other, d.class === 'siege' ? attackDamage(u, other, this.state) * .5 : 5, u);
+    if (splash) for (const other of [...this.state.units, ...this.state.buildings]) if (other.id !== target.id && other.id !== u.id && other.hp > 0 && !(other.entity === 'unit' && other.garrisonedIn) && entityDistance(target, other) < splash && (d.class === 'siege' || other.owner !== u.owner)) this.damage(other, d.suicide ? attackDamage(u,other,this.state) : d.class === 'siege' ? attackDamage(u, other, this.state) * .5 : 5, u);
+    if (d.suicide) { u.hp = 0; this.state.players[u.owner].lost++; }
     u.cooldown = d.cooldown;
     this.state.effects.push({ kind: d.range > 2 ? 'arrow' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner });
     if (target.entity === 'unit' && target.hp > 0 && target.stance !== 'noAttack' && target.kind !== 'monk' && target.order.type === 'idle') { if (target.kind === 'villager') this.transition(target, { type: 'attack', target: u.id }); }
@@ -455,10 +539,14 @@ export class Game {
     const job = b.queue[0]; if (!job || job.type === 'unit' && this.population(b.owner) >= this.capacity(b.owner)) return;
     job.elapsed += dt; if (job.elapsed + 1e-8 < job.duration) return;
     if (job.type === 'unit') {
-      const spawn = this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, b.owner), u = this.addUnit(resolvedUnit(job.kind as UnitKind, this.state.players[b.owner]), b.owner, spawn.x, spawn.y);
+      const kind = resolvedUnit(job.kind as UnitKind, this.state.players[b.owner]), spawn = this.spawnPoint(b,kind);
+      if (!spawn) { job.elapsed = job.duration; return; }
+      const u = this.addUnit(kind,b.owner,spawn.x,spawn.y);
       const rallyTarget = b.rallyTarget ? this.get(b.rallyTarget) : undefined;
-      if (u.kind === 'villager' && rallyTarget && isGatherable(rallyTarget)) this.setOrder(u, { type: 'gather', target: rallyTarget.id });
-      else if (b.rally) this.setOrder(u, { type: 'move', ...b.rally });
+      const route = rallyTarget?.entity === 'building' ? this.tradeRoute(u,rallyTarget) : null;
+      if (route) this.setOrder(u,route);
+      else if (rallyTarget && canGather(u,rallyTarget) && isGatherable(rallyTarget)) this.setOrder(u, { type: 'gather', target: rallyTarget.id });
+      else if (b.rally) this.setOrder(u, { type: 'move', ...this.openPoint(b.rally,u.owner,isShip(u.kind) ? 'water' : 'land') });
       if (b.owner === 1) this.notify(UNITS[u.kind].name + ' ready.', 'success', u);
     } else this.completeResearch(b.owner, job.kind as Tech);
     b.queue.shift();
@@ -488,16 +576,19 @@ export class Game {
     const units = this.state.units.filter(u => u.hp > 0 && !u.garrisonedIn);
     for (let i = 0; i < units.length; i++) for (let j = i + 1; j < units.length; j++) {
       const a = units[i], b = units[j]; let dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+      if (isShip(a.kind) !== isShip(b.kind)) continue;
       if (d >= .38) continue; if (d < .001) { dx = .01; dy = 0; d = .01; }
       const push = Math.min(.04, (.38 - d) / 2);
       for (const [u, direction] of [[a, 1], [b, -1]] as const) {
         const x = u.x + dx / d * push * direction, y = u.y + dy / d * push * direction;
-        if (x > 0 && y > 0 && x < this.state.size && y < this.state.size && !this.grids[u.owner][Math.floor(y) * this.state.size + Math.floor(x)]) { u.x = x; u.y = y; }
+        if (x > 0 && y > 0 && x < this.state.size && y < this.state.size && !this.gridFor(u)[Math.floor(y) * this.state.size + Math.floor(x)]) { u.x = x; u.y = y; }
       }
     }
   }
   private cleanup() {
     const dropRelic = (id: number, p: Point) => { const node = this.get(id); if (node?.entity === 'resource' && node.kind === 'relic') { Object.assign(node, this.openPoint(p)); node.amount = 1; } };
+    for (const carrier of this.state.units) if (carrier.hp <= 0) for (const id of carrier.cargo) { const u = this.get(id); if (u?.entity === 'unit' && u.hp > 0) { u.hp = 0; this.state.players[u.owner].lost++; } }
+    for (const carrier of this.state.units) carrier.cargo = carrier.cargo.filter(id => this.state.units.some(u => u.id === id && u.hp > 0 && u.garrisonedIn === carrier.id));
     for (const u of this.state.units) if (u.hp <= 0 && u.relicId) dropRelic(u.relicId, u);
     for (const b of this.state.buildings) b.garrison = b.garrison.filter(id => this.state.units.some(u => u.id === id && u.hp > 0 && u.garrisonedIn === b.id));
     const dead = this.state.buildings.filter(b => b.hp <= 0);
@@ -511,7 +602,7 @@ export class Game {
   }
   private checkVictory(dt: number) {
     const { options } = this.state;
-    const eliminated = (o: Owner) => this.state.players[o].resigned || (options.victory === 'strongholds' ? !this.buildings(o).some(b => b.kind === 'townCenter' || o === 2 && b.kind === 'castle') : !this.units(o).length && !this.buildings(o).some(b => !['wall', 'gate', 'palisade', 'farm'].includes(b.kind)));
+    const eliminated = (o: Owner) => this.state.players[o].resigned || (options.victory === 'strongholds' ? !this.buildings(o).some(b => b.kind === 'townCenter' || o === 2 && b.kind === 'castle') : !this.units(o).length && !this.buildings(o).some(b => !['wall', 'gate', 'palisade', 'farm', 'fishTrap'].includes(b.kind)));
     let winner: Owner | null = eliminated(1) ? 2 : eliminated(2) ? 1 : null;
     if (options.victory === 'standard') for (const o of [1, 2] as Owner[]) {
       const timer = this.state.victoryTimers[o], bs = this.buildings(o);
@@ -533,7 +624,7 @@ export class Game {
   serialize(): string { return JSON.stringify(this.state); }
   static deserialize(json: string): Game {
     const state = readSave(json), game = Object.create(Game.prototype) as Game;
-    game.state = state; game.blocked = new Uint8Array(state.size * state.size); game.grids = { 1: new Uint8Array(state.size * state.size), 2: new Uint8Array(state.size * state.size) };
+    game.state = state; game.blocked = new Uint8Array(state.size * state.size); game.waterBlocked = new Uint8Array(state.size * state.size); game.grids = { 1: new Uint8Array(state.size * state.size), 2: new Uint8Array(state.size * state.size) };
     game.state.effects = []; game.rebuildGrid(); game.updateFog(); return game;
   }
 }

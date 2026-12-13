@@ -9,7 +9,7 @@ export function readSave(json: string): GameState {
   const fail = (): never => { throw new Error('This saved game is damaged or from an incompatible version.'); };
   const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
   const own = (dictionary: object, key: unknown) => typeof key === 'string' && Object.hasOwn(dictionary, key);
-  if (!raw || ![1, 2].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
+  if (!raw || ![1, 2, 3].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
   if (!Array.isArray(raw.units) || raw.units.length > 1000 || !Array.isArray(raw.buildings) || raw.buildings.length > 5000 || !Array.isArray(raw.nodes) || raw.nodes.length > raw.size ** 2) fail();
   if (raw.version === 1) {
     raw.version = 2; raw.options = { ...DEFAULT_OPTIONS, start: 'settlement', map: 'rivers', victory: 'strongholds' };
@@ -18,6 +18,7 @@ export function readSave(json: string): GameState {
     for (const u of raw.units) if (u) Object.assign(u, { orders: [], stance: 'aggressive', formation: 'line', anchor: { x: u.x, y: u.y }, garrisonedIn: null, faith: 100, relicId: null, packed: false });
     for (const b of raw.buildings) if (b) Object.assign(b, { garrison: [], relics: [], gateOpen: false, gateLocked: false, autoReseed: true, rallyTarget: null });
   }
+  if (raw.version === 2) { raw.version = 3; for (const u of raw.units) if (u) u.cargo = []; }
   const state = raw as GameState, size = state.size;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
@@ -27,13 +28,15 @@ export function readSave(json: string): GameState {
     if (o.type === 'idle') return true;
     if (o.type === 'move' || o.type === 'attackMove') return !!point(o);
     if (o.type === 'patrol') return !!point(o) && !!point(o.origin) && typeof o.returning === 'boolean';
-    if (!['gather', 'build', 'attack', 'repair', 'garrison', 'heal', 'convert', 'relic', 'follow', 'guard', 'return'].includes(o.type)) return false;
+    if (o.type === 'unload') return !!point(o) && !!point(o.land);
+    if (o.type === 'trade') return integer(o.home) && integer(o.partner) && o.home !== o.partner && typeof o.returning === 'boolean' && finite(o.loaded) && o.loaded >= 0 && o.loaded <= 1000;
+    if (!['board', 'gather', 'build', 'attack', 'repair', 'garrison', 'heal', 'convert', 'relic', 'follow', 'guard', 'return'].includes(o.type)) return false;
     return 'target' in o && integer(o.target) && (o.type !== 'return' || integer(o.resume));
   };
   if (!finite(state.time) || state.time < 0 || !finite(state.seed) || !integer(state.nextId) || !['relaxed', 'standard', 'veteran'].includes(state.difficulty) || !['playing', 'victory', 'defeat'].includes(state.status)) fail();
   if (!Array.isArray(state.terrain) || state.terrain.length !== size * size || !state.terrain.every(n => [0,1,2,3,4].includes(n)) || !Array.isArray(state.fog) || state.fog.length !== size * size || !state.fog.every(n => [0,1,2].includes(n))) fail();
   const options = state.options;
-  if (!options || !['standard', 'settlement'].includes(options.start) || !['arabia', 'blackForest', 'rivers'].includes(options.map) || !own(CIVILIZATIONS, options.civilization) || !own(CIVILIZATIONS, options.enemyCivilization) || ![25, 50, 75, 100, 125, 150, 175, 200].includes(options.populationLimit) || !['conquest', 'standard', 'strongholds'].includes(options.victory)) fail();
+  if (!options || !['standard', 'settlement'].includes(options.start) || !['arabia', 'blackForest', 'rivers', 'islands', 'coastal'].includes(options.map) || !own(CIVILIZATIONS, options.civilization) || !own(CIVILIZATIONS, options.enemyCivilization) || ![25, 50, 75, 100, 125, 150, 175, 200].includes(options.populationLimit) || !['conquest', 'standard', 'strongholds'].includes(options.victory)) fail();
   if (!state.market || !['food','wood','stone'].every(k => finite((state.market as any)[k]) && (state.market as any)[k] >= 20 && (state.market as any)[k] <= 999)) fail();
   for (const owner of [1,2] as Owner[]) {
     const p = state.players?.[owner], timer = state.victoryTimers?.[owner];
@@ -51,7 +54,7 @@ export function readSave(json: string): GameState {
         if (!own(BUILDINGS, e.kind) || !finite(e.progress) || e.progress < 0 || e.progress > 1 || !finite(e.amount) || e.amount < 0 || !Array.isArray(e.queue) || e.queue.length > 15 || e.rally !== null && !point(e.rally) || !Array.isArray(e.garrison) || !e.garrison.every(integer) || !Array.isArray(e.relics) || !e.relics.every(integer) || typeof e.gateOpen !== 'boolean' || typeof e.gateLocked !== 'boolean' || typeof e.autoReseed !== 'boolean' || e.rallyTarget !== null && !integer(e.rallyTarget)) fail();
         for (const q of e.queue) if (!q || !(q.type === 'unit' ? own(UNITS,q.kind) : q.type === 'tech' && own(TECHS,q.kind)) || !finite(q.elapsed) || !finite(q.duration) || q.duration <= 0 || q.elapsed < 0) fail();
       } else if (e.entity === 'unit') {
-        if (!own(UNITS, e.kind) || !order(e.order) || !Array.isArray(e.orders) || e.orders.length > 100 || !e.orders.every(order) || !Array.isArray(e.path) || e.path.length > size * size || !e.path.every(point) || !finite(e.pathTimer) || !finite(e.carrying) || e.carrying < 0 || !['food','wood','gold','stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing) || !['aggressive','defensive','standGround','noAttack'].includes(e.stance) || !['line','box','spread','flank'].includes(e.formation) || !point(e.anchor) || e.garrisonedIn !== null && !integer(e.garrisonedIn) || !finite(e.faith) || e.faith < 0 || e.faith > 100 || e.relicId !== null && !integer(e.relicId) || typeof e.packed !== 'boolean') fail();
+        if (!own(UNITS, e.kind) || !order(e.order) || !Array.isArray(e.orders) || e.orders.length > 100 || !e.orders.every(order) || !Array.isArray(e.path) || e.path.length > size * size || !e.path.every(point) || !finite(e.pathTimer) || !finite(e.carrying) || e.carrying < 0 || !['food','wood','gold','stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing) || !['aggressive','defensive','standGround','noAttack'].includes(e.stance) || !['line','box','spread','flank'].includes(e.formation) || !point(e.anchor) || e.garrisonedIn !== null && !integer(e.garrisonedIn) || !finite(e.faith) || e.faith < 0 || e.faith > 100 || e.relicId !== null && !integer(e.relicId) || typeof e.packed !== 'boolean' || !Array.isArray(e.cargo) || e.cargo.length > 20 || !e.cargo.every(integer)) fail();
       } else fail();
     }
   }
@@ -61,6 +64,12 @@ export function readSave(json: string): GameState {
   for (const b of state.buildings) {
     for (const id of b.relics) checkRelic(id);
     for (const id of b.garrison) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.garrisonedIn === b.id && u.owner === b.owner)) fail(); garrisoned.add(id); }
+  }
+  for (const carrier of state.units) {
+    // Converted transports can retain more passengers than their new owner's
+    // technology allows boarding. The absolute 20-unit limit is checked above.
+    if (carrier.cargo.length && carrier.kind !== 'transportShip' || carrier.garrisonedIn && carrier.cargo.length) fail();
+    for (const id of carrier.cargo) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.id !== carrier.id && u.garrisonedIn === carrier.id && u.owner === carrier.owner && UNITS[u.kind].domain !== 'water')) fail(); garrisoned.add(id); }
   }
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || !finite(state.fogTimer) || !integer(state.eventId)) fail();

@@ -5,6 +5,9 @@ const has = (p: Player, t: Tech) => p.techs.includes(t);
 const count = (p: Player, ...techs: Tech[]) => techs.reduce((n, t) => n + Number(has(p, t)), 0);
 export const isMounted = (kind: UnitKind) => ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
 export const isInfantry = (kind: UnitKind) => ['infantry', 'spearman'].includes(UNITS[kind].class);
+export const isShip = (kind: UnitKind) => UNITS[kind].domain === 'water';
+export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].class === 'siege' || kind === 'tradeCart';
+export const cargoCapacity = (kind: UnitKind, p: Player) => (UNITS[kind].cargo ?? 0) + (UNITS[kind].cargo ? Number(has(p, 'careening')) * 5 + Number(has(p, 'dryDock')) * 10 : 0);
 export function resolvedUnit(kind: UnitKind, p: Player): UnitKind {
   let current = UNITS[kind].base ?? kind;
   for (let i = 0; i < 6; i++) {
@@ -17,7 +20,7 @@ export function resolvedUnit(kind: UnitKind, p: Player): UnitKind {
 export function unitStats(kind: UnitKind, p: Player) {
   const d = UNITS[kind], s = { ...d };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
-  const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && kind !== 'handCannoneer';
+  const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && kind !== 'handCannoneer' || (d.base ?? kind) === 'galley';
   if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
   if (arrows) {
     const n = count(p, 'fletching', 'bodkinArrow', 'bracer');
@@ -40,7 +43,10 @@ export function unitStats(kind: UnitKind, p: Player) {
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
   if (p.civilization === 'franks' && (d.base ?? kind) === 'knight') { s.hp = Math.round(d.hp * 1.2); s.vision = (d.vision ?? 6) + 2; }
   if (p.civilization === 'britons' && d.class === 'archer' && kind !== 'handCannoneer') s.range += Number(p.age >= 3) + Number(p.age >= 4) + Number(has(p, 'yeomen'));
-  if (has(p, 'thumbRing') && arrows && d.class !== 'skirmisher') s.cooldown /= d.class === 'cavalryArcher' ? 1.11 : 1.18;
+  if (has(p, 'thumbRing') && arrows && d.class !== 'skirmisher' && !isShip(kind)) s.cooldown /= d.class === 'cavalryArcher' ? 1.11 : 1.18;
+  if (isShip(kind)) { if (has(p, 'careening')) s.pierceArmor++; if (has(p, 'dryDock')) s.speed *= 1.15; }
+  if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireShip') s.cooldown /= 1.25;
+  if (['tradeCog', 'tradeCart'].includes(kind) && has(p, 'caravan')) s.speed *= 1.5;
   if (has(p, 'beardedAxe') && (d.base ?? kind) === 'throwingAxeman') s.range++;
   if (has(p, 'siegeEngineers') && d.class === 'siege' && d.range > 2) s.range++;
   if (kind === 'monk') { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
@@ -63,6 +69,7 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
   for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
   if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * .75);
   if (type === 'building' && p.civilization === 'britons' && p.age >= 3 && kind === 'townCenter') cost.wood = Math.floor(cost.wood! * .5);
+  if (type === 'unit' && isShip(kind as UnitKind) && has(p, 'shipwright') && cost.wood) cost.wood = Math.floor(cost.wood * .8);
   return cost;
 }
 export function unitRequirement(kind: UnitKind, p: Player): string | null {
@@ -86,11 +93,13 @@ export function techRequirement(tech: Tech, owner: Owner, state: GameState): str
   return null;
 }
 export const farmFood = (p: Player) => 175 + Number(has(p, 'horseCollar')) * 75 + Number(has(p, 'heavyPlow')) * 125 + Number(has(p, 'cropRotation')) * 175;
-export function carryCapacity(p: Player, source: ResourceNode | Building): number {
+export function carryCapacity(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
+  if (kind === 'fishingShip') return 15;
   const base = source.kind === 'boar' || source.kind === 'deer' ? 35 : 10;
   return base * (1 + Number(has(p, 'wheelbarrow')) * .25 + Number(has(p, 'handCart')) * .5) + Number(source.kind === 'farm' && has(p, 'heavyPlow'));
 }
-export function gatherRate(p: Player, source: ResourceNode | Building): number {
+export function gatherRate(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
+  if (kind === 'fishingShip') return source.kind === 'deepFish' ? .49 : source.kind === 'fishTrap' ? .35 : .28;
   switch (source.kind) {
     case 'tree': return .39 * (1 + count(p, 'doubleBitAxe', 'bowSaw') * .2 + Number(has(p, 'twoManSaw')) * .1);
     case 'gold': return .38 * (1 + count(p, 'goldMining', 'goldShaftMining') * .15);
@@ -98,6 +107,7 @@ export function gatherRate(p: Player, source: ResourceNode | Building): number {
     case 'berries': return .31;
     case 'sheep': return .33 * (p.civilization === 'britons' ? 1.25 : 1);
     case 'boar': case 'deer': return .408;
+    case 'shoreFish': return .426;
     default: return .319;
   }
 }
@@ -121,4 +131,10 @@ export function refreshStats(entity: Unit | Building, p: Player) {
   const proportion = entity.entity === 'building' && entity.progress < 1 ? entity.progress : 1;
   entity.hp = Math.max(1, Math.min(hp, entity.hp + (hp - entity.maxHp) * proportion)); entity.maxHp = hp;
 }
-export const isGatherable = (e: Entity): e is ResourceNode | Building => (e.entity === 'resource' && e.kind !== 'relic' || e.entity === 'building' && e.kind === 'farm') && e.amount > 0;
+export const isGatherable = (e: Entity): e is ResourceNode | Building => (e.entity === 'resource' && e.kind !== 'relic' || e.entity === 'building' && ['farm', 'fishTrap'].includes(e.kind)) && e.amount > 0;
+export function canGather(u: Unit, e: Entity): e is ResourceNode | Building {
+  if (e.entity === 'unit' || e.entity === 'building' && e.owner !== u.owner) return false;
+  if (u.kind === 'fishingShip') return ['shoreFish', 'deepFish', 'fishTrap'].includes(e.kind);
+  return u.kind === 'villager' && (e.entity === 'resource' && !['relic', 'deepFish'].includes(e.kind) || e.kind === 'farm');
+}
+export const isDropoff = (u: Unit, b: Building) => b.owner === u.owner && b.progress === 1 && (u.kind === 'fishingShip' ? b.kind === 'dock' : u.kind === 'villager' && (b.kind === 'townCenter' || b.kind === 'mill' && u.carryKind === 'food' || b.kind === 'lumberCamp' && u.carryKind === 'wood' || b.kind === 'miningCamp' && ['gold', 'stone'].includes(u.carryKind)));

@@ -7,10 +7,12 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
   | 'scout' | 'lightCavalry' | 'hussar' | 'knight' | 'cavalier' | 'paladin' | 'camel' | 'heavyCamel'
   | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'mangonel' | 'onager' | 'siegeOnager'
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
-  | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract';
+  | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
+  | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon'
+  | 'fireShip' | 'fastFireShip' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
-  | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder';
-export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic';
+  | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap';
+export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic' | 'shoreFish' | 'deepFish';
 export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
   | 'doubleBitAxe' | 'bowSaw' | 'twoManSaw' | 'horseCollar' | 'heavyPlow' | 'cropRotation'
   | 'goldMining' | 'goldShaftMining' | 'stoneMining' | 'stoneShaftMining'
@@ -22,14 +24,15 @@ export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarro
   | 'cappedRam' | 'siegeRam' | 'onager' | 'siegeOnager' | 'heavyScorpion'
   | 'ballistics' | 'chemistry' | 'siegeEngineers' | 'masonry' | 'architecture' | 'guardTower' | 'keep' | 'murderHoles'
   | 'sanctity' | 'fervor' | 'redemption' | 'atonement' | 'blockPrinting' | 'illumination' | 'theocracy' | 'faith' | 'herbalMedicine'
-  | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica';
+  | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
+  | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';
-export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building';
+export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade';
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
 export type Civilization = 'britons' | 'franks' | 'byzantines';
-export type MapKind = 'rivers' | 'arabia' | 'blackForest';
+export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal';
 export interface MatchOptions { start: 'standard' | 'settlement'; map: MapKind; civilization: Civilization; enemyCivilization: Civilization; populationLimit: number; victory: 'conquest' | 'standard' | 'strongholds'; }
 
 export interface UnitDefinition {
@@ -40,12 +43,14 @@ export interface UnitDefinition {
   bonuses?: Partial<Record<UnitClass, number>>; requires?: Tech[];
   base?: UnitKind; upgrade?: Tech; minRange?: number; splash?: number; vision?: number;
   civilization?: Civilization;
+  domain?: 'land' | 'water'; cargo?: number; suicide?: boolean;
 }
 export interface BuildingDefinition {
   name: string; description: string; size: number; hp: number; cost: Cost;
   buildTime: number; age: number; population?: number; hotkey: string;
   requires?: BuildingKind[]; garrison?: number; attack?: number; range?: number;
   meleeArmor?: number; pierceArmor?: number;
+  placement?: 'land' | 'water' | 'shore'; builder?: UnitKind;
 }
 export interface TechDefinition {
   name: string; description: string; cost: Cost; time: number; age: number; building: BuildingKind;
@@ -56,7 +61,9 @@ export type Order =
   | { type: 'idle' }
   | { type: 'move' | 'attackMove'; x: number; y: number }
   | { type: 'patrol'; x: number; y: number; origin: Point; returning: boolean }
-  | { type: 'gather' | 'build' | 'attack' | 'repair' | 'garrison' | 'heal' | 'convert' | 'relic' | 'follow' | 'guard'; target: number }
+  | { type: 'unload'; x: number; y: number; land: Point }
+  | { type: 'trade'; home: number; partner: number; returning: boolean; loaded: number }
+  | { type: 'gather' | 'build' | 'attack' | 'repair' | 'garrison' | 'heal' | 'convert' | 'relic' | 'follow' | 'guard' | 'board'; target: number }
   | { type: 'return'; target: number; resume: number };
 
 export interface Unit extends Point {
@@ -65,6 +72,7 @@ export interface Unit extends Point {
   carrying: number; carryKind: Resource; facing: number; lastHit: number;
   orders: Order[]; stance: Stance; formation: Formation; anchor: Point;
   garrisonedIn: number | null; faith: number; relicId: number | null; packed: boolean;
+  cargo: number[];
 }
 export interface Production { kind: UnitKind | Tech; type: 'unit' | 'tech'; elapsed: number; duration: number }
 export interface Building extends Point {
@@ -86,7 +94,7 @@ export interface Player {
 export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
 export interface GameState {
-  version: 2; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 3; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';

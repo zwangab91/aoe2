@@ -72,16 +72,24 @@ export function generateRandomMap(seed: number, kind: MapKind, size = 96): { ter
       if (distance < 2) ground = 2; else if (distance < 3.2) ground = 4;
       if ([size * .22, size * .5, size * .78].some(crossing => Math.abs(y - crossing) < 2) && distance < 3.5) ground = 3;
     }
+    if (kind === 'islands') {
+      const mainland = Math.min(...bases.map(b => Math.hypot(x - b.x, y - b.y) - (18 + Math.sin((y + seed % 19) / 4) * 1.3)));
+      const neutral = Math.hypot(x - size / 2, y - size * .17) - 8;
+      const edge = Math.min(mainland, neutral);
+      ground = edge > 0 ? 2 : edge > -1.8 ? 4 : ground;
+    }
+    if (kind === 'coastal') { const edge = y - (size * .68 + Math.sin(x / 9) * 2); ground = edge > 0 ? 2 : edge > -2 ? 4 : ground; }
     if (bases.some(b => Math.hypot(x - b.x, y - b.y) < 5)) ground = random() < .7 ? 1 : 0;
     terrain[y * size + x] = ground;
   }
   function add(kind: NodeKind, x: number, y: number, owner: 0 | 1 | 2 = 0) {
     x = Math.floor(x) + .5; y = Math.floor(y) + .5;
     const tile = Math.floor(y) * size + Math.floor(x);
-    if (x < 2 || y < 2 || x > size - 2 || y > size - 2 || occupied.has(tile) || [2, 3].includes(terrain[tile])) return;
+    const fish = kind === 'shoreFish' || kind === 'deepFish';
+    if (x < 2 || y < 2 || x > size - 2 || y > size - 2 || occupied.has(tile) || (fish ? terrain[tile] !== 2 : [2, 3].includes(terrain[tile]))) return;
     if (bases.some(b => Math.abs(x - b.x) < 3 && Math.abs(y - b.y) < 3)) return;
     const resource = kind === 'tree' ? 'wood' : kind === 'stone' ? 'stone' : kind === 'gold' || kind === 'relic' ? 'gold' : 'food';
-    const amounts: Record<NodeKind, number> = { tree: 100, berries: 125, gold: 800, stone: 350, sheep: 100, boar: 340, deer: 140, relic: 1 };
+    const amounts: Record<NodeKind, number> = { tree: 100, berries: 125, gold: 800, stone: 350, sheep: 100, boar: 340, deer: 140, relic: 1, shoreFish: 200, deepFish: 225 };
     nodes.push({ entity: 'resource', id: 1000 + nodes.length, kind, resource, x, y, amount: amounts[kind], variant: Math.floor(random() * 8), hp: kind === 'boar' ? 75 : kind === 'deer' ? 5 : kind === 'sheep' ? 7 : undefined, owner, destination: null, target: null, cooldown: 0 });
     occupied.add(tile);
   }
@@ -97,11 +105,14 @@ export function generateRandomMap(seed: number, kind: MapKind, size = 96): { ter
     add('boar', b.x + 5, b.y - 9); add('boar', b.x - 9, b.y + 6);
     cluster('deer', b.x - 13, b.y - 9, 4);
   });
-  // Relics are spread across neutral ground and can be reached on foot.
+  // Find bounded land positions; islands may require transports to collect relics.
   for (const p of [[.44,.18],[.57,.35],[.4,.66],[.63,.82],[.52,.5]]) {
-    let x = Math.floor(size * p[0]), y = Math.floor(size * p[1]);
-    while ([2, 3].includes(terrain[y * size + x])) x++;
-    add('relic', x, y);
+    const x = Math.floor(size * p[0]), y = Math.floor(size * p[1]);
+    search: for (let r = 0; r < size; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const nx = x + dx, ny = y + dy, tile = ny * size + nx;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || nx < 2 || ny < 2 || nx >= size - 2 || ny >= size - 2 || [2,3].includes(terrain[tile]) || occupied.has(tile)) continue;
+      const before = nodes.length; add('relic', nx, ny); if (nodes.length > before) break search;
+    }
   }
   for (let i = 0; i < 12; i++) cluster(i % 3 ? 'gold' : 'stone', 5 + random() * (size - 12), 5 + random() * (size - 12), 4);
   const groves: number[][] = [];
@@ -113,6 +124,10 @@ export function generateRandomMap(seed: number, kind: MapKind, size = 96): { ter
     if (Math.abs(y - size / 2) < 3 || kind === 'rivers' && Math.abs(x - size / 2) < 8) continue;
     if (nodes.some(n => n.kind !== 'tree' && Math.hypot(n.x - x, n.y - y) < 2.5)) continue;
     add('tree', x, y);
+  }
+  for (let y = 3; y < size - 3; y++) for (let x = 3; x < size - 3; x++) if (terrain[y * size + x] === 2) {
+    const shore = [[0,1],[0,-1],[1,0],[-1,0]].some(([dx,dy]) => ![2,3].includes(terrain[(y+dy)*size+x+dx]));
+    if (shore ? random() < .12 : x % 5 === 0 && y % 5 === 0 && random() < .65) add(shore ? 'shoreFish' : 'deepFish', x, y);
   }
   return { terrain, nodes, bases };
 }
