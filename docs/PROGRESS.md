@@ -51,5 +51,6 @@ The user clarified that functional parity is the required outcome. The original 
 - Fixed workers stalling at interaction-range boundaries and AI construction blocking production access lanes.
 - Expanded verification to 26 simulation scenarios and 9 Chromium interaction cases, including actual siege victory, four-age progression, standard-start AI, saves, market/garrison UI, wall dragging, queued commands, and portrait layout.
 - Longer controlled AI matches reached Imperial Age without free resources. This is development validation, not proof of competitive AI or original-game equivalence.
+- Corrected production so several units can be queued before houses finish; production pauses once the actual population reaches capacity. Cached terrain and animation phases after a 400-unit scene exposed a rendering bottleneck, and added a reproducible advisory benchmark.
 
 Naval play, remaining civilizations, multiplayer, scenarios/campaigns, exact rules verification and visual fidelity remain outstanding. The goal has not been marked complete.

@@ -1,6 +1,6 @@
 import { BUILDINGS } from '../game/data';
 import { Game } from '../game/engine';
-import type { Building, BuildingKind, Entity, Point } from '../game/types';
+import type { Building, BuildingKind, Entity, Point, Unit } from '../game/types';
 import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
 
 export interface RenderOptions {
@@ -22,6 +22,7 @@ export class Renderer {
   width = 0; height = 0; zoom = 1;
   camera: Point = { x: 15.5, y: 28 };
   sprites = new Map<string, HTMLCanvasElement>();
+  unitSprites = new Map<string, HTMLCanvasElement>();
   masks = new WeakMap<HTMLCanvasElement, Uint8ClampedArray>();
   frame = 0;
   lastMini = -1;
@@ -113,6 +114,43 @@ export class Renderer {
     return sprite;
   }
 
+  private unitSprite(unit: Unit, time: number): HTMLCanvasElement {
+    const moving = unit.path.length > 0;
+    const working = (unit.order.type === 'gather' || unit.order.type === 'build') && unit.work > 0;
+    const attacking = unit.order.type === 'attack' && unit.cooldown > .6;
+    const phase = moving || working ? Math.floor(((time * (working ? 9 : 11) + (moving ? unit.id : 0)) % (Math.PI * 2)) / (Math.PI * 2) * 8) : 0;
+    const key = [unit.kind,unit.owner,unit.facing,moving,working,attacking,phase,unit.carrying > 0 ? unit.carryKind : '',unit.packed].join(':');
+    let sprite = this.unitSprites.get(key);
+    if (!sprite) {
+      sprite = document.createElement('canvas'); sprite.width=120; sprite.height=140;
+      const ctx=sprite.getContext('2d')!;ctx.translate(60,110);
+      drawUnit(ctx,{...unit,id:0},phase*Math.PI*2/8/(working?9:11),moving);
+      if (this.unitSprites.size >= 512) this.unitSprites.delete(this.unitSprites.keys().next().value!);
+      this.unitSprites.set(key,sprite);
+    }
+    return sprite;
+  }
+
+  private terrainSprite(type: number, variant: number, patch: number, above: boolean, below: boolean): HTMLCanvasElement {
+    const key = `terrain:${type}:${variant}:${patch}:${above}:${below}`;
+    let sprite=this.sprites.get(key);if(sprite)return sprite;
+    sprite=document.createElement('canvas');sprite.width=72;sprite.height=44;
+    const ctx=sprite.getContext('2d')!;ctx.translate(36,7);const r=variant/8;
+    const color=type===-1?'#20372e':type===2?`rgb(${63+r*5},${97+r*7},${95+r*6})`:type===1?`rgb(${137+r*8+patch},${132+r*7+patch},${92+r*8})`:type===4?`rgb(${146+r*8},${144+r*7},${105+r*5})`:type===3?'#a8a68b':`rgb(${110+r*3+patch},${130+r*4+patch},${78+r*3+patch})`;
+    polygon(ctx,[[0,0],[32,16],[0,32],[-32,16]],color,color,.65);
+    if(type===3){
+      for(let j=0;j<4;j++){const a=iso(j/4,0),b=iso(j/4,1);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle='#656e5c55';ctx.lineWidth=.8;ctx.stroke();}
+      if(!above){ctx.beginPath();ctx.moveTo(...iso(0,0,5));ctx.lineTo(...iso(1,0,5));ctx.strokeStyle='#c4c3a6';ctx.lineWidth=5;ctx.stroke();}
+      if(!below){ctx.beginPath();ctx.moveTo(...iso(0,1,5));ctx.lineTo(...iso(1,1,5));ctx.strokeStyle='#888e77';ctx.lineWidth=5;ctx.stroke();}
+    }else if(type!==2&&type!==-1){
+      for(let i=0;i<6;i++){const a=hash(variant+i*17,1),b=hash(variant,1+i*13),q=iso(a,b);
+        if(type===0&&a>.3){ctx.strokeStyle=i%2?'#c0c08b45':'#4b693b35';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(q[0]-2,q[1]);ctx.lineTo(q[0]-3,q[1]-3);ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]+1,q[1]-4);ctx.stroke();}
+        else{ctx.fillStyle=type===1?'#d6c79735':'#80914b35';ctx.fillRect(q[0],q[1],2,1);}
+      }
+    }
+    this.sprites.set(key,sprite);return sprite;
+  }
+
   draw(game: Game, options: RenderOptions, realTime: number) {
     const ctx = this.ctx, state = game.state, z = this.zoom;
     this.mapSize = state.size;
@@ -123,39 +161,16 @@ export class Renderer {
     ctx.save(); ctx.translate(this.width / 2, this.height / 2); ctx.scale(z, z);
     const camera = iso(this.camera.x, this.camera.y); ctx.translate(-camera[0], -camera[1]);
     for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
-      const p = iso(x, y), type = state.terrain[y * state.size + x], fog = state.fog[y * state.size + x];
-      const r = hash(x, y, state.seed), patch = Math.sin(x * .6 + y * .18) * 4 + Math.cos(y * .5 - x * .2) * 3;
-      let color: string;
-      if (type === 2) color = `rgb(${63 + r * 5},${97 + r * 7},${95 + r * 6})`;
-      else if (type === 1) color = `rgb(${137 + r * 8 + patch},${132 + r * 7 + patch},${92 + r * 8})`;
-      else if (type === 4) color = `rgb(${146 + r * 8},${144 + r * 7},${105 + r * 5})`;
-      else if (type === 3) color = '#a8a68b';
-      else color = `rgb(${110 + r * 3 + patch},${130 + r * 4 + patch},${78 + r * 3 + patch})`;
-      polygon(ctx, [[p[0], p[1]], [p[0] + 32, p[1] + 16], [p[0], p[1] + 32], [p[0] - 32, p[1] + 16]], color, color, .65);
-      if (type === 3) {
-        for (let j = 0; j < 4; j++) {
-          const v = j / 4;
-          const a = iso(x + v, y), b = iso(x + v, y + 1);
-          ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.strokeStyle = '#656e5c55'; ctx.lineWidth = .8; ctx.stroke();
-        }
-        const above = y > 0 ? state.terrain[(y - 1) * state.size + x] : 0;
-        const below = state.terrain[(y + 1) * state.size + x];
-        if (above !== 3) { const a = iso(x, y, 5), b = iso(x + 1, y, 5); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.strokeStyle = '#c4c3a6'; ctx.lineWidth = 5; ctx.stroke(); }
-        if (below !== 3) { const a = iso(x, y + 1, 5), b = iso(x + 1, y + 1, 5); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.strokeStyle = '#888e77'; ctx.lineWidth = 5; ctx.stroke(); }
-      } else if (type === 2) {
-        ctx.strokeStyle = `rgba(169,195,170,${.08 + Math.sin(realTime + r * 5) * .04})`; ctx.lineWidth = 1;
-        for (let i = 0; i < 3; i++) { const yy = p[1] + 7 + i * 8; const xx = p[0] - 7 + Math.sin(realTime * .4 + x + i) * 4; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 14, yy + 1); ctx.stroke(); }
-      } else {
-        for (let i = 0; i < 6; i++) {
-          const a = hash(x + i * 17, y, state.seed), b = hash(x, y + i * 13, state.seed);
-          const q = iso(x + a, y + b);
-          if (type === 0 && a > .3) {
-            ctx.strokeStyle = i % 2 ? '#c0c08b45' : '#4b693b35'; ctx.lineWidth = .8;
-            ctx.beginPath(); ctx.moveTo(q[0] - 2, q[1]); ctx.lineTo(q[0] - 3, q[1] - 3); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] + 1, q[1] - 4); ctx.stroke();
-          } else { ctx.fillStyle = type === 1 ? '#d6c79735' : '#80914b35'; ctx.fillRect(q[0], q[1], 2, 1); }
-        }
+      const p = iso(x,y), type=state.terrain[y*state.size+x], fog=state.fog[y*state.size+x];
+      if (fog === 0) { ctx.drawImage(this.terrainSprite(-1,0,0,false,false),p[0]-36,p[1]-7); continue; }
+      const variant=Math.floor(hash(x,y,state.seed)*8), patch=Math.round(Math.sin(x*.6+y*.18)*4+Math.cos(y*.5-x*.2)*3);
+      const above=type===3&&y>0&&state.terrain[(y-1)*state.size+x]===3, below=type===3&&state.terrain[(y+1)*state.size+x]===3;
+      ctx.drawImage(this.terrainSprite(type,variant,patch,above,below),p[0]-36,p[1]-7);
+      if (type === 2) {
+        ctx.strokeStyle='rgba(169,195,170,.10)';ctx.lineWidth=1;
+        const xx=p[0]-7+Math.sin(realTime*.4+x)*4;ctx.beginPath();ctx.moveTo(xx,p[1]+15);ctx.lineTo(xx+14,p[1]+16);ctx.stroke();
       }
-      if (fog < 2) polygon(ctx, [[p[0], p[1]], [p[0] + 32, p[1] + 16], [p[0], p[1] + 32], [p[0] - 32, p[1] + 16]], fog === 0 ? '#20372e' : '#1b332b65', fog === 0 ? '#20372e' : undefined, .65);
+      if (fog === 1) polygon(ctx,[[p[0],p[1]],[p[0]+32,p[1]+16],[p[0],p[1]+32],[p[0]-32,p[1]+16]],'#1b332b65');
     }
     const visible = [...state.nodes, ...state.buildings, ...state.units].filter(e => {
       if (e.entity === 'unit' && e.garrisonedIn || e.entity === 'resource' && e.amount <= 0 && e.kind !== 'tree') return false;
@@ -191,7 +206,7 @@ export class Renderer {
         else ctx.drawImage(this.buildingSprite(entity), -180, -230);
         if (entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);
       } else {
-        drawUnit(ctx, entity, realTime, entity.path.length > 0);
+        ctx.drawImage(this.unitSprite(entity,realTime),-60,-110);
         if (entity.relicId) { ctx.fillStyle = '#f4d97d'; ctx.fillRect(-2, -48, 4, 12); ctx.fillRect(-5, -45, 10, 3); }
       }
       if (entity.entity !== 'resource' && (selected || hovered || options.showHealth || state.time - entity.lastHit < 5 || entity.entity === 'building' && entity.progress < 1)) {

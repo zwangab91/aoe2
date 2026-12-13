@@ -538,7 +538,7 @@ class App {
         else if (action === 'train') error = unitRequirement(kind as UnitKind,player) ?? '';
         else { if (player.age < def.age) error = AGE_NAMES[def.age - 1]; else { const missing = BUILDINGS[kind as BuildingKind].requires?.find(k => !this.game.buildings(1).some(b => b.kind === k && b.progress === 1)); if (missing) error = 'Requires ' + BUILDINGS[missing].name; } }
         if (!error && !this.game.canAfford(this.game.cost(action === 'build' ? 'building' : action === 'train' ? 'unit' : 'tech', kind as UnitKind))) error = 'Need resources';
-        if (!error && action === 'train' && this.game.reservedPopulation(1) >= this.game.capacity(1)) error = 'Build houses';
+        if (!error && action === 'train' && this.game.population(1) >= this.game.capacity(1)) error = 'Build houses';
         if (!error && action !== 'build' && entity?.entity === 'building' && entity.queue.length >= 15) error = 'Queue full';
         if (this.game.state.status !== 'playing') error = 'Battle ended';
       }

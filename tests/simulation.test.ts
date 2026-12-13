@@ -36,13 +36,15 @@ test('all map variants have walkable starts and a path connecting bases across v
   }
 });
 
-test('training takes 25 game seconds, charges once, and reserves population',()=>{
+test('training queues ahead of housing, takes 25 game seconds, and pauses when housed',()=>{
   const g=fixture(),tc=town(g);
   assert.equal(g.train(tc.id,'villager'),null);assert.equal(g.state.players[1].resources.food,150);
-  assert.match(g.train(tc.id,'villager')!,/Population/);advance(g,24);assert.equal(g.population(1),4);
-  advance(g,1);assert.equal(g.population(1),5);g.addBuilding('house',1,30,50);
-  assert.equal(g.train(tc.id,'villager'),null);assert.equal(g.cancelProduction(tc.id,0),true);
-  assert.equal(g.state.players[1].resources.food,150);
+  assert.equal(g.train(tc.id,'villager'),null);assert.equal(g.train(tc.id,'villager'),null);
+  advance(g,24);assert.equal(g.population(1),4);
+  advance(g,1);assert.equal(g.population(1),5);assert.equal(tc.queue.length,2);
+  assert.match(g.train(tc.id,'villager')!,/Population/);advance(g,30);assert.equal(g.population(1),5);
+  g.addBuilding('house',1,30,50);advance(g,25);assert.equal(g.population(1),6);
+  assert.equal(g.cancelProduction(tc.id,0),true);assert.equal(g.state.players[1].resources.food,100);
 });
 
 test('villagers gather at standard rates, carry to matching drop-offs, and resume',()=>{

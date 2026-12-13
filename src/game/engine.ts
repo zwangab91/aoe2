@@ -133,7 +133,7 @@ export class Game {
     if (def.building !== b.kind) return 'Select the correct production building.';
     const error = unitRequirement(kind, p); if (error) return error;
     if (b.queue.length >= 15) return 'Production queue is full.';
-    if (this.reservedPopulation(b.owner) >= this.capacity(b.owner)) return 'Population limit reached. Build another house.';
+    if (this.population(b.owner) >= this.capacity(b.owner)) return 'Population limit reached. Build another house.';
     if (!this.pay(this.cost('unit', kind, b.owner), b.owner)) return 'Not enough resources.';
     const rate = (p.civilization === 'britons' && b.kind === 'archery' ? 1.2 : 1) * (kind !== 'villager' && p.techs.includes('conscription') ? 1.33 : 1);
     b.queue.push({ kind, type: 'unit', elapsed: 0, duration: def.trainTime / rate }); return null;

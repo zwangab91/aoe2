@@ -15,7 +15,7 @@ The production game is a static TypeScript/Vite application. It needs no game se
 ## Rendering and interaction
 
 - `src/render/art.ts` creates original building, unit, resource, and portrait art from geometric primitives.
-- `src/render/renderer.ts` projects the world isometrically, sorts entities by depth, caches static sprites, draws fog and effects, and maintains the minimap. Sprite alpha masks make selection follow visible artwork rather than oversized rectangles.
+- `src/render/renderer.ts` projects the world isometrically, sorts entities by depth, caches terrain variants and static sprites, draws fog and effects, and maintains the minimap. Unit movement/work animations use eight cached phases with a 512-sprite limit. Sprite alpha masks make building/resource selection follow visible artwork rather than oversized rectangles.
 - `src/main.ts` connects simulation, canvas input, DOM panels, dialogs, keyboard/touch controls, and persistence.
 - `src/ui/icons.ts` supplies inline SVG icons; `src/ui/audio.ts` supplies optional synthesized cues.
 
@@ -30,6 +30,8 @@ The loader validates map dimensions, entity kinds, coordinates, queue contents, 
 ## Verification
 
 `npm test` exercises simulation rules in Node. `npm run test:browser` checks actual DOM and canvas interactions in Chromium, including a narrow viewport. Browser tests opt into `?test=1` in the development server to inspect state and advance simulated time without long real-time sleeps. That inspection API is removed from the production build.
+
+With the development server running, `node scripts/benchmark.mjs` measures a crowded 400-unit scene over 120 rendered frames. It reports median/p95 frame times and survivors; results depend on the host and are advisory rather than a CI threshold.
 
 ## Known limitations
 
