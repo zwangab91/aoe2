@@ -54,3 +54,15 @@ The user clarified that functional parity is the required outcome. The original 
 - Corrected production so several units can be queued before houses finish; production pauses once the actual population reaches capacity. Cached terrain and animation phases after a 400-unit scene exposed a rendering bottleneck, and added a reproducible advisory benchmark.
 
 Naval play, remaining civilizations, multiplayer, scenarios/campaigns, exact rules verification and visual fidelity remain outstanding. The goal has not been marked complete.
+
+
+## Milestone 6 — Common naval systems and trade
+
+- Added thirteen units, two buildings and ten technologies, bringing totals to 55 / 22 / 92. Added a pinned secondary numeric reference fixture for the common classic ship roster.
+- Added separate water navigation, shoreline Docks, constrained launches, fishing/drop-off, finite traps/reseeding, ship counters, naval research, ship repair, trade carts/cogs and round-trip gold.
+- Added transport boarding/capacity/unloading, queued passenger commands, sinking casualties, conversion ownership and schema 3 persistence with migrations from schemas 1 and 2.
+- Added seeded Islands and Coastal layouts, fish shoals, naval sprites/portraits, ship commands, dock research, trade status and builder-specific palettes/hotkeys.
+- Added a naval AI economy and island transport raids; reserved wood for infrastructure after sustained play exposed starvation caused by cheap-unit spending.
+- Verification now covers 38 simulation scenarios and 11 Chromium interaction cases. New coverage includes ship reference data, map separation, docking, fishing, traps, transports, trade, ship repair/conversion, naval counters and both controlled/standard-start AI crossings. Browser cases exercise island fishing, persistence, boarding and landing. Type checking and the production build pass.
+
+Full functional parity remains active work. Remaining civilizations, unique naval units, defensive/command gaps, multiplayer, diplomacy, scenarios/campaigns and exact reference behavior are not complete.

@@ -23,6 +23,7 @@ const paths: Record<string, string> = {
   muted: '<path d="M3 9h4l5-5v16l-5-5H3V9Zm13 0 6 6m-6 0 6-6"/>',
   save: '<path d="M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8"/>',
   load: '<path d="M3 20V5h7l3 3h8v12H3Zm9-2V10m-3 4 3-4 3 4"/>',
+  ship: '<path d="M3 15h18l-4 6H7l-4-6ZM12 2v13m0-12-7 9h7m2-8 5 8h-5"/>',
   gear: '<path d="m9 3 1-2h4l1 2 3 2 3 1 1 4-2 2v3l1 3-3 3-3-1h-3l-2 2-4-1-1-3-2-3-2-1v-4l2-1 2-3 1-3 3-1Z"/><circle cx="12" cy="12" r="4"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   up: '<path d="m5 15 7-7 7 7"/>',
@@ -36,5 +37,5 @@ const paths: Record<string, string> = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
 };
 export function icon(name: string, className = ''): string { return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] ?? paths.flag}</svg>`; }
-export const buildingIcon: Record<string, string> = { townCenter: 'crown', house: 'house', barracks: 'sword', archery: 'bow', stable: 'horse', mill: 'food', lumberCamp: 'wood', miningCamp: 'stone', farm: 'food', tower: 'castle', castle: 'castle', blacksmith: 'hammer' };
-export const unitIcon: Record<string, string> = { villager: 'hammer', spearman: 'sword', archer: 'bow', scout: 'horse', knight: 'shield', ram: 'castle' };
+export const buildingIcon: Record<string, string> = { dock: 'ship', fishTrap: 'food', townCenter: 'crown', house: 'house', barracks: 'sword', archery: 'bow', stable: 'horse', mill: 'food', lumberCamp: 'wood', miningCamp: 'stone', farm: 'food', tower: 'castle', castle: 'castle', blacksmith: 'hammer' };
+export const unitIcon: Record<string, string> = { fishingShip: 'food', transportShip: 'ship', tradeCog: 'gold', tradeCart: 'gold', galley: 'ship', warGalley: 'ship', galleon: 'ship', fireShip: 'ship', fastFireShip: 'ship', demolitionShip: 'ship', heavyDemolitionShip: 'ship', cannonGalleon: 'ship', eliteCannonGalleon: 'ship', villager: 'hammer', spearman: 'sword', archer: 'bow', scout: 'horse', knight: 'shield', ram: 'castle' };

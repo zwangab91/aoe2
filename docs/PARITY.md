@@ -53,15 +53,26 @@ Validation includes economic and combat scenarios, a real river-crossing siege v
 | System | Remaining difference |
 | --- | --- |
 | Data provenance | HP, base attack, armor, range and resource costs were cross-checked against `data/data.json` in the pinned HD 5.8 tree (blob `4a377701c833033cf0a4fb194ed58cb77e734790`). Speeds, work rates, timings, bonuses and exclusions need a complete chosen-edition fixture. |
-| Roster | Only three civilizations; no naval roster, eagles, petards, trade carts/cogs, fishing, transports, docks, Outposts or fortified-wall technology. |
+| Roster | Only three civilizations; no eagles, petards, civilization-specific ships, Outposts or fortified-wall technology. The common naval roster, fishing, transports and trade are implemented. |
 | Civilizations | Initial bonus/exclusion lists are incomplete and have not been certified against Conquerors 1.0c. |
 | Combat | Instant damage with cosmetic arrows; deterministic moving-target accuracy penalty; simplified splash, bonus armor, building armor, garrison arrows and minimum-range behavior. No elevation bonuses or projectile interception. |
 | Monks | Deterministic 4–10-second conversion thresholds, doubled by Faith/building targets; not the original interval/probability algorithm. Relic income and transport are implemented. |
-| Units/orders | Formations set destination offsets without full cohesion. Gates use owner-specific passability. No infantry garrison inside rams, transport boarding, or full attack/defensive stance equivalence. |
+| Units/orders | Formations set destination offsets without full cohesion. Gates use owner-specific passability. Transport boarding/unloading is implemented. No infantry garrison inside rams or full attack/defensive stance equivalence. |
 | Economy | Hunting/herding are simplified; no full deer fleeing or original animal pathfinding. Farm upgrades and reseeding work, but farm walking/gather-cycle timing needs reference comparison. |
 | Maps/fog | Seeded layouts are not original RMS scripts. No elevation, map editor, or remembered enemy-building snapshots. |
 | AI | Scripted economic priorities, research and raids; resource/objective knowledge is not constrained by a complete scouting model. Difficulty and recovery need wider seed/full-match testing. |
 | Multiplayer/scenarios | No lobby, synchronized multiplayer, replay, diplomacy, original scenarios or campaign support yet. |
 | Presentation | Procedural art and synthesized sounds remain temporary; no pixel/sound parity claim. |
 
-The next milestone is the missing common map/economy/naval systems and broader data coverage, followed by multiplayer/scenarios and reference acceptance testing. Keep the goal active.
+The next milestones are the remaining common systems and broader civilization/data coverage, multiplayer/scenarios, and reference acceptance testing. Keep the goal active.
+
+
+### Naval and trade expansion
+
+The roster now totals 55 unit variants, 22 buildings and 92 technologies. Added Docks, shore/deep fish, Fishing Ships, Fish Traps and reseeding, Transport Ships, Trade Cogs/Carts, Galley/War Galley/Galleon, Fire/Fast Fire Ships, Demolition/Heavy Demolition Ships, and Cannon/Elite Cannon Galleons. Added naval upgrades, Careening, Dry Dock, Shipwright and Caravan. Britons/Franks cannot research Elite Cannon Galleon; Franks lack Shipwright. The classic baseline deliberately omits later Fire Galley, Demolition Raft and Gillnets additions.
+
+Islands has disconnected landmasses; Coastal retains a land route beside a sea. Land and water grids, shoreline placement, launch-blocking, transport capacity, queued passenger tasks, shore selection, sinking, ship repair and mechanical healing exclusions are active. Save schema 3 preserves cargo/trade/landing state and migrates schemas 1 and 2. The AI develops fishing and can transport an army between islands, using the same resource payments. A longer seeded standard-start run exposed and fixed military spending starving age buildings and transports.
+
+`tests/fixtures/naval-reference.json` pins numeric HP/attack/armor/cost/range facts to the secondary HD 5.8 commit cited above; the simulation test compares the shared classic ship roster against those independent facts. The fixture excludes later units and does not certify classic timings or mechanics. Behavioral scenarios cover dock placement/launch blocking, finite fishing/traps, trade round trips, capacity, unloading, sinking, save references, ship counters, bombardment, and AI crossings. Chromium tests exercise new-map setup, actual shoreline placement, fishing orders, persistence, boarding and unloading.
+
+Remaining naval differences: trade payout uses `round(distance² × 0.01)` pending primary-reference calibration; naval movement, training/research times, gather rates, splash/bonus armor, transport conversion/death behavior and bridge passage need classic-edition comparison. Ships share instant-hit combat. Fishing/trade AI remains a basic policy; no dedicated dock repair or coordinated multi-transport landing strategy. These are explicit partial implementations, not a parity claim.

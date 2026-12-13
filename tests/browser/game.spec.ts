@@ -13,6 +13,50 @@ async function screenPoint(page: Page, point: { x: number; y: number }, z = 0) {
   }, { point, z });
 }
 
+test('island setup, shoreline dock construction, ship production, fishing and save/load work through the UI', async ({ page }) => {
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/?test=1');await page.locator('#map-type').selectOption('islands');await page.getByRole('button',{name:'Begin your reign'}).click();
+  const site=await page.evaluate(()=>{
+    const d=(window as any).__rts,g=d.game;g.state.ai.nextThink=1e9;g.state.fog.fill(2);g.state.players[1].resources={food:2000,wood:2000,gold:2000,stone:2000};
+    const v=g.units(1)[0];let site:any;
+    search:for(let y=38;y<62;y++)for(let x=35;x<47;x++)if(!g.canPlace('dock',x+.5,y+.5)){site={x:x+.5,y:y+.5};break search;}
+    if(!site)throw Error('No shoreline dock site');Object.assign(v,g.openPoint({x:site.x-4,y:site.y},1));d.select([v.id]);d.renderer.center(site);return site;
+  });
+  await page.getByRole('button',{name:'Dock',exact:true}).click();const p=await screenPoint(page,site);await page.mouse.click(p.x,p.y);
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<850;i++)g.tick(.1);const dock=g.buildings(1).find((b:any)=>b.kind==='dock');if(!dock||dock.progress<1)throw Error('Dock did not finish');(window as any).__rts.select([dock.id]);});
+  await expect(page.getByRole('button',{name:'Train fishing ship',exact:true})).toBeEnabled();
+  await page.getByRole('button',{name:'Train fishing ship',exact:true}).click();
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<410;i++)g.tick(.1);});
+  const target=await page.evaluate(()=>{const d=(window as any).__rts,g=d.game,s=g.units(1).find((u:any)=>u.kind==='fishingShip');if(!s||g.waterBlocked[Math.floor(s.y)*g.state.size+Math.floor(s.x)])throw Error('Ship spawned on land');g.state.fog.fill(2);const dock=g.buildings(1).find((b:any)=>b.kind==='dock');const f=g.state.nodes.filter((n:any)=>n.kind==='deepFish'&&Math.hypot(n.x-dock.x,n.y-dock.y)>6).sort((a:any,b:any)=>Math.hypot(s.x-a.x,s.y-a.y)-Math.hypot(s.x-b.x,s.y-b.y))[0];d.select([s.id]);d.renderer.center(f);return {x:f.x,y:f.y,id:f.id,ship:s.id};});
+  await expect(page.getByRole('button',{name:'Fish Trap',exact:true})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'House',exact:true})).toHaveCount(0);
+  const f=await screenPoint(page,target);await page.mouse.click(f.x,f.y,{button:'right'});
+  await expect.poll(()=>page.evaluate(id=>(window as any).__rts.game.get(id).order.type,target.ship)).toBe('gather');
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<1800;i++)g.tick(.1);});
+  expect(await page.evaluate(()=>(window as any).__rts.game.state.players[1].gathered.food)).toBeGreaterThan(15);
+  await page.keyboard.press('Control+s');await page.reload();await page.getByRole('button',{name:'Continue saved game'}).click();
+  expect(await page.evaluate(()=>(window as any).__rts.game.state.options.map)).toBe('islands');
+  expect(await page.evaluate(id=>(window as any).__rts.game.get(id).kind,target.ship)).toBe('fishingShip');expect(errors).toEqual([]);
+});
+
+test('land units board a transport by right-click and the unload command lands them on the rival island', async ({page})=>{
+  await page.goto('/?test=1');await page.locator('#map-type').selectOption('islands');await page.getByRole('button',{name:'Begin your reign'}).click();
+  const setup=await page.evaluate(()=>{
+    const d=(window as any).__rts,g=d.game;g.state.ai.nextThink=1e9;g.state.fog.fill(2);
+    const sea=g.openPoint({x:48,y:48},1,'water'),ship=g.addUnit('transportShip',1,sea.x,sea.y),home=g.landingPoint(ship,g.buildings(1)[0]);Object.assign(ship,home.water);
+    const soldiers=[0,1,2].map(()=>g.addUnit('militia',1,home.land.x,home.land.y));d.select(soldiers.map((u:any)=>u.id));d.renderer.center(ship);return {ship:ship.id,x:ship.x,y:ship.y,soldiers:soldiers.map((u:any)=>u.id)};
+  });
+  const boat=await screenPoint(page,setup,30);await page.mouse.click(boat.x,boat.y,{button:'right'});
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<30;i++)g.tick(.1);});
+  expect(await page.evaluate(id=>(window as any).__rts.game.get(id).cargo.length,setup.ship)).toBe(3);
+  const shore=await page.evaluate(id=>{const d=(window as any).__rts,g=d.game,ship=g.get(id),shore=g.landingPoint(ship,g.buildings(2)[0]).land;d.select([id]);d.renderer.center(shore);return shore;},setup.ship);
+  await page.getByRole('button',{name:'Unload (3)',exact:true}).click();const landing=await screenPoint(page,shore);await page.mouse.click(landing.x,landing.y);
+  await expect.poll(()=>page.evaluate(id=>(window as any).__rts.game.get(id).order.type,setup.ship)).toBe('unload');
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<1200;i++)g.tick(.1);});
+  const landed=await page.evaluate(ids=>{const g=(window as any).__rts.game;return ids.map((id:number)=>g.get(id)).filter((u:any)=>u&&!u.garrisonedIn&&u.x>53&&g.state.terrain[Math.floor(u.y)*g.state.size+Math.floor(u.x)]!==2).length;},setup.soldiers);
+  expect(landed).toBe(3);await expect(page.locator('#selected-status')).toContainText('0 / 5 passengers');
+});
+
 test('starts with a rendered battlefield, trains units, and pauses without runtime errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

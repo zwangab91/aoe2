@@ -1,7 +1,7 @@
 import './style.css';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
+import { cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, MatchOptions, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { Renderer } from './render/renderer';
 import { createPortrait } from './render/art';
@@ -19,7 +19,7 @@ const portrait = (kind: UnitKind | BuildingKind, owner = 1) => { const key = `${
 $('#app').innerHTML = `
   <header class="topbar">
     <a class="wordmark" href="#" aria-label="Crown and Conquest menu"><span class="brand-seal">${icon('crown')}</span><span>CROWN <i>&</i> CONQUEST<small>A REAL-TIME STRATEGY GAME</small></span></a>
-    <div class="resources" aria-label="Resources">${(['food', 'wood', 'gold', 'stone'] as Resource[]).map(r => `<div class="resource resource-${r}" title="${RESOURCE_NAMES[r]}"><span class="resource-icon">${icon(r)}</span><div><span class="resource-label">${RESOURCE_NAMES[r]}</span><strong id="resource-${r}">0</strong></div><small id="workers-${r}" title="Villagers gathering this resource">0</small></div>`).join('')}</div>
+    <div class="resources" aria-label="Resources">${(['food', 'wood', 'gold', 'stone'] as Resource[]).map(r => `<div class="resource resource-${r}" title="${RESOURCE_NAMES[r]}"><span class="resource-icon">${icon(r)}</span><div><span class="resource-label">${RESOURCE_NAMES[r]}</span><strong id="resource-${r}">0</strong></div><small id="workers-${r}" title="Workers gathering this resource">0</small></div>`).join('')}</div>
     <div class="population resource" title="Population / housing capacity"><span class="resource-icon">${icon('population')}</span><div><span class="resource-label">Population</span><strong id="population">9 <em>/ 20</em></strong></div></div>
     <button class="age-badge" data-action="town" title="Go to your town center (H)"><span id="age-numeral">I</span><div><small>YOUR KINGDOM</small><strong id="age-name">Dark Age</strong></div></button>
     <div class="top-actions"><button class="icon-button" data-action="audio" aria-label="Mute sound" title="Sound" id="audio-button">${icon('sound')}</button><button class="icon-button menu-button" data-action="menu" aria-label="Open game menu" title="Menu (F10)">${icon('menu')}</button></div>
@@ -54,7 +54,7 @@ class App {
   placement: BuildingKind | null = null;
   attackMove = false;
   forceMove = false;
-  commandMode: 'garrison' | 'patrol' | 'guard' | 'follow' | undefined;
+  commandMode: 'garrison' | 'patrol' | 'guard' | 'follow' | 'unload' | undefined;
   mouse: Point = { x: 0, y: 0 };
   drag: { start: Point; end: Point } | null = null;
   pointer: { button: number; start: Point; last: Point; moved: boolean; touch: boolean } | null = null;
@@ -90,7 +90,7 @@ class App {
   select(ids: number[]) {
     this.selected = new Set(ids.filter(id => !!this.game.get(id)));
     const entity = this.firstSelected();
-    this.tab = entity?.entity === 'unit' && entity.kind === 'villager' && entity.owner === 1 ? 'build' : 'commands';
+    this.tab = entity?.entity === 'unit' && ['villager','fishingShip'].includes(entity.kind) && entity.owner === 1 ? 'build' : 'commands';
     this.placement = null; this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.signature = ''; this.updateUI();
   }
   firstSelected(): Entity | undefined { return this.game.get([...this.selected][0]); }
@@ -237,11 +237,12 @@ class App {
     if (key === 'f10') { this.showMenu(); return; }
     if (key === '?' || key === 'f1') { event.preventDefault(); this.showHelp(); return; }
     if (key === '.') { this.idleVillager(); return; }
-    if (key === 'z') { this.select(this.game.units(1).filter(u => u.kind !== 'villager' && !u.garrisonedIn).map(u => u.id)); return; }
+    if (key === 'z') { this.select(this.game.units(1).filter(u => u.kind !== 'villager' && (UNITS[u.kind].attack > 0 || u.kind === 'monk') && !u.garrisonedIn).map(u => u.id)); return; }
+    if (key === 'u' && !event.shiftKey && this.selectedUnits().some(u => u.kind === 'transportShip')) { this.commandMode = 'unload'; this.updateUI(); return; }
     if (key === 'g' && this.selectedUnits().length) { this.commandMode = 'garrison'; this.updateUI(); return; }
     if (key === 'p' && !event.shiftKey && this.selectedUnits().length) { this.commandMode = 'patrol'; this.updateUI(); return; }
     if (key === 'h' && !event.shiftKey) { this.centerTown(); return; }
-    if (key === 'b' && !event.shiftKey && this.selectedUnits().some(u => u.kind === 'villager')) { this.tab = 'build'; this.signature = ''; this.updateUI(); return; }
+    if (key === 'b' && !event.shiftKey && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) { this.tab = 'build'; this.signature = ''; this.updateUI(); return; }
     if (key === 'x') { this.selectedUnits().forEach(u => this.game.setOrder(u, { type: 'idle' })); this.commandMode = undefined; this.signature = ''; return; }
     if (key === 'delete' && this.firstSelected()?.entity !== 'resource') { this.handleAction('delete'); return; }
     if (key === 'q' && this.selectedUnits().length) { this.attackMove = true; this.updateUI(); return; }
@@ -250,8 +251,8 @@ class App {
       const kind = (Object.keys(UNITS) as UnitKind[]).find(k => !UNITS[k].base && UNITS[k].building === entity.kind && (!UNITS[k].civilization || UNITS[k].civilization === this.game.state.players[1].civilization) && UNITS[k].hotkey.toLowerCase() === key);
       if (kind) { this.actionResult(this.game.train(entity.id, kind)); return; }
     }
-    if (event.shiftKey && this.tab === 'build' && this.selectedUnits().some(u => u.kind === 'villager')) {
-      const kind = (Object.keys(BUILDINGS) as BuildingKind[]).find(k => BUILDINGS[k].hotkey.toLowerCase() === key);
+    if (event.shiftKey && this.tab === 'build' && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) {
+      const kind = (Object.keys(BUILDINGS) as BuildingKind[]).find(k => BUILDINGS[k].hotkey.toLowerCase() === key && this.selectedUnits().some(u => u.kind === (BUILDINGS[k].builder ?? 'villager')));
       if (kind) { this.handleAction('build', kind); return; }
     }
     this.keys.add(key);
@@ -273,7 +274,7 @@ class App {
     else if (action === 'speed') { this.speed = this.speed === 1 ? 1.7 : this.speed === 1.7 ? 2 : this.speed === 2 ? 4 : 1; $('#speed-button').textContent = `${this.speed}×`; }
     else if (action === 'town') this.centerTown();
     else if (action === 'idle') this.idleVillager();
-    else if (action === 'army') this.select(this.game.units(1).filter(u => u.kind !== 'villager' && !u.garrisonedIn).map(u => u.id));
+    else if (action === 'army') this.select(this.game.units(1).filter(u => u.kind !== 'villager' && (UNITS[u.kind].attack > 0 || u.kind === 'monk') && !u.garrisonedIn).map(u => u.id));
     else if (action === 'zoom-in') this.renderer.setZoom(this.renderer.zoom * 1.15);
     else if (action === 'zoom-out') this.renderer.setZoom(this.renderer.zoom / 1.15);
     else if (action === 'objectives') {
@@ -284,7 +285,7 @@ class App {
     else if (action === 'research') { const e = this.firstSelected(); if (e) this.actionResult(this.game.research(e.id, kind as Tech), 'success'); }
     else if (action === 'build') {
       const def = BUILDINGS[kind as BuildingKind];
-      if (!this.selectedUnits().some(u => u.kind === 'villager')) this.toast('Select a villager to build.', true);
+      if (!this.selectedUnits().some(u => u.kind === (BUILDINGS[kind as BuildingKind].builder ?? 'villager'))) this.toast('Select the correct builder.', true);
       else if (this.game.state.players[1].age < def.age) this.toast(`Requires ${AGE_NAMES[def.age - 1]}.`, true);
       else if (!this.game.canAfford(this.game.cost('building', kind as BuildingKind))) this.toast('Not enough resources.', true);
       else { this.placement = kind as BuildingKind; this.attackMove = false; this.forceMove = false; this.audio.play('select'); }
@@ -293,7 +294,7 @@ class App {
     else if (action === 'move') { this.forceMove = true; this.attackMove = false; this.placement = null; }
     else if (action === 'cancel-queue') { const e = this.firstSelected(); if (e) this.game.cancelProduction(e.id, Number(index)); }
     else if (action === 'select-one') this.select([Number(kind)]);
-    else if (action === 'garrison' || action === 'patrol' || action === 'guard' || action === 'follow') { this.commandMode = action; this.placement = null; this.attackMove = false; this.forceMove = false; }
+    else if (action === 'unload' || action === 'garrison' || action === 'patrol' || action === 'guard' || action === 'follow') { this.commandMode = action; this.placement = null; this.attackMove = false; this.forceMove = false; }
     else if (action === 'stance') { this.game.setStance([...this.selected], kind as Stance); this.signature = ''; }
     else if (action === 'formation') { this.game.setFormation([...this.selected], kind as Formation); this.signature = ''; }
     else if (action === 'ungarrison') { const b = this.firstSelected(); if (b) this.game.ungarrison(b.id); this.signature = ''; }
@@ -322,7 +323,7 @@ class App {
   }
   showBriefing(restart: boolean) {
     let saved = false; try { saved = !!localStorage.getItem(SAVE_KEY); } catch { /* storage can be disabled */ }
-    this.openDialog(`<div class="briefing-header"><span class="briefing-seal">${icon('crown')}</span><span class="eyebrow">CROWN & CONQUEST</span>${this.started ? `<button class="icon-button dialog-close" data-action="close" aria-label="Close">${icon('close')}</button>` : ''}</div><div class="briefing-body"><span class="chapter-label">RANDOM MAP · LAND SKIRMISH</span><h2 id="dialog-title">Build an empire.<br>Command its destiny.</h2><p class="briefing-copy">Start with a Town Center, three villagers, and a scout.<br>Gather, research, and fight through all four ages.</p><div class="briefing-options match-options"><label>YOUR CIVILIZATION<select id="civilization">${Object.entries(CIVILIZATIONS).map(([key,civ]) => `<option value="${key}">${civ.name}</option>`).join('')}</select></label><label>RIVAL CIVILIZATION<select id="enemy-civilization">${Object.entries(CIVILIZATIONS).map(([key,civ]) => `<option value="${key}" ${key === 'franks' ? 'selected' : ''}>${civ.name}</option>`).join('')}</select></label><label>MAP<select id="map-type"><option value="arabia">Arabia · open land</option><option value="blackForest">Black Forest · dense woodland</option><option value="rivers">Rivers · three crossings</option></select></label><label>AI DIFFICULTY<select id="difficulty"><option value="relaxed">Relaxed</option><option value="standard" selected>Standard</option><option value="veteran">Veteran</option></select></label><label>START<select id="start-type"><option value="standard">Standard · 3 villagers</option><option value="settlement">Established settlement</option></select></label><label>VICTORY<select id="victory-type"><option value="conquest">Conquest</option><option value="standard">Standard · conquest, relics, wonder</option><option value="strongholds">Destroy strongholds</option></select></label><label>POPULATION LIMIT<select id="population-limit"><option value="200">200</option><option value="100">100</option><option value="75">75</option><option value="50">50</option></select></label><label>MAP SEED<input id="seed" type="number" min="1" max="999999" value="803" /></label></div>${restart ? '<p class="restart-note">Starting a new skirmish replaces this battlefield. Save from the menu to keep your current match.</p>' : ''}<button class="primary-button begin-button" data-action="start">${icon('flag')} ${restart ? 'Start a new skirmish' : 'Begin your reign'} ${icon('chevron')}</button>${saved ? '<button class="text-button continue-button" data-action="load">Continue saved game</button>' : ''}<p class="briefing-footnote">Land skirmish development build · Best with a mouse and keyboard</p></div>`, 'briefing');
+    this.openDialog(`<div class="briefing-header"><span class="briefing-seal">${icon('crown')}</span><span class="eyebrow">CROWN & CONQUEST</span>${this.started ? `<button class="icon-button dialog-close" data-action="close" aria-label="Close">${icon('close')}</button>` : ''}</div><div class="briefing-body"><span class="chapter-label">RANDOM MAP · LAND & SEA</span><h2 id="dialog-title">Build an empire.<br>Command its destiny.</h2><p class="briefing-copy">Start with a Town Center, three villagers, and a scout.<br>Gather, research, and fight through all four ages.</p><div class="briefing-options match-options"><label>YOUR CIVILIZATION<select id="civilization">${Object.entries(CIVILIZATIONS).map(([key,civ]) => `<option value="${key}">${civ.name}</option>`).join('')}</select></label><label>RIVAL CIVILIZATION<select id="enemy-civilization">${Object.entries(CIVILIZATIONS).map(([key,civ]) => `<option value="${key}" ${key === 'franks' ? 'selected' : ''}>${civ.name}</option>`).join('')}</select></label><label>MAP<select id="map-type"><option value="arabia">Arabia · open land</option><option value="blackForest">Black Forest · dense woodland</option><option value="rivers">Rivers · three crossings</option><option value="coastal">Coastal · land and sea</option><option value="islands">Islands · naval crossings</option></select></label><label>AI DIFFICULTY<select id="difficulty"><option value="relaxed">Relaxed</option><option value="standard" selected>Standard</option><option value="veteran">Veteran</option></select></label><label>START<select id="start-type"><option value="standard">Standard · 3 villagers</option><option value="settlement">Established river settlement</option></select></label><label>VICTORY<select id="victory-type"><option value="conquest">Conquest</option><option value="standard">Standard · conquest, relics, wonder</option><option value="strongholds">Destroy strongholds</option></select></label><label>POPULATION LIMIT<select id="population-limit"><option value="200">200</option><option value="100">100</option><option value="75">75</option><option value="50">50</option></select></label><label>MAP SEED<input id="seed" type="number" min="1" max="999999" value="803" /></label></div>${restart ? '<p class="restart-note">Starting a new skirmish replaces this battlefield. Save from the menu to keep your current match.</p>' : ''}<button class="primary-button begin-button" data-action="start">${icon('flag')} ${restart ? 'Start a new skirmish' : 'Begin your reign'} ${icon('chevron')}</button>${saved ? '<button class="text-button continue-button" data-action="load">Continue saved game</button>' : ''}<p class="briefing-footnote">Land and sea development build · Best with a mouse and keyboard</p></div>`, 'briefing');
   }
   startNew() {
     const difficulty = $<HTMLSelectElement>('#difficulty').value as Difficulty;
@@ -341,7 +342,7 @@ class App {
     this.openDialog(`<div class="modal-heading"><span class="eyebrow">CROWN & CONQUEST</span><h2 id="dialog-title">The war council</h2><button class="icon-button dialog-close" data-action="close" aria-label="Close menu">${icon('close')}</button></div><div class="menu-body"><p>Your battlefield is paused while the council is open.</p><button class="primary-button" data-action="close">${icon('play')} Return to the battlefield</button><div class="menu-grid"><button data-action="save">${icon('save')}<span>Save game<small>Stored in this browser</small></span></button><button data-action="load" ${saved ? '' : 'disabled'}>${icon('load')}<span>Load game<small>Resume your last save</small></span></button><button data-action="new">${icon('flag')}<span>New skirmish<small>Begin another chronicle</small></span></button><button data-action="help">${icon('scroll')}<span>Field guide<small>Controls & strategy</small></span></button><button data-action="tech-tree">${icon('gear')}<span>Technology tree<small>Your civilization’s upgrades</small></span></button><button data-action="resign">${icon('flag')}<span>Resign<small>Concede this match</small></span></button></div><p class="menu-note">Autosaves every 30 game seconds. One save slot per browser.<br>Battle time ${timeText(this.game.state.time)} · Map seed ${this.game.state.seed}</p></div>`, 'menu');
   }
   showHelp() {
-    this.openDialog(`<div class="modal-heading"><span class="eyebrow">THE COMMANDER’S COMPANION</span><h2 id="dialog-title">A field guide</h2><button class="icon-button dialog-close" data-action="close" aria-label="Close field guide">${icon('close')}</button></div><div class="help-body"><div class="help-goal">${icon('crown')}<p><strong>Claim the Borderlands.</strong> Conquest requires eliminating enemy units and non-wall buildings. Standard also allows a Wonder or all relics held for 200 years. Strongholds mode targets Town Centers and the rival Castle.</p></div><div class="help-columns"><section><h3>Command your people</h3><dl><dt>Click / drag</dt><dd>Select a unit / group</dd><dt>Shift + click</dt><dd>Add or remove a unit</dd><dt>Double-click</dt><dd>Select visible units of one type</dd><dt>Right-click / Shift</dt><dd>Context command / queue orders</dd><dt>G / P</dt><dd>Garrison / patrol</dd><dt>Q / X</dt><dd>Attack-move / stop</dd><dt>WASD / arrows</dt><dd>Pan the camera</dd><dt>Middle-drag / wheel</dt><dd>Pan / zoom</dd><dt>H / . / Z</dt><dd>Town center / idle villager / army</dd><dt>Ctrl + 1…9 / 1…9</dt><dd>Assign / recall a control group</dd><dt>Space / Esc</dt><dd>Pause / cancel placement</dd><dt>Ctrl + S / F10</dt><dd>Save / menu</dd></dl></section><section><h3>Establish your kingdom</h3><ol><li>Select villagers and right-click berries or trees. They carry resources to the nearest matching drop-off.</li><li>Select your town center to train villagers. Houses add five population spaces.</li><li>Select a villager to build. Click a command card, then a clear, explored site. Hold Shift to place several.</li><li>Build two different age-appropriate buildings and gather 500 food for Feudal Age. Castle Age costs 800 food and 200 gold; Imperial costs 1,000 food and 800 gold before civilization discounts.</li><li>Train an army at your barracks, archery range, and stable. Spears counter cavalry; rams break buildings.</li><li>Use monks to heal, convert, and collect relics. Drag walls, garrison villagers, repair damaged buildings, and research the upgrades that suit your army.</li></ol></section></div><p class="help-note">Touch: tap to select, then tap a target to command; drag the battlefield to pan. Use the + / − buttons to zoom. Construction hotkeys use Shift + the letter shown on the card. Select a production building and press its unit’s letter to train.</p><button class="primary-button" data-action="close">Return to the battlefield ${icon('chevron')}</button></div>`, 'help');
+    this.openDialog(`<div class="modal-heading"><span class="eyebrow">THE COMMANDER’S COMPANION</span><h2 id="dialog-title">A field guide</h2><button class="icon-button dialog-close" data-action="close" aria-label="Close field guide">${icon('close')}</button></div><div class="help-body"><div class="help-goal">${icon('crown')}<p><strong>Claim the Borderlands.</strong> Conquest requires eliminating enemy units and non-wall buildings. Standard also allows a Wonder or all relics held for 200 years. Strongholds mode targets Town Centers and the rival Castle.</p></div><div class="help-columns"><section><h3>Command your people</h3><dl><dt>Click / drag</dt><dd>Select a unit / group</dd><dt>Shift + click</dt><dd>Add or remove a unit</dd><dt>Double-click</dt><dd>Select visible units of one type</dd><dt>Right-click / Shift</dt><dd>Context command / queue orders</dd><dt>G / P / U</dt><dd>Garrison / patrol / unload transport</dd><dt>Q / X</dt><dd>Attack-move / stop</dd><dt>WASD / arrows</dt><dd>Pan the camera</dd><dt>Middle-drag / wheel</dt><dd>Pan / zoom</dd><dt>H / . / Z</dt><dd>Town center / idle villager / army</dd><dt>Ctrl + 1…9 / 1…9</dt><dd>Assign / recall a control group</dd><dt>Space / Esc</dt><dd>Pause / cancel placement</dd><dt>Ctrl + S / F10</dt><dd>Save / menu</dd></dl></section><section><h3>Establish your kingdom</h3><ol><li>Select villagers and right-click berries or trees. They carry resources to the nearest matching drop-off.</li><li>Select your town center to train villagers. Houses add five population spaces.</li><li>Select a villager to build. Click a command card, then a clear, explored site. Hold Shift to place several.</li><li>Build two different age-appropriate buildings and gather 500 food for Feudal Age. Castle Age costs 800 food and 200 gold; Imperial costs 1,000 food and 800 gold before civilization discounts.</li><li>Train an army at your barracks, archery range, and stable. Spears counter cavalry; rams break buildings.</li><li>Use monks to heal, convert, and collect relics. Drag walls, garrison villagers, repair damaged buildings, and research the upgrades that suit your army.</li><li>Build a Dock across a shoreline, then train Fishing Ships. Land units board transports by right-clicking them at the shore; select the transport and right-click land to unload. Trade carts and cogs earn gold by visiting another player’s market or dock.</li></ol></section></div><p class="help-note">Touch: tap to select, then tap a target to command; drag the battlefield to pan. Use the + / − buttons to zoom. Construction hotkeys use Shift + the letter shown on the card. Select a production building and press its unit’s letter to train.</p><button class="primary-button" data-action="close">Return to the battlefield ${icon('chevron')}</button></div>`, 'help');
   }
   showTechTree() {
     const p = this.game.state.players[1], civ = CIVILIZATIONS[p.civilization];
@@ -400,10 +401,10 @@ class App {
     for (const resource of ['food', 'wood', 'gold', 'stone'] as Resource[]) {
       $(`#resource-${resource}`).textContent = Math.floor(player.resources[resource]).toLocaleString();
       const workers = this.game.units(1).filter(u => {
-        if (u.kind !== 'villager') return false;
+        if (!['villager','fishingShip'].includes(u.kind)) return false;
         if (u.order.type === 'return') return u.carryKind === resource;
         if (u.order.type !== 'gather') return false;
-        const target = this.game.get(u.order.target); return target?.entity === 'resource' ? target.resource === resource : target?.entity === 'building' && target.kind === 'farm' && resource === 'food';
+        const target = this.game.get(u.order.target); return target?.entity === 'resource' ? target.resource === resource : target?.entity === 'building' && ['farm','fishTrap'].includes(target.kind) && resource === 'food';
       }).length;
       $(`#workers-${resource}`).textContent = `${workers}`;
     }
@@ -429,12 +430,12 @@ class App {
     $('#objective-list').innerHTML = objectives.map((o, i) => `<li class="${o.done ? 'complete' : ''}"><span>${o.done ? icon('check') : `${i + 1}`}</span>${o.text}</li>`).join('');
     for (const id of this.selected) if (!this.game.get(id)) this.selected.delete(id);
     const selected = this.firstSelected();
-    const signature = JSON.stringify({ ids: [...this.selected], tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
+    const signature = JSON.stringify({ ids: [...this.selected], tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
     if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); }
     if (selected && selected.entity !== 'resource') {
       const hp = $('#selected-hp'); if (hp) hp.textContent = `${Math.ceil(selected.hp)} / ${selected.maxHp}`;
       const bar = $('#selected-health-fill'); if (bar) bar.style.width = `${Math.max(0, selected.hp / selected.maxHp) * 100}%`;
-      const order = $('#selected-status'); if (order) order.textContent = selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : selected.kind === 'farm' ? `${Math.floor(selected.amount)} food remaining` : 'Ready for your command' : this.unitStatus(selected);
+      const order = $('#selected-status'); if (order) order.textContent = selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : 'Ready for your command' : this.unitStatus(selected);
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining`; }
     this.updateCommandAvailability(); this.renderQueue(selected);
     const hint = $('#placement-hint');
@@ -452,7 +453,10 @@ class App {
 
   unitStatus(unit: Unit) {
     const order = unit.order;
-    if (unit.garrisonedIn) return 'Garrisoned · healing';
+    if (unit.garrisonedIn) return this.game.get(unit.garrisonedIn)?.entity === 'unit' ? 'Aboard transport' : 'Garrisoned · healing';
+    if (unit.kind === 'transportShip') return `${unit.cargo.length} / ${cargoCapacity(unit.kind,this.game.state.players[unit.owner])} passengers · ${order.type}`;
+    if (order.type === 'trade') return order.returning ? `Returning with ${order.loaded} gold` : 'Traveling to trading partner';
+    if (order.type === 'board') return 'Boarding transport';
     if (unit.kind === 'monk') return `${unit.relicId ? 'Carrying relic · ' : ''}${order.type} · ${Math.floor(unit.faith)}% faith`;
     if (order.type === 'idle') return 'Awaiting orders';
     if (order.type === 'gather') return `Gathering ${RESOURCE_NAMES[unit.carryKind].toLowerCase()} · carrying ${Math.floor(unit.carrying)}`;
@@ -468,7 +472,7 @@ class App {
       el.innerHTML = `<div class="empty-selection"><span class="empty-crest">${icon('crown')}</span><h2>Your kingdom awaits</h2><p>Select a unit or building<br>to give your command.</p></div>`; return;
     }
     if (entity.entity === 'resource') {
-      el.innerHTML = `<div class="selection-heading"><span class="eyebrow">THE BORDERLANDS</span><h2>${NODE_NAMES[entity.kind]}</h2></div><div class="resource-detail">${icon(entity.resource)}<div><strong>${entity.kind === 'relic' ? 'Monastery treasure' : entity.kind === 'sheep' ? 'Herdable food' : RESOURCE_NAMES[entity.resource] + ' source'}</strong><p id="selected-status">${Math.floor(entity.amount)} remaining</p></div></div><p class="selection-description">${entity.kind === 'relic' ? 'Right-click with a monk to collect and deliver to a Monastery.' : entity.kind === 'sheep' ? 'Select a living sheep and right-click to herd it. Villagers gather its food.' : 'Select a villager and right-click to gather.'}</p>`; return;
+      el.innerHTML = `<div class="selection-heading"><span class="eyebrow">THE BORDERLANDS</span><h2>${NODE_NAMES[entity.kind]}</h2></div><div class="resource-detail">${icon(entity.resource)}<div><strong>${entity.kind === 'relic' ? 'Monastery treasure' : entity.kind === 'sheep' ? 'Herdable food' : RESOURCE_NAMES[entity.resource] + ' source'}</strong><p id="selected-status">${Math.floor(entity.amount)} remaining</p></div></div><p class="selection-description">${entity.kind === 'relic' ? 'Right-click with a monk to collect and deliver to a Monastery.' : entity.kind === 'deepFish' || entity.kind === 'shoreFish' ? 'Right-click with a fishing ship. Shore fish can also be gathered by villagers.' : entity.kind === 'sheep' ? 'Select a living sheep and right-click to herd it. Villagers gather its food.' : 'Select a villager and right-click to gather.'}</p>`; return;
     }
     const def = entity.entity === 'building' ? BUILDINGS[entity.kind] : UNITS[entity.kind];
     const group = this.selected.size > 1;
@@ -480,7 +484,7 @@ class App {
   }
   renderActions(entity?: Entity) {
     const tabs = $('#action-tabs'), grid = $('#action-grid'), player = this.game.state.players[1], civ = CIVILIZATIONS[player.civilization];
-    const workers = this.selectedUnits().some(u => u.kind === 'villager');
+    const workers = this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind));
     const ownedBuilding = entity?.entity === 'building' && entity.owner === 1;
     tabs.innerHTML = (workers ? `<button class="deck-tab ${this.tab === 'commands' ? 'active' : ''}" data-action="tab" data-kind="commands">Orders</button><button class="deck-tab ${this.tab === 'build' ? 'active' : ''}" data-action="tab" data-kind="build">Build</button>` : ownedBuilding ? `<button class="deck-tab ${this.tab !== 'research' ? 'active' : ''}" data-action="tab" data-kind="commands">Production</button><button class="deck-tab ${this.tab === 'research' ? 'active' : ''}" data-action="tab" data-kind="research">Research</button>` : '<span class="deck-title">UNIT ORDERS</span>') + '<button class="deck-tab tree-button" data-action="tech-tree">Tech tree</button>';
     $('#action-caption').textContent = workers && this.tab === 'build' ? 'Scroll for buildings · Shift queues construction' : ownedBuilding ? 'Right-click to set a rally point' : 'Shift queues orders';
@@ -489,7 +493,7 @@ class App {
       grid.innerHTML = this.commandCard('town', '', 'Town Center', 'Return to your settlement.', 'crown', {}, 'H') + this.commandCard('idle', '', 'Idle villagers', 'Find an idle worker.', 'idle', {}, '.') + this.commandCard('army', '', 'Select army', 'Select military units.', 'sword', {}, 'Z') + this.commandCard('help', '', 'Field guide', 'Controls and strategy.', 'scroll', {}, '?'); return;
     }
     if (workers && this.tab === 'build') {
-      grid.innerHTML = (Object.keys(BUILDINGS) as BuildingKind[]).map(kind => { const d = BUILDINGS[kind]; return this.commandCard('build', kind, d.name, `${d.description} Build time: ${d.buildTime}s. Shift+${d.hotkey}.`, buildingIcon[kind], this.game.cost('building', kind), d.hotkey); }).join(''); return;
+      grid.innerHTML = (Object.keys(BUILDINGS) as BuildingKind[]).filter(kind => this.selectedUnits().some(u => u.kind === (BUILDINGS[kind].builder ?? 'villager'))).map(kind => { const d = BUILDINGS[kind]; return this.commandCard('build', kind, d.name, `${d.description} Build time: ${d.buildTime}s. Shift+${d.hotkey}.`, buildingIcon[kind], this.game.cost('building', kind), d.hotkey); }).join(''); return;
     }
     if (entity.entity === 'building') {
       if (entity.progress < 1) { grid.innerHTML = `<div class="construction-message">${icon('hammer')}<div><strong>Under construction</strong><p>Assign villagers to finish this ${BUILDINGS[entity.kind].name}. Additional builders work with diminishing returns.</p></div></div>` + this.commandCard('delete','','Cancel building','Refund the unfinished portion.','close'); return; }
@@ -516,13 +520,13 @@ class App {
         }
         if (BUILDINGS[entity.kind].garrison) html += this.commandCard('ungarrison','',`Ungarrison (${entity.garrison.length})`,'Release garrisoned units.','arrow');
         if (entity.kind === 'gate') html += this.commandCard('gate','',entity.gateLocked ? 'Unlock gate' : 'Lock gate','Control friendly passage.','shield');
-        if (entity.kind === 'farm') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off','Reseeding costs 60 wood.','food');
+        if (entity.kind === 'farm' || entity.kind === 'fishTrap') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off',`Reseeding costs ${BUILDINGS[entity.kind].cost.wood} wood.`,'food');
         html += this.commandCard('delete','','Delete building','Remove the selected building.','close',{},'Del');
       }
       grid.innerHTML = html || `<div class="construction-message">${icon(buildingIcon[entity.kind])}<div><strong>${BUILDINGS[entity.kind].name}</strong><p>${this.tab === 'research' ? 'No further technologies are available here for this civilization.' : BUILDINGS[entity.kind].description}</p>${entity.relics.length ? `<p>${entity.relics.length} relics · ${(entity.relics.length*.5).toFixed(1)} gold per game second</p>` : ''}</div></div>`;
     } else {
       const card = (action: string, kind: string, name: string, desc: string, glyph: string, key = '') => this.commandCard(action,kind,name,desc,glyph,{},key);
-      grid.innerHTML = card('move','','Move','Click a destination.','arrow') + card('attack-move','','Attack-move','Fight along the route.','sword','Q') + card('stop','','Stop','Clear all queued orders.','shield','X') + card('garrison','','Garrison','Click a friendly defensive building.','castle','G') + card('patrol','','Patrol','Click the other end of a patrol route.','flag','P') + card('guard','','Guard','Click a friendly unit or building.','shield') + card('follow','','Follow','Follow a friendly unit.','arrow') +
+      grid.innerHTML = (entity.kind === 'transportShip' ? card('unload','',`Unload (${entity.cargo.length})`,'Click a destination on the shore.','arrow','U') : '') + card('move','','Move','Click a destination.','arrow') + card('attack-move','','Attack-move','Fight along the route.','sword','Q') + card('stop','','Stop','Clear all queued orders.','shield','X') + card('garrison','','Garrison','Click a friendly defensive building.','castle','G') + card('patrol','','Patrol','Click the other end of a patrol route.','flag','P') + card('guard','','Guard','Click a friendly unit or building.','shield') + card('follow','','Follow','Follow a friendly unit.','arrow') +
         (['aggressive','defensive','standGround','noAttack'] as Stance[]).map(stance => card('stance',stance,({aggressive:'Aggressive',defensive:'Defensive',standGround:'Stand ground',noAttack:'No attack'})[stance] + (entity.stance === stance ? ' ✓' : ''),'Set automatic engagement behavior.','sword')).join('') +
         (['line','box','spread','flank'] as Formation[]).map(f => card('formation',f,`${f[0].toUpperCase()+f.slice(1)}${entity.formation === f ? ' ✓' : ''}`,'Use this formation on the next move.','population')).join('') + card('delete','','Delete selection','Remove selected units.','close','Del');
     }

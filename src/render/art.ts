@@ -108,7 +108,7 @@ function crenels(ctx: Ctx, x: number, y: number, w: number, d: number, height: n
 export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner' | 'progress' | 'id'> & Partial<Pick<Building, 'gateOpen'>>, time = 0) {
   const { kind, owner } = building, size = BUILDINGS[kind].size, s = size / 2;
   ctx.save();
-  polygon(ctx, [iso(-s - .1, -s - .1), iso(s + .1, -s - .1), iso(s + .1, s + .1), iso(-s - .1, s + .1)], kind === 'farm' ? '#77664a' : '#897e5c', '#a2946b', 1);
+  if (kind !== 'dock' && kind !== 'fishTrap') polygon(ctx, [iso(-s - .1, -s - .1), iso(s + .1, -s - .1), iso(s + .1, s + .1), iso(-s - .1, s + .1)], kind === 'farm' ? '#77664a' : '#897e5c', '#a2946b', 1);
   if (building.progress < 1) {
     polygon(ctx, [iso(-s, -s), iso(s, -s), iso(s, s), iso(-s, s)], '#857650');
     for (let i = -s; i <= s; i += .65) {
@@ -125,7 +125,21 @@ export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner'
     box(ctx, -.6, -.2, 1.2, .65, 7, '#b5ac87', '#807b62', '#d3c49b');
     flag(ctx, -s, s, h, owner, time); ctx.restore(); return;
   }
-  if (kind === 'wall' || kind === 'palisade' || kind === 'gate') {
+  if (kind === 'dock') {
+    for (const x of [-1.2, .7]) {
+      box(ctx,x,-1.4,.5,2.8,8,'#94744e','#594c36','#b1996d');
+      for (let y=-1.35;y<1.4;y+=.22) line(ctx,iso(x,y,9),iso(x+.5,y,9),'#5f5239',1);
+      for (const y of [-1.25,1.25]) line(ctx,iso(x+.25,y,-5),iso(x+.25,y,20),'#70563a',5);
+    }
+    box(ctx,-1.25,-1.35,2.5,.75,22); roof(ctx,-1.4,-1.5,2.8,1,23,24,owner,true);
+    const p=iso(.1,.5,8); ellipse(ctx,p[0],p[1],13,7,'#b7aa78'); ellipse(ctx,p[0],p[1],8,4,'#63573f');
+    flag(ctx,-1.15,-.8,45,owner,time);
+  } else if (kind === 'fishTrap') {
+    polygon(ctx,[iso(-.45,-.45),iso(.45,-.45),iso(.45,.45),iso(-.45,.45)],'#879c7560','#c1b787',2);
+    for (let i=-.4;i<=.45;i+=.16) { line(ctx,iso(i,-.4),iso(i,.4),'#c1b787',.8); line(ctx,iso(-.4,i),iso(.4,i),'#c1b787',.8); }
+    for (const [x,y] of [[-.45,-.45],[.45,-.45],[.45,.45],[-.45,.45]]) line(ctx,iso(x,y,-3),iso(x,y,12),'#b69865',3);
+    flag(ctx,-.4,-.4,12,owner,time);
+  } else if (kind === 'wall' || kind === 'palisade' || kind === 'gate') {
     const wood = kind === 'palisade';
     if (kind === 'gate') {
       crenels(ctx, -.95, -.85, .55, .55, 43); crenels(ctx, .4, .4, .55, .55, 43);
@@ -300,6 +314,43 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
   ctx.save(); if (large) ctx.scale(2.6, 2.6);
   ellipse(ctx, 0, 1, kind === 'knight' || kind === 'scout' || kind === 'ram' ? 17 : 8, 4, '#26372c35');
   ctx.scale(facing, 1);
+  if (definition.domain === 'water') {
+    if (large) ctx.scale(.6,.6);
+    ctx.translate(0,Math.sin(phase*.5)*1.2);
+    const small = kind === 'fishingShip', scale = small ? .65 : 1;
+    ctx.scale(scale,scale);
+    ellipse(ctx,0,1,44,13,'#b9e5d730');
+    polygon(ctx,[[-44,-12],[-23,5],[19,7],[44,-14],[24,-24],[-22,-25]],'#725236','#332f24',2);
+    polygon(ctx,[[-37,-15],[-20,-1],[18,1],[36,-16],[19,-21],[-20,-22]],'#b89862','#52452f',1.5);
+    line(ctx,[-24,2],[22,3],colors.mid,4);
+    if (kind === 'demolitionShip') {
+      for (const x of [-17,0,17]) { ellipse(ctx,x,-13,8,10,'#846849'); line(ctx,[x-7,-17],[x+7,-17],'#44483c',2); line(ctx,[x-7,-9],[x+7,-9],'#44483c',2); }
+      line(ctx,[0,-20],[8,-29],'#dab16a',2); ellipse(ctx,8,-29,3,3,'#e99444');
+    } else {
+      line(ctx,[-4,-9],[-4,-75], '#604932',3);
+      line(ctx,[-28,-64],[25,-64],'#8a7049',3);
+      polygon(ctx,[[-25,-62],[23,-62],[17,-31],[-19,-32]],'#e6ddbb','#a99c76',1);
+      polygon(ctx,[[-8,-61],[2,-61],[0,-31],[-8,-32]],colors.mid);
+      polygon(ctx,[[-3,-77],[17,-73],[-3,-68]],colors.mid,colors.dark,1);
+      line(ctx,[-4,-74],[-30,-17],'#c9b58a',1); line(ctx,[-4,-74],[29,-14],'#c9b58a',1);
+      if (kind === 'transportShip' || kind === 'tradeCog') {
+        box(ctx,-.2,-.1,.6,.35,8,'#9f8660','#6d583c','#c7aa78',10);
+        if (kind === 'tradeCog') for (const x of [-20,-10,0]) ellipse(ctx,x,-14,4,5,'#d1b768');
+      }
+      if (kind === 'cannonGalleon') { line(ctx,[20,-17],[46,-25],'#343e39',8); ellipse(ctx,46,-25,4,5,'#182926'); }
+      if (kind === 'fireShip') { line(ctx,[23,-17],[43,-22],'#4a4e39',4); if (unit.cooldown>0) polygon(ctx,[[42,-26],[58,-31],[49,-23],[57,-20],[42,-20]],'#e6a04d'); }
+      if (kind === 'galley') for (const x of [-23,-9,7]) line(ctx,[x,2],[x-12,12], '#d6bc85',2);
+      if (small) { line(ctx,[19,-20],[39,-36],'#6d5636',2); polygon(ctx,[[26,-32],[41,-35],[34,-14]],'#d2c29170','#d2c291',1); }
+    }
+    ctx.restore(); return;
+  }
+  if (kind === 'tradeCart') {
+    drawHorse(ctx,14,-5,.75,'#9c8058',phase);
+    polygon(ctx,[[-28,-15],[-4,-20],[1,-3],[-22,2]],'#ab8d5c','#57472f',2);
+    for (const x of [-24,-3]) { ellipse(ctx,x,0,5,7,'#463e2c'); ellipse(ctx,x,0,2,4,'#bb9c63'); }
+    polygon(ctx,[[-29,-16],[-6,-21],[-3,-34],[-24,-31]],colors.mid,colors.dark,1);
+    ctx.restore(); return;
+  }
   const mounted = ['cavalry','camel','cavalryArcher'].includes(definition.class);
   if (definition.class === 'siege' && kind !== 'ram') {
     ctx.scale(.75,.75);
@@ -384,7 +435,12 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
 
 export function drawResource(ctx: Ctx, node: Pick<ResourceNode, 'kind' | 'variant' | 'amount' | 'id'>, time = 0) {
   const v = node.variant;
-  if (node.kind === 'tree') {
+  if (node.kind === 'shoreFish' || node.kind === 'deepFish') {
+    if (node.amount > 0) {
+      ellipse(ctx,0,-1,25,10,'#b0ddd525');
+      for (let i=0;i<4;i++) { const x=-14+(i%2)*18, y=-5+Math.floor(i/2)*7; ellipse(ctx,x,y,7,2,'#b9d5c7'); polygon(ctx,[[x+5,y],[x+10,y-3],[x+10,y+3]],'#98c0b7'); }
+    }
+  } else if (node.kind === 'tree') {
     if (node.amount <= 0) { ellipse(ctx, 0, -1, 5, 3, '#8c7851'); ctx.fillStyle = '#7d6541'; ctx.fillRect(-3, -5, 6, 4); return; }
     const h = 42 + v * 4, sway = Math.sin(time * .9 + v) * .55;
     ellipse(ctx, 9, 2, 18 + v, 7, '#25352d26');

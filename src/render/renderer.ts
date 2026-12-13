@@ -1,4 +1,4 @@
-import { BUILDINGS } from '../game/data';
+import { BUILDINGS, UNITS } from '../game/data';
 import { Game } from '../game/engine';
 import type { Building, BuildingKind, Entity, Point, Unit } from '../game/types';
 import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
@@ -67,18 +67,19 @@ export class Renderer {
   hitTest(game: Game, sx: number, sy: number): Entity | undefined {
     const candidates: { entity: Entity; depth: number; distance: number }[] = [];
     for (const entity of [...game.state.units, ...game.state.buildings, ...game.state.nodes]) {
-      if (!game.isVisible(entity) || entity.entity === 'resource' && entity.amount <= 0 || entity.entity === 'unit' && entity.garrisonedIn) continue;
+      if ((entity.entity === 'resource' ? !game.isExplored(entity) : !game.isVisible(entity)) || entity.entity === 'resource' && entity.amount <= 0 || entity.entity === 'unit' && entity.garrisonedIn) continue;
       const p = this.worldToScreen(entity.x, entity.y);
-      const depth = entity.x + entity.y + (entity.entity === 'building' ? entity.kind === 'farm' ? -15 : BUILDINGS[entity.kind].size / 2 - .6 : 0);
+      const depth = entity.x + entity.y + (entity.entity === 'building' ? ['farm','fishTrap'].includes(entity.kind) ? -15 : BUILDINGS[entity.kind].size / 2 - .6 : 0);
       if (entity.entity === 'unit') {
         const dx = sx - p.x, dy = sy - (p.y - 17 * this.zoom);
-        if (Math.abs(dx) < 13 * this.zoom && Math.abs(dy) < 22 * this.zoom) candidates.push({ entity, depth, distance: dx * dx + dy * dy });
+        if (Math.abs(dx) < (UNITS[entity.kind].domain === 'water' ? 43 : 13) * this.zoom && Math.abs(dy) < (UNITS[entity.kind].domain === 'water' ? 44 : 22) * this.zoom) candidates.push({ entity, depth, distance: dx * dx + dy * dy });
       } else if (entity.entity === 'building') {
         const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
         if (Math.abs(localX) < 180 && localY > -230 && localY < 100 && this.pixelHit(this.buildingSprite(entity), localX + 180, localY + 230)) candidates.push({ entity, depth, distance: Math.abs(localX) + Math.abs(localY) });
       } else {
         const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
-        if (Math.abs(localX) < 60 && localY > -130 && localY < 20 && this.pixelHit(this.resourceSprite(entity.kind, entity.variant, false), localX + 60, localY + 130)) candidates.push({ entity, depth, distance: localX * localX + localY * localY });
+        const shoal = entity.kind === 'deepFish' || entity.kind === 'shoreFish';
+        if (shoal ? (localX/26)**2 + (localY/12)**2 < 1 : Math.abs(localX) < 60 && localY > -130 && localY < 20 && this.pixelHit(this.resourceSprite(entity.kind, entity.variant, false), localX + 60, localY + 130)) candidates.push({ entity, depth, distance: localX * localX + localY * localY });
       }
     }
     return candidates.sort((a, b) => b.depth - a.depth || a.distance - b.distance)[0]?.entity;
@@ -117,7 +118,7 @@ export class Renderer {
   private unitSprite(unit: Unit, time: number): HTMLCanvasElement {
     const moving = unit.path.length > 0;
     const working = (unit.order.type === 'gather' || unit.order.type === 'build') && unit.work > 0;
-    const attacking = unit.order.type === 'attack' && unit.cooldown > .6;
+    const attacking = unit.cooldown > 0;
     const phase = moving || working ? Math.floor(((time * (working ? 9 : 11) + (moving ? unit.id : 0)) % (Math.PI * 2)) / (Math.PI * 2) * 8) : 0;
     const key = [unit.kind,unit.owner,unit.facing,moving,working,attacking,phase,unit.carrying > 0 ? unit.carryKind : '',unit.packed].join(':');
     let sprite = this.unitSprites.get(key);
@@ -180,8 +181,8 @@ export class Renderer {
       const fog = state.fog[Math.floor(e.y) * state.size + Math.floor(e.x)];
       return e.entity === 'unit' ? e.owner === 1 || fog === 2 : e.entity === 'building' ? e.owner === 1 || fog === 2 : fog > 0;
     }).sort((a, b) => {
-      const da = a.x + a.y + (a.entity === 'building' ? a.kind === 'farm' ? -15 : BUILDINGS[a.kind].size / 2 - .6 : 0);
-      const db = b.x + b.y + (b.entity === 'building' ? b.kind === 'farm' ? -15 : BUILDINGS[b.kind].size / 2 - .6 : 0);
+      const da = a.x + a.y + (a.entity === 'building' ? ['farm','fishTrap'].includes(a.kind) ? -15 : BUILDINGS[a.kind].size / 2 - .6 : 0);
+      const db = b.x + b.y + (b.entity === 'building' ? ['farm','fishTrap'].includes(b.kind) ? -15 : BUILDINGS[b.kind].size / 2 - .6 : 0);
       return da - db;
     });
     for (const entity of visible) {
