@@ -158,3 +158,14 @@ The source history identifies the primary fixture commit as **update 188329**. L
 - Dock combat/garrison behavior remains unfinished. Its newer attack and capacity fields alone do not establish eligible occupants, firing conditions or volley rules. Official/wiki reference access was unavailable under the Cloud network policy; the requested narrow access change did not complete. This does not block the independent defense corrections above.
 
 Simulation and browser checks exercise actual defense firing before/after research, University research through the UI, and persistence. These checks prove the implemented corrections, not complete defensive or visual parity.
+
+
+### Production visibility and group-selection checkpoint
+
+The HUD now keeps a global production queue above the battlefield while other units are selected. Each owned production building contributes its active job, progress and full queue count; clicking selects and centers the building. Population-blocked jobs and completed jobs waiting for an exit are identified. Enemy queues are excluded. Normal queue cancellation/refunds and save/reload retain their existing behavior.
+
+Group selection shows every selected unit with its own portrait and live health bar. It no longer presents the first unit's HP as the group's status or hides all units after the first ten. The grid scrolls, remains usable in portrait layouts, follows upgrades and removes casualties. Clicking a portrait selects that individual.
+
+Visual inspection exposed a minimap blank frame during responsive resizing. Preserving the fixed bitmap and forcing a next-frame refresh removes the gap. A regression test samples the real resize event before the next scheduled paint, rather than merely checking that the canvas element is visible.
+
+These changes address concrete interface behavior gaps using the existing DE icon pack. Global queue grouping/order and all original input combinations still need reference comparison; the current representation is one active job per building. No original DE HUD frame set was verified during this curation pass: transparent mod panels were rejected as stock references, and a separate native-interface inventory keeps original pixels private. CSS frames, original menus/campaign art, fonts and sound remain gaps. No visual parity is claimed.

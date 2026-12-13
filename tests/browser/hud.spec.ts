@@ -1,6 +1,27 @@
 import { test, expect } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
+test('the minimap keeps its painted pixels throughout a responsive resize', async ({ page }) => {
+  await page.goto('/?test=1');
+  await page.getByRole('button', { name: /^Single Player/ }).click();
+  await page.getByRole('button', { name: 'Begin your reign' }).click();
+  await page.keyboard.press('Space');
+  await expect.poll(() => page.locator('#minimap').evaluate((e: HTMLCanvasElement) => e.getContext('2d')!.getImageData(240, 136, 1, 1).data[3])).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const samples: number[] = []; (window as any).__minimapSamples = samples;
+    new ResizeObserver(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('#minimap')!;
+      (window as any).__minimapSamples.push(canvas.getContext('2d')!.getImageData(240, 136, 1, 1).data[3]);
+    }).observe(document.querySelector('#battlefield')!);
+  });
+  await expect.poll(() => page.evaluate(() => (window as any).__minimapSamples.length)).toBeGreaterThan(0);
+  await page.evaluate(() => { (window as any).__minimapSamples = []; });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => (window as any).__minimapSamples.length)).toBeGreaterThan(0);
+  const samples = await page.evaluate(() => (window as any).__minimapSamples as number[]);
+  expect(samples.every(alpha => alpha > 0), 'resize must not clear the minimap between scheduled paints').toBe(true);
+});
+
 test('compact HUD retains the minimap, queues and scrolled commands at desktop and portrait sizes', async ({ page }) => {
   await page.goto('/?test=1');
   await page.getByRole('button', { name: /^Single Player/ }).click();

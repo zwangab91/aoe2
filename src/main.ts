@@ -32,6 +32,7 @@ $('#app').innerHTML = `
     <div class="top-actions"><button class="icon-button" data-action="tech-tree" aria-label="Tech tree" title="Technology tree">${icon('gear')}</button><button class="icon-button" data-action="help" aria-label="Field guide" title="Help">${icon('help')}</button><button class="icon-button" data-action="audio" aria-label="Mute sound" title="Sound" id="audio-button">${icon('sound')}</button><button class="icon-button menu-button" data-action="menu" aria-label="Open game menu" title="Menu (F10)">${icon('menu')}</button></div>
   </header>
   <main id="battlefield">
+    <section id="global-queue" aria-label="Global production queue" hidden></section>
     <div class="campaign-bar"><div class="campaign-title"><span class="tiny-diamond"></span><span>BRITONS</span><span class="campaign-divider">/</span><span class="campaign-type">Random Map</span></div><div class="match-info"><span id="difficulty-label">Standard skirmish</span><button data-action="speed" id="speed-button" title="Change game speed">1.7×</button><span id="clock">00:00</span><button class="icon-button small" id="pause-button" data-action="pause" aria-label="Pause game" title="Pause (Space)">${icon('pause')}</button></div></div>
     <canvas id="world" tabindex="0" aria-label="Isometric battlefield. Click to select; right-click to move, gather, build, or attack."></canvas>
     <section class="objectives" aria-label="Objectives"><button class="objectives-heading" data-action="objectives" aria-expanded="false"><span>${icon('scroll')} Objectives</span>${icon('plus')}</button><div id="objective-body" hidden><span class="eyebrow">CHAPTER I</span><h1>A kingdom begins</h1><p>From a quiet village,<br>an empire will rise.</p><ol id="objective-list"></ol></div></section>
@@ -333,6 +334,10 @@ class App {
     else if (action === 'attack-move') { this.attackMove = true; this.forceMove = false; this.placement = null; }
     else if (action === 'move') { this.forceMove = true; this.attackMove = false; this.placement = null; }
     else if (action === 'cancel-queue') { const e = this.firstSelected(); if (e) this.game.cancelProduction(e.id, Number(index)); }
+    else if (action === 'production-building') {
+      const building = this.game.get(Number(kind));
+      if (building?.entity === 'building' && building.owner === 1 && building.hp > 0) { this.select([building.id]); this.renderer.center(building); }
+    }
     else if (action === 'select-one') this.select([Number(kind)]);
     else if (action === 'attackGround' || action === 'unload' || action === 'garrison' || action === 'patrol' || action === 'guard' || action === 'follow') { this.commandMode = action; this.placement = null; this.attackMove = false; this.forceMove = false; }
     else if (action === 'stance') { this.game.setStance([...this.selected], kind as Stance); this.signature = ''; }
@@ -494,14 +499,14 @@ class App {
     for (const id of this.selected) if (!this.game.get(id)) this.selected.delete(id);
     const selected = this.firstSelected();
     const selectedPlayer = selected && selected.entity !== 'resource' ? state.players[selected.owner] : null;
-    const signature = JSON.stringify({ art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected], kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
+    const signature = JSON.stringify({ art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.entity === 'unit' ? e.owner : 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
     if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); deUI.hydrate(); }
     if (selected && selected.entity !== 'resource') {
       const hp = $('#selected-hp'); if (hp) hp.textContent = `${Math.ceil(selected.hp)} / ${selected.maxHp}`;
       const bar = $('#selected-health-fill'); if (bar) bar.style.width = `${Math.max(0, selected.hp / selected.maxHp) * 100}%`;
       const order = $('#selected-status'); if (order) order.textContent = selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining`; }
-    this.updateCommandAvailability(); this.renderQueue(selected);
+    this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
     if (!$('#command-tooltip').hidden && this.tooltipButton?.isConnected) this.showCommandTooltip(this.tooltipButton);
     const grid = $('#action-grid'); $('.command-scroll-hint').hidden = grid.scrollHeight <= grid.clientHeight + 2;
     const hint = $('#placement-hint');
@@ -537,6 +542,7 @@ class App {
 
   renderSelection(entity?: Entity) {
     const el = $('#selection-content');
+    el.classList.remove('multi-selection');
     if (!entity) {
       el.innerHTML = `<div class="empty-selection"><h2>No selection</h2><p>Click a unit or building to view its commands.</p></div>`; return;
     }
@@ -545,9 +551,27 @@ class App {
     }
     const def = entity.entity === 'building' ? BUILDINGS[entity.kind] : UNITS[entity.kind];
     const name = entity.entity === 'building' ? buildingName(entity.kind,this.game.state.players[entity.owner]) : def.name;
-    const group = this.selected.size > 1;
+    const units = [...this.selected].map(id => this.game.get(id)).filter((e): e is Unit => e?.entity === 'unit');
+    if (units.length > 1) {
+      el.classList.add('multi-selection');
+      el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${units.length} units selected</h2></div><div class="group-units" aria-label="Selected units; scroll for all portraits">${units.map(u => `<button data-action="select-one" data-kind="${u.id}" data-unit-id="${u.id}"><span class="group-portrait">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</span><span class="group-health" role="meter" aria-label="Health" aria-valuemin="0"><i></i></span></button>`).join('')}</div>`;
+      return;
+    }
     const stats = entity.entity === 'unit' ? unitStats(entity.kind, this.game.state.players[entity.owner], entity) : buildingStats(entity.kind, this.game.state.players[entity.owner]);
-    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${group ? `${this.selected.size} units selected` : name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame">${deUI.image(`${entity.entity}:${entity.kind}`, `<img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />`)}${group ? `<span class="group-count">${this.selected.size}</span>` : ''}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span><div class="combat-stats">${stats.attack ? `<span title="Attack">${icon('sword')} ${stats.attack}</span>` : ''}<span title="Armor">${icon('shield')} ${stats.armor}/${stats.pierceArmor}</span>${stats.range ? `<span title="Range">${icon('target')} ${stats.range}</span>` : ''}</div></div></div>${group ? `<div class="group-units">${[...this.selected].slice(0, 10).map(id => { const u = this.game.get(id) as Unit; return `<button data-action="select-one" data-kind="${id}" title="Select ${UNITS[u.kind].name}">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</button>`; }).join('')}${this.selected.size > 10 ? `<span>+${this.selected.size - 10}</span>` : ''}</div>` : ''}`;
+    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame">${deUI.image(`${entity.entity}:${entity.kind}`, `<img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />`)}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span><div class="combat-stats">${stats.attack ? `<span title="Attack">${icon('sword')} ${stats.attack}</span>` : ''}<span title="Armor">${icon('shield')} ${stats.armor}/${stats.pierceArmor}</span>${stats.range ? `<span title="Range">${icon('target')} ${stats.range}</span>` : ''}</div></div></div>`;
+  }
+
+  updateGroupHealth() {
+    $('#selection-content').querySelectorAll<HTMLButtonElement>('[data-unit-id]').forEach(button => {
+      const unit = this.game.get(Number(button.dataset.unitId)); if (unit?.entity !== 'unit') return;
+      const health = Math.max(0, Math.ceil(unit.hp)), fraction = Math.max(0, Math.min(1, unit.hp / unit.maxHp));
+      const label = `${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP. Select this unit.`;
+      button.title = label; button.setAttribute('aria-label', label);
+      button.dataset.health = fraction < 1/3 ? 'low' : fraction < 2/3 ? 'medium' : 'high';
+      const meter = button.querySelector<HTMLElement>('.group-health')!;
+      meter.setAttribute('aria-valuenow', String(health)); meter.setAttribute('aria-valuemax', String(unit.maxHp));
+      meter.firstElementChild!.setAttribute('style', `width:${fraction * 100}%`);
+    });
   }
 
   commandCard(action: string, kind: string, label: string, description: string, glyph: string, cost: Cost = {}, hotkey = '', extra = '') {
@@ -655,6 +679,30 @@ class App {
       button.setAttribute('aria-label', `Cancel ${def.name.toLowerCase()} (${remaining}s remaining)`);
       button.querySelector('.queue-time')!.textContent = i === 0 ? `${remaining}s` : String(i + 1);
       button.querySelector('i')!.style.width = `${Math.min(100, q.elapsed / q.duration * 100)}%`;
+    });
+  }
+
+  renderGlobalQueue() {
+    const el = $('#global-queue'), buildings = this.game.buildings(1).filter(b => b.progress === 1 && b.queue.length);
+    el.hidden = !buildings.length;
+    const signature = `${deUI.revision}:` + buildings.map(b => `${b.id}:${b.queue[0].type}:${b.queue[0].kind}:${b.queue.length}`).join('|');
+    if (el.dataset.queue !== signature) {
+      el.dataset.queue = signature;
+      el.innerHTML = buildings.map(b => {
+        const q = b.queue[0];
+        return `<button class="global-queue-item" data-action="production-building" data-kind="${b.id}">${deUI.image(`${q.type === 'unit' ? 'unit' : 'tech'}:${q.kind}`,icon(q.type === 'unit' ? unitIcon[q.kind] : 'crown'))}<span class="global-queue-count">${b.queue.length}</span><span class="global-queue-progress" role="progressbar" aria-label="Production progress" aria-valuemin="0" aria-valuemax="100"><i></i></span></button>`;
+      }).join('');
+      deUI.hydrate(el);
+    }
+    el.querySelectorAll<HTMLButtonElement>('.global-queue-item').forEach((button, i) => {
+      const b = buildings[i], q = b.queue[0], def = q.type === 'unit' ? UNITS[q.kind as UnitKind] : TECHS[q.kind as Tech];
+      const percent = Math.min(100, q.elapsed / q.duration * 100), remaining = Math.max(0, Math.ceil(q.duration - q.elapsed));
+      const blocked = q.type === 'unit' && this.game.population(1) >= this.game.capacity(1) ? 'Population limit' : q.type === 'unit' && percent >= 100 ? 'Waiting for a free exit' : '';
+      const label = `${BUILDINGS[b.kind].name}: ${def.name}, ${blocked || `${remaining}s remaining`}, ${b.queue.length} queued. Select and go to building.`;
+      button.title = label; button.setAttribute('aria-label', label); button.classList.toggle('queue-blocked', !!blocked);
+      const progress = button.querySelector<HTMLElement>('.global-queue-progress')!;
+      progress.setAttribute('aria-valuenow', String(Math.floor(percent))); progress.setAttribute('aria-valuetext', blocked || `${remaining} seconds remaining`);
+      progress.firstElementChild!.setAttribute('style', `width:${percent}%`);
     });
   }
 

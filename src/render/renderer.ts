@@ -31,6 +31,7 @@ export class Renderer {
   mapSize = 96;
   assets = deAssets;
   private assetRevision = -1;
+  private minimapDirty = true;
   constructor(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.minimap = minimap; this.miniCtx = minimap.getContext('2d')!;
@@ -43,7 +44,12 @@ export class Renderer {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(rect.width * dpr); this.canvas.height = Math.round(rect.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.minimap.width = 480; this.minimap.height = 272;
+    // Assigning a canvas dimension clears its pixels, even when it is unchanged.
+    // Keep the fixed minimap bitmap while its CSS size changes responsively.
+    if (this.minimap.width !== 480 || this.minimap.height !== 272) {
+      this.minimap.width = 480; this.minimap.height = 272;
+    }
+    this.minimapDirty = true;
   }
   worldToScreen(x: number, y: number, z = 0): Point {
     const p = iso(x - this.camera.x, y - this.camera.y, z);
@@ -285,7 +291,7 @@ export class Renderer {
       const { start, end } = options.drag; ctx.fillStyle = '#d5dbb41a'; ctx.strokeStyle = '#e3d9a6'; ctx.lineWidth = 1;
       ctx.fillRect(start.x, start.y, end.x - start.x, end.y - start.y); ctx.strokeRect(start.x + .5, start.y + .5, end.x - start.x, end.y - start.y);
     }
-    if (++this.frame % 5 === 0) this.drawMinimap(game);
+    if (++this.frame % 5 === 0 || this.minimapDirty) { this.drawMinimap(game); this.minimapDirty = false; }
   }
 
   private smoke(ctx: CanvasRenderingContext2D, id: number, time: number) {

@@ -8,6 +8,29 @@
   min-height: 320px;
   background: #0a0907;
 }
+
+/* Production remains visible while commanding units elsewhere on the map. */
+#global-queue {
+  position: absolute; z-index: 4; top: 5px; left: 8px; display: flex; gap: 4px;
+  max-width: min(680px, calc(100% - 132px)); padding: 1px 1px 4px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #a18b60 #201b13;
+}
+#global-queue[hidden] { display: none; }
+.global-queue-item {
+  position: relative; flex: 0 0 40px; width: 40px; height: 43px; padding: 2px 2px 6px;
+  border: 2px outset #a18b60; background: #15120de8; color: #fff3d5; box-shadow: 1px 1px 2px #0009;
+}
+.global-queue-item:hover, .global-queue-item:focus-visible { outline: 1px solid #ffe1a0; border-color: #ffe1a0; }
+.global-queue-item .icon { width: 25px; height: 25px; }
+.global-queue-count { position: absolute; right: 2px; bottom: 6px; min-width: 13px; padding: 0 2px; background: #000c; font: bold 10px Arial, sans-serif; text-shadow: 1px 1px #000; }
+.global-queue-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #251d0e; }
+.global-queue-progress i { display: block; height: 100%; background: #79a735; }
+.global-queue-item.queue-blocked { border-color: #e09b43; }
+.queue-blocked .global-queue-progress i { background: #dc8b32; }
+#battlefield:has(#global-queue:not([hidden])) .campaign-bar { top: 57px; }
+#battlefield:has(#global-queue:not([hidden])) #notifications { top: 103px; }
+#battlefield:has(#objective-body:not([hidden])) #global-queue { max-width: calc(100% - 274px); }
 .de-icon { display: inline-grid; place-items: center; position: relative; width: 100%; height: 100%; vertical-align: middle; }
 .de-icon-fallback { display: grid; place-items: center; width: 100%; height: 100%; }
 .de-icon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
@@ -295,4 +318,29 @@
   .selection-panel:has(.queue-item) .selection-detail { width: 100%; }
   .selection-panel:has(.queue-item) #selected-status { display: none; }
   .selection-panel:has(.queue-item) .health-track { max-width: 190px; }
+}
+
+/* Every selected unit keeps its own portrait and live health bar. */
+#selection-content.multi-selection { display: flex; flex-direction: column; align-items: stretch; gap: 4px; overflow: hidden; }
+.multi-selection .selection-heading { flex: none; }
+.multi-selection .selection-heading h2 { font-size: 15px; }
+.multi-selection .group-units {
+  display: grid; grid-template-columns: repeat(auto-fill, 34px); grid-auto-rows: 38px;
+  flex: 1; gap: 3px; margin: 0; padding: 1px 3px 2px 1px; min-width: 0; min-height: 0; max-height: none;
+  overflow: auto; align-content: start; scrollbar-width: thin; scrollbar-color: #80663e #c8ae83;
+}
+.multi-selection .group-units button { position: relative; width: 34px; height: 38px; padding: 1px 1px 5px; border: 2px outset #887247; background: #1c1810; }
+.multi-selection .group-units button:hover, .multi-selection .group-units button:focus-visible { outline: 1px solid #51350c; border-color: #eac57b; }
+.group-portrait { display: block; width: 100%; height: 100%; }
+.group-portrait .icon { width: 25px; height: 25px; color: #e2c895; }
+.group-health { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: #4b2417; }
+.group-health i { display: block; height: 100%; background: #579328; }
+[data-health="medium"] .group-health i { background: #d5a521; }
+[data-health="low"] .group-health i { background: #c73e25; }
+@media (max-width: 560px) {
+  #selection-content.multi-selection { flex-direction: row; gap: 8px; }
+  .multi-selection .selection-heading { flex: 0 0 96px; min-width: 0; }
+  .multi-selection .selection-heading h2 { font-size: 13px; }
+  .multi-selection .group-units { grid-template-columns: repeat(auto-fill, 32px); grid-auto-rows: 38px; }
+  .multi-selection .group-units button { width: 32px; height: 38px; }
 }

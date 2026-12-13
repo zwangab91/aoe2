@@ -151,3 +151,16 @@ Corrected the preceding checkpoint's Town Center construction error. Completed u
 Validation: **82 local Node checks and all 27 Chromium cases pass**. TypeScript and the production build pass. The new browser scenario researches Heated Shot through the University UI, verifies changed damage and repeats firing after save/reload. The existing campaign, naval, land, responsive HUD, installed-art and missing-art checks also pass. The production preview serves the updated build; CI continues to skip the three installed-pack-only checks.
 
 Dock combat and garrisoning still require evidence for occupant eligibility, firing conditions and volleys. Official/wiki access remains unavailable under the current Cloud network policy; a narrow access-change confirmation did not complete. Independent corrections above were completed and validated. Full armor-class behavior, original rounding/projectiles, wider content, multiplayer and exact graphics remain open. The parity goal stays active; PR #1 remains unmerged.
+
+
+## Global production queue and group-selection checkpoint
+
+Added a persistent production queue above the battlefield. Each owned building shows its active unit/research icon, progress and queued count while other units are selected. Clicking selects and centers the producing building, where existing cancellation and paid-price refunds remain available. Population and blocked-exit indicators explain stalled jobs; enemy queues are excluded. Queues reconstruct after save/load, without new saved fields.
+
+Replaced the first-unit summary and ten-portrait cutoff in group selection with a complete, scrollable portrait grid. Each unit has a live health bar and individual selection button. Damage, upgrades and casualties update the grid; portrait layouts retain it beside the group heading. The existing original DE icon catalog supplies the images, with local fallbacks when unavailable.
+
+Desktop/portrait inspection exposed a blank minimap immediately after resizing. The renderer had been assigning the same canvas dimensions again, clearing its pixels until the five-frame redraw. It now preserves the bitmap and refreshes the viewport outline on the next frame. A real ResizeObserver pixel regression failed before this fix and passes afterward.
+
+Validation: **82 Node checks and all 31 Chromium cases pass**; TypeScript and the production build pass. Browser coverage includes global-queue navigation, retained focus during progress updates, refunds, saved jobs, population-block recovery, portrait scrolling, group damage/upgrades/casualties and minimap pixels during resizing. Final production captures at 1440×900 and 390×844 show 24 selectable portraits and three production queues, without application errors, failed asset requests, horizontal overflow or development API exposure. CI omits the three installed-pack-only checks.
+
+Asset curation found modified transparent HUD panels and a separate native-interface inventory whose original pixels are private. Neither was admitted as a stock DE frame source. The optional packs and their receipts are unchanged. Global-queue grouping and all original input combinations still need DE reference comparison; native frame textures, menus, fonts and wider functional coverage remain unfinished. The parity goal stays active; PR #1 remains unmerged.
