@@ -1,5 +1,39 @@
 import { test, expect } from '@playwright/test';
 
+test('University Heated Shot research changes coastal defense damage and survives saving', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/?test=1'); await page.getByRole('button', { name: /^Single Player/ }).click();
+  await page.getByRole('button', { name: 'Begin your reign' }).click(); await page.keyboard.press('Space');
+  const ids = await page.evaluate(() => {
+    const d = (window as any).__rts, g = d.game;
+    g.state.ai.nextThink = g.state.ai.nextRaid = 1e9;
+    g.state.units = []; g.state.buildings = []; g.state.nodes = []; g.state.terrain.fill(0);
+    for (let y = 0; y < g.state.size; y++) for (let x = 40; x < 60; x++) g.state.terrain[y * g.state.size + x] = 2;
+    g.state.players[1].resources = { food: 10000, wood: 10000, gold: 10000, stone: 10000 };
+    g.completeResearch(1, 'castleAge');
+    const uni = g.addBuilding('university', 1, 32, 40), tower = g.addBuilding('tower', 1, 37.5, 40.5), ship = g.addUnit('galley', 2, 42.5, 40.5);
+    ship.stance = 'noAttack'; g.rebuildGrid(); g.state.fog.fill(2);
+    g.command([tower.id], ship, ship.id); g.tick(.1); tower.cooldown = 1e9;
+    d.select([uni.id]); return { tower: tower.id, ship: ship.id };
+  });
+  expect(await page.evaluate(id => (window as any).__rts.game.get(id).hp, ids.ship)).toBe(103);
+  await page.getByRole('button', { name: 'Research', exact: true }).click();
+  await page.getByRole('button', { name: 'Heated Shot', exact: true }).click();
+  await page.evaluate(() => { const g = (window as any).__rts.game; for (let i = 0; i < 301; i++) g.tick(.1); });
+  expect(await page.evaluate(() => (window as any).__rts.game.state.players[1].techs)).toContain('heatedShot');
+  await page.evaluate(ids => {
+    const d = (window as any).__rts, g = d.game; g.get(ids.tower).cooldown = 0; g.tick(.1); d.select([ids.ship]);
+  }, ids);
+  await expect(page.locator('#selected-hp')).toHaveText('90 / 110');
+  await page.keyboard.press('Control+s'); await page.reload(); await page.getByRole('button', { name: 'Continue saved game' }).click();
+  await page.evaluate(ids => {
+    const d = (window as any).__rts, g = d.game; g.state.paused = true;
+    g.get(ids.tower).cooldown = 0; g.tick(.1); g.state.fog.fill(2); d.select([ids.ship]);
+  }, ids);
+  await expect(page.locator('#selected-hp')).toHaveText('77 / 110');
+  expect(errors).toEqual([]);
+});
+
 test('the selection panel follows building armor, age upgrades and the selected enemy owner', async ({ page }) => {
   await page.goto('/?test=1'); await page.getByRole('button', { name: /^Single Player/ }).click();
   await page.getByRole('button', { name: 'Begin your reign' }).click(); await page.keyboard.press('Space');

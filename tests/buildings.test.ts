@@ -6,6 +6,7 @@ import { BUILDINGS } from '../src/game/data';
 import { attackDamage, buildingLevel, buildingName, buildingStats } from '../src/game/rules';
 import type { Building, BuildingKind, Civilization } from '../src/game/types';
 
+const effects = JSON.parse(readFileSync(new URL('./fixtures/de-defense-effects.json', import.meta.url), 'utf8'));
 const ref = JSON.parse(readFileSync(new URL('./fixtures/de-building-reference.json', import.meta.url), 'utf8'));
 const step = (g: Game, seconds: number) => { for (let i = 0; i < seconds * 10; i++) g.tick(.1); };
 function field(civilization: Civilization = 'britons') {
@@ -20,7 +21,8 @@ test('24 building definitions match pinned DE HP, costs, build times, armor and 
   assert.equal(Object.keys(ref.buildings).length, 24);
   for (const [kind, r] of Object.entries(ref.buildings) as [BuildingKind, any][]) {
     const d = BUILDINGS[kind];
-    for (const [key, source] of Object.entries({ hp: 'HP', buildTime: 'TrainTime', meleeArmor: 'MeleeArmor', pierceArmor: 'PierceArmor', vision: 'LineOfSight' })) assert.equal((d as any)[key], r[source], `${kind}.${key}`);
+    for (const [key, source] of Object.entries({ hp: 'HP', meleeArmor: 'MeleeArmor', pierceArmor: 'PierceArmor', vision: 'LineOfSight' })) assert.equal((d as any)[key], r[source], `${kind}.${key}`);
+    assert.equal(d.buildTime, kind === 'townCenter' ? effects.townCenterFoundation.TrainTime : r.TrainTime, `${kind}.buildTime`);
     assert.deepEqual(d.cost, Object.fromEntries(Object.entries(r.Cost).filter(([, v]) => v).map(([k, v]) => [k.toLowerCase(), v])), kind);
     // Newer Dock attack/garrison rules are tracked separately; capacity alone
     // does not establish which units may enter or when a building fires.
@@ -94,11 +96,11 @@ test('Fortified Wall upgrades gates without repairing damage, changing lock stat
   assert.equal(restored.hp, 3770); assert.equal(restored.gateLocked, true); assert.equal(restored.maxHp, 4000);
 });
 
-test('one villager builds a Town Center in 100 work seconds and cancellations use the paid price', () => {
+test('one villager builds a Town Center foundation in 150 work seconds and cancellations use the paid price', () => {
   const g = field(); g.completeResearch(1, 'castleAge'); const p = g.state.players[1], worker = g.addUnit('villager', 1, 37.5, 40);
   const before = { ...p.resources }, b = g.place('townCenter', 40, 40, [worker.id]); if (typeof b === 'string') assert.fail(b);
-  assert.deepEqual(b.paidCost, { wood: 137, stone: 100 }); step(g, 50); assert.ok(Math.abs(b.progress - .5) < .002);
-  step(g, 49); assert.ok(b.progress < 1); step(g, 1.1); assert.equal(b.progress, 1); assert.equal(b.hp, b.maxHp);
+  assert.deepEqual(b.paidCost, { wood: 137, stone: 100 }); step(g, 75); assert.ok(Math.abs(b.progress - .5) < .002);
+  step(g, 74); assert.ok(b.progress < 1); step(g, 1.1); assert.equal(b.progress, 1); assert.equal(b.hp, b.maxHp);
   assert.equal(p.resources.wood, before.wood - 137); assert.equal(p.resources.stone, before.stone - 100);
   const tower = g.place('tower', 44.5, 40.5, [worker.id]); if (typeof tower === 'string') assert.fail(tower);
   assert.deepEqual(tower.paidCost, { wood: 35, stone: 125 }); tower.progress = .25;

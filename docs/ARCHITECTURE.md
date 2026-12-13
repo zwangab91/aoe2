@@ -41,13 +41,13 @@ With the development server running, `node scripts/benchmark.mjs` measures a cro
 ## Known limitations
 
 - Functional parity is unfinished. The current build supports three civilizations and common land/naval systems. Unique naval units, the full civilization roster, diplomacy, multiplayer, the original DE campaigns, and an editor remain absent.
-- No original-game binary/save/network compatibility; the inherited numeric fixtures are HD 5.8; a DE secondary snapshot is pinned, but a complete DE build comparison is pending.
+- No original-game binary/save/network compatibility. Active land/naval/base-building fixtures use the secondary DE update 188329 snapshot; inherited HD 5.8 fixtures are historical regression evidence. A complete DE build comparison is pending.
 - AI knows resource locations and enemy objectives without a complete scouting model. It has no sophisticated counter selection or coordinated siege tactics.
 - Terrain elevation, projectile travel/collision, exact accuracy/conversion distributions, formation cohesion, and original pathfinding behavior remain incomplete.
 - Fog remembers terrain/resources; enemy structures are not yet remembered as last-seen snapshots. Herdable visibility and animal movement need further refinement.
 - Maximum configured population is 200 per side. Local avoidance can still crowd narrow passages. Large-match performance remains a separate acceptance item.
 - The optional pack supplies actual DE architectural and unit art. Missing animations, native-resolution exports, original HUD frames/menu art/fonts, King/commander sprites and sounds remain visual/audio gaps.
-- Mouse/keyboard is primary. The minimap is hidden on narrow portrait screens. Canvas play is not fully screen-reader accessible; HTML controls and dialogs are labeled.
+- Mouse/keyboard is primary. Portrait layouts retain the minimap and commands above selection details. Canvas play is not fully screen-reader accessible; HTML controls and dialogs are labeled.
 
 Land statistics and research costs/times are checked against `tests/fixtures/de-land-reference.json`, using the same source pin as the naval fixture. Packed trebuchet movement/armor is applied to the actual unit in movement, damage calculations and the selection panel. `productionRate` centralizes Briton range, Chivalry, Conscription and Shipwright modifiers; queue durations are fixed when enqueued, including across saves. `legacy-costs.ts` preserves former land prices for queues that predate recorded payments.
 
@@ -58,3 +58,7 @@ A* also handles destination points near tile corners: when no tile center is ins
 `src/game/building-ages.ts` holds HP and melee/pierce armor across all four ages, including automatic palisade/stone-wall/Watch-Tower effects and the Siege Workshop variant selected by technology 712. `buildingStats` applies tower/wall/gate upgrades, eligible Masonry/Architecture classes, civilization HP and sight bonuses. The newer Hoardings rule adds 1,000 HP after percentage modifiers; exact original research-order interaction remains unverified. Raw newer building HP/cost/time/armor/vision remains in `data.ts`. The selection panel refreshes against the selected entity’s owner, including enemy age/technology changes.
 
 `tests/fixtures/de-building-reference.json` separates the newer Siege Engineers base records from HSZemi/aoe2dat update 147949 age records/effects. It deliberately does not replace newer Fish Trap/Dock data or Hoardings text with older conflicting rules. Dock attacks, production-garrison rules and exact building armor-class interactions are still incomplete.
+
+`tests/fixtures/de-defense-effects.json` retains building attack classes from update 188329 and scoped effect commands from the existing pinned replay-art repository's `game-data.json` export. `buildingStats` supplies ship/spearman/camel bonuses separately from base pierce attack. Heated Shot changes the ship bonus (225% for towers, +4 for Castles); `attackDamage` subtracts pierce armor from base attack before adding the bonus. Town Centers have no ship attack class. The current 14 ship variants have zero ship-class armor; a general armor-class model and original integer rounding remain outstanding.
+
+Town Center construction uses foundation unit 621's 150-second work time, corroborated by both the older full-data extraction and the replay export. The completed unit 109's 100-second `TrainTime` does not describe villager construction. Existing save progress is retained; no new saved fields or schema change are needed for these defense rules.

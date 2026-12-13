@@ -1,6 +1,8 @@
 {
   "repository": "https://github.com/SiegeEngineers/aoe2techtree",
   "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+  "gameUpdate": 188329,
+  "commitMessage": "Implement DE Update 188329",
   "sourceBlobs": {
     "data/data.json": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
     "data/locales/en/strings.json": "c3db0331c195b389615f3353c76561f57556ec02"

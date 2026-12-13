@@ -2,9 +2,11 @@
   "source": {
     "repository": "SiegeEngineers/aoe2techtree",
     "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
     "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
     "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
-    "scope": "Current base building stats, costs, times and help. Exact game build is not published."
+    "scope": "Base building stats, costs, times and help from the update 188329 secondary reference. Completed Town Center 109 TrainTime is not its foundation construction time; see de-defense-effects.json."
   },
   "buildings": {
     "townCenter": {

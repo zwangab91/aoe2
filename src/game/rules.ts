@@ -70,16 +70,24 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
 }
 export function buildingStats(kind: BuildingKind, p: Player) {
   const d = BUILDINGS[kind], n = ['wall','gate','palisade','farm','fishTrap'].includes(kind) ? 0 : count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
+  const bonuses = { ...d.bonuses };
   let hp = d.hp, attack = d.attack ?? 0, armor = d.meleeArmor ?? 0, pierceArmor = d.pierceArmor ?? 0;
   const age = BUILDING_AGES[kind]?.[p.age - 1];
   if (age) [hp, armor, pierceArmor] = age;
   if (kind === 'tower') { if (has(p, 'keep')) { hp = 2250; attack = 8; armor = 3; pierceArmor = 9; } else if (has(p, 'guardTower')) { hp = 1500; attack = 7; armor = 2; pierceArmor = 8; } if (has(p, 'yeomen')) attack += 2; }
+  if (kind === 'tower') bonuses.ship = has(p, 'keep') ? 8 : has(p, 'guardTower') ? 7 : 5;
+  // Heated Shot changes the ship attack class, before target armor. It does
+  // not multiply total damage or create a ship attack class on Town Centers.
+  if (has(p, 'heatedShot') && bonuses.ship !== undefined) {
+    if (kind === 'tower' || kind === 'bombardTower') bonuses.ship = Math.floor(bonuses.ship * 2.25);
+    else if (kind === 'castle') bonuses.ship += 4;
+  }
   if (kind === 'wall' && has(p,'fortifiedWall')) { hp = 3000; armor = 12; pierceArmor = 12; }
   if (kind === 'gate' && has(p,'fortifiedWall')) hp = 4000;
   hp *= 1.1 ** n * (p.civilization === 'byzantines' ? 1 + p.age * .1 : 1);
   if (kind === 'castle' && has(p,'hoardings')) hp += 1000;
   const vision = d.vision ?? (kind === 'townCenter' || kind === 'castle' ? 8 : 6);
-  return { hp: Math.round(hp), attack: attack ? attack + (kind === 'bombardTower' ? 0 : arrows + Number(has(p, 'chemistry'))) : 0,
+  return { hp: Math.round(hp), bonuses, attack: attack ? attack + (kind === 'bombardTower' ? 0 : arrows + Number(has(p, 'chemistry'))) : 0,
     range: attack ? (d.range ?? 0) + (kind === 'townCenter' ? 0 : arrows) : 0, armor: armor + n, pierceArmor: pierceArmor + n, bonusArmor: n * 3,
     vision: vision + (kind === 'outpost' ? (p.age-1)*2 : 0) + (attack ? arrows : 0) + 4 * count(p, 'townWatch', 'townPatrol') };
 }
@@ -164,7 +172,7 @@ export function attackDamage(attacker: Unit | Building, target: Unit | Building,
   const a = attacker.entity === 'unit' ? unitStats(attacker.kind, p, attacker) : buildingStats(attacker.kind, p);
   const d = target.entity === 'unit' ? unitStats(target.kind, enemy, target) : buildingStats(target.kind, enemy);
   const damageType = attacker.entity === 'unit' ? UNITS[attacker.kind].damageType : 'pierce';
-  let bonus = 0;
+  let bonus = attacker.entity === 'building' && target.entity === 'unit' ? a.bonuses?.[UNITS[target.kind].class] ?? 0 : 0;
   if (attacker.entity === 'unit') {
     const def = UNITS[attacker.kind], targetClass = target.entity === 'building' ? 'building' : UNITS[target.kind].class;
     bonus = def.bonuses?.[targetClass] ?? 0;
@@ -185,7 +193,7 @@ export function attackDamage(attacker: Unit | Building, target: Unit | Building,
   }
   if (target.entity === 'building') bonus = Math.max(0,bonus - buildingStats(target.kind,enemy).bonusArmor);
   const amount = Math.max(1, Math.max(0, a.attack - (damageType === 'pierce' ? d.pierceArmor : d.armor)) + bonus);
-  return amount * (attacker.entity === 'building' && has(p,'heatedShot') && target.entity === 'unit' && isShip(target.kind) ? attacker.kind === 'castle' ? 1.25 : ['tower','bombardTower'].includes(attacker.kind) ? 2 : 1 : 1);
+  return amount;
 }
 export function refreshStats(entity: Unit | Building, p: Player) {
   const hp = entity.entity === 'unit' ? unitStats(entity.kind, p).hp : buildingStats(entity.kind, p).hp;

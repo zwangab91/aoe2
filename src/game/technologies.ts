@@ -105,7 +105,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   fortifiedWall: t('Fortified Wall', 'Upgrades stone walls to 3,000 base HP and 12 melee/pierce armor, and gates to 4,000 base HP.', 'university', 3, 50, { food: 200, wood: 100 }),
   bombardTower: t('Bombard Tower', 'Enables villagers to construct Bombard Towers.', 'university', 4, 60, { food: 800, wood: 400 }, ['chemistry']),
   hoardings: t('Hoardings', 'Castles gain 1,000 hit points.', 'castle', 4, 75, { food: 400, wood: 400 }),
-  heatedShot: t('Heated Shot', 'Towers deal double damage to ships. Castles deal 25% more damage to ships.', 'university', 3, 30, { food: 350, gold: 100 }),
+  heatedShot: t('Heated Shot', 'Tower bonus damage against ships increases by 125%. Castles gain +4 attack against ships.', 'university', 3, 30, { food: 350, gold: 100 }),
   sappers: t('Sappers', 'Villagers gain 15 bonus attack against buildings and 3 against rams.', 'castle', 4, 10, { food: 400, wood: 200 }),
   treadmillCrane: t('Treadmill Crane', 'Villagers construct buildings 20% faster.', 'university', 3, 20, { stone: 50, wood: 200 }),
   heavyMountedCrossbowman: upgrade('Heavy Mounted Crossbowman', 'archery', 4, 50, { food: 1000, gold: 650 }, 'mountedCrossbowman', 'heavyMountedCrossbowman'),

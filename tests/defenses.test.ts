@@ -22,7 +22,7 @@ test('Bombard Tower requires Chemistry, research and an eligible civilization; f
 
 test('Heated Shot, Sappers and Treadmill Crane affect the intended jobs',()=>{
  const g=field(),p=g.state.players[1],tower=g.addBuilding('tower',1,35.5,30.5),ship=g.addUnit('galley',2,40,30),villager=g.addUnit('villager',1,49,50),house=g.addBuilding('house',2,55,50);
- const arrow=attackDamage(tower,ship,g.state),hammer=attackDamage(villager,house,g.state);g.completeResearch(1,'heatedShot');g.completeResearch(1,'sappers');assert.equal(attackDamage(tower,ship,g.state),arrow*2);assert.equal(attackDamage(villager,house,g.state),hammer+15);
+ const arrow=attackDamage(tower,ship,g.state),hammer=attackDamage(villager,house,g.state);g.completeResearch(1,'heatedShot');g.completeResearch(1,'sappers');assert.equal(arrow,7);assert.equal(attackDamage(tower,ship,g.state),13);assert.equal(attackDamage(villager,house,g.state),hammer+15);
  const building=g.addBuilding('house',1,50,50,false);g.rebuildGrid();g.completeResearch(1,'treadmillCrane');g.setOrder(villager,{type:'build',target:building.id});step(g,21);assert.equal(building.progress,1);assert.equal(p.resources.wood,10000);
 });
 

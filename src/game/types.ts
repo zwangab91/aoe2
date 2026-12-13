@@ -60,6 +60,7 @@ export interface BuildingDefinition {
   buildTime: number; age: number; population?: number; hotkey: string;
   requires?: BuildingKind[]; garrison?: number; attack?: number; range?: number;
   meleeArmor?: number; pierceArmor?: number;
+  bonuses?: Partial<Record<UnitClass, number>>;
   placement?: 'land' | 'water' | 'shore'; builder?: UnitKind;
   requiresTechs?: Tech[]; vision?: number; cooldown?: number;
 }
