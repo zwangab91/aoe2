@@ -1,0 +1,124 @@
+import { AGE_BUILDINGS, AGE_NAMES, BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
+import type { Building, BuildingKind, Cost, Entity, GameState, Owner, Player, ResourceNode, Tech, Unit, UnitKind } from './types';
+
+const has = (p: Player, t: Tech) => p.techs.includes(t);
+const count = (p: Player, ...techs: Tech[]) => techs.reduce((n, t) => n + Number(has(p, t)), 0);
+export const isMounted = (kind: UnitKind) => ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
+export const isInfantry = (kind: UnitKind) => ['infantry', 'spearman'].includes(UNITS[kind].class);
+export function resolvedUnit(kind: UnitKind, p: Player): UnitKind {
+  let current = UNITS[kind].base ?? kind;
+  for (let i = 0; i < 6; i++) {
+    const next = (Object.keys(TECHS) as Tech[]).find(t => has(p, t) && TECHS[t].upgradeFrom === current);
+    if (!next) break;
+    current = TECHS[next].upgradeTo!;
+  }
+  return current;
+}
+export function unitStats(kind: UnitKind, p: Player) {
+  const d = UNITS[kind], s = { ...d };
+  const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
+  const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && kind !== 'handCannoneer';
+  if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
+  if (arrows) {
+    const n = count(p, 'fletching', 'bodkinArrow', 'bracer');
+    s.attack += n + Number(has(p, 'chemistry')); s.range += n;
+  }
+  let armor: Tech[] = [];
+  if (isInfantry(kind)) armor = ['scaleMailArmor', 'chainMailArmor', 'plateMailArmor'];
+  else if (['archer', 'skirmisher', 'cavalryArcher'].includes(d.class)) armor = ['paddedArcherArmor', 'leatherArcherArmor', 'ringArcherArmor'];
+  else if (isMounted(kind)) armor = ['scaleBardingArmor', 'chainBardingArmor', 'plateBardingArmor'];
+  s.armor += count(p, ...armor); s.pierceArmor += count(p, ...armor) + Number(armor.length > 0 && has(p, armor[2]));
+  if (kind === 'villager') {
+    if (has(p, 'loom')) { s.hp += 15; s.armor++; s.pierceArmor += 2; }
+    s.speed *= 1 + .1 * count(p, 'wheelbarrow', 'handCart');
+  }
+  if (isMounted(kind)) {
+    if (has(p, 'bloodlines')) s.hp += 20;
+    if (has(p, 'husbandry')) s.speed *= 1.1;
+  }
+  if (isInfantry(kind) && has(p, 'squires')) s.speed *= 1.1;
+  if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
+  if (p.civilization === 'franks' && (d.base ?? kind) === 'knight') { s.hp = Math.round(d.hp * 1.2); s.vision = (d.vision ?? 6) + 2; }
+  if (p.civilization === 'britons' && d.class === 'archer' && kind !== 'handCannoneer') s.range += Number(p.age >= 3) + Number(p.age >= 4) + Number(has(p, 'yeomen'));
+  if (has(p, 'thumbRing') && arrows && d.class !== 'skirmisher') s.cooldown /= d.class === 'cavalryArcher' ? 1.11 : 1.18;
+  if (has(p, 'beardedAxe') && (d.base ?? kind) === 'throwingAxeman') s.range++;
+  if (has(p, 'siegeEngineers') && d.class === 'siege' && d.range > 2) s.range++;
+  if (kind === 'monk') { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
+  return s;
+}
+export function buildingStats(kind: BuildingKind, p: Player) {
+  const d = BUILDINGS[kind], n = count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
+  let hp = d.hp, attack = d.attack ?? 0;
+  if (kind === 'tower') { if (has(p, 'keep')) { hp = 2250; attack = 7; } else if (has(p, 'guardTower')) { hp = 1500; attack = 6; } if (has(p, 'yeomen')) attack += 2; }
+  hp *= 1 + n * .1 + (p.civilization === 'byzantines' ? p.age * .1 : 0);
+  return { hp: Math.round(hp), attack: attack ? attack + arrows + Number(has(p, 'chemistry')) : 0, range: (d.range ?? 0) + arrows,
+    armor: (d.meleeArmor ?? 0) + n, pierceArmor: (d.pierceArmor ?? 0) + n,
+    vision: (kind === 'townCenter' || kind === 'castle' ? 8 : 6) + 4 * count(p, 'townWatch', 'townPatrol') };
+}
+export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, p: Player): Cost {
+  const cost = { ...(type === 'unit' ? UNITS[kind as UnitKind].cost : type === 'building' ? BUILDINGS[kind as BuildingKind].cost : TECHS[kind as Tech].cost) };
+  let factor = 1;
+  if (type === 'unit' && p.civilization === 'byzantines' && ['spearman', 'skirmisher', 'camel'].includes(UNITS[kind as UnitKind].class)) factor = .75;
+  if (type === 'tech' && p.civilization === 'byzantines' && kind === 'imperialAge') factor = .67;
+  for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
+  if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * .75);
+  if (type === 'building' && p.civilization === 'britons' && p.age >= 3 && kind === 'townCenter') cost.wood = Math.floor(cost.wood! * .5);
+  return cost;
+}
+export function unitRequirement(kind: UnitKind, p: Player): string | null {
+  const d = UNITS[kind], civ = CIVILIZATIONS[p.civilization];
+  if (d.civilization && d.civilization !== p.civilization || civ.unavailableUnits.includes(d.base ?? kind) || d.upgrade && civ.unavailable.includes(d.upgrade)) return 'Unavailable to this civilization.';
+  if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age - 1] + '.';
+  if (d.upgrade && !has(p, d.upgrade)) return 'Requires ' + TECHS[d.upgrade].name + '.';
+  const missing = d.requires?.find(t => !has(p, t)); return missing ? 'Requires ' + TECHS[missing].name + '.' : null;
+}
+export function techRequirement(tech: Tech, owner: Owner, state: GameState): string | null {
+  const p = state.players[owner], d = TECHS[tech];
+  if (d.civilization && d.civilization !== p.civilization || CIVILIZATIONS[p.civilization].unavailable.includes(tech)) return 'Unavailable to this civilization.';
+  if (p.techs.includes(tech) || p.research.includes(tech)) return 'Already researched or queued.';
+  if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age - 1] + '.';
+  const missing = d.requires?.find(t => !has(p, t)); if (missing) return 'Requires ' + TECHS[missing].name + '.';
+  if (['feudal', 'castleAge', 'imperialAge'].includes(tech)) {
+    const kinds = new Set(state.buildings.filter(b => b.hp > 0 && b.owner === owner && b.progress === 1).map(b => b.kind));
+    if (tech === 'imperialAge' && kinds.has('castle')) return null;
+    if ((AGE_BUILDINGS[d.age] ?? []).filter(b => kinds.has(b)).length < 2) return 'Requires two different ' + AGE_NAMES[d.age - 1] + ' economic or military buildings.';
+  }
+  return null;
+}
+export const farmFood = (p: Player) => 175 + Number(has(p, 'horseCollar')) * 75 + Number(has(p, 'heavyPlow')) * 125 + Number(has(p, 'cropRotation')) * 175;
+export function carryCapacity(p: Player, source: ResourceNode | Building): number {
+  const base = source.kind === 'boar' || source.kind === 'deer' ? 35 : 10;
+  return base * (1 + Number(has(p, 'wheelbarrow')) * .25 + Number(has(p, 'handCart')) * .5) + Number(source.kind === 'farm' && has(p, 'heavyPlow'));
+}
+export function gatherRate(p: Player, source: ResourceNode | Building): number {
+  switch (source.kind) {
+    case 'tree': return .39 * (1 + count(p, 'doubleBitAxe', 'bowSaw') * .2 + Number(has(p, 'twoManSaw')) * .1);
+    case 'gold': return .38 * (1 + count(p, 'goldMining', 'goldShaftMining') * .15);
+    case 'stone': return .36 * (1 + count(p, 'stoneMining', 'stoneShaftMining') * .15);
+    case 'berries': return .31;
+    case 'sheep': return .33 * (p.civilization === 'britons' ? 1.25 : 1);
+    case 'boar': case 'deer': return .408;
+    default: return .319;
+  }
+}
+export function attackDamage(attacker: Unit | Building, target: Unit | Building, state: GameState): number {
+  const p = state.players[attacker.owner], enemy = state.players[target.owner];
+  const a = attacker.entity === 'unit' ? unitStats(attacker.kind, p) : buildingStats(attacker.kind, p);
+  const d = target.entity === 'unit' ? unitStats(target.kind, enemy) : buildingStats(target.kind, enemy);
+  const damageType = attacker.entity === 'unit' ? UNITS[attacker.kind].damageType : 'pierce';
+  let bonus = 0;
+  if (attacker.entity === 'unit') {
+    const def = UNITS[attacker.kind], targetClass = target.entity === 'building' ? 'building' : UNITS[target.kind].class;
+    bonus = def.bonuses?.[targetClass] ?? 0;
+    if ((def.base ?? attacker.kind) === 'cataphract' && has(p, 'logistica') && ['infantry', 'spearman'].includes(targetClass)) bonus += 6;
+    if (target.entity === 'unit' && (UNITS[target.kind].base ?? target.kind) === 'cataphract' && isMounted(target.kind)) bonus = Math.max(0, bonus - (target.kind === 'eliteCataphract' ? 16 : 12));
+    if (def.class === 'siege' && target.entity === 'building' && has(p, 'siegeEngineers')) bonus += (a.attack + bonus) * .2;
+  }
+  return Math.max(1, Math.max(0, a.attack - (damageType === 'pierce' ? d.pierceArmor : d.armor)) + bonus);
+}
+export function refreshStats(entity: Unit | Building, p: Player) {
+  const hp = entity.entity === 'unit' ? unitStats(entity.kind, p).hp : buildingStats(entity.kind, p).hp;
+  const proportion = entity.entity === 'building' && entity.progress < 1 ? entity.progress : 1;
+  entity.hp = Math.max(1, Math.min(hp, entity.hp + (hp - entity.maxHp) * proportion)); entity.maxHp = hp;
+}
+export const isGatherable = (e: Entity): e is ResourceNode | Building => (e.entity === 'resource' && e.kind !== 'relic' || e.entity === 'building' && e.kind === 'farm') && e.amount > 0;

@@ -39,3 +39,29 @@ Keep this goal active while milestones remain. Record concrete implementation an
 ## Implementation log
 
 - Baseline: four prototype commits through `a0a8bce`; 11 simulation tests and 6 Chromium interaction tests pass. Those tests cover the prototype's rules, not AoE II equivalence.
+
+### Land-skirmish expansion
+
+Implemented the standard three-villager opening, four ages with building prerequisites, economic upgrade chains, 42 unit variants, 20 buildings, and 82 technologies. Existing units and future production upgrade together. Combat now distinguishes melee/pierce armor and counter classes. Included walls/gates, queued orders, patrol/guard/follow, stances, destination formations, repair, garrisoning, market prices, monks, conversion, relic gold, trebuchet deployment, siege splash, and conquest/Wonder/relic victory.
+
+Britons, Franks, and Byzantines have initial bonuses/restrictions and unique units. The browser exposes civilization/map/victory/population settings, production/research tabs, a technology tree, expanded command palettes, and new procedural sprites. Saves migrate from schema 1 to 2.
+
+Validation includes economic and combat scenarios, a real river-crossing siege victory, four-age prerequisites and timing, save round trips and malformed inputs, AI development from the standard start, and real Chromium interactions. Reference equivalence remains unverified.
+
+### Specific differences still requiring implementation or reference validation
+
+| System | Remaining difference |
+| --- | --- |
+| Data provenance | HP, base attack, armor, range and resource costs were cross-checked against `data/data.json` in the pinned HD 5.8 tree (blob `4a377701c833033cf0a4fb194ed58cb77e734790`). Speeds, work rates, timings, bonuses and exclusions need a complete chosen-edition fixture. |
+| Roster | Only three civilizations; no naval roster, eagles, petards, trade carts/cogs, fishing, transports, docks, Outposts or fortified-wall technology. |
+| Civilizations | Initial bonus/exclusion lists are incomplete and have not been certified against Conquerors 1.0c. |
+| Combat | Instant damage with cosmetic arrows; deterministic moving-target accuracy penalty; simplified splash, bonus armor, building armor, garrison arrows and minimum-range behavior. No elevation bonuses or projectile interception. |
+| Monks | Deterministic 4–10-second conversion thresholds, doubled by Faith/building targets; not the original interval/probability algorithm. Relic income and transport are implemented. |
+| Units/orders | Formations set destination offsets without full cohesion. Gates use owner-specific passability. No infantry garrison inside rams, transport boarding, or full attack/defensive stance equivalence. |
+| Economy | Hunting/herding are simplified; no full deer fleeing or original animal pathfinding. Farm upgrades and reseeding work, but farm walking/gather-cycle timing needs reference comparison. |
+| Maps/fog | Seeded layouts are not original RMS scripts. No elevation, map editor, or remembered enemy-building snapshots. |
+| AI | Scripted economic priorities, research and raids; resource/objective knowledge is not constrained by a complete scouting model. Difficulty and recovery need wider seed/full-match testing. |
+| Multiplayer/scenarios | No lobby, synchronized multiplayer, replay, diplomacy, original scenarios or campaign support yet. |
+| Presentation | Procedural art and synthesized sounds remain temporary; no pixel/sound parity claim. |
+
+The next milestone is the missing common map/economy/naval systems and broader data coverage, followed by multiplayer/scenarios and reference acceptance testing. Keep the goal active.

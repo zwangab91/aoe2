@@ -2,56 +2,95 @@ export type Resource = 'food' | 'wood' | 'gold' | 'stone';
 export type Stockpile = Record<Resource, number>;
 export type Cost = Partial<Stockpile>;
 export type Owner = 1 | 2;
-export type UnitKind = 'villager' | 'spearman' | 'archer' | 'scout' | 'knight' | 'ram';
-export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith';
-export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone';
-export type Tech = 'feudal' | 'castleAge' | 'forging' | 'fletching' | 'wheelbarrow';
+export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
+  | 'spearman' | 'pikeman' | 'halberdier' | 'archer' | 'crossbowman' | 'arbalester' | 'skirmisher' | 'eliteSkirmisher'
+  | 'scout' | 'lightCavalry' | 'hussar' | 'knight' | 'cavalier' | 'paladin' | 'camel' | 'heavyCamel'
+  | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'mangonel' | 'onager' | 'siegeOnager'
+  | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
+  | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract';
+export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
+  | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder';
+export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic';
+export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
+  | 'doubleBitAxe' | 'bowSaw' | 'twoManSaw' | 'horseCollar' | 'heavyPlow' | 'cropRotation'
+  | 'goldMining' | 'goldShaftMining' | 'stoneMining' | 'stoneShaftMining'
+  | 'forging' | 'ironCasting' | 'blastFurnace' | 'fletching' | 'bodkinArrow' | 'bracer'
+  | 'scaleMailArmor' | 'chainMailArmor' | 'plateMailArmor' | 'paddedArcherArmor' | 'leatherArcherArmor' | 'ringArcherArmor'
+  | 'scaleBardingArmor' | 'chainBardingArmor' | 'plateBardingArmor' | 'bloodlines' | 'husbandry' | 'thumbRing' | 'squires'
+  | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion' | 'pikeman' | 'halberdier'
+  | 'crossbowman' | 'arbalester' | 'eliteSkirmisher' | 'lightCavalry' | 'hussar' | 'cavalier' | 'paladin' | 'heavyCamel' | 'heavyCavalryArcher'
+  | 'cappedRam' | 'siegeRam' | 'onager' | 'siegeOnager' | 'heavyScorpion'
+  | 'ballistics' | 'chemistry' | 'siegeEngineers' | 'masonry' | 'architecture' | 'guardTower' | 'keep' | 'murderHoles'
+  | 'sanctity' | 'fervor' | 'redemption' | 'atonement' | 'blockPrinting' | 'illumination' | 'theocracy' | 'faith' | 'herbalMedicine'
+  | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';
+export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building';
+export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
+export type Formation = 'line' | 'box' | 'spread' | 'flank';
+export type Civilization = 'britons' | 'franks' | 'byzantines';
+export type MapKind = 'rivers' | 'arabia' | 'blackForest';
+export interface MatchOptions { start: 'standard' | 'settlement'; map: MapKind; civilization: Civilization; enemyCivilization: Civilization; populationLimit: number; victory: 'conquest' | 'standard' | 'strongholds'; }
 
 export interface UnitDefinition {
   name: string; description: string; hp: number; attack: number; range: number;
   speed: number; armor: number; cooldown: number; cost: Cost; trainTime: number;
   age: number; building: BuildingKind; hotkey: string;
+  class: UnitClass; damageType: 'melee' | 'pierce'; pierceArmor: number;
+  bonuses?: Partial<Record<UnitClass, number>>; requires?: Tech[];
+  base?: UnitKind; upgrade?: Tech; minRange?: number; splash?: number; vision?: number;
+  civilization?: Civilization;
 }
 export interface BuildingDefinition {
   name: string; description: string; size: number; hp: number; cost: Cost;
   buildTime: number; age: number; population?: number; hotkey: string;
+  requires?: BuildingKind[]; garrison?: number; attack?: number; range?: number;
+  meleeArmor?: number; pierceArmor?: number;
 }
 export interface TechDefinition {
   name: string; description: string; cost: Cost; time: number; age: number; building: BuildingKind;
+  requires?: Tech[]; upgradeFrom?: UnitKind; upgradeTo?: UnitKind;
+  civilization?: Civilization;
 }
 export type Order =
   | { type: 'idle' }
   | { type: 'move' | 'attackMove'; x: number; y: number }
-  | { type: 'gather' | 'build' | 'attack'; target: number }
+  | { type: 'patrol'; x: number; y: number; origin: Point; returning: boolean }
+  | { type: 'gather' | 'build' | 'attack' | 'repair' | 'garrison' | 'heal' | 'convert' | 'relic' | 'follow' | 'guard'; target: number }
   | { type: 'return'; target: number; resume: number };
 
 export interface Unit extends Point {
   entity: 'unit'; id: number; kind: UnitKind; owner: Owner; hp: number; maxHp: number;
   order: Order; path: Point[]; pathTimer: number; cooldown: number; work: number;
   carrying: number; carryKind: Resource; facing: number; lastHit: number;
+  orders: Order[]; stance: Stance; formation: Formation; anchor: Point;
+  garrisonedIn: number | null; faith: number; relicId: number | null; packed: boolean;
 }
 export interface Production { kind: UnitKind | Tech; type: 'unit' | 'tech'; elapsed: number; duration: number }
 export interface Building extends Point {
   entity: 'building'; id: number; kind: BuildingKind; owner: Owner; hp: number; maxHp: number;
   progress: number; queue: Production[]; rally: Point | null; cooldown: number; lastHit: number;
   amount: number;
+  garrison: number[]; relics: number[]; gateOpen: boolean; gateLocked: boolean; autoReseed: boolean; rallyTarget: number | null;
 }
 export interface ResourceNode extends Point {
   entity: 'resource'; id: number; kind: NodeKind; resource: Resource; amount: number; variant: number;
+  hp?: number; owner?: Owner | 0; destination?: Point | null; target?: number | null; cooldown?: number;
 }
 export type Entity = Unit | Building | ResourceNode;
 export interface Player {
   resources: Stockpile; age: number; techs: Tech[]; research: Tech[];
   gathered: Stockpile; kills: number; lost: number;
+  civilization: Civilization; resigned: boolean;
 }
 export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
 export interface GameState {
-  version: 1; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 2; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';
   ai: { nextThink: number; nextRaid: number; raids: number }; fogTimer: number;
+  options: MatchOptions; market: Record<'food' | 'wood' | 'stone', number>;
+  victoryTimers: Record<Owner, { wonder: number; relic: number }>;
 }

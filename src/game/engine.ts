@@ -1,526 +1,539 @@
-import { AGE_NAMES, BUILDINGS, MAX_POPULATION, STARTING_RESOURCES, TECHS, UNITS } from './data';
-import { generateMap, terrainAt } from './map';
+import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
+import { generateMap, generateRandomMap, terrainAt } from './map';
 import { findPath } from './pathfinding';
-import type { Building, BuildingKind, Cost, Difficulty, Entity, GameState, Order, Owner, Player, Point, Resource, ResourceNode, Tech, Unit, UnitKind } from './types';
+import { adjustedCost, attackDamage, buildingStats, carryCapacity, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, techRequirement, unitRequirement, unitStats } from './rules';
+import { updateAI } from './opponent';
+import { readSave } from './save';
+import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameState, MatchOptions, Order, Owner, Player, Point, Resource, ResourceNode, Stance, Tech, Unit, UnitKind } from './types';
 
 const emptyStockpile = () => ({ food: 0, wood: 0, gold: 0, stone: 0 });
-const newPlayer = (): Player => ({ resources: { ...STARTING_RESOURCES }, age: 1, techs: [], research: [], gathered: emptyStockpile(), kills: 0, lost: 0 });
+const newPlayer = (civilization: Civilization): Player => ({ resources: { ...STARTING_RESOURCES }, age: 1, techs: [], research: [], gathered: emptyStockpile(), kills: 0, lost: 0, civilization, resigned: false });
 export const entityDistance = (a: Point, b: Entity): number => {
   const half = b.entity === 'building' ? BUILDINGS[b.kind].size / 2 : 0;
   return Math.hypot(Math.max(0, Math.abs(a.x - b.x) - half), Math.max(0, Math.abs(a.y - b.y) - half));
 };
-const isAlive = (entity: Entity): boolean => entity.entity === 'resource' ? entity.amount > 0 : entity.hp > 0;
+const isAlive = (e: Entity): boolean => e.entity === 'resource' ? e.amount > 0 : e.hp > 0;
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class Game {
   state: GameState;
   blocked: Uint8Array;
-
-  constructor(seed = 803, difficulty: Difficulty = 'standard') {
-    const { terrain, nodes } = generateMap(seed);
+  private grids: Record<Owner, Uint8Array>;
+  constructor(seed = 803, difficulty: Difficulty = 'standard', options: Partial<MatchOptions> = {}) {
+    const settings = { ...DEFAULT_OPTIONS, ...options };
+    const size = settings.start === 'settlement' ? 60 : 96;
+    const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
+    const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 1, seed, size: 60, terrain, nodes, units: [], buildings: [], fog: new Array(3600).fill(0),
-      players: { 1: newPlayer(), 2: newPlayer() }, time: 0, nextId: Math.max(...nodes.map(n => n.id)) + 1, eventId: 1,
+      version: 2, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], difficulty, status: 'playing', fogTimer: 0,
-      ai: { nextThink: 5, nextRaid: difficulty === 'relaxed' ? 360 : difficulty === 'veteran' ? 150 : 240, raids: 0 },
+      ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
+      options: settings, market: { food: 100, wood: 100, stone: 130 }, victoryTimers: { 1: { wonder: 0, relic: 0 }, 2: { wonder: 0, relic: 0 } },
     };
-    this.blocked = new Uint8Array(3600);
-    this.addBuilding('townCenter', 1, 15, 29);
-    this.addBuilding('house', 1, 11, 32);
-    this.addBuilding('house', 1, 18, 25);
-    this.addBuilding('barracks', 1, 20.5, 30.5);
-    this.addBuilding('mill', 1, 9, 27);
-    this.addBuilding('farm', 1, 8, 30);
-    this.addBuilding('farm', 1, 8, 32);
-    this.addBuilding('lumberCamp', 1, 11, 20);
-    const town = this.addBuilding('townCenter', 2, 44, 27);
-    town.maxHp = town.hp = 2000;
-    this.addBuilding('castle', 2, 45, 20);
-    this.addBuilding('house', 2, 40, 28);
-    this.addBuilding('house', 2, 47, 30);
-    this.addBuilding('barracks', 2, 39.5, 25.5);
-    this.addBuilding('mill', 2, 41, 21);
-    this.addBuilding('farm', 2, 42, 30);
-    this.addBuilding('farm', 2, 44, 31);
-    this.addBuilding('lumberCamp', 2, 45, 16);
-    // Clear resources beneath the deliberately authored starting settlements.
+    this.blocked = new Uint8Array(size * size);
+    this.grids = { 1: new Uint8Array(size * size), 2: new Uint8Array(size * size) };
+    for (const owner of [1, 2] as Owner[]) {
+      const b = bases[owner - 1]; this.addBuilding('townCenter', owner, b.x, b.y);
+      for (let i = 0; i < 3; i++) this.addUnit('villager', owner, b.x - 1.5 + i, b.y + 3.5);
+      this.addUnit('scout', owner, b.x + 4.5, b.y + 3.5);
+      if (settings.start === 'settlement') {
+        this.state.players[owner].resources = { food: 500, wood: 500, gold: 200, stone: 300 };
+        this.addBuilding('house', owner, b.x - 5, b.y + 3);
+        this.addBuilding('house', owner, b.x + 4, b.y - 5);
+        this.addBuilding('barracks', owner, b.x + 5.5, b.y + 1.5);
+        this.addBuilding('mill', owner, b.x - 6, b.y - 2);
+        this.addBuilding('lumberCamp', owner, b.x - 4, b.y - 8);
+        for (let i = 0; i < 3; i++) this.addUnit('villager', owner, b.x - 3.5, b.y - 3.5 - i);
+        if (owner === 2) this.addBuilding('castle', owner, b.x + 1, b.y - 7);
+      }
+    }
     this.state.nodes = this.state.nodes.filter(n => !this.state.buildings.some(b => entityDistance(n, b) < .4));
-    for (const [x, y] of [[13, 32], [14, 32], [15, 32], [13, 25], [12, 24], [10, 22]]) this.addUnit('villager', 1, x + .5, y + .5);
-    this.addUnit('scout', 1, 18.5, 32.5);
-    this.addUnit('spearman', 1, 21.5, 33.5);
-    this.addUnit('spearman', 1, 22.5, 33.5);
-    for (const [x, y] of [[42, 25], [43, 24], [40, 22], [42, 32], [44, 33], [46, 17], [46, 18]]) this.addUnit('villager', 2, x + .5, y + .5);
-    for (let i = 0; i < 3; i++) this.addUnit('spearman', 2, 40.5 + i, 31.5);
     this.rebuildGrid();
-    for (const unit of this.state.units) Object.assign(unit, this.openPoint(unit));
-    this.updateFog();
-    this.notify('Welcome to the Borderlands. Your settlement awaits.', 'info');
+    for (const unit of this.state.units) { Object.assign(unit, this.openPoint(unit, unit.owner)); unit.anchor = { x: unit.x, y: unit.y }; }
+    this.updateFog(); this.notify('Build your economy, advance through four ages, and conquer your rival.', 'info');
   }
-
   addBuilding(kind: BuildingKind, owner: Owner, x: number, y: number, complete = true): Building {
-    const def = BUILDINGS[kind];
-    const b: Building = { entity: 'building', id: this.state.nextId++, kind, owner, x, y,
-      hp: complete ? def.hp : 1, maxHp: def.hp, progress: complete ? 1 : 0, queue: [], rally: null, cooldown: 0, lastHit: -100, amount: kind === 'farm' ? 650 : 0 };
-    this.state.buildings.push(b);
-    return b;
+    const hp = buildingStats(kind, this.state.players[owner]).hp;
+    const b: Building = { entity: 'building', id: this.state.nextId++, kind, owner, x, y, hp: complete ? hp : 1, maxHp: hp, progress: complete ? 1 : 0, queue: [], rally: null, cooldown: 0, lastHit: -100, amount: kind === 'farm' ? farmFood(this.state.players[owner]) : 0,
+      garrison: [], relics: [], gateOpen: false, gateLocked: false, autoReseed: true, rallyTarget: null };
+    this.state.buildings.push(b); return b;
   }
-
   addUnit(kind: UnitKind, owner: Owner, x: number, y: number): Unit {
-    const unit: Unit = { entity: 'unit', id: this.state.nextId++, kind, owner, x, y, hp: UNITS[kind].hp,
-      maxHp: UNITS[kind].hp, order: { type: 'idle' }, path: [], pathTimer: 0, cooldown: 0,
-      work: 0, carrying: 0, carryKind: 'food', facing: 1, lastHit: -100 };
-    this.state.units.push(unit);
-    return unit;
+    const hp = unitStats(kind, this.state.players[owner]).hp;
+    const unit: Unit = { entity: 'unit', id: this.state.nextId++, kind, owner, x, y, hp, maxHp: hp, order: { type: 'idle' }, path: [], pathTimer: 0, cooldown: 0, work: 0, carrying: 0, carryKind: 'food', facing: 1, lastHit: -100,
+      orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet' };
+    this.state.units.push(unit); return unit;
   }
-
   get(id: number): Entity | undefined { return this.state.units.find(e => e.id === id) ?? this.state.buildings.find(e => e.id === id) ?? this.state.nodes.find(e => e.id === id); }
   units(owner: Owner): Unit[] { return this.state.units.filter(u => u.owner === owner && u.hp > 0); }
   buildings(owner: Owner): Building[] { return this.state.buildings.filter(b => b.owner === owner && b.hp > 0); }
   population(owner: Owner): number { return this.units(owner).length; }
-  capacity(owner: Owner): number { return Math.min(MAX_POPULATION, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
+  capacity(owner: Owner): number { return Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
   reservedPopulation(owner: Owner): number { return this.population(owner) + this.buildings(owner).reduce((sum, b) => sum + b.queue.filter(q => q.type === 'unit').length, 0); }
-  canAfford(cost: Cost, owner: Owner = 1): boolean { return Object.entries(cost).every(([key, value]) => this.state.players[owner].resources[key as Resource] >= value); }
-  pay(cost: Cost, owner: Owner): boolean {
-    if (!this.canAfford(cost, owner)) return false;
-    for (const [key, value] of Object.entries(cost)) this.state.players[owner].resources[key as Resource] -= value;
-    return true;
-  }
-  notify(text: string, type: 'info' | 'success' | 'warning' | 'battle' = 'info', point?: Point) {
-    this.state.events.push({ id: this.state.eventId++, time: this.state.time, text, type, ...point });
-    if (this.state.events.length > 60) this.state.events.shift();
-  }
-
+  cost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, owner: Owner = 1): Cost { return adjustedCost(type, kind, this.state.players[owner]); }
+  canAfford(cost: Cost, owner: Owner = 1): boolean { return Object.entries(cost).every(([key, value]) => this.state.players[owner].resources[key as Resource] + 1e-8 >= value); }
+  pay(cost: Cost, owner: Owner): boolean { if (!this.canAfford(cost, owner)) return false; for (const [key, value] of Object.entries(cost)) this.state.players[owner].resources[key as Resource] = Math.max(0, this.state.players[owner].resources[key as Resource] - value); return true; }
+  notify(text: string, type: 'info' | 'success' | 'warning' | 'battle' = 'info', point?: Point) { this.state.events.push({ id: this.state.eventId++, time: this.state.time, text, type, ...point }); if (this.state.events.length > 60) this.state.events.shift(); }
   rebuildGrid() {
-    const { size } = this.state;
-    this.blocked.fill(0);
+    const { size } = this.state; this.blocked.fill(0);
     this.state.terrain.forEach((type, index) => { if (type === 2) this.blocked[index] = 1; });
-    for (const n of this.state.nodes) if (n.amount > 0) this.blocked[Math.floor(n.y) * size + Math.floor(n.x)] = 1;
+    for (const n of this.state.nodes) if (n.amount > 0 && ['tree', 'berries', 'gold', 'stone'].includes(n.kind)) this.blocked[Math.floor(n.y) * size + Math.floor(n.x)] = 1;
+    this.grids[1].set(this.blocked); this.grids[2].set(this.blocked);
     for (const b of this.state.buildings) {
       if (b.hp <= 0 || b.kind === 'farm') continue;
       const half = BUILDINGS[b.kind].size / 2;
-      for (let y = Math.floor(b.y - half); y < b.y + half; y++) for (let x = Math.floor(b.x - half); x < b.x + half; x++) if (x >= 0 && y >= 0 && x < size && y < size) this.blocked[y * size + x] = 1;
+      for (let y = Math.floor(b.y - half); y < b.y + half; y++) for (let x = Math.floor(b.x - half); x < b.x + half; x++) if (x >= 0 && y >= 0 && x < size && y < size) {
+        const i = y * size + x; this.blocked[i] = 1;
+        for (const owner of [1, 2] as Owner[]) this.grids[owner][i] = b.kind === 'gate' && b.owner === owner && b.progress === 1 && !b.gateLocked ? 0 : 1;
+      }
     }
   }
-
-  isVisible(entity: Entity): boolean {
-    if (entity.entity !== 'resource' && entity.owner === 1) return true;
-    return this.state.fog[Math.floor(entity.y) * this.state.size + Math.floor(entity.x)] === 2;
-  }
-  isExplored(point: Point): boolean { return (this.state.fog[Math.floor(point.y) * this.state.size + Math.floor(point.x)] ?? 0) > 0; }
-
+  isVisible(e: Entity): boolean { return e.entity !== 'resource' && e.owner === 1 || this.state.fog[Math.floor(e.y) * this.state.size + Math.floor(e.x)] === 2; }
+  isExplored(p: Point): boolean { return (this.state.fog[Math.floor(p.y) * this.state.size + Math.floor(p.x)] ?? 0) > 0; }
   canPlace(kind: BuildingKind, x: number, y: number, owner: Owner = 1): string | null {
     const def = BUILDINGS[kind], half = def.size / 2;
-    if (this.state.players[owner].age < def.age) return `Requires ${AGE_NAMES[def.age - 1]}.`;
-    if (!this.canAfford(def.cost, owner)) return 'Not enough resources.';
+    if (this.state.players[owner].age < def.age) return 'Requires ' + AGE_NAMES[def.age - 1] + '.';
+    const missing = def.requires?.find(k => !this.buildings(owner).some(b => b.kind === k && b.progress === 1));
+    if (missing) return 'Requires ' + BUILDINGS[missing].name + '.';
+    if (!this.canAfford(this.cost('building', kind, owner), owner)) return 'Not enough resources.';
     for (let gy = Math.floor(y - half); gy < y + half; gy++) for (let gx = Math.floor(x - half); gx < x + half; gx++) {
       if (gx < 1 || gy < 1 || gx >= this.state.size - 1 || gy >= this.state.size - 1) return 'Build inside the map.';
       if (this.blocked[gy * this.state.size + gx] || terrainAt(this.state, gx, gy) === 3) return 'This site is obstructed.';
       if (owner === 1 && !this.isExplored({ x: gx, y: gy })) return 'Explore this area first.';
     }
     if (this.state.buildings.some(b => b.hp > 0 && Math.abs(b.x - x) < (BUILDINGS[b.kind].size + def.size) / 2 && Math.abs(b.y - y) < (BUILDINGS[b.kind].size + def.size) / 2)) return 'This site is occupied.';
-    if (this.state.units.some(u => u.hp > 0 && Math.abs(u.x - x) < half && Math.abs(u.y - y) < half)) return 'Move units away from the building site.';
+    if (this.state.units.some(u => u.hp > 0 && !u.garrisonedIn && Math.abs(u.x - x) < half && Math.abs(u.y - y) < half)) return 'Move units away from the building site.';
     return null;
   }
-
-  place(kind: BuildingKind, x: number, y: number, builders: number[], owner: Owner = 1): Building | string {
+  place(kind: BuildingKind, x: number, y: number, builders: number[], owner: Owner = 1, queued = false): Building | string {
     if (this.state.status !== 'playing') return 'The battle has ended.';
-    const workers = builders.map(id => this.get(id)).filter((u): u is Unit => u?.entity === 'unit' && u.owner === owner && u.kind === 'villager' && u.hp > 0);
+    const workers = builders.map(id => this.get(id)).filter((u): u is Unit => u?.entity === 'unit' && u.owner === owner && u.kind === 'villager' && u.hp > 0 && !u.garrisonedIn);
     if (!workers.length) return 'Select a villager to build.';
-    const error = this.canPlace(kind, x, y, owner);
-    if (error) return error;
-    this.pay(BUILDINGS[kind].cost, owner);
-    const building = this.addBuilding(kind, owner, x, y, false);
-    this.rebuildGrid();
-    workers.forEach(u => this.setOrder(u, { type: 'build', target: building.id }));
-    if (owner === 1) this.notify(`${BUILDINGS[kind].name} foundation placed.`, 'info', building);
-    return building;
+    const error = this.canPlace(kind, x, y, owner); if (error) return error;
+    this.pay(this.cost('building', kind, owner), owner); const b = this.addBuilding(kind, owner, x, y, false); this.rebuildGrid();
+    workers.forEach(u => this.setOrder(u, { type: 'build', target: b.id }, queued));
+    if (owner === 1) this.notify(BUILDINGS[kind].name + ' foundation placed.', 'info', b);
+    return b;
   }
-
-  train(buildingId: number, kind: UnitKind): string | null {
-    const b = this.get(buildingId);
-    if (this.state.status !== 'playing') return 'The battle has ended.';
+  placeWall(kind: 'wall' | 'palisade', from: Point, to: Point, builders: number[], queued = false): string | null {
+    const dx = Math.floor(to.x) - Math.floor(from.x), dy = Math.floor(to.y) - Math.floor(from.y), steps = Math.max(Math.abs(dx), Math.abs(dy));
+    let count = 0, error = '';
+    for (let i = 0; i <= Math.min(steps, 100); i++) {
+      const x = Math.floor(from.x) + Math.round(dx * i / Math.max(1, steps)) + .5, y = Math.floor(from.y) + Math.round(dy * i / Math.max(1, steps)) + .5;
+      const result = this.place(kind, x, y, builders, 1, queued || count > 0);
+      if (typeof result === 'string') { error = result; continue; } count++;
+    }
+    return count ? (error ? count + ' wall sections placed. ' + error : null) : error;
+  }
+  train(buildingId: number, requested: UnitKind): string | null {
+    const b = this.get(buildingId); if (this.state.status !== 'playing') return 'The battle has ended.';
     if (b?.entity !== 'building' || b.hp <= 0 || b.progress < 1) return 'Finish construction first.';
-    const def = UNITS[kind];
-    if (def.building !== b.kind) return 'Train this unit at its military building.';
-    if (this.state.players[b.owner].age < def.age) return `Requires ${AGE_NAMES[def.age - 1]}.`;
-    if (b.queue.length >= 5) return 'Production queue is full.';
+    const p = this.state.players[b.owner], kind = resolvedUnit(requested, p), def = UNITS[kind];
+    if (def.building !== b.kind) return 'Select the correct production building.';
+    const error = unitRequirement(kind, p); if (error) return error;
+    if (b.queue.length >= 15) return 'Production queue is full.';
     if (this.reservedPopulation(b.owner) >= this.capacity(b.owner)) return 'Population limit reached. Build another house.';
-    if (!this.pay(def.cost, b.owner)) return 'Not enough resources.';
-    b.queue.push({ kind, type: 'unit', elapsed: 0, duration: def.trainTime });
-    return null;
+    if (!this.pay(this.cost('unit', kind, b.owner), b.owner)) return 'Not enough resources.';
+    const rate = (p.civilization === 'britons' && b.kind === 'archery' ? 1.2 : 1) * (kind !== 'villager' && p.techs.includes('conscription') ? 1.33 : 1);
+    b.queue.push({ kind, type: 'unit', elapsed: 0, duration: def.trainTime / rate }); return null;
   }
-
   research(buildingId: number, tech: Tech): string | null {
     const b = this.get(buildingId), def = TECHS[tech];
     if (this.state.status !== 'playing') return 'The battle has ended.';
-    if (b?.entity !== 'building' || b.hp <= 0 || b.progress < 1 || b.kind !== def.building) return 'Select the right building to research this technology.';
-    const player = this.state.players[b.owner];
-    if (player.techs.includes(tech) || player.research.includes(tech)) return 'Technology already researched or queued.';
-    if (player.age < def.age) return `Requires ${AGE_NAMES[def.age - 1]}.`;
-    if (b.queue.length >= 5) return 'Production queue is full.';
-    if (!this.pay(def.cost, b.owner)) return 'Not enough resources.';
-    b.queue.push({ type: 'tech', kind: tech, elapsed: 0, duration: def.time });
-    player.research.push(tech);
-    return null;
+    if (b?.entity !== 'building' || b.hp <= 0 || b.progress < 1 || b.kind !== def.building) return 'Select the correct research building.';
+    const error = techRequirement(tech, b.owner, this.state); if (error) return error;
+    if (b.queue.length >= 15) return 'Production queue is full.';
+    if (!this.pay(this.cost('tech', tech, b.owner), b.owner)) return 'Not enough resources.';
+    b.queue.push({ type: 'tech', kind: tech, elapsed: 0, duration: def.time }); this.state.players[b.owner].research.push(tech); return null;
   }
-
+  completeResearch(owner: Owner, tech: Tech) {
+    const p = this.state.players[owner]; if (!p.techs.includes(tech)) p.techs.push(tech);
+    p.research = p.research.filter(t => t !== tech);
+    if (tech === 'feudal') p.age = 2; if (tech === 'castleAge') p.age = 3; if (tech === 'imperialAge') p.age = 4;
+    if (p.civilization === 'franks') for (const [i, t] of (['horseCollar', 'heavyPlow', 'cropRotation'] as Tech[]).entries()) if (p.age >= i + 2 && !p.techs.includes(t)) p.techs.push(t);
+    for (const u of this.units(owner)) { if (TECHS[tech].upgradeFrom === u.kind) u.kind = TECHS[tech].upgradeTo!; refreshStats(u, p); }
+    for (const b of this.buildings(owner)) refreshStats(b, p);
+    if (owner === 1) this.notify(TECHS[tech].name + ' completed.', 'success');
+  }
   cancelProduction(buildingId: number, index: number): boolean {
-    const b = this.get(buildingId);
-    if (b?.entity !== 'building' || b.owner !== 1 || !b.queue[index]) return false;
-    const [job] = b.queue.splice(index, 1);
-    const cost = job.type === 'unit' ? UNITS[job.kind as UnitKind].cost : TECHS[job.kind as Tech].cost;
-    for (const [key, amount] of Object.entries(cost)) this.state.players[1].resources[key as Resource] += amount;
-    if (job.type === 'tech') this.state.players[1].research = this.state.players[1].research.filter(t => t !== job.kind);
+    const b = this.get(buildingId); if (b?.entity !== 'building' || b.owner !== 1 || !b.queue[index]) return false;
+    const [job] = b.queue.splice(index, 1), cost = this.cost(job.type, job.kind, b.owner);
+    for (const [key, amount] of Object.entries(cost)) this.state.players[b.owner].resources[key as Resource] += amount;
+    if (job.type === 'tech') this.state.players[b.owner].research = this.state.players[b.owner].research.filter(t => t !== job.kind);
     return true;
   }
-
-  setOrder(unit: Unit, order: Order) { unit.order = { ...order }; unit.path = []; unit.pathTimer = 0; unit.work = 0; }
-  command(ids: number[], point: Point, targetId?: number, attackMove = false) {
+  setOrder(unit: Unit, order: Order, queued = false) {
+    if (queued && unit.order.type !== 'idle') { if (unit.orders.length < 100) unit.orders.push(structuredClone(order)); return; }
+    if (!queued) unit.orders = [];
+    this.transition(unit, order); unit.anchor = { x: unit.x, y: unit.y };
+  }
+  private transition(unit: Unit, order: Order) { unit.order = structuredClone(order); unit.path = []; unit.pathTimer = 0; unit.work = 0; }
+  private finish(unit: Unit) { this.transition(unit, unit.orders.shift() ?? { type: 'idle' }); unit.anchor = { x: unit.x, y: unit.y }; }
+  setStance(ids: number[], stance: Stance) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) { u.stance = stance; u.anchor = { x: u.x, y: u.y }; } } }
+  setFormation(ids: number[], formation: Formation) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) u.formation = formation; } }
+  command(ids: number[], point: Point, targetId?: number, attackMove = false, queued = false, mode?: 'garrison' | 'patrol' | 'guard' | 'follow') {
     const target = targetId ? this.get(targetId) : undefined;
-    const units = ids.map(id => this.get(id)).filter((e): e is Unit => e?.entity === 'unit' && e.owner === 1 && e.hp > 0);
-    for (const [index, unit] of units.entries()) {
-      if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) this.setOrder(unit, { type: 'attack', target: target.id });
-      else if (unit.kind === 'villager' && target?.entity === 'resource' && target.amount > 0 && this.isVisible(target)) this.setOrder(unit, { type: 'gather', target: target.id });
-      else if (unit.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.progress < 1) this.setOrder(unit, { type: 'build', target: target.id });
-      else if (unit.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.kind === 'farm' && target.amount > 0) this.setOrder(unit, { type: 'gather', target: target.id });
+    const units = ids.map(id => this.get(id)).filter((e): e is Unit => e?.entity === 'unit' && e.owner === 1 && e.hp > 0 && !e.garrisonedIn);
+    for (const [i, u] of units.entries()) {
+      let order: Order;
+      if (mode === 'patrol') order = { type: 'patrol', ...point, origin: { x: u.x, y: u.y }, returning: false };
+      else if (mode && target && target.entity !== 'resource' && target.owner === 1) order = { type: mode, target: target.id };
+      else if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) order = { type: u.kind === 'monk' ? 'convert' : 'attack', target: target.id };
+      else if (u.kind === 'monk' && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0 && this.isVisible(target)) order = { type: 'relic', target: target.id };
+      else if (u.kind === 'monk' && target?.entity === 'unit' && target.owner === 1) order = { type: 'heal', target: target.id };
+      else if (u.kind === 'monk' && u.relicId && target?.entity === 'building' && target.kind === 'monastery' && target.owner === 1) order = { type: 'relic', target: target.id };
+      else if (u.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.progress < 1) order = { type: 'build', target: target.id };
+      else if (u.kind === 'villager' && target && isGatherable(target) && this.isVisible(target) && (target.entity === 'resource' || target.owner === 1)) order = { type: 'gather', target: target.id };
+      else if (u.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
+      else if (u.kind === 'villager' && target?.entity === 'unit' && target.owner === 1 && UNITS[target.kind].class === 'siege' && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
+      else if (u.kind === 'villager' && u.carrying > 0 && target?.entity === 'building' && target.owner === 1 && target.progress === 1 && (target.kind === 'townCenter' || target.kind === 'mill' && u.carryKind === 'food' || target.kind === 'lumberCamp' && u.carryKind === 'wood' || target.kind === 'miningCamp' && ['gold','stone'].includes(u.carryKind))) order = { type: 'return', target: target.id, resume: 0 };
       else {
-        const width = Math.ceil(Math.sqrt(units.length));
-        const offset = units.length > 1 ? { x: (index % width - (width - 1) / 2) * .8, y: (Math.floor(index / width) - (width - 1) / 2) * .8 } : { x: 0, y: 0 };
-        const destination = this.openPoint({ x: point.x + offset.x, y: point.y + offset.y });
-        this.setOrder(unit, { type: attackMove ? 'attackMove' : 'move', ...destination });
+        const width = u.formation === 'line' ? Math.ceil(Math.sqrt(units.length) * 1.5) : Math.ceil(Math.sqrt(units.length)), spacing = u.formation === 'spread' ? 2 : .8;
+        const x = (i % width - (width - 1) / 2) * spacing + (u.formation === 'flank' ? (i % 2 ? 3 : -3) : 0), y = (Math.floor(i / width) - Math.floor(units.length / width) / 2) * spacing;
+        order = { type: attackMove ? 'attackMove' : 'move', ...this.openPoint({ x: point.x + (units.length > 1 ? x : 0), y: point.y + (units.length > 1 ? y : 0) }, u.owner) };
       }
+      this.setOrder(u, order, queued);
     }
     for (const id of ids) {
-      const building = this.get(id);
-      if (building?.entity === 'building' && building.owner === 1) building.rally = this.openPoint(point);
+      const e = this.get(id);
+      if (e?.entity === 'building' && e.owner === 1) { e.rally = this.openPoint(point); e.rallyTarget = target?.id ?? null; }
+      if (e?.entity === 'resource' && e.kind === 'sheep' && e.owner === 1 && e.hp! > 0) e.destination = this.openPoint(point);
     }
   }
-
-  openPoint(point: Point): Point {
-    const { size } = this.state;
+  openPoint(point: Point, owner?: Owner): Point {
+    const { size } = this.state, grid = owner ? this.grids[owner] : this.blocked;
     const x = Math.max(1, Math.min(size - 2, Math.floor(point.x))), y = Math.max(1, Math.min(size - 2, Math.floor(point.y)));
-    for (let r = 0; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
       const nx = x + dx, ny = y + dy;
-      if (nx > 0 && ny > 0 && nx < size - 1 && ny < size - 1 && !this.blocked[ny * size + nx]) return { x: nx + .5, y: ny + .5 };
+      if (nx > 0 && ny > 0 && nx < size - 1 && ny < size - 1 && !grid[ny * size + nx]) return { x: nx + .5, y: ny + .5 };
     }
     return { x: x + .5, y: y + .5 };
   }
-
+  marketPrice(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): number { const fee = this.state.players[owner].techs.includes('guilds') ? .15 : .3; return buy ? Math.ceil(this.state.market[resource] * (1 + fee)) : Math.floor(this.state.market[resource] * (1 - fee)); }
+  trade(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): string | null {
+    if (!this.buildings(owner).some(b => b.kind === 'market' && b.progress === 1)) return 'Build a market first.';
+    const price = this.marketPrice(resource, buy, owner), cost = buy ? { gold: price } : { [resource]: 100 };
+    if (!this.pay(cost, owner)) return 'Not enough resources.';
+    this.state.players[owner].resources[buy ? resource : 'gold'] += buy ? 100 : price;
+    this.state.market[resource] = Math.max(20, Math.min(999, this.state.market[resource] + (buy ? 3 : -3))); return null;
+  }
+  ungarrison(id: number) {
+    const b = this.get(id); if (b?.entity !== 'building') return;
+    for (const uid of b.garrison) { const u = this.get(uid); if (u?.entity !== 'unit') continue; u.garrisonedIn = null; Object.assign(u, this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, u.owner)); this.setOrder(u, b.rally ? { type: 'move', ...b.rally } : { type: 'idle' }); }
+    b.garrison = [];
+  }
+  toggleGate(id: number) { const b = this.get(id); if (b?.entity === 'building' && b.owner === 1 && b.kind === 'gate') { b.gateLocked = !b.gateLocked; this.rebuildGrid(); } }
+  resign(owner: Owner = 1) { this.state.players[owner].resigned = true; this.checkVictory(0); }
+  deleteEntity(id: number) {
+    const e = this.get(id); if (!e || e.entity === 'resource' || e.owner !== 1) return;
+    if (e.entity === 'building' && e.progress < 1) for (const [r, amount] of Object.entries(this.cost('building', e.kind))) this.state.players[1].resources[r as Resource] += amount * (1 - e.progress);
+    e.hp = 0;
+  }
   tick(dt: number) {
     if (this.state.status !== 'playing' || !Number.isFinite(dt) || dt <= 0) return;
-    dt = Math.min(dt, .1);
-    this.state.time += dt;
+    dt = Math.min(dt, .1); this.state.time += dt;
     for (const effect of this.state.effects) effect.life -= dt;
     this.state.effects = this.state.effects.filter(e => e.life > 0);
-    for (const building of this.state.buildings) if (building.hp > 0 && building.progress === 1) this.updateBuilding(building, dt);
-    for (const unit of this.state.units) if (unit.hp > 0) this.updateUnit(unit, dt);
-    this.separateUnits();
-    this.state.units = this.state.units.filter(u => u.hp > 0);
-    const dead = this.state.buildings.filter(b => b.hp <= 0);
-    if (dead.length) {
-      for (const b of dead) for (const job of b.queue) if (job.type === 'tech') this.state.players[b.owner].research = this.state.players[b.owner].research.filter(t => t !== job.kind);
-      this.state.buildings = this.state.buildings.filter(b => b.hp > 0); this.rebuildGrid();
-    }
-    this.state.fogTimer -= dt;
-    if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
-    if (this.state.time >= this.state.ai.nextThink) { this.updateAI(); this.state.ai.nextThink = this.state.time + 3; }
-    if (!this.buildings(1).some(b => b.kind === 'townCenter')) {
-      this.state.status = 'defeat'; this.notify('Your town center has fallen. The borderlands are lost.', 'battle');
-    } else if (!this.buildings(2).some(b => b.kind === 'townCenter' || b.kind === 'castle')) {
-      this.state.status = 'victory'; this.notify('The rival strongholds have fallen. The borderlands are yours!', 'success');
-    }
+    for (const b of this.state.buildings) if (b.hp > 0 && b.progress === 1) this.updateBuilding(b, dt);
+    for (const u of this.state.units) if (u.hp > 0) this.updateUnit(u, dt);
+    this.updateAnimals(dt); this.separateUnits(); this.cleanup();
+    this.state.fogTimer -= dt; if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
+    if (this.state.time >= this.state.ai.nextThink) { updateAI(this); this.state.ai.nextThink = this.state.time + 3; }
+    this.checkVictory(dt);
   }
-
-  private move(unit: Unit, target: Point, dt: number, range = .65, footprint = 0): boolean {
-    const distance = Math.hypot(Math.max(0, Math.abs(unit.x - target.x) - footprint), Math.max(0, Math.abs(unit.y - target.y) - footprint));
-    if (distance <= range) { unit.path = []; return true; }
-    unit.pathTimer -= dt;
-    if (!unit.path.length && unit.pathTimer <= 0) {
-      unit.path = findPath(this.state.size, this.blocked, unit, target, range, footprint);
-      unit.pathTimer = 1.5;
+  private move(u: Unit, target: Point, dt: number, range = .55, footprint = 0): boolean {
+    const d = Math.hypot(Math.max(0, Math.abs(u.x - target.x) - footprint), Math.max(0, Math.abs(u.y - target.y) - footprint));
+    if (d <= range) { u.path = []; return true; }
+    if (u.kind === 'trebuchet' && !u.packed) { u.work += dt; if (u.work < 5) return false; u.packed = true; u.work = 0; }
+    u.pathTimer -= dt;
+    const grid = this.grids[u.owner];
+    if (u.pathTimer <= 0) {
+      u.path = findPath(this.state.size, grid, u, target, range, footprint);
+      // A* uses tile centers. A unit partway through its last tile must still
+      // finish that step when its center satisfies the interaction radius.
+      if (!u.path.length) {
+        const center = { x: Math.floor(u.x) + .5, y: Math.floor(u.y) + .5 };
+        const remaining = Math.hypot(Math.max(0, Math.abs(center.x-target.x)-footprint), Math.max(0, Math.abs(center.y-target.y)-footprint));
+        if (remaining <= range && distance(u, center) > .01 && !grid[Math.floor(center.y)*this.state.size+Math.floor(center.x)]) u.path = [center];
+      }
+      u.pathTimer = u.path.length ? 2 : 3;
     }
-    if (!unit.path.length) return false;
-    const next = unit.path[0];
-    if (this.blocked[Math.floor(next.y) * this.state.size + Math.floor(next.x)]) { unit.path = []; unit.pathTimer = 0; return false; }
-    const dx = next.x - unit.x, dy = next.y - unit.y, distanceToNext = Math.hypot(dx, dy);
-    const speed = UNITS[unit.kind].speed * (unit.kind === 'villager' && this.state.players[unit.owner].techs.includes('wheelbarrow') ? 1.2 : 1);
-    const step = speed * dt;
-    unit.facing = dx - dy >= 0 ? 1 : -1;
-    if (distanceToNext <= step) { unit.x = next.x; unit.y = next.y; unit.path.shift(); }
-    else { unit.x += dx / distanceToNext * step; unit.y += dy / distanceToNext * step; }
+    if (!u.path.length) return false;
+    const next = u.path[0]; if (grid[Math.floor(next.y) * this.state.size + Math.floor(next.x)]) { u.path = []; u.pathTimer = 0; return false; }
+    const dx = next.x - u.x, dy = next.y - u.y, step = unitStats(u.kind, this.state.players[u.owner]).speed * dt, length = Math.hypot(dx, dy);
+    u.facing = dx - dy >= 0 ? 1 : -1;
+    if (length <= step) { u.x = next.x; u.y = next.y; u.path.shift(); if (!u.path.length) u.pathTimer = 0; }
+    else { u.x += dx / length * step; u.y += dy / length * step; }
     return false;
   }
-
-  private enemyInRange(unit: Unit | Building, radius: number): Unit | Building | undefined {
+  private enemyInRange(e: Unit | Building, radius: number, minimum = 0): Unit | Building | undefined {
     let nearest: Unit | Building | undefined, best = radius;
-    for (const enemy of [...this.state.units, ...this.state.buildings]) {
-      if (enemy.owner === unit.owner || enemy.hp <= 0) continue;
-      const d = entityDistance(unit, enemy);
-      if (d < best) { nearest = enemy; best = d; }
+    for (const target of [...this.state.units, ...this.state.buildings]) {
+      if (target.owner === e.owner || target.hp <= 0 || target.entity === 'unit' && target.garrisonedIn) continue;
+      const d = entityDistance(e, target); if (d >= minimum && d <= best) { nearest = target; best = d; }
     }
     return nearest;
   }
-
-  private updateUnit(unit: Unit, dt: number) {
-    unit.cooldown = Math.max(0, unit.cooldown - dt);
-    const def = UNITS[unit.kind];
-    const order = unit.order;
-    if (order.type === 'idle' || order.type === 'attackMove') {
-      const enemy = unit.kind !== 'villager' ? this.enemyInRange(unit, unit.kind === 'scout' ? 5 : 6.5) : undefined;
-      if (enemy) { this.fight(unit, enemy, dt); return; }
-      if (order.type === 'idle') return;
+  private updateUnit(u: Unit, dt: number) {
+    u.cooldown = Math.max(0, u.cooldown - dt);
+    const p = this.state.players[u.owner];
+    if (u.kind === 'monk') u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
+    if (u.garrisonedIn) { u.hp = Math.min(u.maxHp, u.hp + dt * (p.techs.includes('herbalMedicine') ? .6 : .1)); return; }
+    const order = u.order;
+    if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {
+      if (u.kind === 'monk') {
+        const hurt = this.units(u.owner).find(t => t.id !== u.id && !t.garrisonedIn && t.hp < t.maxHp && UNITS[t.kind].class !== 'siege' && distance(u, t) < 6);
+        if (hurt) { this.heal(u, hurt, dt); return; }
+      } else if (u.kind !== 'villager' && u.stance !== 'noAttack') {
+        const stats = unitStats(u.kind, p), radius = u.stance === 'standGround' ? stats.range : Math.max(stats.range, 6);
+        const enemy = this.enemyInRange(u, radius, stats.minRange ?? 0);
+        if (enemy && (u.stance !== 'defensive' || distance(u.anchor, enemy) <= 6)) { this.fight(u, enemy, dt, u.stance !== 'standGround'); return; }
+      }
+      if (order.type === 'idle') { if (u.stance === 'defensive' && distance(u, u.anchor) > .7) this.move(u, u.anchor, dt); else if (u.orders.length) this.finish(u); return; }
     }
-    if (order.type === 'move' || order.type === 'attackMove') {
-      if (this.move(unit, order, dt)) this.setOrder(unit, { type: 'idle' });
-      return;
+    if (order.type === 'move' || order.type === 'attackMove') { if (this.move(u, order, dt)) this.finish(u); return; }
+    if (order.type === 'patrol') {
+      if (this.move(u, order.returning ? order.origin : order, dt)) { if (u.orders.length) this.finish(u); else { order.returning = !order.returning; u.pathTimer = 0; } } return;
     }
     if (!('target' in order)) return;
     const target = this.get(order.target);
-    if (!target || !isAlive(target)) {
+    if (!target || !isAlive(target) || target.entity === 'unit' && target.garrisonedIn) {
       if (order.type === 'gather') {
-        const replacement = this.nearestResource(unit, unit.carryKind);
-        if (replacement) this.setOrder(unit, { type: 'gather', target: replacement.id });
-        else if (unit.carrying > 0) this.returnResources(unit, 0);
-        else this.setOrder(unit, { type: 'idle' });
-      } else if (order.type === 'return') this.returnResources(unit, order.resume);
-      else this.setOrder(unit, { type: 'idle' });
-      return;
+        if (u.orders.length) this.finish(u);
+        else if (u.carrying > 0) this.returnResources(u, 0);
+        else { const source = this.nearestResource(u, u.carryKind); this.transition(u, source ? { type: 'gather', target: source.id } : { type: 'idle' }); }
+      } else if (order.type === 'return') this.returnResources(u, order.resume); else this.finish(u); return;
     }
     if (order.type === 'attack' && target.entity !== 'resource') {
-      if (unit.owner === 1 && !this.isVisible(target)) { this.setOrder(unit, { type: 'attackMove', x: target.x, y: target.y }); return; }
-      this.fight(unit, target, dt); return;
+      if (target.owner === u.owner) { this.finish(u); return; }
+      if (u.owner === 1 && !this.isVisible(target)) { this.transition(u, { type: 'attackMove', x: target.x, y: target.y }); return; }
+      this.fight(u, target, dt); return;
     }
-    if (order.type === 'build' && target.entity === 'building') {
-      if (target.progress >= 1) { this.setOrder(unit, target.kind === 'farm' ? { type: 'gather', target: target.id } : { type: 'idle' }); return; }
-      if (!this.move(unit, target, dt, 1.1, BUILDINGS[target.kind].size / 2)) return;
-      const added = dt / BUILDINGS[target.kind].buildTime;
-      target.progress = Math.min(1, target.progress + added); target.hp = Math.min(target.maxHp, target.hp + added * target.maxHp);
-      unit.work += dt;
-      if (target.progress === 1) {
-        if (target.owner === 1) this.notify(`${BUILDINGS[target.kind].name} completed.`, 'success', target);
-        this.state.effects.push({ kind: 'complete', x: target.x, y: target.y, life: 1.4, maxLife: 1.4 });
-      }
+    if ((order.type === 'guard' || order.type === 'follow') && target.entity !== 'resource') { this.move(u, target, dt, 2, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return; }
+    if (order.type === 'repair' && u.kind === 'villager' && target.entity === 'unit' && target.owner === u.owner && UNITS[target.kind].class === 'siege') {
+      if (target.hp >= target.maxHp) { this.finish(u); return; }
+      if (!this.move(u,target,dt,.9)) return;
+      const hp = Math.min(target.maxHp-target.hp,dt*3.125), cost: Cost = {};
+      for (const [r,amount] of Object.entries(this.cost('unit',target.kind,u.owner))) cost[r as Resource] = amount * hp / target.maxHp * .5;
+      if (this.pay(cost,u.owner)) target.hp += hp;
       return;
+    }
+    if (order.type === 'garrison' && target.entity === 'building') {
+      const cap = BUILDINGS[target.kind].garrison ?? 0;
+      if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || ['cavalry', 'camel', 'cavalryArcher', 'siege'].includes(UNITS[u.kind].class) || target.kind === 'monastery' && u.kind !== 'monk') { this.finish(u); return; }
+      if (this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) { this.deposit(u); u.garrisonedIn = target.id; target.garrison.push(u.id); u.x = target.x; u.y = target.y; this.finish(u); } return;
+    }
+    if (order.type === 'heal' && u.kind === 'monk' && target.entity === 'unit') { if (target.owner !== u.owner || target.hp >= target.maxHp || UNITS[target.kind].class === 'siege') this.finish(u); else this.heal(u, target, dt); return; }
+    if (order.type === 'convert' && u.kind === 'monk' && target.entity !== 'resource') { this.convert(u, target, dt); return; }
+    if (order.type === 'relic' && u.kind === 'monk') {
+      if (target.entity === 'resource' && target.kind === 'relic' && !u.relicId) {
+        if (!this.move(u, target, dt, .8)) return; u.relicId = target.id; target.amount = 0;
+        const monastery = this.buildings(u.owner).filter(b => b.kind === 'monastery' && b.progress === 1).sort((a, b) => distance(u, a) - distance(u, b))[0];
+        this.transition(u, monastery ? { type: 'relic', target: monastery.id } : { type: 'idle' });
+      } else if (target.entity === 'building' && target.owner === u.owner && target.kind === 'monastery' && target.progress === 1 && u.relicId) {
+        if (!this.move(u, target, dt, 1, BUILDINGS.monastery.size / 2)) return; target.relics.push(u.relicId); u.relicId = null; this.finish(u);
+      } else this.finish(u); return;
+    }
+    if ((order.type === 'build' || order.type === 'repair') && u.kind === 'villager' && target.entity === 'building' && target.owner === u.owner) {
+      if (order.type === 'build' && target.progress >= 1) { if (target.kind === 'farm' && !u.orders.length) this.transition(u, { type: 'gather', target: target.id }); else this.finish(u); return; }
+      if (order.type === 'repair' && target.hp >= target.maxHp) { this.finish(u); return; }
+      if (!this.move(u, target, dt, .85, BUILDINGS[target.kind].size / 2)) return;
+      u.work += dt;
+      if (order.type === 'build') {
+        const builders = this.units(u.owner).filter(v => v.order.type === 'build' && v.order.target === target.id && entityDistance(v, target) <= .9).length;
+        const added = Math.min(1 - target.progress, dt / BUILDINGS[target.kind].buildTime * (1 + Math.max(0, builders - 1) / 3) / Math.max(1, builders));
+        target.progress += added; target.hp = Math.min(target.maxHp, target.hp + added * target.maxHp);
+        if (target.progress >= 1 - 1e-8) { target.progress = 1; this.rebuildGrid(); if (target.owner === 1) this.notify(BUILDINGS[target.kind].name + ' completed.', 'success', target); this.state.effects.push({ kind: 'complete', x: target.x, y: target.y, life: 1.4, maxLife: 1.4 }); }
+      } else {
+        const hp = Math.min(target.maxHp - target.hp, dt * target.maxHp / (BUILDINGS[target.kind].buildTime * .5)), cost: Cost = {};
+        for (const [r, amount] of Object.entries(this.cost('building', target.kind, u.owner))) cost[r as Resource] = amount * .5 * hp / target.maxHp;
+        if (this.pay(cost, u.owner)) target.hp += hp;
+      } return;
     }
     if (order.type === 'return' && target.entity === 'building') {
-      if (!this.move(unit, target, dt, 1, BUILDINGS[target.kind].size / 2)) return;
-      const player = this.state.players[unit.owner];
-      player.resources[unit.carryKind] += unit.carrying; player.gathered[unit.carryKind] += unit.carrying;
-      unit.carrying = 0;
-      const source = this.get(order.resume);
-      if (source && isAlive(source) && (source.entity === 'resource' || source.entity === 'building' && source.kind === 'farm' && source.amount > 0)) this.setOrder(unit, { type: 'gather', target: source.id });
-      else {
-        const replacement = this.nearestResource(unit, unit.carryKind);
-        this.setOrder(unit, replacement ? { type: 'gather', target: replacement.id } : { type: 'idle' });
+      if (target.owner !== u.owner || target.progress < 1) { this.returnResources(u, order.resume); return; }
+      if (!this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) return;
+      this.deposit(u); if (u.orders.length) { this.finish(u); return; }
+      const source = this.get(order.resume), replacement = source && isGatherable(source) ? source : this.nearestResource(u, u.carryKind);
+      this.transition(u, replacement ? { type: 'gather', target: replacement.id } : { type: 'idle' }); return;
+    }
+    if (order.type === 'gather' && u.kind === 'villager' && (target.entity === 'resource' && target.kind !== 'relic' || target.entity === 'building' && target.kind === 'farm' && target.owner === u.owner)) {
+      const resource = target.entity === 'resource' ? target.resource : 'food';
+      if (u.carrying > 0 && u.carryKind !== resource) { this.returnResources(u, target.id); return; } u.carryKind = resource;
+      if (target.entity === 'building') {
+        if (this.farmOccupied(target.id, u.id)) { const replacement = this.nearestResource(u, 'food'); this.transition(u, replacement ? { type: 'gather', target: replacement.id } : { type: 'idle' }); return; }
+        if (target.progress < 1) { this.transition(u, { type: 'build', target: target.id }); return; }
+        if (target.amount <= 0 && target.autoReseed && this.pay(this.cost('building', 'farm', u.owner), u.owner)) { target.progress = 0; target.amount = farmFood(p); this.transition(u, { type: 'build', target: target.id }); return; }
       }
-      return;
-    }
-    if (order.type === 'gather' && (target.entity === 'resource' || target.entity === 'building' && target.kind === 'farm')) {
-      const kind = target.entity === 'resource' ? target.resource : 'food';
-      if (unit.carrying > 0 && unit.carryKind !== kind) { this.returnResources(unit, target.id); return; }
-      unit.carryKind = kind;
-      const capacity = this.state.players[unit.owner].techs.includes('wheelbarrow') ? 20 : 10;
-      if (unit.carrying >= capacity || target.amount <= 0) { this.returnResources(unit, target.id); return; }
+      if (u.carrying >= carryCapacity(p, target) - 1e-6 || target.amount <= 0) { this.returnResources(u, target.id); return; }
+      if (target.entity === 'resource' && (target.hp ?? 0) > 0) {
+        const range = target.kind === 'sheep' ? .8 : 4;
+        if (!this.move(u, target, dt, range)) return;
+        if (u.cooldown <= 0) { target.hp! -= target.kind === 'sheep' ? 7 : 3; target.target = u.id; target.destination = null; u.cooldown = 2; this.state.effects.push({ kind: 'arrow', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner }); }
+        return;
+      }
       const half = target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0;
-      if (!this.move(unit, target, dt, target.entity === 'resource' ? 1.45 : .7, half)) return;
-      unit.work += dt;
-      const amount = Math.min(target.amount, dt * (kind === 'stone' ? 1.15 : 1.6), capacity - unit.carrying);
-      unit.carrying += amount; target.amount -= amount;
-      if (target.amount <= 0) { target.amount = 0; this.rebuildGrid(); }
-      return;
+      if (!this.move(u, target, dt, target.entity === 'resource' ? 1.15 : .4, half)) return;
+      const amount = Math.min(target.amount, gatherRate(p, target) * dt, carryCapacity(p, target) - u.carrying);
+      u.work += dt; u.carrying += amount; target.amount = Math.max(0, target.amount - amount);
+      if (target.amount <= 1e-8) { target.amount = 0; this.rebuildGrid(); } return;
     }
-    void def;
+    this.finish(u);
   }
-
-  private nearestResource(unit: Unit, kind: Resource): ResourceNode | Building | undefined {
-    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => n.resource === kind && n.amount > 0 && (unit.owner === 2 || this.isExplored(n)));
-    if (kind === 'food') candidates.push(...this.buildings(unit.owner).filter(b => b.kind === 'farm' && b.progress === 1 && b.amount > 0));
-    return candidates.sort((a, b) => entityDistance(unit, a) - entityDistance(unit, b))[0];
+  farmOccupied(id: number, except: number): boolean { return this.state.units.some(u => u.hp > 0 && u.id !== except && (u.order.type === 'gather' && u.order.target === id && u.id < except || u.order.type === 'return' && u.order.resume === id)); }
+  nearestResource(u: Unit, kind: Resource): ResourceNode | Building | undefined {
+    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => n.kind !== 'relic' && n.resource === kind && n.amount > 0 && (u.owner === 2 || this.isExplored(n)));
+    if (kind === 'food') candidates.push(...this.buildings(u.owner).filter(b => b.kind === 'farm' && b.progress === 1 && b.amount > 0 && !this.farmOccupied(b.id, u.id)));
+    return candidates.sort((a, b) => entityDistance(u, a) - entityDistance(u, b))[0];
   }
-
-  private returnResources(unit: Unit, resume: number) {
-    const dropOff = this.buildings(unit.owner).filter(b => b.progress === 1 && (b.kind === 'townCenter' || b.kind === 'mill' && unit.carryKind === 'food' || b.kind === 'lumberCamp' && unit.carryKind === 'wood' || b.kind === 'miningCamp' && ['gold', 'stone'].includes(unit.carryKind))).sort((a, b) => entityDistance(unit, a) - entityDistance(unit, b))[0];
-    if (dropOff) this.setOrder(unit, { type: 'return', target: dropOff.id, resume });
-    else this.setOrder(unit, { type: 'idle' });
+  private returnResources(u: Unit, resume: number) {
+    const drop = this.buildings(u.owner).filter(b => b.progress === 1 && (b.kind === 'townCenter' || b.kind === 'mill' && u.carryKind === 'food' || b.kind === 'lumberCamp' && u.carryKind === 'wood' || b.kind === 'miningCamp' && ['gold', 'stone'].includes(u.carryKind))).sort((a, b) => entityDistance(u, a) - entityDistance(u, b))[0];
+    this.transition(u, drop ? { type: 'return', target: drop.id, resume } : { type: 'idle' });
   }
-
-  private fight(unit: Unit, target: Unit | Building, dt: number) {
-    const def = UNITS[unit.kind], techs = this.state.players[unit.owner].techs;
-    const range = def.range + (unit.kind === 'archer' && techs.includes('fletching') ? 1 : 0);
-    if (entityDistance(unit, target) > range) {
-      this.move(unit, target, dt, range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return;
-    }
-    unit.path = [];
-    unit.facing = target.x - unit.x - (target.y - unit.y) >= 0 ? 1 : -1;
-    if (unit.cooldown > 0) return;
-    let damage = def.attack + (unit.kind === 'archer' ? techs.includes('fletching') ? 2 : 0 : techs.includes('forging') ? 3 : 0);
-    if (unit.kind === 'spearman' && target.entity === 'unit' && ['knight', 'scout'].includes(target.kind)) damage *= 3;
-    if (unit.kind === 'ram' && target.entity === 'building') damage *= 6;
-    if (target.entity === 'building' && unit.kind === 'archer') damage *= .35;
-    this.damage(target, damage, unit);
-    unit.cooldown = def.cooldown;
-    this.state.effects.push({ kind: unit.kind === 'archer' ? 'arrow' : 'hit', x: unit.x, y: unit.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: unit.owner });
-    if (target.entity === 'unit' && (target.order.type === 'idle' || target.kind === 'villager') && target.hp > 0) this.setOrder(target, { type: 'attack', target: unit.id });
+  private deposit(u: Unit) { const p = this.state.players[u.owner]; p.resources[u.carryKind] += u.carrying; p.gathered[u.carryKind] += u.carrying; u.carrying = 0; }
+  private heal(u: Unit, target: Unit, dt: number) { if (this.move(u, target, dt, 4)) target.hp = Math.min(target.maxHp, target.hp + dt * (this.state.players[u.owner].civilization === 'byzantines' ? 3.75 : 2.5)); }
+  private convert(u: Unit, target: Unit | Building, dt: number) {
+    const p = this.state.players[u.owner], enemy = this.state.players[target.owner], techs = p.techs;
+    if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (target.kind === 'monk' && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && !techs.includes('redemption'))) { this.finish(u); return; }
+    if (u.faith < 99.999) return;
+    if (!this.move(u, target, dt, target.entity === 'building' ? .9 : unitStats(u.kind, p).range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0)) { u.work = 0; return; }
+    u.work += dt;
+    const threshold = (4 + ((u.id * 13 + target.id * 7 + this.state.seed) >>> 0) % 61 / 10) * (enemy.techs.includes('faith') ? 2 : 1) * (target.entity === 'building' ? 2 : 1);
+    if (u.work < threshold) return;
+    const oldOwner = target.owner;
+    if (!techs.includes('theocracy')) for (const monk of this.units(u.owner)) if (monk.kind === 'monk' && monk.order.type === 'convert' && monk.order.target === target.id && distance(monk, target) <= unitStats(monk.kind, p).range) monk.faith = 0;
+    u.faith = 0;
+    if (target.entity === 'building') {
+      this.ungarrison(target.id);
+      for (const q of target.queue) if (q.type === 'tech') enemy.research = enemy.research.filter(t => t !== q.kind);
+      target.queue = []; target.rally = null; target.rallyTarget = null;
+    } else this.setOrder(target, { type: 'idle' });
+    target.owner = u.owner; refreshStats(target, p); this.rebuildGrid(); this.finish(u);
+    this.notify((u.owner === 1 ? 'Converted ' : 'Enemy converted ') + (target.entity === 'unit' ? UNITS[target.kind].name : BUILDINGS[target.kind].name) + '.', oldOwner === 1 ? 'battle' : 'success', target);
   }
-
+  private fight(u: Unit, target: Unit | Building, dt: number, chase = true) {
+    const p = this.state.players[u.owner], d = unitStats(u.kind, p), range = entityDistance(u, target);
+    if (d.attack <= 0 || u.relicId) return;
+    if (range > d.range) { if (chase) this.move(u, target, dt, d.range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return; }
+    if (range < (d.minRange ?? 0)) return;
+    u.path = []; u.facing = target.x - u.x - (target.y - u.y) >= 0 ? 1 : -1;
+    if (u.kind === 'trebuchet' && u.packed) { u.work += dt; if (u.work < 5) return; u.packed = false; u.work = 0; }
+    if (u.cooldown > 0) return;
+    const movingTarget = target.entity === 'unit' && target.path.length > 0;
+    // Deterministic accuracy schedule. Ballistics removes the moving-target penalty.
+    const shot = Math.floor(this.state.time * 10) + u.id;
+    const missed = d.damageType === 'pierce' && d.class !== 'siege' && movingTarget && !p.techs.includes('ballistics') && shot % 4 === 0;
+    if (!missed) this.damage(target, attackDamage(u, target, this.state), u);
+    const splash = d.splash ?? ((d.base ?? u.kind) === 'cataphract' && p.techs.includes('logistica') ? .7 : 0);
+    if (splash) for (const other of [...this.state.units, ...this.state.buildings]) if (other.id !== target.id && other.id !== u.id && other.hp > 0 && !(other.entity === 'unit' && other.garrisonedIn) && entityDistance(target, other) < splash && (d.class === 'siege' || other.owner !== u.owner)) this.damage(other, d.class === 'siege' ? attackDamage(u, other, this.state) * .5 : 5, u);
+    u.cooldown = d.cooldown;
+    this.state.effects.push({ kind: d.range > 2 ? 'arrow' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner });
+    if (target.entity === 'unit' && target.hp > 0 && target.stance !== 'noAttack' && target.kind !== 'monk' && target.order.type === 'idle') { if (target.kind === 'villager') this.transition(target, { type: 'attack', target: u.id }); }
+  }
   private damage(target: Unit | Building, amount: number, attacker: Unit | Building) {
-    const armor = target.entity === 'unit' ? UNITS[target.kind].armor : 2;
-    target.hp -= Math.max(1, amount - armor);
-    if (target.owner === 1 && this.state.time - target.lastHit > 15 && !this.state.events.some(e => e.type === 'battle' && this.state.time - e.time < 12)) this.notify('Your settlement is under attack!', 'battle', target);
+    if (target.hp <= 0) return; target.hp -= Math.max(1, amount);
+    if (target.owner === 1 && this.state.time - target.lastHit > 15 && !this.state.events.some(e => e.type === 'battle' && this.state.time - e.time < 12)) this.notify('Your forces are under attack!', 'battle', target);
     target.lastHit = this.state.time;
     if (target.hp <= 0) {
       this.state.players[attacker.owner].kills++; this.state.players[target.owner].lost++;
       this.state.effects.push({ kind: 'death', x: target.x, y: target.y, life: 1.1, maxLife: 1.1 });
-      if (target.entity === 'building' && (target.owner === 1 || this.isVisible(target))) this.notify(`${target.owner === 2 ? 'Enemy ' : ''}${BUILDINGS[target.kind].name.toLowerCase()} destroyed.`, target.owner === 1 ? 'battle' : 'success', target);
+      if (target.entity === 'building' && (target.owner === 1 || this.isVisible(target))) this.notify((target.owner === 2 ? 'Enemy ' : '') + BUILDINGS[target.kind].name + ' destroyed.', target.owner === 1 ? 'battle' : 'success', target);
     }
   }
-
   private updateBuilding(b: Building, dt: number) {
     b.cooldown = Math.max(0, b.cooldown - dt);
-    if (['tower', 'castle', 'townCenter'].includes(b.kind) && b.cooldown <= 0) {
-      const range = b.kind === 'castle' ? 9 : b.kind === 'tower' ? 8 : 6;
-      const target = this.enemyInRange(b, range + (this.state.players[b.owner].techs.includes('fletching') ? 1 : 0));
-      if (target) {
-        this.damage(target, (b.kind === 'castle' ? 17 : 9) + (this.state.players[b.owner].techs.includes('fletching') ? 2 : 0), b);
-        this.state.effects.push({ kind: 'arrow', x: b.x, y: b.y, tx: target.x, ty: target.y, life: .4, maxLife: .4, owner: b.owner });
-        b.cooldown = b.kind === 'castle' ? 1 : 1.8;
-      }
+    if (b.kind === 'gate') b.gateOpen = !b.gateLocked && this.units(b.owner).some(u => !u.garrisonedIn && entityDistance(u, b) < 1.5);
+    if (b.relics.length) { const gold = b.relics.length * .5 * dt; this.state.players[b.owner].resources.gold += gold; this.state.players[b.owner].gathered.gold += gold; }
+    const stats = buildingStats(b.kind, this.state.players[b.owner]);
+    if (stats.attack && b.cooldown <= 0 && (b.kind !== 'townCenter' || b.garrison.length > 0)) {
+      const min = b.kind !== 'townCenter' && !this.state.players[b.owner].techs.includes('murderHoles') ? 1 : 0;
+      const target = this.enemyInRange(b, stats.range, min);
+      if (target) { this.damage(target, attackDamage(b, target, this.state) * (1 + Math.floor(b.garrison.length / 5)), b); this.state.effects.push({ kind: 'arrow', x: b.x, y: b.y, tx: target.x, ty: target.y, life: .4, maxLife: .4, owner: b.owner }); b.cooldown = 2; }
     }
-    const job = b.queue[0];
-    if (!job) return;
-    if (job.type === 'unit' && this.population(b.owner) >= this.capacity(b.owner)) return;
-    job.elapsed += dt;
-    if (job.elapsed < job.duration) return;
+    const job = b.queue[0]; if (!job || job.type === 'unit' && this.population(b.owner) >= this.capacity(b.owner)) return;
+    job.elapsed += dt; if (job.elapsed + 1e-8 < job.duration) return;
     if (job.type === 'unit') {
-      const spawn = this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 });
-      const u = this.addUnit(job.kind as UnitKind, b.owner, spawn.x, spawn.y);
-      if (b.rally) this.setOrder(u, { type: 'move', ...b.rally });
-      if (b.owner === 1) this.notify(`${UNITS[u.kind].name} ready.`, 'success', u);
-    } else {
-      const player = this.state.players[b.owner], tech = job.kind as Tech;
-      player.techs.push(tech); player.research = player.research.filter(t => t !== tech);
-      if (tech === 'feudal') player.age = 2;
-      if (tech === 'castleAge') player.age = 3;
-      if (b.owner === 1) this.notify(`${TECHS[tech].name} ${tech === 'feudal' || tech === 'castleAge' ? 'reached' : 'researched'}.`, 'success');
-    }
+      const spawn = this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, b.owner), u = this.addUnit(resolvedUnit(job.kind as UnitKind, this.state.players[b.owner]), b.owner, spawn.x, spawn.y);
+      const rallyTarget = b.rallyTarget ? this.get(b.rallyTarget) : undefined;
+      if (u.kind === 'villager' && rallyTarget && isGatherable(rallyTarget)) this.setOrder(u, { type: 'gather', target: rallyTarget.id });
+      else if (b.rally) this.setOrder(u, { type: 'move', ...b.rally });
+      if (b.owner === 1) this.notify(UNITS[u.kind].name + ' ready.', 'success', u);
+    } else this.completeResearch(b.owner, job.kind as Tech);
     b.queue.shift();
   }
-
+  private updateAnimals(dt: number) {
+    for (const n of this.state.nodes) {
+      if (!['sheep', 'boar', 'deer'].includes(n.kind) || n.amount <= 0) continue;
+      if ((n.hp ?? 0) <= 0) { n.amount = Math.max(0, n.amount - dt * (n.kind === 'sheep' ? .25 : .4)); continue; }
+      let destination = n.destination;
+      if (n.kind === 'sheep') {
+        const near = this.state.units.filter(u => !u.garrisonedIn && u.hp > 0 && distance(u, n) < 3).sort((a, b) => distance(a, n) - distance(b, n))[0];
+        if (near) n.owner = near.owner;
+      }
+      const target = n.target ? this.get(n.target) : undefined;
+      if (n.kind === 'boar' && target?.entity === 'unit' && target.hp > 0 && !target.garrisonedIn && distance(n, target) < 15) {
+        destination = target;
+        n.cooldown = Math.max(0, (n.cooldown ?? 0) - dt);
+        if (distance(n, target) < .9 && !n.cooldown) { target.hp -= Math.max(1, 7 - unitStats(target.kind, this.state.players[target.owner]).armor); n.cooldown = 2; }
+      }
+      if (!destination) continue;
+      const d = distance(n, destination); if (d < .5) { n.destination = null; continue; }
+      const speed = n.kind === 'boar' ? .96 : .7, x = n.x + (destination.x - n.x) / d * speed * dt, y = n.y + (destination.y - n.y) / d * speed * dt;
+      if (!this.blocked[Math.floor(y) * this.state.size + Math.floor(x)]) { n.x = x; n.y = y; }
+    }
+  }
   private separateUnits() {
-    const units = this.state.units;
+    const units = this.state.units.filter(u => u.hp > 0 && !u.garrisonedIn);
     for (let i = 0; i < units.length; i++) for (let j = i + 1; j < units.length; j++) {
-      const a = units[i], b = units[j];
-      if (a.hp <= 0 || b.hp <= 0) continue;
-      let dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
-      if (d >= .38) continue;
-      if (d < .001) { dx = .01; dy = 0; d = .01; }
-      const push = Math.min(.06, (.38 - d) / 2);
+      const a = units[i], b = units[j]; let dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+      if (d >= .38) continue; if (d < .001) { dx = .01; dy = 0; d = .01; }
+      const push = Math.min(.04, (.38 - d) / 2);
       for (const [u, direction] of [[a, 1], [b, -1]] as const) {
         const x = u.x + dx / d * push * direction, y = u.y + dy / d * push * direction;
-        if (x > 0 && y > 0 && x < this.state.size && y < this.state.size && !this.blocked[Math.floor(y) * this.state.size + Math.floor(x)]) { u.x = x; u.y = y; }
+        if (x > 0 && y > 0 && x < this.state.size && y < this.state.size && !this.grids[u.owner][Math.floor(y) * this.state.size + Math.floor(x)]) { u.x = x; u.y = y; }
       }
     }
   }
-
+  private cleanup() {
+    const dropRelic = (id: number, p: Point) => { const node = this.get(id); if (node?.entity === 'resource' && node.kind === 'relic') { Object.assign(node, this.openPoint(p)); node.amount = 1; } };
+    for (const u of this.state.units) if (u.hp <= 0 && u.relicId) dropRelic(u.relicId, u);
+    for (const b of this.state.buildings) b.garrison = b.garrison.filter(id => this.state.units.some(u => u.id === id && u.hp > 0 && u.garrisonedIn === b.id));
+    const dead = this.state.buildings.filter(b => b.hp <= 0);
+    for (const b of dead) {
+      for (const q of b.queue) if (q.type === 'tech') this.state.players[b.owner].research = this.state.players[b.owner].research.filter(t => t !== q.kind);
+      for (const relic of b.relics) dropRelic(relic, b);
+      this.ungarrison(b.id);
+    }
+    this.state.units = this.state.units.filter(u => u.hp > 0);
+    if (dead.length) { this.state.buildings = this.state.buildings.filter(b => b.hp > 0); this.rebuildGrid(); }
+  }
+  private checkVictory(dt: number) {
+    const { options } = this.state;
+    const eliminated = (o: Owner) => this.state.players[o].resigned || (options.victory === 'strongholds' ? !this.buildings(o).some(b => b.kind === 'townCenter' || o === 2 && b.kind === 'castle') : !this.units(o).length && !this.buildings(o).some(b => !['wall', 'gate', 'palisade', 'farm'].includes(b.kind)));
+    let winner: Owner | null = eliminated(1) ? 2 : eliminated(2) ? 1 : null;
+    if (options.victory === 'standard') for (const o of [1, 2] as Owner[]) {
+      const timer = this.state.victoryTimers[o], bs = this.buildings(o);
+      timer.wonder = bs.some(b => b.kind === 'wonder' && b.progress === 1) ? timer.wonder + dt : 0;
+      const total = this.state.nodes.filter(n => n.kind === 'relic').length;
+      timer.relic = total > 0 && bs.reduce((n, b) => n + b.relics.length, 0) === total ? timer.relic + dt : 0;
+      if (timer.wonder >= 1000 || timer.relic >= 1000) winner = o;
+    }
+    if (winner) { this.state.status = winner === 1 ? 'victory' : 'defeat'; this.notify(winner === 1 ? 'Victory! Your civilization prevails.' : 'Defeat. Your rival prevails.', winner === 1 ? 'success' : 'battle'); }
+  }
   updateFog() {
-    const { fog, size } = this.state;
-    for (let i = 0; i < fog.length; i++) if (fog[i] === 2) fog[i] = 1;
-    for (const entity of [...this.units(1), ...this.buildings(1)]) {
-      const radius = entity.entity === 'unit' ? entity.kind === 'scout' ? 11 : 7 : entity.kind === 'townCenter' ? 12 : entity.kind === 'castle' ? 11 : 7;
-      for (let y = Math.max(0, Math.floor(entity.y - radius)); y <= Math.min(size - 1, entity.y + radius); y++) for (let x = Math.max(0, Math.floor(entity.x - radius)); x <= Math.min(size - 1, entity.x + radius); x++) {
-        if (Math.hypot(x + .5 - entity.x, y + .5 - entity.y) < radius) fog[y * size + x] = 2;
-      }
+    const { fog, size } = this.state; for (let i = 0; i < fog.length; i++) if (fog[i] === 2) fog[i] = 1;
+    const p = this.state.players[1];
+    for (const e of [...this.units(1).filter(u => !u.garrisonedIn), ...this.buildings(1), ...this.state.nodes.filter(n => n.kind === 'sheep' && n.owner === 1 && n.hp! > 0)]) {
+      const radius = e.entity === 'unit' ? unitStats(e.kind, p).vision ?? (e.kind === 'villager' ? 4 : 6) : e.entity === 'building' ? buildingStats(e.kind, p).vision : 3;
+      for (let y = Math.max(0, Math.floor(e.y - radius)); y <= Math.min(size - 1, e.y + radius); y++) for (let x = Math.max(0, Math.floor(e.x - radius)); x <= Math.min(size - 1, e.x + radius); x++) if (Math.hypot(x + .5 - e.x, y + .5 - e.y) < radius) fog[y * size + x] = 2;
     }
   }
-
-  private updateAI() {
-    const player = this.state.players[2], villagers = this.units(2).filter(u => u.kind === 'villager');
-    const foodShare = this.state.time < 90 ? .55 : .4;
-    for (const [index, unit] of villagers.entries()) if (unit.order.type === 'idle') {
-      const ratio = index / villagers.length;
-      const resource: Resource = ratio < foodShare ? 'food' : ratio < .75 ? 'wood' : ratio < .9 ? 'gold' : 'stone';
-      const node = this.nearestResource(unit, resource);
-      if (node) this.setOrder(unit, { type: 'gather', target: node.id });
-    }
-    const buildings = this.buildings(2), town = buildings.find(b => b.kind === 'townCenter');
-    if (!town) return;
-    if (this.capacity(2) - this.reservedPopulation(2) < 3 && !buildings.some(b => b.progress < 1 && b.kind === 'house')) this.aiBuild('house', villagers);
-    if (!town.queue.length && villagers.length < (this.state.difficulty === 'veteran' ? 22 : 16)) this.train(town.id, 'villager');
-    if (this.state.time > 100 && player.age === 1 && !player.research.includes('feudal')) this.research(town.id, 'feudal');
-    if (this.state.time > 360 && player.age === 2 && !player.research.includes('castleAge')) this.research(town.id, 'castleAge');
-    if (player.age >= 2) {
-      if (!buildings.some(b => b.kind === 'archery')) this.aiBuild('archery', villagers);
-      else if (!buildings.some(b => b.kind === 'stable')) this.aiBuild('stable', villagers);
-    }
-    if (this.state.time > 30) for (const b of buildings) if (b.queue.length < 2 && b.progress === 1) {
-      if (b.kind === 'barracks') this.train(b.id, 'spearman');
-      if (b.kind === 'archery') this.train(b.id, 'archer');
-      if (b.kind === 'stable') this.train(b.id, player.age >= 3 ? 'knight' : 'scout');
-      if (b.kind === 'castle' && player.age >= 3 && this.units(2).filter(u => u.kind === 'ram').length < 2) this.train(b.id, 'ram');
-    }
-    if (this.state.time >= this.state.ai.nextRaid) {
-      const soldiers = this.units(2).filter(u => u.kind !== 'villager');
-      const target = this.buildings(1).find(b => b.kind === 'townCenter');
-      if (target && soldiers.length >= 4) {
-        const attacking = soldiers.slice(0, Math.max(4, soldiers.length - 2));
-        for (const unit of attacking) this.setOrder(unit, { type: 'attackMove', x: target.x, y: target.y });
-        this.state.ai.raids++;
-        this.notify('Scouts report an enemy war party approaching the river.', 'warning', { x: 30, y: 28 });
-      }
-      this.state.ai.nextRaid = this.state.time + (this.state.difficulty === 'relaxed' ? 200 : this.state.difficulty === 'veteran' ? 75 : 125);
-    }
-  }
-
-  private aiBuild(kind: BuildingKind, villagers: Unit[]) {
-    if (!villagers.length || !this.canAfford(BUILDINGS[kind].cost, 2)) return;
-    const half = BUILDINGS[kind].size / 2;
-    for (let y = 34; y < 44; y += 3) for (let x = 36; x < 51; x += 3) {
-      const cx = x + half, cy = y + half;
-      if (!this.canPlace(kind, cx, cy, 2)) {
-        const worker = villagers.find(v => v.order.type !== 'build') ?? villagers[0];
-        this.place(kind, cx, cy, [worker.id], 2); return;
-      }
-    }
-  }
-
   serialize(): string { return JSON.stringify(this.state); }
-
   static deserialize(json: string): Game {
-    let state: GameState;
-    try { state = JSON.parse(json); } catch { throw new Error('This saved game is not valid JSON.'); }
-    const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
-    const validPoint = (p: Point) => finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < 60 && p.y < 60;
-    const validStock = (p: unknown) => typeof p === 'object' && p !== null && ['food', 'wood', 'gold', 'stone'].every(k => finite((p as Record<string, unknown>)[k]) && (p as Record<string, number>)[k] >= 0);
-    const fail = () => { throw new Error('This saved game is damaged or from an incompatible version.'); };
-    if (!state || state.version !== 1 || state.size !== 60 || !finite(state.time) || state.time < 0 || !finite(state.seed) || !Number.isInteger(state.nextId) || !['relaxed', 'standard', 'veteran'].includes(state.difficulty) || !['playing', 'victory', 'defeat'].includes(state.status)) fail();
-    if (!Array.isArray(state.terrain) || state.terrain.length !== 3600 || !state.terrain.every(n => [0, 1, 2, 3, 4].includes(n)) || !Array.isArray(state.fog) || state.fog.length !== 3600 || !state.fog.every(n => [0, 1, 2].includes(n))) fail();
-    if (!Array.isArray(state.units) || state.units.length > 500 || !Array.isArray(state.buildings) || state.buildings.length > 500 || !Array.isArray(state.nodes) || state.nodes.length > 3600) fail();
-    for (const owner of [1, 2] as Owner[]) {
-      const p = state.players?.[owner];
-      if (!p || !validStock(p.resources) || !validStock(p.gathered) || ![1, 2, 3].includes(p.age) || !Array.isArray(p.techs) || !p.techs.every(t => t in TECHS) || !Array.isArray(p.research) || !p.research.every(t => t in TECHS)) fail();
-    }
-    const ids = new Set<number>();
-    for (const e of [...state.units, ...state.buildings, ...state.nodes]) {
-      if (!e || !validPoint(e) || !Number.isInteger(e.id) || ids.has(e.id)) fail();
-      ids.add(e.id);
-      if (e.entity === 'resource') {
-        if (!['tree', 'berries', 'gold', 'stone'].includes(e.kind) || !['food', 'wood', 'gold', 'stone'].includes(e.resource) || !finite(e.amount) || e.amount < 0 || !finite(e.variant)) fail();
-      } else {
-        if (![1, 2].includes(e.owner) || !finite(e.hp) || !finite(e.maxHp) || e.maxHp <= 0 || !finite(e.cooldown) || !finite(e.lastHit)) fail();
-        if (e.entity === 'building') {
-          if (!(e.kind in BUILDINGS) || !finite(e.progress) || e.progress < 0 || e.progress > 1 || !finite(e.amount) || !Array.isArray(e.queue) || e.queue.length > 5 || e.rally !== null && !validPoint(e.rally)) fail();
-          for (const q of e.queue) if (!q || !(q.type === 'unit' ? q.kind in UNITS : q.type === 'tech' && q.kind in TECHS) || !finite(q.elapsed) || !finite(q.duration) || q.duration <= 0 || q.elapsed < 0) fail();
-        } else if (e.entity === 'unit') {
-          if (!(e.kind in UNITS) || !e.order || !['idle', 'move', 'attackMove', 'gather', 'build', 'attack', 'return'].includes(e.order.type) || !Array.isArray(e.path) || e.path.length > 3600 || !e.path.every(validPoint) || !finite(e.pathTimer) || !finite(e.carrying) || !['food', 'wood', 'gold', 'stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing)) fail();
-          if ((e.order.type === 'move' || e.order.type === 'attackMove') && !validPoint(e.order)) fail();
-          if ('target' in e.order && !Number.isInteger(e.order.target)) fail();
-        } else fail();
-      }
-    }
-    if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || !finite(state.fogTimer) || !Number.isInteger(state.eventId)) fail();
-    if (!Array.isArray(state.events) || !state.events.every(e => e && typeof e.text === 'string' && finite(e.time) && Number.isInteger(e.id))) fail();
-    const game = new Game(state.seed, state.difficulty);
-    game.state = state; game.state.effects = []; game.rebuildGrid(); game.updateFog();
-    return game;
+    const state = readSave(json), game = Object.create(Game.prototype) as Game;
+    game.state = state; game.blocked = new Uint8Array(state.size * state.size); game.grids = { 1: new Uint8Array(state.size * state.size), 2: new Uint8Array(state.size * state.size) };
+    game.state.effects = []; game.rebuildGrid(); game.updateFog(); return game;
   }
 }
