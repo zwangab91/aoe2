@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 12641,
-  "pages": 220,
-  "packSha256": "5c714b5e84bfc1046ff509c23568eb6930ab72519c72e78b061b15240ff511f2",
+  "frames": 12673,
+  "pages": 222,
+  "packSha256": "05195b27fe0b83031a20000b56487b4729bb611c12d080349387cbcd4b255559",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -1250,6 +1250,16 @@
       "sha256": "17955317dbe3a31d445b4e1f185940a405989a5b8f654984185cc0365b8a6758"
     },
     {
+      "path": "u_shp_demo_raft-0-mask.c158fd9062.webp",
+      "bytes": 14528,
+      "sha256": "d84d9bb5618abe48adc1b76bd4dbb6ca473fb0f8ba50ec144441dfb796846ee5"
+    },
+    {
+      "path": "u_shp_demo_raft-0.a799b8df56.webp",
+      "bytes": 26890,
+      "sha256": "c6fe884132664e57950e45b799c013d83e6be6983ab087ce4098e2556038fc6f"
+    },
+    {
       "path": "u_shp_demo_ship-0-mask.661f08654c.webp",
       "bytes": 19406,
       "sha256": "3ca097cea70374473d6c0dbe76708570466126edb4a0376f53a6e049d4fe2a84"
@@ -1273,6 +1283,16 @@
       "path": "u_shp_fast_fire_ship-0.f90d9d50ce.webp",
       "bytes": 52948,
       "sha256": "e5beb427a460ea91f109ed7830f50454d9edf4b67a79b269f008322da8aa29ff"
+    },
+    {
+      "path": "u_shp_fire_galley-0-mask.2be2ef95a2.webp",
+      "bytes": 17646,
+      "sha256": "cf8e0e0b938a005e96728735906fd7823af5c8487c413fbd3be40f9195841663"
+    },
+    {
+      "path": "u_shp_fire_galley-0.99f062621b.webp",
+      "bytes": 53664,
+      "sha256": "2dc2d7fee90d9d1bb0408bfa6e7f90a394d9ae628b05794ad6de6d618ed3646a"
     },
     {
       "path": "u_shp_fire_ship-0.f271a50dcd.webp",

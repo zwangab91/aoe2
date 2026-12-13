@@ -167,8 +167,8 @@
     "tech:eliteCataphract": "img/Unit/476.png",
     "tech:yeomen": "img/Tech/33.png",
     "tech:logistica": "img/Tech/107.png",
-    "tech:warGalley": "img/Unit/25.png",
-    "tech:galleon": "img/Unit/60.png",
+    "tech:warGalley": "img/Tech/147.png",
+    "tech:galleon": "img/Tech/148.png",
     "tech:fastFireShip": "img/Unit/85.png",
     "tech:heavyDemolitionShip": "img/Unit/83.png",
     "tech:eliteCannonGalleon": "img/Unit/298.png",
@@ -197,7 +197,14 @@
     "unit:ram": "img/Unit/74.png",
     "unit:trebuchet": "img/Unit/29.png",
     "tech:beardedAxe": "img/Tech/33.png",
-    "tech:cannonGalleon": "img/Unit/55.png"
+    "tech:cannonGalleon": "img/Unit/55.png",
+    "unit:fireGalley": "img/Unit/203.png",
+    "unit:demolitionRaft": "img/Unit/202.png",
+    "tech:fishingLines": "img/Tech/140.png",
+    "tech:gillnets": "img/Tech/41.png",
+    "tech:clinkerConstruction": "img/Tech/142.png",
+    "tech:carvelHull": "img/Tech/141.png",
+    "tech:demolitionShip": "img/Unit/84.png"
   },
   "mapping": {
     "unit:villager": {
@@ -950,13 +957,18 @@
       "name": "Logistica"
     },
     "tech:warGalley": {
-      "upgradeTo": "warGalley"
+      "node_id": 34,
+      "picture_index": 147,
+      "name": "Warships"
     },
     "tech:galleon": {
-      "upgradeTo": "galleon"
+      "node_id": 35,
+      "picture_index": 148,
+      "name": "Heavy Warships"
     },
     "tech:fastFireShip": {
-      "upgradeTo": "fastFireShip"
+      "upgradeTo": "fastFireShip",
+      "note": "Legacy save compatibility only; not offered as separate DE research."
     },
     "tech:heavyDemolitionShip": {
       "upgradeTo": "heavyDemolitionShip"
@@ -1028,7 +1040,40 @@
       "note": "Generic unique-technology crown for the implemented age; this legacy technology is absent from the pinned current DE tree."
     },
     "tech:cannonGalleon": {
-      "note": "Unit portrait for the implemented unlock research; current DE tree has no separate research node."
+      "note": "Legacy save compatibility only; not offered as separate DE research."
+    },
+    "unit:fireGalley": {
+      "node_id": 1103,
+      "picture_index": 203,
+      "name": "Fire Galley"
+    },
+    "unit:demolitionRaft": {
+      "node_id": 1104,
+      "picture_index": 202,
+      "name": "Demolition Raft"
+    },
+    "tech:fishingLines": {
+      "node_id": 906,
+      "picture_index": 140,
+      "name": "Fishing Lines"
+    },
+    "tech:gillnets": {
+      "node_id": 65,
+      "picture_index": 41,
+      "name": "Gillnets"
+    },
+    "tech:clinkerConstruction": {
+      "node_id": 908,
+      "picture_index": 142,
+      "name": "Clinker Construction"
+    },
+    "tech:carvelHull": {
+      "node_id": 907,
+      "picture_index": 141,
+      "name": "Carvel Hull"
+    },
+    "tech:demolitionShip": {
+      "upgradeTo": "demolitionShip"
     }
   },
   "missing": [

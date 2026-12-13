@@ -17,7 +17,7 @@ No proprietary executable, sound, or original campaign is included. A separately
 | Military | Six units with simplified damage | Infantry/cavalry/ranged/counter lines, separate melee/pierce armor, bonuses, siege behavior, projectiles |
 | Orders | Move, gather, build, attack, attack-move, stop | Queued waypoints/tasks, patrol, guard/follow, stances, formations, repair, garrison/ungarrison, deletion |
 | Construction | Twelve buildings | Walls/gates, wall drawing, market, monastery, siege workshop, university, docks, wonder, repair/cancellation |
-| Civilizations | Two cosmetic factions | Classic civilization roster, bonuses, restrictions, unique units and technologies |
+| Civilizations | Two cosmetic factions | Full selected DE civilization roster, bonuses, restrictions, unique units and technologies |
 | Monks and trade | Missing | Healing, conversion, relic transport/income/victory, market prices, trade routes |
 | Maps and navy | One fixed river map | Seeded random-map layouts, water movement, naval units, transports, terrain/elevation |
 | Victory | Destroy two special buildings | Conquest over surviving army/economy, standard wonder/relic victory, resign and other modes |
@@ -52,8 +52,8 @@ Validation includes economic and combat scenarios, a real river-crossing siege v
 
 | System | Remaining difference |
 | --- | --- |
-| Data provenance | HP, base attack, armor, range and resource costs were cross-checked against `data/data.json` in the pinned HD 5.8 tree (blob `4a377701c833033cf0a4fb194ed58cb77e734790`). Speeds, work rates, timings, bonuses and exclusions need a complete chosen-edition fixture. |
-| Roster | Only three civilizations; no eagles or civilization-specific ships. Petards, Outposts, Bombard Towers and fortified walls are implemented. The common naval roster, fishing, transports and trade are implemented. |
+| Data provenance | HP, base attack, armor, range and resource costs were cross-checked against `data/data.json` in the pinned HD 5.8 tree (blob `4a377701c833033cf0a4fb194ed58cb77e734790`). The 14 implemented ship variants and 12 current naval technologies have now been revalidated against the pinned DE snapshot, including movement, production and research times. Remaining land values, work rates, bonuses and exclusions still need a complete DE fixture. |
+| Roster | Only three civilizations; no eagles or civilization-specific ships. Petards, Outposts, Bombard Towers and fortified walls are implemented. Fishing, transports, trade and 14 ship variants are implemented; the current DE Hulk line, Dromon and other unique ships are missing. |
 | Civilizations | Initial bonus/exclusion lists are incomplete and still require a complete DE build comparison. |
 | Combat | Instant damage with cosmetic arrows; deterministic moving-target accuracy penalty; simplified splash, bonus armor, building armor, garrison arrows and minimum-range behavior. No elevation bonuses or projectile interception. |
 | Monks | Deterministic 4–10-second conversion thresholds, doubled by Faith/building targets; not the original interval/probability algorithm. Relic income and transport are implemented. |
@@ -67,13 +67,15 @@ Validation includes economic and combat scenarios, a real river-crossing siege v
 The next milestones are the remaining common systems and broader civilization/data coverage, multiplayer/scenarios, and reference acceptance testing. Keep the goal active.
 
 
-### Naval and trade expansion
+### Naval and trade expansion (historical HD/classic checkpoint)
+
+The naval definitions and reference test described in this historical entry are superseded by the DE checkpoint below.
 
 The roster now totals 55 unit variants, 22 buildings and 92 technologies. Added Docks, shore/deep fish, Fishing Ships, Fish Traps and reseeding, Transport Ships, Trade Cogs/Carts, Galley/War Galley/Galleon, Fire/Fast Fire Ships, Demolition/Heavy Demolition Ships, and Cannon/Elite Cannon Galleons. Added naval upgrades, Careening, Dry Dock, Shipwright and Caravan. Britons/Franks cannot research Elite Cannon Galleon; Franks lack Shipwright. The classic baseline deliberately omits later Fire Galley, Demolition Raft and Gillnets additions.
 
 Islands has disconnected landmasses; Coastal retains a land route beside a sea. Land and water grids, shoreline placement, launch-blocking, transport capacity, queued passenger tasks, shore selection, sinking, ship repair and mechanical healing exclusions are active. Save schema 3 preserves cargo/trade/landing state and migrates schemas 1 and 2. The AI develops fishing and can transport an army between islands, using the same resource payments. A longer seeded standard-start run exposed and fixed military spending starving age buildings and transports.
 
-`tests/fixtures/naval-reference.json` pins numeric HP/attack/armor/cost/range facts to the secondary HD 5.8 commit cited above; the simulation test compares the shared classic ship roster against those independent facts. The fixture excludes later units and does not certify classic timings or mechanics. Behavioral scenarios cover dock placement/launch blocking, finite fishing/traps, trade round trips, capacity, unloading, sinking, save references, ship counters, bombardment, and AI crossings. Chromium tests exercise new-map setup, actual shoreline placement, fishing orders, persistence, boarding and unloading.
+`tests/fixtures/naval-reference.json` pins numeric HP/attack/armor/cost/range facts to the secondary HD 5.8 commit cited above; it remains archived evidence for the earlier checkpoint. The active naval simulation test now uses `de-naval-reference.json`. The fixture excludes later units and does not certify classic timings or mechanics. Behavioral scenarios cover dock placement/launch blocking, finite fishing/traps, trade round trips, capacity, unloading, sinking, save references, ship counters, bombardment, and AI crossings. Chromium tests exercise new-map setup, actual shoreline placement, fishing orders, persistence, boarding and unloading.
 
 Remaining naval differences: trade payout uses `round(distance² × 0.01)` pending primary-reference calibration; naval movement, training/research times, gather rates, splash/bonus armor, transport conversion/death behavior and bridge passage need classic-edition comparison. Ships share instant-hit combat. Fishing/trade AI remains a basic policy; no dedicated dock repair or coordinated multi-transport landing strategy. These are explicit partial implementations, not a parity claim.
 
@@ -95,3 +97,19 @@ The user supplied the official [civilizations and game modes page](https://www.a
 - Optional real DE atlases from `sk8erlucas/aoe2-replays` at `88bcd1de957e319d152c08e5caa9065c77d9aa23`, with a reproducible importer, checksum receipt, anchored multipart buildings, age/civilization variants, masks for team colors, directional movement/attack/work animation, ship sail layers, terrain blending, and sprite portraits. See ASSETS.md for resolution and missing-content boundaries.
 - Save schema 5 stores mission state and mode, including ambush flags and reinforcement timers. Version 1–4 migration is retained.
 - Verification includes a real escort combat victory, regicide outcomes while armies survive, protected King conversion/training, campaign loss conditions, timer boundaries, save corruption rejection, browser progression, sprite rendering, hit testing and no-pack fallback. These tests establish implementation behavior, not parity with DE.
+
+
+### DE naval rules checkpoint
+
+Revalidated the 14 implemented ship variants and 12 current naval technologies against Siege Engineers’ DE snapshot `e56728e76b7d08301fba7b18d5f16bc8554c109a`. `tests/fixtures/de-naval-reference.json` retains the raw numeric records, relevant help strings, civilization availability and tree entries. Source Git blob hashes are recorded for `data/data.json` (`ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d`) and English strings (`c3db0331c195b389615f3353c76561f57556ec02`). The exact original-game build number remains unverified; this is a pinned secondary reference, not a claim about every DE release.
+
+- Added Feudal Fire Galleys and Demolition Rafts, shared Warships/Heavy Warships upgrades for the galley and fire lines, and a separate Demolition Ship research chain. Existing and queued units upgrade without losing IDs, damage, cargo or orders.
+- Corrected HP, attack, armor, range, speed, training time, vision and resource costs for the implemented ships. Fire attacks use melee armor. Ranged-ship and ram bonus classes replace the former blanket ship bonuses. Transports carry 20 passengers from the start.
+- Added Fishing Lines/Gillnets (+10% fishing rate and +5 carrying each), Clinker Construction/Carvel Hull (+10% ship speed each), and moved naval armor/speed/Shipwright research to University. Careening and Dry Dock each add 1 pierce armor. Shipwright applies a 20% wood discount and 1.5 production-rate multiplier. Fishing base rates still need independent verification.
+- Cannon Galleons require Chemistry without the obsolete unlock research. Byzantines cannot produce them in this snapshot; their Dromon replacement is not yet implemented. Britons/Franks still lack Elite Cannon Galleon, and Franks lack Shipwright.
+- The Dock and University palettes and connected tree expose these rules. Shared research links both ship lines. The optional artwork packs include the two added ships and their technology icons. AI naval production and research use the same costs and prerequisites.
+- Save schema 6 retains existing advanced units and paid queues. Queue refunds use the recorded paid price, even after a discount changes. Old queues migrate their former prices; completed legacy Fast Fire Ship research maps to the shared upgrades, and Heavy Demolition research retains its prerequisite. Existing v5 ships adopt the new stats while preserving damage. Obsolete Fast Fire Ship/Cannon Galleon research remains loadable but hidden from new research and Death Match initialization.
+
+Current totals: 60 unit variants, 24 buildings, 101 active technology definitions plus two legacy definitions. Coverage includes a 20-passenger crossing with queued orders/save-load, actual upgraded fishing deposits, both shared upgrade lines, research location/prerequisites, cancellation refunds, malformed saved costs, old saves, and a standard-start AI invasion. Browser coverage exercises naval production, shared research, University research, saved queues and tree links.
+
+Still missing: Hulk/War Hulk/Carrack multi-projectile attacks, Dromon volleys, Siphons/Incendiaries and marine gold sources. Naval projectile travel, blast falloff/friendly-fire rules, exact contact ranges, base fishing work rates, trade payout and movement/landing behavior need reference validation. The current instant-hit combat and partial roster do not establish DE naval parity. Land data, civilization coverage, multiplayer, original campaigns and visual fidelity remain part of the active goal.

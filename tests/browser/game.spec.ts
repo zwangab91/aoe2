@@ -54,7 +54,7 @@ test('land units board a transport by right-click and the unload command lands t
   await expect.poll(()=>page.evaluate(id=>(window as any).__rts.game.get(id).order.type,setup.ship)).toBe('unload');
   await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<1200;i++)g.tick(.1);});
   const landed=await page.evaluate(ids=>{const g=(window as any).__rts.game;return ids.map((id:number)=>g.get(id)).filter((u:any)=>u&&!u.garrisonedIn&&u.x>53&&g.state.terrain[Math.floor(u.y)*g.state.size+Math.floor(u.x)]!==2).length;},setup.soldiers);
-  expect(landed).toBe(3);await expect(page.locator('#selected-status')).toContainText('0 / 5 passengers');
+  expect(landed).toBe(3);await expect(page.locator('#selected-status')).toContainText('0 / 20 passengers');
 });
 
 test('starts with a rendered battlefield, trains units, and pauses without runtime errors', async ({ page }) => {
@@ -245,4 +245,47 @@ test('infantry board a ram, unload through its command card, and siege can targe
  await page.evaluate(()=>{for(let i=0;i<150;i++)(window as any).__rts.game.tick(.1);});expect(await page.evaluate(id=>(window as any).__rts.game.get(id).garrisonedIn,fixture.u)).toBeNull();
  const target=await page.evaluate(()=>{const d=(window as any).__rts,g=d.game,u=g.addUnit('trebuchet',1,40.5,46.5);u.stance='noAttack';d.select([u.id]);d.renderer.center(u);return {id:u.id,x:46.5,y:46.5};});
  await page.getByRole('button',{name:'Deploy',exact:true}).click();await page.evaluate(()=>{for(let i=0;i<52;i++)(window as any).__rts.game.tick(.1);});await expect(page.getByRole('button',{name:'Pack',exact:true})).toBeVisible();await page.getByRole('button',{name:'Attack ground',exact:true}).click();const hit=await screenPoint(page,target);await page.mouse.click(hit.x,hit.y);await expect.poll(()=>page.evaluate(id=>(window as any).__rts.game.get(id).order.type,target.id)).toBe('attackGround');
+});
+
+test('DE dock research upgrades both ship lines, persists, and links the naval technology tree',async({page})=>{
+  await begin(page);
+  const ids=await page.evaluate(()=>{
+    const d=(window as any).__rts,g=d.game;g.state.ai.nextThink=g.state.ai.nextRaid=1e9;g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);
+    for(let y=0;y<g.state.size;y++)for(let x=40;x<56;x++)g.state.terrain[y*g.state.size+x]=2;
+    g.state.players[1].resources={food:10000,wood:10000,gold:10000,stone:10000};g.addBuilding('house',1,30,50);g.addBuilding('house',1,33,50);
+    const dock=g.addBuilding('dock',1,39.5,40.5),uni=g.addBuilding('university',1,32,40),galley=g.addUnit('galley',1,44,40);
+    g.completeResearch(1,'feudal');g.rebuildGrid();d.select([dock.id]);d.renderer.center(dock);return {dock:dock.id,uni:uni.id,galley:galley.id};
+  });
+  await page.getByRole('button',{name:'Train fire galley',exact:true}).click();
+  await page.getByRole('button',{name:'Train demolition raft',exact:true}).click();
+  await expect(page.locator('.queue-item')).toHaveCount(2);
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<950;i++)g.tick(.1);});
+  expect(await page.evaluate(()=>(window as any).__rts.game.units(1).filter((u:any)=>['fireGalley','demolitionRaft'].includes(u.kind)).length)).toBe(2);
+  await page.getByRole('button',{name:'Research',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Warships',exact:true})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Fast Fire Ship (legacy)',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Fishing Lines',exact:true}).click();
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<210;i++)g.tick(.1);g.completeResearch(1,'castleAge');});
+  await page.getByRole('button',{name:'Warships',exact:true}).click();
+  await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<510;i++)g.tick(.1);});
+  expect(await page.evaluate(id=>(window as any).__rts.game.get(id).kind,ids.galley)).toBe('warGalley');
+  expect(await page.evaluate(()=>(window as any).__rts.game.units(1).filter((u:any)=>u.kind==='fireShip').length)).toBe(1);
+  await expect(page.getByRole('button',{name:'Gillnets',exact:true})).toBeEnabled();
+  await expect(page.getByRole('button',{name:'Careening',exact:true})).toHaveCount(0);
+  await page.evaluate(id=>(window as any).__rts.select([id]),ids.uni);
+  await page.getByRole('button',{name:'Research',exact:true}).click();
+  await page.getByRole('button',{name:'Clinker Construction',exact:true}).click();
+  await expect(page.locator('.queue-item')).toHaveCount(1);
+  await page.keyboard.press('Control+s');await page.reload();await page.getByRole('button',{name:'Continue saved game'}).click();
+  const saved=await page.evaluate(id=>{const g=(window as any).__rts.game;return {version:g.state.version,queue:g.get(id).queue,techs:g.state.players[1].techs};},ids.uni);
+  expect(saved.version).toBe(6);expect(saved.queue[0].kind).toBe('clinkerConstruction');expect(saved.queue[0].paidCost).toEqual({food:150,wood:100});expect(saved.techs).toContain('warGalley');
+  await page.getByRole('button',{name:'Tech tree',exact:true}).click();await page.locator('#tree-building').selectOption('dock');
+  await expect(page.locator('[data-node="unit-warGalley"]')).toHaveAttribute('data-parents','tech-warGalley');
+  await expect(page.locator('[data-node="unit-galleon"]')).toHaveAttribute('data-parents','tech-galleon');
+  await expect(page.locator('[data-node="unit-fireShip"]')).toHaveAttribute('data-parents','tech-warGalley');
+  await expect(page.locator('[data-node="unit-fastFireShip"]')).toHaveAttribute('data-parents','tech-galleon');
+  await expect(page.locator('[data-node="tech-gillnets"]')).toHaveAttribute('data-parents','tech-fishingLines');
+  await expect(page.locator('[data-node="tech-fastFireShip"]')).toHaveCount(0);
+  await expect(page.locator('[data-node="tech-warGalley"]')).toHaveClass(/researched/);
+  await page.locator('[data-node="unit-fireShip"]').click();await expect(page.locator('#tree-info')).toContainText('Requires Warships');
 });

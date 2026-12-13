@@ -291,7 +291,7 @@ class App {
     if (action === 'menu') this.showMenu();
     else if (action === 'help') this.showHelp();
     else if (action === 'tech-tree') this.showTechTree();
-    else if (action === 'tree-detail') {const [type,id]=kind!.split(':');const d=type==='unit'?UNITS[id as UnitKind]:TECHS[id as Tech];$('#tree-info').textContent=d.name+': '+d.description+(d.requires?.length?' Requires '+(d.requires as Tech[]).map(t=>TECHS[t].name).join(', ')+'.':'');}
+    else if (action === 'tree-detail') {const [type,id]=kind!.split(':');const d=type==='unit'?UNITS[id as UnitKind]:TECHS[id as Tech],requirements=[...(d.requires??[])];if(type==='unit'&&UNITS[id as UnitKind].upgrade)requirements.push(UNITS[id as UnitKind].upgrade!);$('#tree-info').textContent=d.name+': '+d.description+(requirements.length?' Requires '+[...new Set(requirements)].map(t=>TECHS[t].name).join(', ')+'.':'');}
     else if (action === 'close') {if(this.started)this.dialog.close();else this.showHome();}
     else if (action === 'start') this.startNew();
     else if (action === 'home') this.showHome();
@@ -579,7 +579,7 @@ class App {
       if (this.tab === 'research') {
         for (const tech of Object.keys(TECHS) as Tech[]) {
           const d = TECHS[tech];
-          if (d.building !== entity.kind || player.techs.includes(tech) || civ.unavailable.includes(tech) || d.civilization && d.civilization !== player.civilization) continue;
+          if (d.legacy || d.building !== entity.kind || player.techs.includes(tech) || civ.unavailable.includes(tech) || d.civilization && d.civilization !== player.civilization) continue;
           html += this.commandCard('research', tech, d.name, `${d.description} Research time: ${d.time}s.`, 'gear', this.game.cost('tech', tech), '', 'technology-card');
         }
       } else {

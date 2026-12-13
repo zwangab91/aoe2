@@ -92,3 +92,15 @@ Curated a separate pinned DE UI pack from Siege Engineers’ technology tree: 19
 The production build was inspected at desktop and at the user's 516-pixel portrait width. This caught and fixed a minimap overflow and CSS-relative texture URL issue; minimap input now accounts for letterboxing and canvas borders. Local simulation/asset validation: 56 checks pass. The updated README screenshot intentionally uses only the original fallback artwork.
 
 Final local checks: all 20 Chromium interaction cases pass, including the new HUD/asset-fallback cases; TypeScript and the production build pass. Production reports no application exceptions or failed asset requests at the checked viewports. CI intentionally uses fallback artwork and skips the three installed-pack-only checks (two Node checks and one browser case).
+
+## Pinned DE naval rules checkpoint
+
+Replaced the implemented ships’ old HD/classic numeric definitions with the pinned DE snapshot. Added Fire Galleys and Demolition Rafts, shared Warships/Heavy Warships upgrades, separate demolition research, Fishing Lines/Gillnets, and Clinker Construction/Carvel Hull. Corrected naval armor, speed, training, costs, ranged-ship/ram bonus classes, the 20-passenger transport, University research locations, Shipwright production, and Chemistry/Cannon Galleon availability. Totals: 60 units, 24 buildings and 101 active technology definitions, plus two legacy save definitions.
+
+Shared research upgrades existing and queued units without discarding orders, cargo, damage or IDs. Schema 6 preserves older saves and paid queues; cancellations now refund the recorded price after later discounts. Old completed Fire/Demolition research retains its progression. Obsolete separate Fast Fire Ship and Cannon Galleon research is hidden from new research and Death Match. The AI uses the new naval production/research rules and still funds an island invasion from a standard opening.
+
+Added a pinned DE numeric/help/tree/availability fixture with source blob hashes. Extended the optional sprite pack to 58 ordinary units (12,673 frames, 222 pages, 445 files, 31,142,443 source bytes) and the UI pack to 197 mappings (171 files, 895,251 bytes). All source selections remain pinned and hashed; Microsoft artwork stays outside Git.
+
+Validation: 62 Node simulation/asset checks and all 21 Chromium interaction cases passed. The final tree adjustment, which displays both ship branches and their prerequisites, passed all three affected browser cases. TypeScript and the final production build pass. A production naval fixture was visually inspected at 1440×900 and 516×991; imported ships, Dock research, queue icons and the full Dock tree render with no application errors, failed HTTP assets or horizontal overflow. The production build does not expose the development inspection API.
+
+Remaining naval gaps include the Hulk line, Dromon volleys, Siphons/Incendiaries, marine gold resources and exact projectile/blast/work-rate behavior. These are recorded in PARITY.md; the goal remains active and no functional or pixel parity is claimed.

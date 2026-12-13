@@ -341,7 +341,7 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     polygon(ctx,[[-44,-12],[-23,5],[19,7],[44,-14],[24,-24],[-22,-25]],'#725236','#332f24',2);
     polygon(ctx,[[-37,-15],[-20,-1],[18,1],[36,-16],[19,-21],[-20,-22]],'#b89862','#52452f',1.5);
     line(ctx,[-24,2],[22,3],colors.mid,4);
-    if (kind === 'demolitionShip') {
+    if (kind === 'demolitionRaft') {
       for (const x of [-17,0,17]) { ellipse(ctx,x,-13,8,10,'#846849'); line(ctx,[x-7,-17],[x+7,-17],'#44483c',2); line(ctx,[x-7,-9],[x+7,-9],'#44483c',2); }
       line(ctx,[0,-20],[8,-29],'#dab16a',2); ellipse(ctx,8,-29,3,3,'#e99444');
     } else {
@@ -356,7 +356,7 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
         if (kind === 'tradeCog') for (const x of [-20,-10,0]) ellipse(ctx,x,-14,4,5,'#d1b768');
       }
       if (kind === 'cannonGalleon') { line(ctx,[20,-17],[46,-25],'#343e39',8); ellipse(ctx,46,-25,4,5,'#182926'); }
-      if (kind === 'fireShip') { line(ctx,[23,-17],[43,-22],'#4a4e39',4); if (unit.cooldown>0) polygon(ctx,[[42,-26],[58,-31],[49,-23],[57,-20],[42,-20]],'#e6a04d'); }
+      if (kind === 'fireGalley') { line(ctx,[23,-17],[43,-22],'#4a4e39',4); if (unit.cooldown>0) polygon(ctx,[[42,-26],[58,-31],[49,-23],[57,-20],[42,-20]],'#e6a04d'); }
       if (kind === 'galley') for (const x of [-23,-9,7]) line(ctx,[x,2],[x-12,12], '#d6bc85',2);
       if (small) { line(ctx,[19,-20],[39,-36],'#6d5636',2); polygon(ctx,[[26,-32],[41,-35],[34,-14]],'#d2c29170','#d2c291',1); }
     }

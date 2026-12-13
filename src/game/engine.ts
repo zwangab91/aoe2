@@ -2,7 +2,7 @@ import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './sce
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
 import { findPath } from './pathfinding';
-import { adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, techRequirement, unitRequirement, unitStats } from './rules';
+import { adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameState, MatchOptions, Order, Owner, Player, Point, Resource, ResourceNode, Stance, Tech, Unit, UnitKind } from './types';
@@ -30,7 +30,7 @@ export class Game {
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 5, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      version: 6, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], difficulty, status: 'playing', fogTimer: 0,
       ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
@@ -144,9 +144,10 @@ export class Game {
     const error = unitRequirement(kind, p); if (error) return error;
     if (b.queue.length >= 15) return 'Production queue is full.';
     if (this.population(b.owner) >= this.capacity(b.owner)) return 'Population limit reached. Build another house.';
-    if (!this.pay(this.cost('unit', kind, b.owner), b.owner)) return 'Not enough resources.';
-    const rate = (p.civilization === 'britons' && b.kind === 'archery' ? 1.2 : 1) * (['barracks','archery','stable','siegeWorkshop','castle'].includes(b.kind) && p.techs.includes('conscription') ? 1.33 : 1) * (isShip(kind) && p.techs.includes('shipwright') ? 1.35 : 1);
-    b.queue.push({ kind, type: 'unit', elapsed: 0, duration: def.trainTime / rate }); return null;
+    const paidCost = this.cost('unit', kind, b.owner);
+    if (!this.pay(paidCost, b.owner)) return 'Not enough resources.';
+    const rate = (p.civilization === 'britons' && b.kind === 'archery' ? 1.2 : 1) * (['barracks','archery','stable','siegeWorkshop','castle'].includes(b.kind) && p.techs.includes('conscription') ? 1.33 : 1) * (isShip(kind) && p.techs.includes('shipwright') ? 1.5 : 1);
+    b.queue.push({ kind, type: 'unit', elapsed: 0, duration: def.trainTime / rate, paidCost }); return null;
   }
   research(buildingId: number, tech: Tech): string | null {
     const b = this.get(buildingId), def = TECHS[tech];
@@ -154,21 +155,24 @@ export class Game {
     if (b?.entity !== 'building' || b.hp <= 0 || b.progress < 1 || b.kind !== def.building) return 'Select the correct research building.';
     const error = techRequirement(tech, b.owner, this.state); if (error) return error;
     if (b.queue.length >= 15) return 'Production queue is full.';
-    if (!this.pay(this.cost('tech', tech, b.owner), b.owner)) return 'Not enough resources.';
-    b.queue.push({ type: 'tech', kind: tech, elapsed: 0, duration: def.time }); this.state.players[b.owner].research.push(tech); return null;
+    const paidCost = this.cost('tech', tech, b.owner);
+    if (!this.pay(paidCost, b.owner)) return 'Not enough resources.';
+    b.queue.push({ type: 'tech', kind: tech, elapsed: 0, duration: def.time, paidCost }); this.state.players[b.owner].research.push(tech); return null;
   }
   completeResearch(owner: Owner, tech: Tech) {
     const p = this.state.players[owner]; if (!p.techs.includes(tech)) p.techs.push(tech);
     p.research = p.research.filter(t => t !== tech);
+    // A legacy queued Fast Fire Ship upgrade adopts the shared DE upgrade line.
+    if (tech === 'fastFireShip') for (const t of ['warGalley', 'galleon'] as Tech[]) if (!p.techs.includes(t)) p.techs.push(t);
     if (tech === 'feudal') p.age = 2; if (tech === 'castleAge') p.age = 3; if (tech === 'imperialAge') p.age = 4;
     if (p.civilization === 'franks') for (const [i, t] of (['horseCollar', 'heavyPlow', 'cropRotation'] as Tech[]).entries()) if (p.age >= i + 2 && !p.techs.includes(t)) p.techs.push(t);
-    for (const u of this.units(owner)) { if (TECHS[tech].upgradeFrom === u.kind) u.kind = TECHS[tech].upgradeTo!; refreshStats(u, p); }
+    for (const u of this.units(owner)) { u.kind = upgradedUnit(u.kind, p); refreshStats(u, p); }
     for (const b of this.buildings(owner)) refreshStats(b, p);
     if (owner === 1) this.notify(TECHS[tech].name + ' completed.', 'success');
   }
   cancelProduction(buildingId: number, index: number): boolean {
     const b = this.get(buildingId); if (b?.entity !== 'building' || b.owner !== 1 || !b.queue[index]) return false;
-    const [job] = b.queue.splice(index, 1), cost = this.cost(job.type, job.kind, b.owner);
+    const [job] = b.queue.splice(index, 1), cost = job.paidCost ?? this.cost(job.type, job.kind, b.owner);
     for (const [key, amount] of Object.entries(cost)) this.state.players[b.owner].resources[key as Resource] += amount;
     if (job.type === 'tech') this.state.players[b.owner].research = this.state.players[b.owner].research.filter(t => t !== job.kind);
     return true;
@@ -547,7 +551,7 @@ export class Game {
     const movingTarget = target.entity === 'unit' && target.path.length > 0;
     // Deterministic accuracy schedule. Ballistics removes the moving-target penalty.
     const shot = Math.floor(this.state.time * 10) + u.id;
-    const missed = d.damageType === 'pierce' && d.class !== 'siege' && (d.base ?? u.kind) !== 'fireShip' && movingTarget && !p.techs.includes('ballistics') && shot % 4 === 0;
+    const missed = d.damageType === 'pierce' && d.class !== 'siege' && (d.base ?? u.kind) !== 'fireGalley' && movingTarget && !p.techs.includes('ballistics') && shot % 4 === 0;
     if (!missed) this.damage(target, attackDamage(u, target, this.state), u);
     const splash = d.splash ?? ((d.base ?? u.kind) === 'cataphract' && p.techs.includes('logistica') ? .7 : 0);
     if (splash) for (const other of [...this.state.units, ...this.state.buildings]) if (other.id !== target.id && other.id !== u.id && other.hp > 0 && !(other.entity === 'unit' && other.garrisonedIn) && entityDistance(target, other) < splash && (d.splashAllies || other.owner !== u.owner)) this.damage(other, d.suicide ? attackDamage(u,other,this.state) : d.class === 'siege' ? attackDamage(u, other, this.state) * .5 : 5, u);
@@ -582,7 +586,7 @@ export class Game {
     const job = b.queue[0]; if (!job || job.type === 'unit' && this.population(b.owner) >= this.capacity(b.owner)) return;
     job.elapsed += dt; if (job.elapsed + 1e-8 < job.duration) return;
     if (job.type === 'unit') {
-      const kind = resolvedUnit(job.kind as UnitKind, this.state.players[b.owner]), spawn = this.spawnPoint(b,kind);
+      const kind = upgradedUnit(job.kind as UnitKind, this.state.players[b.owner]), spawn = this.spawnPoint(b,kind);
       if (!spawn) { job.elapsed = job.duration; return; }
       const u = this.addUnit(kind,b.owner,spawn.x,spawn.y);
       const rallyTarget = b.rallyTarget ? this.get(b.rallyTarget) : undefined;

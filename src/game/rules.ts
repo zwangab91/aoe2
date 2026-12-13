@@ -8,17 +8,23 @@ export const isInfantry = (kind: UnitKind) => ['infantry', 'spearman'].includes(
 export const isShip = (kind: UnitKind) => UNITS[kind].domain === 'water';
 export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
 export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].class === 'siege' || kind === 'tradeCart';
-export const cargoCapacity = (kind: UnitKind, p: Player) => (UNITS[kind].cargo ?? 0) + (kind === 'transportShip' ? Number(has(p, 'careening')) * 5 + Number(has(p, 'dryDock')) * 10 : 0);
+export const cargoCapacity = (kind: UnitKind, _p: Player) => UNITS[kind].cargo ?? 0;
 export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== carrier.id && passenger.owner === carrier.owner && !passenger.garrisonedIn && !carrier.garrisonedIn && !passenger.cargo.length && (carrier.kind === 'transportShip' ? !isShip(passenger.kind) : isRam(carrier.kind) && isInfantry(passenger.kind));
-export function resolvedUnit(kind: UnitKind, p: Player): UnitKind {
-  let current = UNITS[kind].base ?? kind;
+export function technologyUpgrades(tech: Tech) {
+  const d = TECHS[tech];
+  return [...(d.upgradeFrom && d.upgradeTo ? [{ from: d.upgradeFrom, to: d.upgradeTo }] : []), ...(d.upgrades ?? [])];
+}
+/** Start with the actual unit, so converted advanced units never downgrade. */
+export function upgradedUnit(kind: UnitKind, p: Player): UnitKind {
+  let current = kind;
   for (let i = 0; i < 6; i++) {
-    const next = (Object.keys(TECHS) as Tech[]).find(t => has(p, t) && TECHS[t].upgradeFrom === current);
+    const next = p.techs.flatMap(technologyUpgrades).find(pair => pair.from === current && !CIVILIZATIONS[p.civilization].unavailableUnits.includes(pair.to));
     if (!next) break;
-    current = TECHS[next].upgradeTo!;
+    current = next.to;
   }
   return current;
 }
+export const resolvedUnit = (kind: UnitKind, p: Player) => upgradedUnit(UNITS[kind].base ?? kind, p);
 export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo'>) {
   const d = UNITS[kind], s = { ...d };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
@@ -46,8 +52,8 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo'>)
   if (p.civilization === 'franks' && (d.base ?? kind) === 'knight') { s.hp = Math.round(d.hp * 1.2); s.vision = (d.vision ?? 6) + 2; }
   if (p.civilization === 'britons' && d.class === 'archer' && kind !== 'handCannoneer') s.range += Number(p.age >= 3) + Number(p.age >= 4) + Number(has(p, 'yeomen'));
   if (has(p, 'thumbRing') && arrows && d.class !== 'skirmisher' && !isShip(kind)) s.cooldown /= d.class === 'cavalryArcher' ? 1.11 : 1.18;
-  if (isShip(kind)) { if (has(p, 'careening')) s.pierceArmor++; if (has(p, 'dryDock')) s.speed *= 1.15; }
-  if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireShip') s.cooldown /= 1.25;
+  if (isShip(kind)) { s.pierceArmor += count(p, 'careening', 'dryDock'); s.speed *= 1.1 ** count(p, 'clinkerConstruction', 'carvelHull'); }
+  if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireGalley') s.cooldown /= 1.25;
   if (['tradeCog', 'tradeCart'].includes(kind) && has(p, 'caravan')) s.speed *= 1.5;
   if (has(p, 'beardedAxe') && (d.base ?? kind) === 'throwingAxeman') s.range++;
   if (has(p, 'siegeEngineers') && d.class === 'siege' && d.range > 2) s.range++;
@@ -90,13 +96,14 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
 export function unitRequirement(kind: UnitKind, p: Player): string | null {
   const d = UNITS[kind], civ = CIVILIZATIONS[p.civilization];
   if (d.scenarioOnly) return 'This unit cannot be trained.';
-  if (d.civilization && d.civilization !== p.civilization || civ.unavailableUnits.includes(d.base ?? kind) || d.upgrade && civ.unavailable.includes(d.upgrade)) return 'Unavailable to this civilization.';
+  if (d.civilization && d.civilization !== p.civilization || civ.unavailableUnits.includes(kind) || civ.unavailableUnits.includes(d.base ?? kind) || d.upgrade && civ.unavailable.includes(d.upgrade)) return 'Unavailable to this civilization.';
   if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age - 1] + '.';
   if (d.upgrade && !has(p, d.upgrade)) return 'Requires ' + TECHS[d.upgrade].name + '.';
   const missing = d.requires?.find(t => !has(p, t)); return missing ? 'Requires ' + TECHS[missing].name + '.' : null;
 }
 export function techRequirement(tech: Tech, owner: Owner, state: GameState): string | null {
   const p = state.players[owner], d = TECHS[tech];
+  if (d.legacy) return 'This research is retained only for older saved games.';
   if (d.civilization && d.civilization !== p.civilization || CIVILIZATIONS[p.civilization].unavailable.includes(tech)) return 'Unavailable to this civilization.';
   if (p.techs.includes(tech) || p.research.includes(tech)) return 'Already researched or queued.';
   if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age - 1] + '.';
@@ -110,12 +117,12 @@ export function techRequirement(tech: Tech, owner: Owner, state: GameState): str
 }
 export const farmFood = (p: Player) => 175 + Number(has(p, 'horseCollar')) * 75 + Number(has(p, 'heavyPlow')) * 125 + Number(has(p, 'cropRotation')) * 175;
 export function carryCapacity(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
-  if (kind === 'fishingShip') return 15;
+  if (kind === 'fishingShip') return 15 + 5 * count(p, 'fishingLines', 'gillnets');
   const base = source.kind === 'boar' || source.kind === 'deer' ? 35 : 10;
   return base * (1 + Number(has(p, 'wheelbarrow')) * .25 + Number(has(p, 'handCart')) * .5) + Number(source.kind === 'farm' && has(p, 'heavyPlow'));
 }
 export function gatherRate(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
-  if (kind === 'fishingShip') return source.kind === 'deepFish' ? .49 : source.kind === 'fishTrap' ? .35 : .28;
+  if (kind === 'fishingShip') return (source.kind === 'deepFish' ? .49 : source.kind === 'fishTrap' ? .35 : .28) * 1.1 ** count(p, 'fishingLines', 'gillnets');
   switch (source.kind) {
     case 'tree': return .39 * (1 + count(p, 'doubleBitAxe', 'bowSaw') * .2 + Number(has(p, 'twoManSaw')) * .1);
     case 'gold': return .38 * (1 + count(p, 'goldMining', 'goldShaftMining') * .15);
@@ -136,6 +143,10 @@ export function attackDamage(attacker: Unit | Building, target: Unit | Building,
   if (attacker.entity === 'unit') {
     const def = UNITS[attacker.kind], targetClass = target.entity === 'building' ? 'building' : UNITS[target.kind].class;
     bonus = def.bonuses?.[targetClass] ?? 0;
+    if (target.entity === 'unit') {
+      if (UNITS[target.kind].navalClass === 'ranged') bonus += def.navalBonus ?? 0;
+      if (isRam(target.kind)) bonus += def.ramBonus ?? 0;
+    }
     if (target.entity === 'building') {
       if (isRam(attacker.kind)) bonus += attacker.cargo.length * 10;
       if (attacker.kind === 'villager' && has(p,'sappers')) bonus += 15;

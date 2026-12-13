@@ -64,7 +64,9 @@
     "heavyDemolitionShip": 528,
     "cannonGalleon": 420,
     "eliteCannonGalleon": 691,
-    "petard": 440
+    "petard": 440,
+    "fireGalley": 1103,
+    "demolitionRaft": 1104
   },
   "extraUnits": [
     293,

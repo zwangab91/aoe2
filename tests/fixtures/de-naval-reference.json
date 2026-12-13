@@ -1,0 +1,1850 @@
+{
+  "repository": "https://github.com/SiegeEngineers/aoe2techtree",
+  "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+  "sourceBlobs": {
+    "data/data.json": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "data/locales/en/strings.json": "c3db0331c195b389615f3353c76561f57556ec02"
+  },
+  "note": "Pinned secondary DE reference; exact game build unidentified. This checkpoint covers these ships and technologies, not the entire naval roster or simulation. Demolition contact range and projectile/volley behavior remain approximations.",
+  "units": {
+    "fishingShip": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 34
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        }
+      ],
+      "Attack": 0,
+      "AttackDelaySeconds": 0,
+      "Attacks": [],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 50,
+      "ID": 13,
+      "LanguageNameId": 5090,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 0,
+      "Speed": 1.26,
+      "TrainTime": 40,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "FSHSP"
+    },
+    "transportShip": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "AttackDelaySeconds": 0,
+      "Attacks": [],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Wood": 125
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 20,
+      "HP": 70,
+      "ID": 545,
+      "LanguageNameId": 5443,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 0,
+      "Speed": 1.45,
+      "TrainTime": 46,
+      "Trait": 3,
+      "TraitPiece": 0,
+      "internal_name": "XPORT"
+    },
+    "tradeCog": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "AttackDelaySeconds": 0,
+      "Attacks": [],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 80,
+      "ID": 17,
+      "LanguageNameId": 5089,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 0,
+      "Speed": 1.65,
+      "TrainTime": 36,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "COGXX"
+    },
+    "galley": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 6,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 6,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 3,
+          "Class": 17
+        },
+        {
+          "Amount": 5,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 30,
+        "Wood": 90
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 110,
+      "ID": 539,
+      "LanguageNameId": 5436,
+      "LineOfSight": 7,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 5,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.36,
+      "TrainTime": 45,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "SGALY"
+    },
+    "warGalley": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 7,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 6,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 3,
+          "Class": 17
+        },
+        {
+          "Amount": 5,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 30,
+        "Wood": 90
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 125,
+      "ID": 21,
+      "LanguageNameId": 5091,
+      "LineOfSight": 8,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 6,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.36,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "GALLY"
+    },
+    "galleon": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 9,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 6,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 9,
+          "Class": 3
+        },
+        {
+          "Amount": 3,
+          "Class": 17
+        },
+        {
+          "Amount": 9,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 30,
+        "Wood": 90
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 155,
+      "ID": 442,
+      "LanguageNameId": 5309,
+      "LineOfSight": 9,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 7,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.36,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "WARGA"
+    },
+    "fireGalley": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 41
+        }
+      ],
+      "Attack": 2,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 2
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 110,
+      "ID": 1103,
+      "LanguageNameId": 5160,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 2.5,
+      "RechargeDuration": 0.0,
+      "RechargeRate": 0.04,
+      "ReloadTime": 0.25,
+      "Speed": 1.36,
+      "TrainTime": 49,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "SFRGAL"
+    },
+    "fireShip": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 41
+        }
+      ],
+      "Attack": 3,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 2
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 120,
+      "ID": 529,
+      "LanguageNameId": 5426,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 2.5,
+      "RechargeDuration": 0.0,
+      "RechargeRate": 0.04,
+      "ReloadTime": 0.25,
+      "Speed": 1.47,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "FRGAL"
+    },
+    "fastFireShip": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 41
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 2
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 140,
+      "ID": 532,
+      "LanguageNameId": 5429,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 3,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 2.5,
+      "RechargeDuration": 0.0,
+      "RechargeRate": 0.04,
+      "ReloadTime": 0.25,
+      "Speed": 1.56,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "HFGAL"
+    },
+    "demolitionRaft": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 75,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 180,
+          "Class": 11
+        },
+        {
+          "Amount": 75,
+          "Class": 4
+        }
+      ],
+      "BlastWidth": 2.5,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 80,
+        "Wood": 45
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 40,
+      "ID": 1104,
+      "LanguageNameId": 5162,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 0,
+      "Speed": 1.42,
+      "TrainTime": 45,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "SDGAL"
+    },
+    "demolitionShip": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 95,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 220,
+          "Class": 11
+        },
+        {
+          "Amount": 95,
+          "Class": 4
+        }
+      ],
+      "BlastWidth": 3,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 80,
+        "Wood": 45
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 50,
+      "ID": 527,
+      "LanguageNameId": 5424,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 0,
+      "Speed": 1.52,
+      "TrainTime": 31,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "RMSHP"
+    },
+    "heavyDemolitionShip": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 120,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 280,
+          "Class": 11
+        },
+        {
+          "Amount": 120,
+          "Class": 4
+        }
+      ],
+      "BlastWidth": 3.25,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 80,
+        "Wood": 45
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 528,
+      "LanguageNameId": 5425,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 0,
+      "Speed": 1.52,
+      "TrainTime": 31,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "CRMSH"
+    },
+    "cannonGalleon": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 5,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 23
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 50,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 200,
+          "Class": 11
+        },
+        {
+          "Amount": 50,
+          "Class": 4
+        },
+        {
+          "Amount": 25,
+          "Class": 20
+        }
+      ],
+      "BlastWidth": 0.25,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 150,
+        "Wood": 200
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 120,
+      "ID": 420,
+      "LanguageNameId": 5287,
+      "LineOfSight": 15,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 3,
+      "PierceArmor": 5,
+      "Range": 13,
+      "RechargeRate": 0,
+      "ReloadTime": 10,
+      "Speed": 1.05,
+      "TrainTime": 46,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "CANGA"
+    },
+    "eliteCannonGalleon": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 23
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 60,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 275,
+          "Class": 11
+        },
+        {
+          "Amount": 60,
+          "Class": 4
+        },
+        {
+          "Amount": 25,
+          "Class": 20
+        }
+      ],
+      "BlastWidth": 0.3,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 150,
+        "Wood": 200
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 150,
+      "ID": 691,
+      "LanguageNameId": 5573,
+      "LineOfSight": 17,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 3,
+      "PierceArmor": 6,
+      "Range": 15,
+      "RechargeRate": 0,
+      "ReloadTime": 10,
+      "Speed": 1.05,
+      "TrainTime": 46,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "CNGAU"
+    }
+  },
+  "techs": {
+    "warGalley": {
+      "Cost": {
+        "Gold": 100,
+        "Wood": 150
+      },
+      "ID": 34,
+      "LanguageNameId": 7034,
+      "Repeatable": true,
+      "ResearchTime": 50,
+      "internal_name": "War Galley"
+    },
+    "galleon": {
+      "Cost": {
+        "Gold": 315,
+        "Wood": 400
+      },
+      "ID": 35,
+      "LanguageNameId": 7035,
+      "Repeatable": true,
+      "ResearchTime": 65,
+      "internal_name": "Galleon"
+    },
+    "demolitionShip": {
+      "Cost": {
+        "Gold": 75,
+        "Wood": 25
+      },
+      "ID": 905,
+      "ResearchTime": 20,
+      "internal_name": "Demolition Ship"
+    },
+    "heavyDemolitionShip": {
+      "Cost": {
+        "Gold": 300,
+        "Wood": 250
+      },
+      "ID": 244,
+      "ResearchTime": 50,
+      "internal_name": "Heavy Demolition"
+    },
+    "eliteCannonGalleon": {
+      "Cost": {
+        "Gold": 500,
+        "Wood": 525
+      },
+      "ID": 376,
+      "ResearchTime": 30,
+      "internal_name": "Elite Cannon Galley"
+    },
+    "fishingLines": {
+      "Cost": {
+        "Food": 50,
+        "Wood": 100
+      },
+      "ID": 906,
+      "LanguageNameId": 507005,
+      "Repeatable": true,
+      "ResearchTime": 20,
+      "internal_name": "Fishing Lines"
+    },
+    "gillnets": {
+      "Cost": {
+        "Food": 100,
+        "Wood": 125
+      },
+      "ID": 65,
+      "LanguageNameId": 7314,
+      "Repeatable": true,
+      "ResearchTime": 30,
+      "internal_name": "Gillnets"
+    },
+    "careening": {
+      "Cost": {
+        "Food": 100,
+        "Gold": 200
+      },
+      "ID": 374,
+      "LanguageNameId": 7372,
+      "Repeatable": true,
+      "ResearchTime": 50,
+      "internal_name": "Careening"
+    },
+    "dryDock": {
+      "Cost": {
+        "Food": 200,
+        "Gold": 400
+      },
+      "ID": 375,
+      "LanguageNameId": 7373,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Dry Dock"
+    },
+    "clinkerConstruction": {
+      "Cost": {
+        "Food": 150,
+        "Wood": 100
+      },
+      "ID": 908,
+      "LanguageNameId": 507003,
+      "Repeatable": true,
+      "ResearchTime": 50,
+      "internal_name": "Clinker Construction"
+    },
+    "carvelHull": {
+      "Cost": {
+        "Food": 350,
+        "Wood": 200
+      },
+      "ID": 907,
+      "LanguageNameId": 507004,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Carvel Hull"
+    },
+    "shipwright": {
+      "Cost": {
+        "Food": 1000,
+        "Gold": 300
+      },
+      "ID": 373,
+      "LanguageNameId": 7377,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Shipwright"
+    }
+  },
+  "help": {
+    "28034": "Upgrade to <b>War Galley, Fire Ship and War Hulk</b> (\u2039cost\u203a)<br>\nUpgrades Galleys, Fire Galleys and Hulks. Lets you build War Galleys, Fire Ships and War Hulks, which are stronger and better armored.",
+    "28035": "Upgrade to <b>Galleon, Fast Fire Ship and Carrack</b> (\u2039cost\u203a)<br>\nUpgrades War Galleys, Fire Ships and War Hulks. Lets you build Galleons, Fast Fire Ships and Carracks which are stronger and better armored.",
+    "28314": "Research <b>Gillnets</b> (\u2039cost\u203a)<br>\nFishing Ships gather +10% faster and carry +5.",
+    "28372": "Research <b>Careening</b> (\u2039cost\u203a)<br>\nShips +1 pierce armor.",
+    "28373": "Research <b>Dry Dock</b> (\u2039cost\u203a)<br>\nShips +1 pierce armor.",
+    "28377": "Research <b>Shipwright</b> (\u2039cost\u203a)<br>\nShips cost -20% wood and build +50% faster.",
+    "528003": "Research <b>Clinker Construction</b> (\u2039cost\u203a)<br>\nShips move +10% faster.",
+    "528004": "Research <b>Carvel Hull</b> (\u2039cost\u203a)<br>\nShips move +10% faster.",
+    "528005": "Research <b>Fishing Lines</b> (\u2039cost\u203a)<br>\nFishing Ships gather +10% faster and carry +5."
+  },
+  "navalTrees": {
+    "britons": [
+      {
+        "name": "Fishing Ship",
+        "node_id": 13,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 24
+      },
+      {
+        "name": "Transport Ship",
+        "node_id": 545,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 95
+      },
+      {
+        "name": "Fire Galley",
+        "node_id": 1103,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 203
+      },
+      {
+        "name": "Fire Ship",
+        "node_id": 529,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1103,
+        "picture_index": 86
+      },
+      {
+        "name": "Fast Fire Ship",
+        "node_id": 532,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 529,
+        "picture_index": 85
+      },
+      {
+        "name": "Fishing Lines",
+        "node_id": 906,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": 199,
+        "picture_index": 140
+      },
+      {
+        "name": "Gillnets",
+        "node_id": 65,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 906,
+        "picture_index": 41
+      },
+      {
+        "name": "Galley",
+        "node_id": 539,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 87
+      },
+      {
+        "name": "War Galley",
+        "node_id": 21,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 539,
+        "picture_index": 25
+      },
+      {
+        "name": "Galleon",
+        "node_id": 442,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 21,
+        "picture_index": 60
+      },
+      {
+        "name": "Demolition Raft",
+        "node_id": 1104,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 202
+      },
+      {
+        "name": "Demolition Ship",
+        "node_id": 527,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1104,
+        "picture_index": 84
+      },
+      {
+        "name": "Heavy Demolition Ship",
+        "node_id": 528,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 527,
+        "picture_index": 83
+      },
+      {
+        "name": "Trade Cog",
+        "node_id": 17,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 23
+      },
+      {
+        "name": "Warships",
+        "node_id": 34,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 17,
+        "picture_index": 147
+      },
+      {
+        "name": "Heavy Warships",
+        "node_id": 35,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 34,
+        "picture_index": 148
+      },
+      {
+        "name": "Cannon Galleon",
+        "node_id": 420,
+        "node_type": "Unit",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 55
+      },
+      {
+        "name": "Elite Cannon Galleon",
+        "node_id": 691,
+        "node_type": "UnitUpgrade",
+        "node_status": "NotAvailable",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 420,
+        "picture_index": 298
+      },
+      {
+        "name": "Careening",
+        "node_id": 374,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 98
+      },
+      {
+        "name": "Dry Dock",
+        "node_id": 375,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": 374,
+        "picture_index": 99
+      },
+      {
+        "name": "Clinker Construction",
+        "node_id": 908,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 142
+      },
+      {
+        "name": "Carvel Hull",
+        "node_id": 907,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": 908,
+        "picture_index": 141
+      },
+      {
+        "name": "Shipwright",
+        "node_id": 373,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 97
+      }
+    ],
+    "franks": [
+      {
+        "name": "Fishing Ship",
+        "node_id": 13,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 24
+      },
+      {
+        "name": "Transport Ship",
+        "node_id": 545,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 95
+      },
+      {
+        "name": "Fire Galley",
+        "node_id": 1103,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 203
+      },
+      {
+        "name": "Fire Ship",
+        "node_id": 529,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1103,
+        "picture_index": 86
+      },
+      {
+        "name": "Fast Fire Ship",
+        "node_id": 532,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 529,
+        "picture_index": 85
+      },
+      {
+        "name": "Fishing Lines",
+        "node_id": 906,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": 199,
+        "picture_index": 140
+      },
+      {
+        "name": "Gillnets",
+        "node_id": 65,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 906,
+        "picture_index": 41
+      },
+      {
+        "name": "Galley",
+        "node_id": 539,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 87
+      },
+      {
+        "name": "War Galley",
+        "node_id": 21,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 539,
+        "picture_index": 25
+      },
+      {
+        "name": "Galleon",
+        "node_id": 442,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 21,
+        "picture_index": 60
+      },
+      {
+        "name": "Demolition Raft",
+        "node_id": 1104,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 202
+      },
+      {
+        "name": "Demolition Ship",
+        "node_id": 527,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1104,
+        "picture_index": 84
+      },
+      {
+        "name": "Heavy Demolition Ship",
+        "node_id": 528,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 527,
+        "picture_index": 83
+      },
+      {
+        "name": "Trade Cog",
+        "node_id": 17,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 23
+      },
+      {
+        "name": "Warships",
+        "node_id": 34,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 17,
+        "picture_index": 147
+      },
+      {
+        "name": "Heavy Warships",
+        "node_id": 35,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 34,
+        "picture_index": 148
+      },
+      {
+        "name": "Cannon Galleon",
+        "node_id": 420,
+        "node_type": "Unit",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 55
+      },
+      {
+        "name": "Elite Cannon Galleon",
+        "node_id": 691,
+        "node_type": null,
+        "node_status": "NotAvailable",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 420,
+        "picture_index": 298
+      },
+      {
+        "name": "Careening",
+        "node_id": 374,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 98
+      },
+      {
+        "name": "Dry Dock",
+        "node_id": 375,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": 374,
+        "picture_index": 99
+      },
+      {
+        "name": "Clinker Construction",
+        "node_id": 908,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 142
+      },
+      {
+        "name": "Carvel Hull",
+        "node_id": 907,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": 908,
+        "picture_index": 141
+      },
+      {
+        "name": "Shipwright",
+        "node_id": 373,
+        "node_type": "Research",
+        "node_status": "NotAvailable",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 97
+      }
+    ],
+    "byzantines": [
+      {
+        "name": "Fishing Ship",
+        "node_id": 13,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 24
+      },
+      {
+        "name": "Transport Ship",
+        "node_id": 545,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 95
+      },
+      {
+        "name": "Fire Galley",
+        "node_id": 1103,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 203
+      },
+      {
+        "name": "Fire Ship",
+        "node_id": 529,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1103,
+        "picture_index": 86
+      },
+      {
+        "name": "Fast Fire Ship",
+        "node_id": 532,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 529,
+        "picture_index": 85
+      },
+      {
+        "name": "Fishing Lines",
+        "node_id": 906,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": 199,
+        "picture_index": 140
+      },
+      {
+        "name": "Gillnets",
+        "node_id": 65,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 906,
+        "picture_index": 41
+      },
+      {
+        "name": "Galley",
+        "node_id": 539,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 87
+      },
+      {
+        "name": "War Galley",
+        "node_id": 21,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 539,
+        "picture_index": 25
+      },
+      {
+        "name": "Galleon",
+        "node_id": 442,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 21,
+        "picture_index": 60
+      },
+      {
+        "name": "Demolition Raft",
+        "node_id": 1104,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 202
+      },
+      {
+        "name": "Demolition Ship",
+        "node_id": 527,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1104,
+        "picture_index": 84
+      },
+      {
+        "name": "Heavy Demolition Ship",
+        "node_id": 528,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 527,
+        "picture_index": 83
+      },
+      {
+        "name": "Trade Cog",
+        "node_id": 17,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 23
+      },
+      {
+        "name": "Warships",
+        "node_id": 34,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 17,
+        "picture_index": 147
+      },
+      {
+        "name": "Heavy Warships",
+        "node_id": 35,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 34,
+        "picture_index": 148
+      },
+      {
+        "name": "Cannon Galleon",
+        "node_id": 420,
+        "node_type": "Unit",
+        "node_status": "NotAvailable",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 55
+      },
+      {
+        "name": "Elite Cannon Galleon",
+        "node_id": 691,
+        "node_type": null,
+        "node_status": "NotAvailable",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 420,
+        "picture_index": 298
+      },
+      {
+        "name": "Careening",
+        "node_id": 374,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 98
+      },
+      {
+        "name": "Dry Dock",
+        "node_id": 375,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": 374,
+        "picture_index": 99
+      },
+      {
+        "name": "Clinker Construction",
+        "node_id": 908,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 142
+      },
+      {
+        "name": "Carvel Hull",
+        "node_id": 907,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": 908,
+        "picture_index": 141
+      },
+      {
+        "name": "Shipwright",
+        "node_id": 373,
+        "node_type": "Research",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 209,
+        "link_id": null,
+        "picture_index": 97
+      }
+    ]
+  },
+  "remaining": [
+    "Hulk/War Hulk/Carrack multi-projectile attacks",
+    "Dromon volleys",
+    "Siphons",
+    "Incendiaries",
+    "Whales and oysters",
+    "Projectile travel and collision"
+  ],
+  "civilizations": {
+    "britons": {
+      "Unit": [
+        13,
+        17,
+        21,
+        420,
+        442,
+        527,
+        528,
+        529,
+        532,
+        539,
+        545,
+        1103,
+        1104
+      ],
+      "Tech": [
+        34,
+        35,
+        65,
+        373,
+        374,
+        375,
+        906,
+        907,
+        908
+      ]
+    },
+    "franks": {
+      "Unit": [
+        13,
+        17,
+        21,
+        420,
+        442,
+        527,
+        528,
+        529,
+        532,
+        539,
+        545,
+        1103,
+        1104
+      ],
+      "Tech": [
+        34,
+        35,
+        65,
+        374,
+        375,
+        906,
+        907,
+        908
+      ]
+    },
+    "byzantines": {
+      "Unit": [
+        13,
+        17,
+        21,
+        442,
+        527,
+        528,
+        529,
+        532,
+        539,
+        545,
+        1103,
+        1104
+      ],
+      "Tech": [
+        34,
+        35,
+        65,
+        373,
+        374,
+        375,
+        906,
+        907,
+        908
+      ]
+    }
+  }
+}

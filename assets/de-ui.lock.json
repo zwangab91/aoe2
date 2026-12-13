@@ -3,7 +3,7 @@
   "repository": "https://github.com/SiegeEngineers/aoe2techtree",
   "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
   "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git.",
-  "packSha256": "e62e4b7257a9acf62348c8f35d1b6fe87a32fed72f6c80790a7659c2225f0d68",
+  "packSha256": "8e830493e1547280ca8050d62d7b2e16ae6b4d877f01a3556a53675da61ec8d1",
   "files": [
     {
       "path": "data/trees/BRITONS.json",
@@ -276,6 +276,31 @@
       "sha256": "da337c4a68f5aa49301a667694463a2ad9f6d8efb72cfc2010931ef93a59a977"
     },
     {
+      "path": "img/Tech/140.png",
+      "bytes": 3146,
+      "sha256": "a1244258fb55a4b2c9257e73f1f2bf4804ab9f6eed9fc7a6576b70308587ec63"
+    },
+    {
+      "path": "img/Tech/141.png",
+      "bytes": 3074,
+      "sha256": "f8f7976257e7e3ebbd726b95c053f9c1073c4976dd96d43155ea7383c9e99cf5"
+    },
+    {
+      "path": "img/Tech/142.png",
+      "bytes": 2754,
+      "sha256": "f286c284b6485969154d4a66eb1676e83f2648ce99812aed1b52f432626c060a"
+    },
+    {
+      "path": "img/Tech/147.png",
+      "bytes": 2258,
+      "sha256": "e630f6714feccabf7b44103c46b077c538e9060cb5bff5779708644b993f82e6"
+    },
+    {
+      "path": "img/Tech/148.png",
+      "bytes": 2510,
+      "sha256": "f52fba3a265f45ac948ffed1f66e27003a979595e7655f476828f1cba29a51f9"
+    },
+    {
       "path": "img/Tech/15.png",
       "bytes": 1971,
       "sha256": "f0bb12248153aa391f94ac86e2f2de66b1d76ed7a2f8b0cd93c4636b5a7e3098"
@@ -354,6 +379,11 @@
       "path": "img/Tech/37.png",
       "bytes": 2119,
       "sha256": "cc8e80507bcba41c8379cc97cd0a22a1b739d39ebfb1a916cf72e4fc477331c4"
+    },
+    {
+      "path": "img/Tech/41.png",
+      "bytes": 3205,
+      "sha256": "8e19a14bdfe1c30231da0a0ecaadd5ff892895f62f19004a489367c8730262c2"
     },
     {
       "path": "img/Tech/42.png",
@@ -614,6 +644,16 @@
       "path": "img/Unit/20.png",
       "bytes": 2244,
       "sha256": "f3f676eafac440a99e3b92cbb541745e8dd76ba27d547bac7bd94a09b32a13b0"
+    },
+    {
+      "path": "img/Unit/202.png",
+      "bytes": 2445,
+      "sha256": "e4740f8668e3307ed35d85ba5df8287bbf549c965a0f7bea57e8c0be75a6488a"
+    },
+    {
+      "path": "img/Unit/203.png",
+      "bytes": 1745,
+      "sha256": "6cb0cd46a088f64d442ffbacfd37f323ae8ec10b411afe22ef2af6453f1a49bc"
     },
     {
       "path": "img/Unit/21.png",

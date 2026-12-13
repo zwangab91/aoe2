@@ -240,11 +240,11 @@ test('save round trips deterministically, migrates v1, and rejects invalid order
     const broken=JSON.parse(g.serialize());change(broken);assert.throws(()=>Game.deserialize(JSON.stringify(broken)),/damaged/);
   }
   const old=new Game(803,'standard',{start:'settlement'});const legacy:any=JSON.parse(old.serialize());legacy.version=1;delete legacy.options;delete legacy.market;
-  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,5);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
+  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,6);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
 });
 
 test('every trainable variant and technology has an executable upgrade chain',()=>{
-  for(const [kind,d] of Object.entries(UNITS)){assert.ok(Number.isFinite(d.hp)&&d.hp>0);assert.ok(BUILDINGS[d.building]);if(d.upgrade){assert.equal(TECHS[d.upgrade].upgradeTo,kind);assert.ok(d.base);}}
+  for(const [kind,d] of Object.entries(UNITS)){assert.ok(Number.isFinite(d.hp)&&d.hp>0);assert.ok(BUILDINGS[d.building]);if(d.upgrade){assert.ok(TECHS[d.upgrade].upgradeTo===kind||TECHS[d.upgrade].upgrades?.some(pair=>pair.to===kind));assert.ok(d.base);}}
   for(const [kind,d] of Object.entries(TECHS)){for(const prereq of d.requires??[])assert.ok(TECHS[prereq as Tech],kind);assert.ok(d.time>0);}
 });
 
