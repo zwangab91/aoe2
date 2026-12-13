@@ -11,7 +11,7 @@ Source: [AoE2 Replays](https://github.com/sk8erlucas/aoe2-replays/tree/88bcd1de9
 - The current selection has **12,641 frames, 220 atlas pages, and 441 source files** including base/color-mask pages, terrain and manifests: **31,029,715 bytes** before the generated subset manifest.
 - `public/de-assets/` is deliberately gitignored. Run `npm run assets:de` to reproduce it, then `npm run build`. No API key, game installation or paid generation service is needed.
 - In this Cloud environment, Node 24 needs `NODE_USE_ENV_PROXY=1 npm run assets:de` to use the configured network proxy. Normal direct internet connections need no extra variable.
-- Re-running verifies cached bytes. An importer/source selection change must deliberately use `-- --update-lock` after review; unexpected source file hashes still fail.
+- Re-running verifies cached bytes. An importer/source selection change must deliberately run the affected `node scripts/curate-de-assets.mjs --update-lock` or `node scripts/curate-de-ui.mjs --update-lock` after review; unexpected source file hashes still fail.
 
 Downloaded artwork is served locally from the same origin as the game. If the pack or an individual page is unavailable, the game retains its original fallback rendering. The normal CI workflow does not download Microsoft art; optional installed-pack tests run in the workspace where it is available.
 
@@ -23,15 +23,25 @@ Downloaded artwork is served locally from the same origin as the game. If the pa
 | Units | All 56 ordinary roster types; packed/unpacked trebuchets; male/female villagers; directional idle, walk and attack frames; worker task/carry animation | King and campaign commander; full animation timing, death frames and projectile fidelity |
 | Ships | Hulls and independently anchored, direction-dependent sail layers | Full wake, explosion and fire effects |
 | Terrain/resources | Grass, dirt, beach, water, farm textures; trees/stumps, berries, mines, sheep, boar, deer, relics, fish | Native resolution, elevation, original terrain blending and all biomes |
-| Interface | Portraits composed from real sprites; menu scene composed from DE buildings and troops; connected technology-tree layout | Original DE interface textures, portrait icons, menus, campaign map art and typography |
+| Interface | Original DE unit, building, technology, resource and age icons in a compact HUD and connected technology tree; menu scene composed from DE sprites | Original HUD frames, command/stance icons, original menus/campaign map art, fonts and exact layout |
 
 The scene composition, UI and Loire campaign map remain independently drawn. The King and commander continue using explicit original fallback artwork; no unrelated DE sprite is silently relabeled as either character. Missing assets are recorded in the source manifest. The renderer also keeps original fallback art usable when the entire optional pack is absent.
+
+## Interface artwork and HUD
+
+The separate UI pack comes from [Siege Engineers’ AoE2 Tech Tree](https://github.com/SiegeEngineers/aoe2techtree/tree/e56728e76b7d08301fba7b18d5f16bc8554c109a), pinned to `e56728e76b7d08301fba7b18d5f16bc8554c109a`. `assets/de-ui-source.json` records 190 role mappings; `assets/de-ui.lock.json` pins 163 files (160 unique images and three civilization reference trees), totaling 874,114 bytes. `npm run assets:ui` imports only this pack; `npm run assets:de` imports both packs. Files remain in gitignored `public/de-ui/` and are served locally.
+
+Image filenames use the source tree's **picture index**, not its game entity ID: Villager 83 uses `img/Unit/15.png`; Town Center 109 uses `img/Building/28.png`; Loom 22 uses `img/Tech/6.png`. The recorded node-to-picture mapping prevents accidentally displaying a different unit or technology. Unit upgrades use their upgraded unit portrait. The legacy Bearded Axe technology is absent from the pinned current DE tree and uses an explicitly documented generic unique-technology crown; Cannon Galleon's legacy unlock uses its unit portrait. King and the original commander retain fallback portraits. The paper texture is the source's `bg_aoe2_hd_paper.jpg`, not an assertion that the original DE HUD texture has been located.
+
+The HUD uses a compact wood/food/gold/stone/population strip, commands at bottom left, parchment selection details, a right-hand minimap, collapsed objectives and a small player list. Narrow portrait screens keep the commands and minimap side by side, with selection below. Icon commands expose names, costs, prerequisites and hotkeys through hover/focus tooltips and accessible labels. Locked commands retain disabled behavior. Queue cancellation and scrolling to later commands remain available. Locally drawn stance/formation glyphs and CSS stone frames are still approximations; the main menu and technology-tree arrangement are not exact DE reproductions.
+
+`src/ui/de-ui.ts` loads the optional manifest and falls back per image if any download is missing. Browser coverage checks portrait/landscape layouts, queues, tooltips, late palette entries, minimap camera input and a missing-pack run. Artwork integrity tests verify the full receipt. No screenshot comparison against a matching DE game capture has established pixel parity.
 
 ## Attribution and rights status
 
 Age of Empires II: Definitive Edition artwork is © Microsoft Corporation. The upstream project's MIT license applies to its code, **not** to Microsoft's artwork. Upstream cites Microsoft's Game Content Usage Rules; its legal notes explicitly say they have not been independently verified. This project has not established a redistribution license for an independent clone. Public download availability is not a grant of rights.
 
-For that reason, raw artwork is kept out of this repository. A local build containing the optional pack includes `de-assets/CREDITS.txt` and a Credits screen identifying Microsoft and the upstream source, and stating that Microsoft does not endorse the project. These notices are attribution, not a claim that permission has been verified. A build distributed with the pack needs its own rights review.
+For that reason, raw artwork is kept out of this repository. A local build containing the optional pack includes `de-assets/CREDITS.txt`, `de-ui/CREDITS.txt`, and a Credits screen identifying Microsoft and the upstream source, and stating that Microsoft does not endorse the project. These notices are attribution, not a claim that permission has been verified. A build distributed with the pack needs its own rights review.
 
 ## Verification boundary
 

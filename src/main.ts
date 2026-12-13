@@ -2,6 +2,8 @@ import { technologyTree, connectTechnologyTree } from './ui/technology-tree';
 import { GAME_MODES, SCENARIOS, SCENARIO_ORDER, scenarioObjectives } from './game/scenarios';
 import { menuLandscape, campaignMap } from './ui/chronicle';
 import './style.css';
+import './ui/hud.css';
+import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
 import { buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
@@ -17,37 +19,36 @@ const escape = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;'
 const CAMPAIGN_KEY = 'crown-and-conquest:campaign:v1';
 const campaignProgress = (): ScenarioId[] => { try { const data=JSON.parse(localStorage.getItem(CAMPAIGN_KEY) ?? '[]'); return Array.isArray(data) ? data.filter(id=>SCENARIO_ORDER.includes(id)) : []; } catch { return []; } };
 const SAVE_KEY = 'crown-and-conquest:save:v1';
-const costHTML = (cost: Cost) => Object.entries(cost).map(([r, n]) => `<span class="cost cost-${r}">${icon(r)}${n}</span>`).join('');
+const costHTML = (cost: Cost) => Object.entries(cost).map(([r, n]) => `<span class="cost cost-${r}">${deUI.image('resource:'+r,icon(r))}${n}</span>`).join('');
 const timeText = (time: number) => `${Math.floor(time / 60).toString().padStart(2, '0')}:${Math.floor(time % 60).toString().padStart(2, '0')}`;
 const portraitCache = new Map<string, string>();
 const portrait = (kind: UnitKind | BuildingKind, owner = 1, level = 0, civ:Civilization='britons',age=3) => { const key = `${kind}:${owner}:${level}:${civ}:${age}:${deAssets.revision}`; if(portraitCache.size>400)portraitCache.clear(); if (!portraitCache.has(key)) portraitCache.set(key, createPortrait(kind, owner,level,civ,age)); return portraitCache.get(key)!; };
 
 $('#app').innerHTML = `
-  <header class="topbar">
-    <a class="wordmark" href="#" aria-label="Crown and Conquest menu"><span class="brand-seal">${icon('crown')}</span><span>CROWN <i>&</i> CONQUEST<small>A REAL-TIME STRATEGY GAME</small></span></a>
-    <div class="resources" aria-label="Resources">${(['food', 'wood', 'gold', 'stone'] as Resource[]).map(r => `<div class="resource resource-${r}" title="${RESOURCE_NAMES[r]}"><span class="resource-icon">${icon(r)}</span><div><span class="resource-label">${RESOURCE_NAMES[r]}</span><strong id="resource-${r}">0</strong></div><small id="workers-${r}" title="Workers gathering this resource">0</small></div>`).join('')}</div>
+  <header class="topbar" aria-label="Game resources and menu">
+    <div class="resources" aria-label="Resources">${(['wood', 'food', 'gold', 'stone'] as Resource[]).map(r => `<div class="resource resource-${r}" title="${RESOURCE_NAMES[r]}"><span class="resource-icon">${deUI.image('resource:'+r,icon(r))}</span><div><span class="resource-label">${RESOURCE_NAMES[r]}</span><strong id="resource-${r}">0</strong></div><small id="workers-${r}" title="Workers gathering this resource">0</small></div>`).join('')}</div>
     <div class="population resource" title="Population / housing capacity"><span class="resource-icon">${icon('population')}</span><div><span class="resource-label">Population</span><strong id="population">9 <em>/ 20</em></strong></div></div>
-    <button class="age-badge" data-action="town" title="Go to your town center (H)"><span id="age-numeral">I</span><div><small>YOUR KINGDOM</small><strong id="age-name">Dark Age</strong></div></button>
-    <div class="top-actions"><button class="icon-button" data-action="audio" aria-label="Mute sound" title="Sound" id="audio-button">${icon('sound')}</button><button class="icon-button menu-button" data-action="menu" aria-label="Open game menu" title="Menu (F10)">${icon('menu')}</button></div>
+    <button class="age-badge" data-action="town" title="Go to your town center (H)"><span id="age-numeral">I</span><div><strong id="age-name">Dark Age</strong></div></button>
+    <div class="top-actions"><button class="icon-button" data-action="tech-tree" aria-label="Tech tree" title="Technology tree">${icon('gear')}</button><button class="icon-button" data-action="help" aria-label="Field guide" title="Help">${icon('help')}</button><button class="icon-button" data-action="audio" aria-label="Mute sound" title="Sound" id="audio-button">${icon('sound')}</button><button class="icon-button menu-button" data-action="menu" aria-label="Open game menu" title="Menu (F10)">${icon('menu')}</button></div>
   </header>
-  <div class="campaign-bar"><div class="campaign-title"><span class="tiny-diamond"></span><span>THE BORDERLANDS</span><span class="campaign-divider">/</span><span class="campaign-type">Conquest</span></div><div class="match-info"><span class="status-dot"></span><span id="difficulty-label">Standard skirmish</span><span class="bar-divider"></span><button data-action="speed" id="speed-button" title="Change game speed">1×</button><span id="clock">00:00</span><button class="icon-button small" id="pause-button" data-action="pause" aria-label="Pause game" title="Pause (Space)">${icon('pause')}</button></div></div>
   <main id="battlefield">
+    <div class="campaign-bar"><div class="campaign-title"><span class="tiny-diamond"></span><span>BRITONS</span><span class="campaign-divider">/</span><span class="campaign-type">Random Map</span></div><div class="match-info"><span id="difficulty-label">Standard skirmish</span><button data-action="speed" id="speed-button" title="Change game speed">1.7×</button><span id="clock">00:00</span><button class="icon-button small" id="pause-button" data-action="pause" aria-label="Pause game" title="Pause (Space)">${icon('pause')}</button></div></div>
     <canvas id="world" tabindex="0" aria-label="Isometric battlefield. Click to select; right-click to move, gather, build, or attack."></canvas>
-    <section class="objectives" aria-label="Objectives"><button class="objectives-heading" data-action="objectives" aria-expanded="true"><span>${icon('scroll')} YOUR CHRONICLE</span>${icon('minus')}</button><div id="objective-body"><span class="eyebrow">CHAPTER I</span><h1>A kingdom begins</h1><p>From a quiet village,<br>an empire will rise.</p><ol id="objective-list"></ol></div></section>
-    <div class="kingdoms"><div><span class="kingdom-color blue"></span><span>The Azure Crown<small>You</small></span><strong id="player-score">0</strong></div><div><span class="kingdom-color red"></span><span>The Ashen Order<small>Rival kingdom</small></span><strong id="enemy-score">—</strong></div></div>
-    <div class="compass" aria-hidden="true"><span>N</span><div>✧</div></div>
+    <section class="objectives" aria-label="Objectives"><button class="objectives-heading" data-action="objectives" aria-expanded="false"><span>${icon('scroll')} Objectives</span>${icon('plus')}</button><div id="objective-body" hidden><span class="eyebrow">CHAPTER I</span><h1>A kingdom begins</h1><p>From a quiet village,<br>an empire will rise.</p><ol id="objective-list"></ol></div></section>
+    <div class="kingdoms"><div><span class="kingdom-color blue"></span><span id="player-label">1: You (Britons)</span><strong id="player-score">0</strong></div><div><span class="kingdom-color red"></span><span id="enemy-label">2: Computer (Franks)</span><strong id="enemy-score">—</strong></div></div>
     <div id="notifications" aria-live="polite" aria-atomic="false"></div>
     <div id="placement-hint" class="placement-hint" hidden></div>
     <div class="map-tools"><button data-action="idle" id="idle-button" title="Select an idle villager (.)">${icon('idle')}<span id="idle-count">6</span><span class="idle-label">idle villagers</span></button><div class="zoom-tools"><button data-action="zoom-out" aria-label="Zoom out">${icon('minus')}</button><span id="zoom-label">100%</span><button data-action="zoom-in" aria-label="Zoom in">${icon('plus')}</button></div></div>
-    <div id="paused-banner" hidden>${icon('pause')} THE CHRONICLE PAUSES <small>Press Space to resume</small></div>
+    <div id="paused-banner" hidden>${icon('pause')} GAME PAUSED <small>Press Space to resume</small></div>
   </main>
   <footer class="command-deck">
-    <section class="selection-panel" aria-label="Selected unit"><div id="selection-content"></div></section>
-    <section class="actions-panel" aria-label="Commands"><div class="actions-heading"><div id="action-tabs"></div><span id="action-caption"></span></div><div id="action-grid"></div><div id="production-queue"></div></section>
-    <section class="minimap-panel" aria-label="Minimap"><div class="minimap-header"><span>${icon('flag')} THE RIVER VALLEY</span><span>60 × 60</span></div><canvas id="minimap" aria-label="Minimap. Click or drag to move the camera."></canvas><div class="minimap-footer"><span><i class="legend-blue"></i>Your kingdom</span><span><i class="legend-red"></i>Enemy</span><button data-action="town" title="Center on town (H)">${icon('target')}</button></div></section>
+    <section class="selection-panel" aria-label="Selected unit"><div id="selection-content"></div><div id="production-queue"></div></section>
+    <section class="actions-panel" aria-label="Commands"><div class="actions-heading"><div id="action-tabs"></div><span id="action-caption"></span></div><div id="action-grid" tabindex="0" aria-label="Available commands; scroll for more"></div><span class="command-scroll-hint" aria-hidden="true">Scroll for more ▾</span></section>
+    <section class="minimap-panel" aria-label="Minimap"><div class="minimap-header"><span>${icon('flag')} THE RIVER VALLEY</span><span>60 × 60</span></div><canvas id="minimap" aria-label="Minimap. Click or drag to move the camera."></canvas><div class="minimap-footer"><span><i class="legend-blue"></i>You</span><span><i class="legend-red"></i>Enemy</span><button data-action="town" title="Center on town (H)">${icon('target')}</button></div></section>
   </footer>
   <div class="keybar"><span><kbd>LEFT CLICK</kbd> Select <i>·</i> <kbd>RIGHT CLICK</kbd> Command <i>·</i> <kbd>DRAG</kbd> Select group</span><span><kbd>WASD</kbd> Pan <i>·</i> <kbd>SCROLL</kbd> Zoom <button data-action="help">${icon('help')} Field guide</button></span></div>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="command-tooltip" role="tooltip" hidden></div>
   <div id="toast" role="status" hidden></div>
 `;
 
@@ -83,11 +84,17 @@ class App {
   dialog = $<HTMLDialogElement>('#dialog');
   toastTimeout = 0;
   activeModal = '';
+  tooltipButton: HTMLButtonElement | null = null;
+  tooltipContent = '';
   constructor() {
     this.select([this.game.buildings(1).find(b => b.kind === 'townCenter')!.id]);
     this.bindInput(); this.updateUI(); this.showHome();
     void deAssets.ready.then(async()=>{menuLandscape();await deAssets.settle();const home=document.querySelector<HTMLElement>('.home-screen');if(home)home.style.backgroundImage=`url('${menuLandscape()}')`;});
-    if (window.innerWidth <= 700) this.handleAction('objectives');
+    void deUI.ready.then(() => {
+      deUI.hydrate(); this.signature = ''; this.updateUI();
+      const paper = deUI.url('texture:parchment');
+      if (paper) $('#app').style.setProperty('--hud-paper', `url("${new URL(paper, document.baseURI).href}")`);
+    });
     new ResizeObserver(() => this.renderer.resize()).observe($('#battlefield'));
     window.addEventListener('blur', () => { this.keys.clear(); this.pointer = null; this.drag = null; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.keys.clear(); this.accumulator = 0; } this.lastFrame = performance.now(); });
@@ -139,7 +146,20 @@ class App {
       if (!target || target instanceof HTMLButtonElement && target.disabled) return;
       this.audio.unlock(); this.handleAction(target.dataset.action!, target.dataset.kind, target.dataset.index);
     });
-    $('.wordmark').addEventListener('click', e => { e.preventDefault(); this.showMenu(); });
+    document.addEventListener('pointerover', event => {
+      const card = (event.target as HTMLElement).closest<HTMLButtonElement>('.command-card');
+      if (card) this.showCommandTooltip(card);
+    });
+    document.addEventListener('focusin', event => {
+      const card = (event.target as HTMLElement).closest<HTMLButtonElement>('.command-card');
+      if (card) this.showCommandTooltip(card);
+    });
+    document.addEventListener('pointerout', event => {
+      const card = (event.target as HTMLElement).closest('.command-card');
+      if (card && !card.contains(event.relatedTarget as Node)) $('#command-tooltip').hidden = true;
+    });
+    document.addEventListener('focusout', () => { $('#command-tooltip').hidden = true; });
+    $('#action-grid').addEventListener('scroll', () => { $('#command-tooltip').hidden = true; });
     const canvas = this.renderer.canvas;
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     canvas.addEventListener('pointerdown', event => {
@@ -275,7 +295,7 @@ class App {
     else if (action === 'close') {if(this.started)this.dialog.close();else this.showHome();}
     else if (action === 'start') this.startNew();
     else if (action === 'home') this.showHome();
-    else if (action === 'credits') this.openDialog(`<div class="help-body"><h2 id="dialog-title">Credits</h2><p>Age of Empires II: Definitive Edition artwork © Microsoft Corporation. Optional sprite exports curated from <a href="https://github.com/sk8erlucas/aoe2-replays" target="_blank" rel="noopener">AoE2 Replays</a>. This independent project is not endorsed by Microsoft.</p><p>Browser engine, interface, procedural fallback art, and Loire mission layouts are original to Crown & Conquest.</p><button class="primary-button" data-action="home">Main menu</button></div>`,'credits');
+    else if (action === 'credits') this.openDialog(`<div class="help-body"><h2 id="dialog-title">Credits</h2><p>Age of Empires II: Definitive Edition artwork © Microsoft Corporation. Optional sprite exports curated from <a href="https://github.com/sk8erlucas/aoe2-replays" target="_blank" rel="noopener">AoE2 Replays</a>; interface icons from <a href="https://github.com/SiegeEngineers/aoe2techtree" target="_blank" rel="noopener">Siege Engineers’ AoE2 Tech Tree</a>. This independent project is not endorsed by Microsoft.</p><p>Browser engine, interface, procedural fallback art, and Loire mission layouts are original to Crown & Conquest.</p><button class="primary-button" data-action="home">Main menu</button></div>`,'credits');
     else if (action === 'single-player') this.showBriefing(this.started);
     else if (action === 'campaigns') this.showCampaigns(kind as ScenarioId | undefined);
     else if (action === 'launch-scenario') this.startScenario(kind as ScenarioId);
@@ -294,7 +314,7 @@ class App {
     else if (action === 'zoom-out') this.renderer.setZoom(this.renderer.zoom / 1.15);
     else if (action === 'objectives') {
       $('#objective-body').hidden = !$('#objective-body').hidden;
-      const button = $('.objectives-heading'); button.setAttribute('aria-expanded', String(!$('#objective-body').hidden)); button.innerHTML = `<span>${icon('scroll')} YOUR CHRONICLE</span>${icon($('#objective-body').hidden ? 'plus' : 'minus')}`;
+      const button = $('.objectives-heading'); button.setAttribute('aria-expanded', String(!$('#objective-body').hidden)); button.innerHTML = `<span>${icon('scroll')} Objectives</span>${icon($('#objective-body').hidden ? 'plus' : 'minus')}`;
     } else if (action === 'tab') { this.tab = kind!; this.placement = null; this.signature = ''; }
     else if (action === 'train') { const e = this.firstSelected(); if (e) this.actionResult(this.game.train(e.id, kind as UnitKind)); }
     else if (action === 'research') { const e = this.firstSelected(); if (e) this.actionResult(this.game.research(e.id, kind as Tech), 'success'); }
@@ -333,7 +353,7 @@ class App {
   }
 
   openDialog(html: string, name: string) {
-    this.keys.clear(); this.activeModal = name; this.dialog.dataset.modal = name; $('#dialog-content').innerHTML = html;
+    this.keys.clear(); this.activeModal = name; this.dialog.dataset.modal = name; $('#dialog-content').innerHTML = html; deUI.hydrate($('#dialog-content')); $('#command-tooltip').hidden = true;
     if (!this.dialog.open) this.dialog.showModal();
   }
   showHome() {
@@ -366,7 +386,6 @@ class App {
     const seed = Number.isFinite(seedInput) ? Math.max(1, Math.min(999999, Math.floor(seedInput))) : 803;
     const options: MatchOptions = { mode: $<HTMLSelectElement>('#game-mode').value as GameMode, scenario: null, civilization: $<HTMLSelectElement>('#civilization').value as Civilization, enemyCivilization: $<HTMLSelectElement>('#enemy-civilization').value as Civilization, map: $<HTMLSelectElement>('#map-type').value as MatchOptions['map'], start: $<HTMLSelectElement>('#start-type').value as MatchOptions['start'], victory: $<HTMLSelectElement>('#victory-type').value as MatchOptions['victory'], populationLimit: Number($<HTMLSelectElement>('#population-limit').value) };
     this.beginGame(new Game(seed,difficulty,options));
-    this.toast(GAME_MODES[options.mode].description);
   }
 
   showMenu() {
@@ -437,7 +456,15 @@ class App {
     }
     $('#population').innerHTML = `${this.game.population(1)} <em>/ ${this.game.capacity(1)}</em>`;
     $('.population').classList.toggle('at-capacity', this.game.reservedPopulation(1) >= this.game.capacity(1));
-    $('#age-name').textContent = AGE_NAMES[player.age - 1]; $('#age-numeral').textContent = ['I', 'II', 'III', 'IV'][player.age - 1];
+    $('#age-name').textContent = AGE_NAMES[player.age - 1];
+    const ageKey = ['dark','feudal','castle','imperial'][player.age - 1];
+    if ($('#age-numeral').dataset.age !== `${ageKey}:${deUI.revision}`) {
+      $('#age-numeral').dataset.age = `${ageKey}:${deUI.revision}`;
+      $('#age-numeral').innerHTML = deUI.image('age:'+ageKey,['I','II','III','IV'][player.age-1]);
+      deUI.hydrate($('#age-numeral'));
+    }
+    $('#player-label').textContent = `1: You (${CIVILIZATIONS[player.civilization].name})`;
+    $('#enemy-label').textContent = `2: Computer (${CIVILIZATIONS[state.players[2].civilization].name})`;
     $('#clock').textContent = timeText(state.time); $('#difficulty-label').textContent = `${state.difficulty[0].toUpperCase() + state.difficulty.slice(1)} skirmish`;
     $('.campaign-title>span:nth-child(2)').textContent = CIVILIZATIONS[player.civilization].name.toUpperCase();
     $('.campaign-type').textContent = GAME_MODES[state.options.mode].name;
@@ -461,14 +488,16 @@ class App {
     $('#objective-list').innerHTML = objectives.map((o, i) => `<li class="${o.done ? 'complete' : ''}"><span>${o.done ? icon('check') : `${i + 1}`}</span>${o.text}</li>`).join('');
     for (const id of this.selected) if (!this.game.get(id)) this.selected.delete(id);
     const selected = this.firstSelected();
-    const signature = JSON.stringify({ art:deAssets.revision, ids: [...this.selected], tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
-    if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); }
+    const signature = JSON.stringify({ art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected], tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
+    if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); deUI.hydrate(); }
     if (selected && selected.entity !== 'resource') {
       const hp = $('#selected-hp'); if (hp) hp.textContent = `${Math.ceil(selected.hp)} / ${selected.maxHp}`;
       const bar = $('#selected-health-fill'); if (bar) bar.style.width = `${Math.max(0, selected.hp / selected.maxHp) * 100}%`;
       const order = $('#selected-status'); if (order) order.textContent = selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining`; }
     this.updateCommandAvailability(); this.renderQueue(selected);
+    if (!$('#command-tooltip').hidden && this.tooltipButton?.isConnected) this.showCommandTooltip(this.tooltipButton);
+    const grid = $('#action-grid'); $('.command-scroll-hint').hidden = grid.scrollHeight <= grid.clientHeight + 2;
     const hint = $('#placement-hint');
     hint.hidden = !this.placement && !this.attackMove && !this.forceMove && !this.commandMode;
     hint.innerHTML = this.placement ? `${icon('hammer')} Place ${BUILDINGS[this.placement].name.toLowerCase()} <span>Click or drag walls · Shift to queue · Esc to cancel</span>` : `${icon(this.attackMove ? 'sword' : 'arrow')} ${this.commandMode ?? (this.attackMove ? 'Attack-move' : 'Move')} <span>Click a destination · Esc to cancel</span>`;
@@ -503,25 +532,39 @@ class App {
   renderSelection(entity?: Entity) {
     const el = $('#selection-content');
     if (!entity) {
-      el.innerHTML = `<div class="empty-selection"><span class="empty-crest">${icon('crown')}</span><h2>Your kingdom awaits</h2><p>Select a unit or building<br>to give your command.</p></div>`; return;
+      el.innerHTML = `<div class="empty-selection"><h2>No selection</h2><p>Click a unit or building to view its commands.</p></div>`; return;
     }
     if (entity.entity === 'resource') {
-      el.innerHTML = `<div class="selection-heading"><span class="eyebrow">THE BORDERLANDS</span><h2>${NODE_NAMES[entity.kind]}</h2></div><div class="resource-detail">${icon(entity.resource)}<div><strong>${entity.kind === 'relic' ? 'Monastery treasure' : entity.kind === 'sheep' ? 'Herdable food' : RESOURCE_NAMES[entity.resource] + ' source'}</strong><p id="selected-status">${Math.floor(entity.amount)} remaining</p></div></div><p class="selection-description">${entity.kind === 'relic' ? 'Right-click with a monk to collect and deliver to a Monastery.' : entity.kind === 'deepFish' || entity.kind === 'shoreFish' ? 'Right-click with a fishing ship. Shore fish can also be gathered by villagers.' : entity.kind === 'sheep' ? 'Select a living sheep and right-click to herd it. Villagers gather its food.' : 'Select a villager and right-click to gather.'}</p>`; return;
+      el.innerHTML = `<div class="selection-heading"><span class="eyebrow">Resource</span><h2>${NODE_NAMES[entity.kind]}</h2></div><div class="resource-detail">${icon(entity.resource)}<div><strong>${entity.kind === 'relic' ? 'Monastery treasure' : entity.kind === 'sheep' ? 'Herdable food' : RESOURCE_NAMES[entity.resource] + ' source'}</strong><p id="selected-status">${Math.floor(entity.amount)} remaining</p></div></div><p class="selection-description">${entity.kind === 'relic' ? 'Right-click with a monk to collect and deliver to a Monastery.' : entity.kind === 'deepFish' || entity.kind === 'shoreFish' ? 'Right-click with a fishing ship. Shore fish can also be gathered by villagers.' : entity.kind === 'sheep' ? 'Select a living sheep and right-click to herd it. Villagers gather its food.' : 'Select a villager and right-click to gather.'}</p>`; return;
     }
     const def = entity.entity === 'building' ? BUILDINGS[entity.kind] : UNITS[entity.kind];
     const name = entity.entity === 'building' ? buildingName(entity.kind,this.game.state.players[entity.owner]) : def.name;
     const group = this.selected.size > 1;
-    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? 'THE AZURE CROWN' : 'THE ASHEN ORDER'}</span><h2>${group ? `${this.selected.size} units selected` : name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame"><img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />${group ? `<span class="group-count">${this.selected.size}</span>` : ''}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span>${entity.entity === 'unit' ? `<div class="combat-stats"><span title="Attack">${icon('sword')} ${unitStats(entity.kind, this.game.state.players[entity.owner]).attack}</span><span title="Armor">${icon('shield')} ${unitStats(entity.kind, this.game.state.players[entity.owner]).armor}/${unitStats(entity.kind, this.game.state.players[entity.owner]).pierceArmor}</span><span title="Range">${icon('target')} ${unitStats(entity.kind, this.game.state.players[entity.owner]).range}</span></div>` : `<div class="selection-flavor">${entity.kind === 'townCenter' ? 'The heart of your settlement' : def.description.split('.')[0]}</div>`}</div></div>${group ? `<div class="group-units">${[...this.selected].slice(0, 10).map(id => { const u = this.game.get(id) as Unit; return `<button data-action="select-one" data-kind="${id}" title="Select ${UNITS[u.kind].name}">${icon(unitIcon[u.kind])}</button>`; }).join('')}${this.selected.size > 10 ? `<span>+${this.selected.size - 10}</span>` : ''}</div>` : ''}`;
+    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${group ? `${this.selected.size} units selected` : name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame">${deUI.image(`${entity.entity}:${entity.kind}`, `<img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />`)}${group ? `<span class="group-count">${this.selected.size}</span>` : ''}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span>${entity.entity === 'unit' ? `<div class="combat-stats"><span title="Attack">${icon('sword')} ${unitStats(entity.kind, this.game.state.players[entity.owner]).attack}</span><span title="Armor">${icon('shield')} ${unitStats(entity.kind, this.game.state.players[entity.owner]).armor}/${unitStats(entity.kind, this.game.state.players[entity.owner]).pierceArmor}</span><span title="Range">${icon('target')} ${unitStats(entity.kind, this.game.state.players[entity.owner]).range}</span></div>` : `<div class="selection-flavor">${entity.kind === 'townCenter' ? 'The heart of your settlement' : def.description.split('.')[0]}</div>`}</div></div>${group ? `<div class="group-units">${[...this.selected].slice(0, 10).map(id => { const u = this.game.get(id) as Unit; return `<button data-action="select-one" data-kind="${id}" title="Select ${UNITS[u.kind].name}">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</button>`; }).join('')}${this.selected.size > 10 ? `<span>+${this.selected.size - 10}</span>` : ''}</div>` : ''}`;
   }
 
   commandCard(action: string, kind: string, label: string, description: string, glyph: string, cost: Cost = {}, hotkey = '', extra = '') {
-    return `<button class="command-card ${extra}" data-action="${action}" data-kind="${kind}" title="${escape(description)}" aria-label="${escape(label)}">${hotkey ? `<kbd>${hotkey}</kbd>` : ''}<span class="command-art">${action === 'build' || action === 'train' ? `<img src="${portrait(kind as UnitKind | BuildingKind,1,0,this.game.state.players[1].civilization,this.game.state.players[1].age)}" alt="" />` : icon(glyph)}</span><span class="command-name">${label}</span><span class="command-cost">${costHTML(cost) || `<span class="command-word">${description.split('.')[0]}</span>`}</span><span class="command-lock" hidden></span></button>`;
+    const key = action === 'train' ? `unit:${kind}` : action === 'build' ? `building:${kind}` : action === 'research' ? `tech:${kind}` : action.startsWith('trade-') ? `resource:${kind}` : '';
+    const fallback = action === 'build' || action === 'train' ? `<img src="${portrait(kind as UnitKind | BuildingKind,1,0,this.game.state.players[1].civilization,this.game.state.players[1].age)}" alt=""/>` : icon(action === 'formation' ? `formation-${kind}` : action === 'stance' ? `stance-${kind}` : glyph);
+    return `<button class="command-card ${extra}" data-action="${action}" data-kind="${kind}" data-description="${escape(description)}" data-hotkey="${escape(hotkey)}" title="${escape(label + ' — ' + description)}" aria-label="${escape(label)}">${hotkey ? `<kbd>${hotkey}</kbd>` : ''}<span class="command-art">${key ? deUI.image(key,fallback) : fallback}</span><span class="command-name">${label}</span><span class="command-cost">${costHTML(cost)}</span><span class="command-lock" hidden></span></button>`;
   }
+
+  showCommandTooltip(button: HTMLButtonElement) {
+    if (this.tooltipButton !== button) this.tooltipButton?.removeAttribute('aria-describedby');
+    this.tooltipButton = button; button.setAttribute('aria-describedby', 'command-tooltip');
+    const tooltip = $('#command-tooltip'), reason = button.querySelector<HTMLElement>('.command-lock');
+    const content = `<strong>${escape(button.getAttribute('aria-label')!)}${button.dataset.hotkey ? `<kbd>${escape(button.dataset.hotkey)}</kbd>` : ''}</strong><div class="tooltip-cost">${button.querySelector('.command-cost')?.innerHTML ?? ''}</div><p>${escape(button.dataset.description ?? '')}</p>${reason && !reason.hidden ? `<p class="tooltip-requirement">${escape(reason.textContent ?? '')}</p>` : ''}`;
+    if (content !== this.tooltipContent) { this.tooltipContent = content; tooltip.innerHTML = content; deUI.hydrate(tooltip); }
+    tooltip.hidden = false;
+    tooltip.style.bottom = `${window.innerHeight - $('.command-deck').getBoundingClientRect().top + 8}px`;
+  }
+
   renderActions(entity?: Entity) {
+    $('#command-tooltip').hidden = true;
     const tabs = $('#action-tabs'), grid = $('#action-grid'), player = this.game.state.players[1], civ = CIVILIZATIONS[player.civilization];
     const workers = this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind));
     const ownedBuilding = entity?.entity === 'building' && entity.owner === 1;
-    tabs.innerHTML = (workers ? `<button class="deck-tab ${this.tab === 'commands' ? 'active' : ''}" data-action="tab" data-kind="commands">Orders</button><button class="deck-tab ${this.tab === 'build' ? 'active' : ''}" data-action="tab" data-kind="build">Build</button>` : ownedBuilding ? `<button class="deck-tab ${this.tab !== 'research' ? 'active' : ''}" data-action="tab" data-kind="commands">Production</button><button class="deck-tab ${this.tab === 'research' ? 'active' : ''}" data-action="tab" data-kind="research">Research</button>` : '<span class="deck-title">UNIT ORDERS</span>') + '<button class="deck-tab tree-button" data-action="tech-tree">Tech tree</button>';
+    tabs.innerHTML = (workers ? `<button class="deck-tab ${this.tab === 'commands' ? 'active' : ''}" data-action="tab" data-kind="commands">Orders</button><button class="deck-tab ${this.tab === 'build' ? 'active' : ''}" data-action="tab" data-kind="build">Build</button>` : ownedBuilding ? `<button class="deck-tab ${this.tab !== 'research' ? 'active' : ''}" data-action="tab" data-kind="commands">Production</button><button class="deck-tab ${this.tab === 'research' ? 'active' : ''}" data-action="tab" data-kind="research">Research</button>` : '<span class="deck-title">Commands</span>');
     $('#action-caption').textContent = workers && this.tab === 'build' ? 'Scroll for buildings · Shift queues construction' : ownedBuilding ? 'Right-click enemy to focus fire, or ground to rally' : 'Shift queues orders';
     grid.className = workers && this.tab === 'build' ? 'building-grid' : '';
     if (!entity || entity.entity === 'resource' || entity.owner === 2) {
@@ -583,18 +626,31 @@ class App {
       if (action === 'trade-buy' && !this.game.canAfford({gold:this.game.marketPrice(kind as 'food',true)})) error = 'Need gold';
       if (action === 'trade-sell' && !this.game.canAfford({[kind]:100})) error = 'Need resources';
       button.disabled = !!error;
+      button.setAttribute('aria-description', [button.dataset.description, error].filter(Boolean).join(' '));
+      button.classList.toggle('command-active', (action === 'stance' && entity?.entity === 'unit' && entity.stance === kind) || (action === 'formation' && entity?.entity === 'unit' && entity.formation === kind));
       const lock = button.querySelector<HTMLElement>('.command-lock')!; lock.hidden = !error; lock.textContent = error;
     }
   }
 
   renderQueue(entity?: Entity) {
     const el = $('#production-queue');
-    if (entity?.entity !== 'building' || entity.owner !== 1 || !entity.queue.length) { el.innerHTML = ''; return; }
-    el.innerHTML = `<span class="queue-label">PRODUCTION</span>${entity.queue.map((q, i) => {
-      const def = q.type === 'unit' ? UNITS[q.kind as UnitKind] : TECHS[q.kind as Tech], percent = Math.min(100, q.elapsed / q.duration * 100);
-      return `<button class="queue-item" data-action="cancel-queue" data-index="${i}" title="${def.name}: ${Math.max(0, Math.ceil(q.duration - q.elapsed))}s remaining. Click to cancel and refund."><span>${icon(q.type === 'unit' ? unitIcon[q.kind] : 'crown')}</span><span>${i === 0 ? `${Math.max(0, Math.ceil(q.duration - q.elapsed))}s` : i + 1}</span><i style="width:${percent}%"></i></button>`;
-    }).join('')}<span class="queue-hint">Click to cancel & refund</span>`;
+    if (entity?.entity !== 'building' || entity.owner !== 1 || !entity.queue.length) { el.innerHTML = ''; el.dataset.queue = ''; return; }
+    const signature = `${entity.id}:` + entity.queue.map(q => `${q.type}:${q.kind}:${q.duration}`).join('|');
+    if (el.dataset.queue !== signature) {
+      el.dataset.queue = signature;
+      el.innerHTML = `<span class="queue-label">PRODUCTION</span>${entity.queue.map((q, i) => `<button class="queue-item" data-action="cancel-queue" data-index="${i}"><span>${deUI.image(`${q.type === 'unit' ? 'unit' : 'tech'}:${q.kind}`,icon(q.type === 'unit' ? unitIcon[q.kind] : 'crown'))}</span><span class="queue-time"></span><i></i></button>`).join('')}<span class="queue-hint">Click to cancel & refund</span>`;
+      deUI.hydrate(el);
+    }
+    el.querySelectorAll<HTMLButtonElement>('.queue-item').forEach((button, i) => {
+      const q = entity.queue[i], def = q.type === 'unit' ? UNITS[q.kind as UnitKind] : TECHS[q.kind as Tech];
+      const remaining = Math.max(0, Math.ceil(q.duration - q.elapsed));
+      button.title = `${def.name}: ${remaining}s remaining. Click to cancel and refund.`;
+      button.setAttribute('aria-label', `Cancel ${def.name.toLowerCase()} (${remaining}s remaining)`);
+      button.querySelector('.queue-time')!.textContent = i === 0 ? `${remaining}s` : String(i + 1);
+      button.querySelector('i')!.style.width = `${Math.min(100, q.elapsed / q.duration * 100)}%`;
+    });
   }
+
 }
 
 const app = new App();

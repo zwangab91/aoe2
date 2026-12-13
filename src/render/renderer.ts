@@ -154,7 +154,7 @@ export class Renderer {
     const ctx=sprite.getContext('2d')!;ctx.translate(36,7);const r=variant/8;
     if(edges)deAssets.drawTerrain(ctx,'g_grs',x,y);
     if(texture&&deAssets.drawTerrain(ctx,texture,x,y,edges)){this.sprites.set(key,sprite);return sprite;}
-    const color=type===-1?'#20372e':type===2?`rgb(${63+r*5},${97+r*7},${95+r*6})`:type===1?`rgb(${137+r*8+patch},${132+r*7+patch},${92+r*8})`:type===4?`rgb(${146+r*8},${144+r*7},${105+r*5})`:type===3?'#a8a68b':`rgb(${110+r*3+patch},${130+r*4+patch},${78+r*3+patch})`;
+    const color=type===-1?'#000000':type===2?`rgb(${63+r*5},${97+r*7},${95+r*6})`:type===1?`rgb(${137+r*8+patch},${132+r*7+patch},${92+r*8})`:type===4?`rgb(${146+r*8},${144+r*7},${105+r*5})`:type===3?'#a8a68b':`rgb(${110+r*3+patch},${130+r*4+patch},${78+r*3+patch})`;
     polygon(ctx,[[0,0],[32,16],[0,32],[-32,16]],color,color,.65);
     if(type!==-1&&type!==3) {
       ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(32,16);ctx.lineTo(0,32);ctx.lineTo(-32,16);ctx.closePath();ctx.clip();
@@ -178,7 +178,7 @@ export class Renderer {
     const ctx = this.ctx, state = game.state, z = this.zoom;
     if(this.assetRevision!==deAssets.revision){this.sprites.clear();this.masks=new WeakMap();this.assetRevision=deAssets.revision;}
     this.mapSize = state.size;
-    ctx.fillStyle = '#26392d'; ctx.fillRect(0, 0, this.width, this.height);
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, this.width, this.height);
     const corners = [[-160, -160], [this.width + 160, -160], [-160, this.height + 180], [this.width + 160, this.height + 180]].map(([x, y]) => this.screenToWorld(x, y));
     const minX = Math.max(0, Math.floor(Math.min(...corners.map(p => p.x)))), maxX = Math.min(state.size - 1, Math.ceil(Math.max(...corners.map(p => p.x))));
     const minY = Math.max(0, Math.floor(Math.min(...corners.map(p => p.y)))), maxY = Math.min(state.size - 1, Math.ceil(Math.max(...corners.map(p => p.y))));
@@ -195,7 +195,7 @@ export class Renderer {
         ctx.strokeStyle='rgba(169,195,170,.10)';ctx.lineWidth=1;
         const xx=p[0]-7+Math.sin(realTime*.4+x)*4;ctx.beginPath();ctx.moveTo(xx,p[1]+15);ctx.lineTo(xx+14,p[1]+16);ctx.stroke();
       }
-      if (fog === 1) polygon(ctx,[[p[0],p[1]],[p[0]+32,p[1]+16],[p[0],p[1]+32],[p[0]-32,p[1]+16]],'#1b332b65');
+      if (fog === 1) polygon(ctx,[[p[0],p[1]],[p[0]+32,p[1]+16],[p[0],p[1]+32],[p[0]-32,p[1]+16]],'#00000070');
     }
     const visible = [...state.nodes, ...state.buildings, ...state.units].filter(e => {
       if (e.entity === 'unit' && e.garrisonedIn || e.entity === 'resource' && e.amount <= 0 && e.kind !== 'tree') return false;
@@ -281,9 +281,6 @@ export class Renderer {
       ctx.globalAlpha = 1;
     }
     ctx.restore();
-    // Soft lens falloff keeps the center readable without obscuring map interaction.
-    const vignette = ctx.createRadialGradient(this.width / 2, this.height / 2, this.width * .15, this.width / 2, this.height / 2, this.width * .65);
-    vignette.addColorStop(0, '#15281b00'); vignette.addColorStop(1, '#14271d55'); ctx.fillStyle = vignette; ctx.fillRect(0, 0, this.width, this.height);
     if (options.drag) {
       const { start, end } = options.drag; ctx.fillStyle = '#d5dbb41a'; ctx.strokeStyle = '#e3d9a6'; ctx.lineWidth = 1;
       ctx.fillRect(start.x, start.y, end.x - start.x, end.y - start.y); ctx.strokeRect(start.x + .5, start.y + .5, end.x - start.x, end.y - start.y);
@@ -300,9 +297,13 @@ export class Renderer {
 
   miniPoint(x: number, y: number): Point { const scale = 60 / this.mapSize; return { x: 240 + (x - y) * 3.7 * scale, y: 16 + (x + y) * 2 * scale }; }
   miniToWorld(x: number, y: number): Point {
-    const rect = this.minimap.getBoundingClientRect();
+    // The canvas is contained in a responsive panel. Ignore its letterbox margins.
+    const { clientWidth: width, clientHeight: height, clientLeft, clientTop } = this.minimap;
+    const fit = Math.min(width / 480, height / 272);
+    const pixelX = (x - clientLeft - (width - 480 * fit) / 2) / fit;
+    const pixelY = (y - clientTop - (height - 272 * fit) / 2) / fit;
     const scale = 60 / this.mapSize;
-    const a = (x / rect.width * 480 - 240) / (3.7 * scale), b = (y / rect.height * 272 - 16) / (2 * scale);
+    const a = (pixelX - 240) / (3.7 * scale), b = (pixelY - 16) / (2 * scale);
     return { x: Math.max(0, Math.min(this.mapSize - 1, (a + b) / 2)), y: Math.max(0, Math.min(this.mapSize - 1, (b - a) / 2)) };
   }
   drawMinimap(game: Game) {
@@ -310,9 +311,9 @@ export class Renderer {
     ctx.clearRect(0, 0, 480, 272);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const p = this.miniPoint(x, y), f = fog[y * size + x], type = terrain[y * size + x];
-      const color = f === 0 ? '#28372e' : type === 2 ? '#608f91' : type === 3 ? '#bebda1' : type === 1 ? '#a5a079' : '#7e8c5e';
+      const color = f === 0 ? '#000000' : type === 2 ? '#608f91' : type === 3 ? '#bebda1' : type === 1 ? '#a5a079' : '#7e8c5e';
       polygon(ctx, [[p.x, p.y], [p.x + 3.9 * scale, p.y + 2.1 * scale], [p.x, p.y + 4.2 * scale], [p.x - 3.9 * scale, p.y + 2.1 * scale]], color);
-      if (f === 1) polygon(ctx, [[p.x, p.y], [p.x + 4 * scale, p.y + 2 * scale], [p.x, p.y + 4 * scale], [p.x - 4 * scale, p.y + 2 * scale]], '#172b2266');
+      if (f === 1) polygon(ctx, [[p.x, p.y], [p.x + 4 * scale, p.y + 2 * scale], [p.x, p.y + 4 * scale], [p.x - 4 * scale, p.y + 2 * scale]], '#00000070');
     }
     for (const node of game.state.nodes) if (node.amount > 0 && game.isExplored(node)) {
       const p = this.miniPoint(node.x, node.y); ctx.fillStyle = node.kind === 'tree' ? '#3f5b3e' : node.kind === 'gold' ? '#d1b566' : node.kind === 'stone' ? '#b6bc9d' : '#8d7155'; ctx.fillRect(p.x - 1.5, p.y - 1, 3, 3);

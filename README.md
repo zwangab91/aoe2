@@ -2,9 +2,9 @@
 
 A browser RTS being developed toward **functional parity with Age of Empires II: Definitive Edition**. The current land-and-sea build with selectable modes and an original campaign is a substantial expansion of the initial prototype; full parity remains unfinished. Track supported systems and specific differences in [PARITY.md](docs/PARITY.md).
 
-The engine and interface use independently written TypeScript. An optional, separately downloaded pack now renders extracted **Definitive Edition buildings, units, terrain, and resources**. These public exports are resized, so this is not pixel-identical or byte-identical to DE. The Git repository contains the importer, source pin, checksums, and original fallback art; Microsoft artwork is excluded from Git. See [asset provenance and coverage](docs/ASSETS.md). Audio remains synthesized; original campaigns and multiplayer are not implemented.
+The engine and interface use independently written TypeScript. An optional, separately downloaded pack now renders extracted **Definitive Edition buildings, units, terrain, resources, and interface icons**. These public exports are resized, so this is not pixel-identical or byte-identical to DE. The Git repository contains the importer, source pin, checksums, and original fallback art; Microsoft artwork is excluded from Git. See [asset provenance and coverage](docs/ASSETS.md). Audio remains synthesized; original campaigns and multiplayer are not implemented.
 
-![Standard opening](docs/screenshots/standard-opening.png)
+![Standard opening with the original fallback artwork](docs/screenshots/standard-opening.png)
 
 ## Play
 
@@ -16,7 +16,7 @@ The setup offers Britons, Franks, and Byzantines; seeded Arabia, Black Forest, R
 
 Conquest eliminates enemy units and non-wall economic/military buildings. Standard also permits holding a completed Wonder or all relics for 200 years (1,000 game seconds). Strongholds preserves the prototype's shorter victory condition. Losing a Town Center alone does not end Conquest.
 
-The game includes **58 unit variants (including the King and campaign commander), 24 buildings, and 98 technology definitions**. Civilization restrictions reduce the available roster. Production and Research tabs separate commands; the technology tree shows prerequisites, costs, completed upgrades, and unavailable technologies. Scroll the command palette to reach additional actions.
+The game includes **58 unit variants (including the King and campaign commander), 24 buildings, and 98 technology definitions**. Civilization restrictions reduce the available roster. Production and Research tabs separate commands; the technology tree shows prerequisites, costs, completed upgrades, and unavailable technologies. The compact HUD places icon commands at bottom left, selection details beside them, and the minimap at bottom right. Hover or focus commands for costs, prerequisites and hotkeys; scroll to reach additional actions. On portrait screens the minimap stays visible and selection details move below the commands. Frame textures, fonts and menus still differ from DE.
 
 | Control | Action |
 | --- | --- |
@@ -67,7 +67,7 @@ npm run test:browser
 
 Browser tests use a system Chromium when available. Otherwise install Playwright's browser with `npx playwright install chromium`; `CHROMIUM_PATH` can specify a custom executable. CI runs simulation tests, type checking, a production build, and Chromium interaction tests on pushes and pull requests.
 
-The fallback build requires no external assets. For the optional DE sprite pack, run `npm run assets:de` before building. The importer downloads a pinned public source and verifies every file against the committed SHA-256 receipt. With Node 24 behind an environment HTTP proxy, use `NODE_USE_ENV_PROXY=1 npm run assets:de`. Downloaded files remain in gitignored `public/de-assets/` and are copied into `dist/` by Vite. Review [provenance, rights status, and fidelity limits](docs/ASSETS.md) before redistributing a build containing this artwork. No game installation or paid service is used.
+The fallback build requires no external assets. For the optional DE sprite and interface packs, run `npm run assets:de` before building. The importers download pinned public sources and verifies every file against the committed SHA-256 receipt. With Node 24 behind an environment HTTP proxy, use `NODE_USE_ENV_PROXY=1 npm run assets:de`. Downloaded files remain in gitignored `public/de-assets/` and `public/de-ui/` and are copied into `dist/` by Vite. Review [provenance, rights status, and fidelity limits](docs/ASSETS.md) before redistributing a build containing this artwork. No game installation or paid service is used.
 
  `npm run build` emits a self-contained static site in `dist/`; `npm run preview` serves that production build on port 3000. Open the HTTP URL printed by the server when running locally. In a managed Cloud workspace, use its configured HTTP preview or SSH forwarding.
 

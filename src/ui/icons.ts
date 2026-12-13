@@ -1,4 +1,13 @@
 const paths: Record<string, string> = {
+  'formation-line': '<path d="M3 6h4v4H3zM10 6h4v4h-4zM17 6h4v4h-4zM3 14h4v4H3zM10 14h4v4h-4zM17 14h4v4h-4z"/>',
+  'formation-box': '<path d="M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM9 9h6v6H9z"/>',
+  'formation-spread': '<path d="M2 2h4v4H2zM18 2h4v4h-4zM2 18h4v4H2zM18 18h4v4h-4zM10 10h4v4h-4z"/>',
+  'formation-flank': '<path d="M2 4h4v4H2zM2 12h4v4H2zM6 18h4v4H6zM18 4h4v4h-4zM18 12h4v4h-4zM14 18h4v4h-4z"/>',
+  'stance-aggressive': '<path d="M4 3l16 18M20 3 4 21M2 14l7 6M22 14l-7 6M3 3l4 1-3 3M21 3l-4 1 3 3"/>',
+  'stance-defensive': '<path d="M12 2 3 6l1 10 8 6 8-6 1-10-9-4ZM12 6v12M7 10h10"/>',
+  'stance-standGround': '<path d="M12 3v14M8 5l4-3 4 3M7 11h10M3 21h18M7 17v4M17 17v4"/>',
+  'stance-noAttack': '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12M7 18 18 7M13 5l6 6"/>',
+
   crown: '<path d="m3 6 5 4 4-7 4 7 5-4-3 13H6L3 6Z"/><path d="M6 22h12M7 15h10"/>',
   wood: '<path d="m12 2 6 7h-3l5 7h-6v6h-4v-6H4l5-7H6l6-7Z"/>',
   food: '<path d="M12 22V4m0 13c-5 0-7-3-7-6 5 0 7 3 7 6Zm0-5c5 0 7-3 7-6-5 0-7 3-7 6Zm0-5C8 7 7 4 7 2c4 0 5 2 5 5Zm0 14c5 0 7-3 7-6-5 0-7 3-7 6Z"/>',

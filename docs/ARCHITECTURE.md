@@ -1,6 +1,6 @@
 # Architecture
 
-The production game is a static TypeScript/Vite application. It needs no game server, API keys, remote assets, runtime packages, or account. All visual assets are drawn locally with Canvas 2D and all audio cues are synthesized with Web Audio after user interaction.
+The production game is a static TypeScript/Vite application. It needs no game server, API keys, remote assets, runtime packages, or account. Battlefield art is rendered locally with Canvas 2D; optional curated sprites and UI icons are served from the same origin and all audio cues are synthesized with Web Audio after user interaction.
 
 ## Simulation
 
@@ -21,7 +21,8 @@ The production game is a static TypeScript/Vite application. It needs no game se
 - `src/ui/chronicle.ts` composes menu scenery from available sprites and draws the original campaign map; `technology-tree.ts` renders age columns and prerequisite connectors.
 - `src/render/renderer.ts` projects the world isometrically, sorts entities by depth, caches terrain variants and static sprites, draws fog and effects, and maintains the minimap. Unit movement/work animations use eight cached phases with a 512-sprite limit. Sprite alpha masks make building/resource selection follow visible artwork. Fish shoals have an elliptical selection area covering the school; explored resources remain commandable outside current vision.
 - `src/main.ts` connects simulation, canvas input, DOM panels, dialogs, keyboard/touch controls, and persistence.
-- `src/ui/icons.ts` supplies inline SVG icons; `src/ui/audio.ts` supplies optional synthesized cues.
+- `src/ui/de-ui.ts` loads the optional pinned UI icon pack with per-image fallbacks; `src/ui/hud.css` provides compact desktop and portrait HUD layouts.
+- `src/ui/icons.ts` supplies fallback and command SVG icons; `src/ui/audio.ts` supplies optional synthesized cues.
 
 The renderer does not advance simulation. Rendering effects and notifications are not required for gameplay. No external fonts or audio are fetched. The optional DE pack is fetched from the same origin; browsers do not fetch artwork from GitHub. Without a pack, the original procedural renderer remains playable.
 
@@ -45,5 +46,5 @@ With the development server running, `node scripts/benchmark.mjs` measures a cro
 - Terrain elevation, projectile travel/collision, exact accuracy/conversion distributions, formation cohesion, and original pathfinding behavior remain incomplete.
 - Fog remembers terrain/resources; enemy structures are not yet remembered as last-seen snapshots. Herdable visibility and animal movement need further refinement.
 - Maximum configured population is 200 per side. Local avoidance can still crowd narrow passages. Large-match performance remains a separate acceptance item.
-- The optional pack supplies actual DE architectural and unit art. Missing animations, native-resolution exports, original interface assets, King/commander sprites and sounds remain visual/audio gaps.
+- The optional pack supplies actual DE architectural and unit art. Missing animations, native-resolution exports, original HUD frames/menu art/fonts, King/commander sprites and sounds remain visual/audio gaps.
 - Mouse/keyboard is primary. The minimap is hidden on narrow portrait screens. Canvas play is not fully screen-reader accessible; HTML controls and dialogs are labeled.

@@ -62,7 +62,7 @@ Validation includes economic and combat scenarios, a real river-crossing siege v
 | Maps/fog | Seeded layouts are not original RMS scripts. No elevation, map editor, or remembered enemy-building snapshots. |
 | AI | Scripted economic priorities, research and raids; resource/objective knowledge is not constrained by a complete scouting model. Difficulty and recovery need wider seed/full-match testing. |
 | Multiplayer/scenarios | No lobby, synchronized multiplayer, replay or diplomacy. Original DE scenarios remain absent. A campaign engine, three original Loire missions, saved progression, Death Match and Regicide are implemented. |
-| Presentation | Actual DE sprite exports now render the supported army, buildings, terrain and resources. Native resolution, missing heroes/King, construction/death animation, exact UI art and original sounds remain absent; no pixel/sound parity claim. |
+| Presentation | Actual DE sprite exports render the supported army, buildings, terrain and resources; original UI icons now populate a compact HUD, selection portraits and technology tree. Native resolution, missing heroes/King, construction/death animation, exact HUD frames/fonts/menu art and original sounds remain absent; no pixel/sound parity claim. |
 
 The next milestones are the remaining common systems and broader civilization/data coverage, multiplayer/scenarios, and reference acceptance testing. Keep the goal active.
 
