@@ -121,9 +121,10 @@ test('constructs a house from the villager palette and unlocks age-dependent bui
 test('camera controls, control groups, save, reload, and help remain functional', async ({ page }) => {
   await begin(page);
   const original = await page.evaluate(() => ({ ...(window as any).__rts.renderer.camera }));
-  await page.keyboard.down('ArrowRight'); await page.waitForTimeout(180); await page.keyboard.up('ArrowRight');
-  const moved = await page.evaluate(() => (window as any).__rts.renderer.camera.x);
-  expect(moved).toBeGreaterThan(original.x);
+  await page.locator('#world').focus();
+  await page.keyboard.down('ArrowRight');
+  try { await expect.poll(() => page.evaluate(() => (window as any).__rts.renderer.camera.x)).toBeGreaterThan(original.x); }
+  finally { await page.keyboard.up('ArrowRight'); }
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await expect(page.locator('#zoom-label')).toHaveText('115%');
   const mini = await page.locator('#minimap').boundingBox();
