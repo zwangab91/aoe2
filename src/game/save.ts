@@ -52,6 +52,8 @@ export function readSave(json: string): GameState {
   }
   const state = raw as GameState, size = state.size;
   delete state.observedIntelligence;
+  delete state.observedVictoryDuration;
+  delete state.observedRelicGoldRate;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
   const paidCost = (c: unknown) => c === undefined || !!c && typeof c === 'object' && !Array.isArray(c) && Object.entries(c).every(([k, v]) => ['food', 'wood', 'gold', 'stone'].includes(k) && finite(v) && v >= 0);

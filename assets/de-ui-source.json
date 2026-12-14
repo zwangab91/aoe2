@@ -11,7 +11,8 @@
     "data/trees/GOTHS.json",
     "data/trees/AZTECS.json",
     "data/trees/JAPANESE.json",
-    "data/trees/TEUTONS.json"
+    "data/trees/TEUTONS.json",
+    "data/trees/HUNS.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -275,7 +276,12 @@
     "tech:crenellations": "img/Tech/107.png",
     "tech:eliteTeutonicKnight": "img/Unit/477.png",
     "tech:siphons": "img/Tech/40.png",
-    "tech:incendiaries": "img/Tech/143.png"
+    "tech:incendiaries": "img/Tech/143.png",
+    "unit:tarkan": "img/Unit/105.png",
+    "unit:eliteTarkan": "img/Unit/487.png",
+    "tech:marauders": "img/Tech/33.png",
+    "tech:atheism": "img/Tech/107.png",
+    "tech:eliteTarkan": "img/Unit/487.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1448,6 +1454,29 @@
     },
     "tech:eliteTeutonicKnight": {
       "upgradeTo": "eliteTeutonicKnight"
+    },
+    "unit:tarkan": {
+      "node_id": 755,
+      "picture_index": 105,
+      "name": "Tarkan"
+    },
+    "unit:eliteTarkan": {
+      "node_id": 757,
+      "picture_index": 487,
+      "name": "Elite Tarkan"
+    },
+    "tech:marauders": {
+      "node_id": 483,
+      "picture_index": 33,
+      "name": "Marauders"
+    },
+    "tech:atheism": {
+      "node_id": 21,
+      "picture_index": 107,
+      "name": "Atheism"
+    },
+    "tech:eliteTarkan": {
+      "upgradeTo": "eliteTarkan"
     }
   },
   "missing": [
@@ -1458,5 +1487,5 @@
     "original game fonts",
     "unit:xolotlWarrior"
   ],
-  "rights": "Age of Empires II artwork \u00a9 Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
+  "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
 }

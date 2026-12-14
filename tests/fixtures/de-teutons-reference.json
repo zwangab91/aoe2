@@ -187,7 +187,7 @@
     "meta": {},
     "name_string_id": 10274
   },
-  "civilizationHelp": "Infantry and Defensive civilization<br>\n<br>\n\u2022 Farms cost -40%<br>\n\u2022 Town Centers +10 garrison capacity; Towers +5 garrison capacity<br>\n\u2022 Infantry and Mounted Units +1/+2 melee armor in Castle/Imperial Age<br>\n\u2022 Monks +100% healing range<br>\n\u2022 Murder Holes, Herbal Medicine free<br>\n<br>\n<b>Unique Unit:</b> <br>\nTeutonic Knight (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Ironclad (Siege Weapons +4 melee armor)<br>\n\u2022 Crenellations (Castles +3 range, garrisoned Infantry fires arrows)<br>\n<br>\n<b>Team Bonus:</b> <br>\nUnits more resistant to conversion",
+  "civilizationHelp": "Infantry and Defensive civilization<br>\n<br>\n• Farms cost -40%<br>\n• Town Centers +10 garrison capacity; Towers +5 garrison capacity<br>\n• Infantry and Mounted Units +1/+2 melee armor in Castle/Imperial Age<br>\n• Monks +100% healing range<br>\n• Murder Holes, Herbal Medicine free<br>\n<br>\n<b>Unique Unit:</b> <br>\nTeutonic Knight (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Ironclad (Siege Weapons +4 melee armor)<br>\n• Crenellations (Castles +3 range, garrisoned Infantry fires arrows)<br>\n<br>\n<b>Team Bonus:</b> <br>\nUnits more resistant to conversion",
   "units": {
     "teutonicKnight": {
       "AccuracyPercent": 100,
@@ -380,12 +380,12 @@
     }
   },
   "unitHelp": {
-    "teutonicKnight": "Create <b>Teutonic Knight</b> (\u2039cost\u203a)<br>\nTeutonic unique Infantry with exceptional melee armor. Slow but resistant to conversion. Strong vs. melee units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed, to Elite Teutonic Knight (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a",
-    "eliteTeutonicKnight": "Create <b>Elite Teutonic Knight</b> (\u2039cost\u203a)<br>\nTeutonic unique Infantry with exceptional melee armor. Slow but resistant to conversion. Strong vs. melee units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
+    "teutonicKnight": "Create <b>Teutonic Knight</b> (‹cost›)<br>\nTeutonic unique Infantry with exceptional melee armor. Slow but resistant to conversion. Strong vs. melee units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed, to Elite Teutonic Knight (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "eliteTeutonicKnight": "Create <b>Elite Teutonic Knight</b> (‹cost›)<br>\nTeutonic unique Infantry with exceptional melee armor. Slow but resistant to conversion. Strong vs. melee units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
   },
   "technologyHelp": {
-    "ironclad": "Research <b>Ironclad</b> (\u2039cost\u203a)<br>\nSiege Weapons +4 melee armor.",
-    "crenellations": "Research <b>Crenellations</b> (\u2039cost\u203a)<br>\nCastles +3 range, garrisoned Infantry fires arrows."
+    "ironclad": "Research <b>Ironclad</b> (‹cost›)<br>\nSiege Weapons +4 melee armor.",
+    "crenellations": "Research <b>Crenellations</b> (‹cost›)<br>\nCastles +3 range, garrisoned Infantry fires arrows."
   },
   "olderEffects": {
     "262": {
@@ -1640,7 +1640,9 @@
       "varangianGuard": 2703,
       "eliteVarangianGuard": 2704,
       "teutonicKnight": 25,
-      "eliteTeutonicKnight": 554
+      "eliteTeutonicKnight": 554,
+      "tarkan": 755,
+      "eliteTarkan": 757
     },
     "techIds": {
       "spies": 408,
@@ -1785,7 +1787,10 @@
       "carvelHull": 907,
       "shipwright": 373,
       "siphons": 909,
-      "incendiaries": 910
+      "incendiaries": 910,
+      "eliteTarkan": 2,
+      "marauders": 483,
+      "atheism": 21
     },
     "units": {
       "varangianGuard": false,
@@ -1872,7 +1877,9 @@
       "samurai": false,
       "eliteSamurai": false,
       "teutonicKnight": true,
-      "eliteTeutonicKnight": true
+      "eliteTeutonicKnight": true,
+      "tarkan": false,
+      "eliteTarkan": false
     },
     "techs": {
       "spies": true,
@@ -2012,7 +2019,10 @@
       "ironclad": true,
       "crenellations": true,
       "siphons": true,
-      "incendiaries": false
+      "incendiaries": false,
+      "eliteTarkan": false,
+      "marauders": false,
+      "atheism": false
     }
   },
   "olderMechanicsSource": {

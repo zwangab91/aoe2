@@ -8,7 +8,7 @@ Source: [AoE2 Replays](https://github.com/sk8erlucas/aoe2-replays/tree/88bcd1de9
 
 - `assets/de-source.json` records the source pin, entity-ID mapping, selected terrain, and missing categories.
 - `scripts/curate-de-assets.mjs` checks generation compatibility, WebP signatures and SHA-256 integrity against `assets/de-assets.lock.json`. Its construction helper verifies a pinned static archive and extracts only the selected WebP slices; it never executes downloaded code.
-- The main selection has **15,818 frames and 333 atlas pages**, with **24 additional construction stages in eight supplemental images**. Together these are **679 source files** including base/color-mask pages, terrain and manifests: **43,374,479 bytes** before the generated subset manifest.
+- The main selection has **16,109 frames and 344 atlas pages**, with **24 additional construction stages in eight supplemental images**. Together these are **702 source files** including base/color-mask pages, terrain and manifests: **44,440,013 bytes** before the generated subset manifest.
 - `public/de-assets/` is deliberately gitignored. Run `npm run assets:de` to reproduce it, then `npm run build`. No API key, game installation or paid generation service is needed.
 - In this Cloud environment, Node 24 needs `NODE_USE_ENV_PROXY=1 npm run assets:de` to use the configured network proxy. Normal direct internet connections need no extra variable.
 - Re-running verifies cached bytes. An importer/source selection change must deliberately run the affected `node scripts/curate-de-assets.mjs --update-lock` or `node scripts/curate-de-ui.mjs --update-lock` after review; unexpected source file hashes still fail.
@@ -19,8 +19,8 @@ Downloaded artwork is served locally from the same origin as the game. If the pa
 
 | Category | Implemented | Remaining gap |
 | --- | --- | --- |
-| Buildings | The 24 sprite-based building types, plus farm terrain; age and architecture selection for all nine supported civilizations; tower/wall upgrades; Town Center subparts; house variants; three native construction stages for nine types | Remaining construction/destruction sequences, native stage thresholds, gate opening animation, animated windmill/special effects |
-| Units | All 85 ordinary roster types; packed/unpacked trebuchets; male/female villagers; available directional idle, walk and attack frames; worker task/carry animation | King and campaign commander; full animation timing, missing ship attack/movement sequences, death frames and projectile fidelity |
+| Buildings | The 24 sprite-based building types, plus farm terrain; age and architecture selection for all ten supported civilizations; tower/wall upgrades; Town Center subparts; house variants; three native construction stages for nine types | Remaining construction/destruction sequences, native stage thresholds, gate opening animation, animated windmill/special effects |
+| Units | All 87 ordinary roster types; packed/unpacked trebuchets; male/female villagers; available directional idle, walk and attack frames; worker task/carry animation | King and campaign commander; full animation timing, missing ship attack/movement sequences, death frames and projectile fidelity |
 | Ships | Hulls and independently anchored, direction-dependent sail layers | Full wake, explosion and fire effects |
 | Terrain/resources | Grass, dirt, beach, water, farm textures; trees/stumps, berries, mines, sheep, boar, deer, relics, fish | Native resolution, elevation, original terrain blending and all biomes |
 | Interface | Original DE unit, building, technology, resource and age icons in a compact HUD and connected technology tree; menu scene composed from DE sprites | Original HUD frames, command/stance icons, original menus/campaign map art, fonts and exact layout |
@@ -29,7 +29,7 @@ The scene composition, UI and Loire campaign map remain independently drawn. The
 
 ## Interface artwork and HUD
 
-The separate UI pack comes from [Siege Engineers’ AoE2 Tech Tree](https://github.com/SiegeEngineers/aoe2techtree/tree/e56728e76b7d08301fba7b18d5f16bc8554c109a), pinned to `e56728e76b7d08301fba7b18d5f16bc8554c109a`. `assets/de-ui-source.json` records 262 role mappings; `assets/de-ui.lock.json` pins 216 files (207 unique images and nine civilization reference trees), totaling 1,598,473 bytes. `npm run assets:ui` imports only this pack; `npm run assets:de` imports both packs. Files remain in gitignored `public/de-ui/` and are served locally.
+The separate UI pack comes from [Siege Engineers’ AoE2 Tech Tree](https://github.com/SiegeEngineers/aoe2techtree/tree/e56728e76b7d08301fba7b18d5f16bc8554c109a), pinned to `e56728e76b7d08301fba7b18d5f16bc8554c109a`. `assets/de-ui-source.json` records 267 role mappings; `assets/de-ui.lock.json` pins 219 files (209 unique images and ten civilization reference trees), totaling 1,705,720 bytes. `npm run assets:ui` imports only this pack; `npm run assets:de` imports both packs. Files remain in gitignored `public/de-ui/` and are served locally.
 
 Image filenames use the source tree's **picture index**, not its game entity ID: Villager 83 uses `img/Unit/15.png`; Town Center 109 uses `img/Building/28.png`; Loom 22 uses `img/Tech/6.png`. The recorded node-to-picture mapping prevents accidentally displaying a different unit or technology. Unit upgrades use their upgraded unit portrait; shared Warships and Heavy Warships research uses its dedicated DE technology icon. Fire Galley, Demolition Raft, Fishing Lines, Gillnets, both hull technologies, Mounted/Heavy Mounted Crossbowmen and the added land research are mapped from the same pinned tree. Battering Ram uses entity 1258 in both the data and world-art source. The legacy Bearded Axe technology is absent from the pinned current DE tree and uses an explicitly documented generic unique-technology crown; Cannon Galleon's legacy unlock uses its unit portrait. King and the original commander retain fallback portraits. The paper texture is the source's `bg_aoe2_hd_paper.jpg`, not an assertion that the original DE HUD texture has been located.
 
@@ -121,3 +121,10 @@ Teuton architecture uses civilization 4 in the same pinned replay atlas. Unit ID
 ## Fire technology icons
 
 The same pinned current-DE tree supplies Siphons picture index 40 and Incendiaries picture index 143. The importer adds two UI roles and two image files; the current interface subset contains 262 roles, 216 files and 1,598,473 bytes, with pack SHA-256 `51316c5ea29a59d7ede5020705cc1986011a055f65524607d4d511d4c98e6f57`. World artwork and its receipts are unchanged. These are research icons only: the native charged projectile, sinking explosion and associated sounds are not imported. Downloaded artwork remains outside Git.
+
+
+## Huns architecture and Tarkan portraits
+
+Huns use civilization 17 in the existing pinned replay atlas; Tarkans and Elite Tarkans use unit IDs 755/757, with Stable aliases resolved to the same art. The current tree supplies portraits 105/487; Elite research reuses the Elite portrait, and Marauders/Atheism use technology pictures 33/107. The world importer verified its cached files and admitted 23 additional main-source files. Including the unchanged eight construction images, the current lock contains 702 files totaling 44,440,013 bytes, with 16,109 main frames and 344 pages. Its pack SHA-256 is `1d466571e0f5d2b689a21e21919be7706b361b8205f200e349ab7f904b57353b`.
+
+The UI importer admitted two new portraits and the HUNS reference tree; the other research images were already present. Its 267 roles use 219 files (209 images and ten trees), totaling 1,705,720 bytes; pack SHA-256 is `f733f88c23c7262cf42e1becca64589a1490c4eb57f415badda47afb3b1ccaf9`. Source pins and optional-art boundaries are unchanged. The exported frames are resized; native-resolution rendering, complete animation sequences, HUD textures and sound remain incomplete. Downloaded artwork stays outside Git.

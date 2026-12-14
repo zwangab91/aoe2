@@ -5,6 +5,8 @@ export type CombatClasses = Readonly<Partial<Record<number, number>>>;
 export interface CombatProfile { attacks: CombatClasses; armors: CombatClasses; }
 
 export const UNIT_COMBAT: Record<Exclude<UnitKind, 'king' | 'commander'>, CombatProfile> = {
+  tarkan: {"attacks":{"4":8,"11":8,"13":12,"15":0,"20":0,"21":0,"22":8,"26":10,"31":0,"38":0,"39":-3},"armors":{"3":3,"4":1,"8":0,"19":0,"31":0}},
+  eliteTarkan: {"attacks":{"4":11,"11":10,"13":12,"15":0,"20":0,"21":0,"22":10,"26":10,"31":0,"38":0,"39":-3},"armors":{"3":4,"4":1,"8":0,"19":0,"31":0}},
   teutonicKnight: {"attacks":{"4":14,"8":0,"15":0,"21":4,"29":4,"30":0},"armors":{"1":0,"3":2,"4":7,"19":0,"31":0}},
   eliteTeutonicKnight: {"attacks":{"4":17,"8":0,"15":0,"21":4,"29":4,"30":0},"armors":{"1":0,"3":2,"4":8,"19":0,"31":0}},
   samurai: {"attacks":{"4":10,"8":0,"15":0,"19":10,"21":2,"29":2,"30":0},"armors":{"1":0,"3":1,"4":1,"19":0,"31":0}},

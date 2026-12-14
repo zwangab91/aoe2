@@ -17,7 +17,7 @@ import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonCapacity, garrisonHealRate, garrisonProfile, healingRange, unitHasProducer } from './rules';
 import { classDamage, combatStats } from './rules';
-import { populationBonus, researchTime } from './rules';
+import { populationBonus, researchTime, relicGoldRate, standardVictoryDuration } from './rules';
 import { BUILDING_WEAPONS, UNIT_VOLLEYS, UNIT_WEAPONS } from './ranged-data';
 import type { RangedWeapon } from './ranged-data';
 import { interceptPoint, projectilePosition, randomShot, segmentHitsBox, segmentHitsCircle, unitRadius } from './projectiles';
@@ -64,8 +64,10 @@ export class Game {
       this.addUnit(this.state.players[owner].civilization === 'aztecs' ? 'eagleScout' : 'scout', owner, b.x + 4.5, b.y + 3.5);
       if (settings.start === 'settlement') {
         this.state.players[owner].resources = { food: 500, wood: 500, gold: 200, stone: 300 };
-        this.addBuilding('house', owner, b.x - 5, b.y + 3);
-        this.addBuilding('house', owner, b.x + 4, b.y - 5);
+        if (this.state.players[owner].civilization !== 'huns') {
+          this.addBuilding('house', owner, b.x - 5, b.y + 3);
+          this.addBuilding('house', owner, b.x + 4, b.y - 5);
+        }
         this.addBuilding('barracks', owner, b.x + 5.5, b.y + 1.5);
         this.addBuilding('mill', owner, b.x - 6, b.y - 2);
         this.addBuilding('lumberCamp', owner, b.x - 4, b.y - 8);
@@ -75,7 +77,10 @@ export class Game {
     }
     initializeMode(this);
     // Apply after mode-specific stockpiles, once at creation, never on load.
-    for (const p of Object.values(this.state.players)) if (p.civilization === 'aztecs') p.resources.gold += 50;
+    for (const p of Object.values(this.state.players)) {
+      if (p.civilization === 'aztecs') p.resources.gold += 50;
+      if (p.civilization === 'huns') p.resources.wood = Math.max(0, p.resources.wood - 100);
+    }
     this.state.nodes = this.state.nodes.filter(n => !this.state.buildings.some(b => entityDistance(n, b) < .4));
     this.rebuildGrid();
     for (const unit of this.state.units) { Object.assign(unit, this.openPoint(unit, unit.owner)); unit.anchor = { x: unit.x, y: unit.y }; }
@@ -98,7 +103,7 @@ export class Game {
   units(owner: Owner): Unit[] { return this.state.units.filter(u => u.owner === owner && u.hp > 0); }
   buildings(owner: Owner): Building[] { return this.state.buildings.filter(b => b.owner === owner && b.hp > 0); }
   population(owner: Owner): number { return this.units(owner).reduce((n,u)=>n+(UNITS[u.kind].population ?? 1),0); }
-  capacity(owner: Owner): number { return populationBonus(this.state.players[owner]) + Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
+  capacity(owner: Owner): number { return this.state.players[owner].civilization === 'huns' ? this.state.options.populationLimit : populationBonus(this.state.players[owner]) + Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
   reservedPopulation(owner: Owner): number { return this.population(owner) + this.buildings(owner).reduce((sum, b) => sum + b.queue.filter(q => q.type === 'unit').length, 0); }
   cost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, owner: Owner = 1): Cost { return type === 'tech' && kind === 'spies' ? { gold: spiesGold(this.state, owner) } : adjustedCost(type, kind, this.state.players[owner]); }
   canAfford(cost: Cost, owner: Owner = 1): boolean { return Object.entries(cost).every(([key, value]) => this.state.players[owner].resources[key as Resource] + 1e-8 >= value); }
@@ -961,7 +966,7 @@ export class Game {
   private updateBuilding(b: Building, dt: number) {
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (isGate(b.kind)) b.gateOpen = !b.gateLocked && (this.units(b.owner).some(u => !u.garrisonedIn && entityDistance(u, b) < 1.5) || this.state.nodes.some(n => n.kind === 'sheep' && n.owner === b.owner && n.hp! > 0 && n.amount > 0 && entityDistance(n, b) < 1.5));
-    if (b.relics.length) { const p = this.state.players[b.owner], gold = b.relics.length * .5 * dt * (p.civilization === 'aztecs' ? 1.33 : 1); p.resources.gold += gold; p.gathered.gold += gold; }
+    if (b.relics.length) { const p = this.state.players[b.owner], gold = b.relics.length * relicGoldRate(this.state, b.owner) * dt; p.resources.gold += gold; p.gathered.gold += gold; }
     const stats = buildingStats(b.kind, this.state.players[b.owner]);
     const volley = stats.attack && b.cooldown <= 1e-8 ? buildingVolley(b, this.state) : 0;
     if (volley) {
@@ -1068,7 +1073,8 @@ export class Game {
       timer.wonder = bs.some(b => b.kind === 'wonder' && b.progress === 1) ? timer.wonder + dt : 0;
       const total = this.state.nodes.filter(n => n.kind === 'relic').length;
       timer.relic = total > 0 && bs.reduce((n, b) => n + b.relics.length, 0) === total ? timer.relic + dt : 0;
-      if (timer.wonder >= 1000 || timer.relic >= 1000) winner = o;
+      const duration = standardVictoryDuration(this.state);
+      if (timer.wonder >= duration || timer.relic >= duration) winner = o;
     }
     if (winner) { this.state.status = winner === 1 ? 'victory' : 'defeat'; for (const viewer of [1, 2] as Owner[]) this.notify(winner === viewer ? 'Victory! Your civilization prevails.' : 'Defeat. Your rival prevails.', winner === viewer ? 'success' : 'battle', undefined, viewer); }
   }

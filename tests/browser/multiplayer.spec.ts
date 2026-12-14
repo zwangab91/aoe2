@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
-async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'randomMap', fallback = false) {
+async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'randomMap', fallback = false, civilization = 'franks') {
   const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
   if (fallback) for (const context of contexts) {
     await context.route('**/de-assets/pack.json', route => route.fulfill({ status: 404, body: 'not installed' }));
@@ -15,7 +15,7 @@ async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'rand
   await host.locator('#room-name').fill('Blue commander'); await host.getByRole('button', { name: 'Create room', exact: true }).click();
   await expect(host.locator('#room-mode')).toBeEnabled();
   const code = (await host.locator('#dialog-title').textContent())!;
-  await guest.locator('#room-name').fill('<Red commander>'); await guest.locator('#room-civilization').selectOption('franks');
+  await guest.locator('#room-name').fill('<Red commander>'); await guest.locator('#room-civilization').selectOption(civilization);
   await guest.locator('#room-code').fill(code.toLowerCase()); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
   await expect(host.locator('[data-seat="2"] h3')).toHaveText('<Red commander>');
   await expect(guest.locator('#room-mode')).toBeDisabled();
@@ -35,6 +35,28 @@ async function worldClick(page: Page, point: { x: number; y: number }, button: '
   const box = await page.locator('#world').boundingBox(); if (!box) throw Error('Battlefield is missing');
   await page.mouse.click(box.x + p.x, box.y + p.y, { button });
 }
+
+test('a Huns guest builds a Stable without houses and rejoins a paid Elite Tarkan queue before both recruits emerge', async ({ browser }) => {
+  test.setTimeout(120000); const f = await battle(browser, 'deathMatch', false, 'huns');
+  try {
+    const initial = await state(f.guest); expect(initial.players[1].resources.wood).toBe(19900); expect(initial.players[1].techs).toEqual(expect.arrayContaining(['marauders', 'eliteTarkan', 'atheism'])); await expect(f.guest.locator('#population')).toContainText('/ 75');
+    for (const [kind, label] of [['barracks', 'Barracks'], ['stable', 'Stable']]) {
+      const site = await f.guest.evaluate(kind => {
+        const d = (window as any).__rts, g = d.game, town = g.buildings(1).find((b: any) => b.kind === 'townCenter'); d.select(g.units(1).filter((u: any) => u.kind === 'villager').map((u: any) => u.id));
+        const errors = new Set();
+        for (let r = 4; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const p = { x: Math.floor(town.x) + dx + .5, y: Math.floor(town.y) + dy + .5 }, error = g.canPlace(kind, p.x, p.y); if (!error) { d.renderer.center(p); return p; } errors.add(error); } throw Error(`No ${kind} site: ${[...errors].join('; ')}`);
+      }, kind);
+      await expect(f.guest.getByRole('button', { name: 'House', exact: true })).toBeDisabled(); await f.guest.getByRole('button', { name: label, exact: true }).click(); await worldClick(f.guest, site);
+      await expect.poll(async () => (await state(f.guest)).buildings.some((b: any) => b.kind === kind && b.progress === 1), { timeout: 55000 }).toBe(true);
+    }
+    const stable = await f.guest.evaluate(() => { const d = (window as any).__rts, b = d.game.buildings(1).find((b: any) => b.kind === 'stable'); d.select([b.id]); d.renderer.center(b); return b.id; });
+    await f.guest.getByRole('button', { name: 'Train elite tarkan', exact: true }).click(); await f.guest.keyboard.press('e'); await expect.poll(async () => (await state(f.guest)).buildings.find((b: any) => b.id === stable)!.queue.length).toBe(2);
+    await f.host.keyboard.press('Space'); await expect(f.guest.locator('#paused-banner')).toBeVisible(); const paid = (await state(f.guest)).players[1].resources; expect(paid).toEqual({ food: 19880, wood: 19550, gold: 9880, stone: 5000 });
+    await f.guest.reload(); await f.guest.getByRole('button', { name: /^Multiplayer/ }).click(); await f.guest.getByRole('button', { name: `Rejoin room ${f.code}`, exact: true }).click(); await expect(f.guest.locator('#dialog')).not.toBeVisible();
+    expect((await state(f.guest)).players[1].resources).toEqual(paid); expect((await state(f.guest)).buildings.find((b: any) => b.id === stable)!.queue).toHaveLength(2); await f.host.keyboard.press('Space');
+    await expect.poll(async () => (await state(f.guest)).units.filter((u: any) => u.kind === 'eliteTarkan').length, { timeout: 25000 }).toBe(2); expect((await state(f.guest)).buildings.some((b: any) => b.owner === 1 && b.kind === 'house')).toBe(false); expect(f.errors).toEqual([]);
+  } finally { await f.close(); }
+});
 
 for (const fallback of [false, true]) test(`a human guest rings the Town Bell, rejoins with sheltered work bookmarks, and resumes harvesting through the authority${fallback ? ' with fallback artwork' : ''}`, async ({ browser }) => {
   test.setTimeout(90000); const f = await battle(browser, 'randomMap', fallback);

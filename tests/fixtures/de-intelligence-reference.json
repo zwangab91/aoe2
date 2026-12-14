@@ -198,6 +198,25 @@
       "picture_index": 19,
       "row": 7,
       "use_type": "Tech"
+    },
+    "huns": {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107408,
+      "id": "Tech_408_82",
+      "link_id": 315,
+      "link_node_type": "BuildingTech",
+      "name": "Spies/Treason",
+      "name_string_id": 17408,
+      "node_id": 408,
+      "node_status": "ResearchedCompleted",
+      "node_type": "Research",
+      "picture_index": 19,
+      "row": 7,
+      "use_type": "Tech"
     }
   },
   "secondaryAudit": {

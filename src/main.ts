@@ -14,8 +14,8 @@ import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { TREASON_GOLD, TREASON_SECONDS } from './game/intelligence';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate } from './game/rules';
-import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, garrisonCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
+import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate, standardVictoryDuration, relicGoldRate } from './game/rules';
+import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, garrisonCapacity, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
 import { Renderer } from './render/renderer';
@@ -620,6 +620,13 @@ class App {
       { text: 'Reach the Imperial Age', done: player.age >= 4 },
       { text: state.options.victory === 'strongholds' ? 'Destroy the rival strongholds' : state.options.victory === 'standard' ? 'Conquest, relics, or Wonder' : 'Eliminate the rival civilization', done: state.status === 'victory' },
     ];
+    if (state.options.victory === 'standard' && !['campaign', 'regicide'].includes(state.options.mode)) {
+      const duration = state.observedVictoryDuration ?? standardVictoryDuration(state);
+      for (const owner of [1, 2] as const) for (const kind of ['wonder', 'relic'] as const) {
+        const elapsed = state.victoryTimers[owner][kind];
+        if (elapsed > 0) objectives.push({ text: `${owner === 1 ? 'Your' : 'Opponent’s'} ${kind === 'wonder' ? 'Wonder' : 'relic'} victory: ${Math.max(0, Math.ceil((duration - elapsed) / 5))} years remaining`, done: elapsed >= duration });
+      }
+    }
     $('#objective-list').innerHTML = objectives.map((o, i) => `<li class="${o.done ? 'complete' : ''}"><span>${o.done ? icon('check') : `${i + 1}`}</span>${o.text}</li>`).join('');
     for (const id of this.selected) { const entity = this.game.get(id); if (!entity || !this.game.isSelectable(entity)) this.selected.delete(id); }
     const selected = this.firstSelected();
@@ -628,7 +635,7 @@ class App {
       if (this.selected.size !== 1 || selected?.entity !== 'unit' || selected.id !== this.commandMode.shipId || selected.owner !== 1 || unit?.entity !== 'unit' || unit.owner !== 1 || unit.hp <= 0 || unit.garrisonedIn !== selected.id || !selected.cargo.includes(unit.id)) this.commandMode = undefined;
     }
     const selectedPlayer = selected && selected.entity !== 'resource' ? state.players[selected.owner] : null;
-    const signature = JSON.stringify({ spies: selected?.entity==='building'&&selected.kind==='castle'&&state.options.mode!=='regicide'&&!player.techs.includes('spies')?this.game.cost('tech','spies').gold:null, resourceDead:selected?.entity==='resource'&&isAnimalCarcass(selected), art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.owner ?? 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.rallyTarget === selected.id, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length, selected.bellRinging] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed,selected.militaryKills,selected.observedCombat] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
+    const signature = JSON.stringify({ relicRate: selected?.entity==='building'&&selected.kind==='monastery'&&selected.owner===1 ? state.observedRelicGoldRate ?? relicGoldRate(state,1) : null, spies: selected?.entity==='building'&&selected.kind==='castle'&&state.options.mode!=='regicide'&&!player.techs.includes('spies')?this.game.cost('tech','spies').gold:null, resourceDead:selected?.entity==='resource'&&isAnimalCarcass(selected), art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.owner ?? 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.rallyTarget === selected.id, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length, selected.bellRinging] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed,selected.militaryKills,selected.observedCombat] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
     if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); deUI.hydrate(); }
     if (selected && selected.entity !== 'resource') {
       const hp = $('#selected-hp'); if (hp) hp.textContent = `${Math.ceil(selected.hp)} / ${selected.maxHp}`;
@@ -637,6 +644,7 @@ class App {
       const order = $('#selected-status'); if (order) order.textContent = selected.owner === 2 ? selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : 'Enemy building' : 'Enemy unit' : selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
       if (order && selected.entity === 'building' && selected.owner === 1 && (selected.garrison.length || selected.rallyTarget === selected.id && canHoldProduction(selected.kind))) order.textContent += ` · ${selected.garrison.length} / ${garrisonCapacity(selected.kind, state.players[selected.owner])} garrisoned`;
       if (order && selected.entity === 'building' && selected.owner === 1 && selected.bellRinging) order.textContent += ' · Town Bell ringing';
+      if (order && selected.entity === 'building' && selected.owner === 1 && selected.kind === 'monastery' && selected.relics.length) order.textContent = `${selected.queue.length ? `Producing · ${selected.queue.length} queued · ` : ''}${selected.relics.length} ${selected.relics.length === 1 ? 'relic' : 'relics'} · ${(selected.relics.length * (state.observedRelicGoldRate ?? relicGoldRate(state, 1))).toFixed(2)} gold per game second`;
       if (order && selected.entity === 'unit' && selected.owner === 1) {
         const charge = unitCharge(selected.kind, state.players[selected.owner]);
         if (charge) order.textContent += (selected.charge ?? charge.maximum) >= charge.maximum ? ' · Charge ready' : ` · Charge ${Math.floor((selected.charge ?? 0) / charge.maximum * 100)}%`;
@@ -807,7 +815,7 @@ class App {
         html += this.commandCard('delete','','Delete building','Remove the selected building.','close',{},'Del');
       }
       if(entity.kind==='castle'&&this.game.state.options.mode==='regicide')html+=this.commandCard('treason','','Treason',`Reveal enemy Kings with flashing minimap markers for ${TREASON_SECONDS} seconds. Each use costs ${TREASON_GOLD} gold.`,'target',{gold:TREASON_GOLD});
-      grid.innerHTML = html || `<div class="construction-message">${icon(buildingIcon[entity.kind])}<div><strong>${BUILDINGS[entity.kind].name}</strong><p>${this.tab === 'research' ? 'No further technologies are available here for this civilization.' : BUILDINGS[entity.kind].description}</p>${entity.relics.length ? `<p>${entity.relics.length} relics · ${(entity.relics.length*.5).toFixed(1)} gold per game second</p>` : ''}</div></div>`;
+      grid.innerHTML = html || `<div class="construction-message">${icon(buildingIcon[entity.kind])}<div><strong>${BUILDINGS[entity.kind].name}</strong><p>${this.tab === 'research' ? 'No further technologies are available here for this civilization.' : BUILDINGS[entity.kind].description}</p>${entity.relics.length ? `<p>${entity.relics.length} relics · ${(entity.relics.length*(this.game.state.observedRelicGoldRate??relicGoldRate(this.game.state,1))).toFixed(2)} gold per game second</p>` : ''}</div></div>`;
     } else {
       const card = (action: string, kind: string, name: string, desc: string, glyph: string, key = '') => this.commandCard(action,kind,name,desc,glyph,{},key);
       grid.innerHTML = (entity.kind === 'trebuchet' ? card(entity.packed ? 'unpack' : 'pack','',entity.packed ? 'Deploy' : 'Pack',`Takes ${trebuchetSetupTime(this.game.state.players[entity.owner])} seconds.`,'hammer') : '') + (UNITS[entity.kind].attackGround ? card('attackGround','','Attack ground','Click the impact point. Can damage friendly troops.','target','R') : '') + (UNITS[entity.kind].cargo ? card('unload','',`Unload (${entity.cargo.length})`,entity.kind === 'siegeTower' ? 'Click a wall to cross it, or clear ground to release passengers.' : 'Click a destination to release passengers.','arrow','U') : '') + card('move','','Move','Click a destination.','arrow') + card('attack-move','','Attack-move','Fight along the route.','sword','Q') + card('stop','','Stop','Clear all queued orders.','shield','X') + card('garrison','','Garrison','Click a defensive building, transport, siege tower (foot units), or ram (infantry).','castle','G') + card('patrol','','Patrol','Click the other end of a patrol route.','flag','P') + card('guard','','Guard','Click a friendly unit or building.','shield') + card('follow','','Follow','Follow a friendly unit.','arrow') +
@@ -840,17 +848,19 @@ class App {
     }
   }
 
+  queueKind(job: Building['queue'][number]) { return job.type === 'unit' ? upgradedUnit(job.kind as UnitKind, this.game.state.players[1]) : job.kind; }
+
   renderQueue(entity?: Entity) {
     const el = $('#production-queue');
     if (entity?.entity !== 'building' || entity.owner !== 1 || !entity.queue.length) { el.innerHTML = ''; el.dataset.queue = ''; return; }
-    const signature = `${entity.id}:` + entity.queue.map(q => `${q.type}:${q.kind}:${q.duration}`).join('|');
+    const signature = `${deUI.revision}:${entity.id}:` + entity.queue.map(q => `${q.type}:${this.queueKind(q)}:${q.duration}`).join('|');
     if (el.dataset.queue !== signature) {
       el.dataset.queue = signature;
-      el.innerHTML = `<span class="queue-label">PRODUCTION</span>${entity.queue.map((q, i) => `<button class="queue-item" data-action="cancel-queue" data-index="${i}"><span>${deUI.image(`${q.type === 'unit' ? 'unit' : 'tech'}:${q.kind}`,icon(q.type === 'unit' ? unitIcon[q.kind] : 'crown'))}</span><span class="queue-time"></span><i></i></button>`).join('')}<span class="queue-hint">Click to cancel & refund</span>`;
+      el.innerHTML = `<span class="queue-label">PRODUCTION</span>${entity.queue.map((q, i) => `<button class="queue-item" data-action="cancel-queue" data-index="${i}"><span>${deUI.image(`${q.type === 'unit' ? 'unit' : 'tech'}:${this.queueKind(q)}`,icon(q.type === 'unit' ? unitIcon[this.queueKind(q)] : 'crown'))}</span><span class="queue-time"></span><i></i></button>`).join('')}<span class="queue-hint">Click to cancel & refund</span>`;
       deUI.hydrate(el);
     }
     el.querySelectorAll<HTMLButtonElement>('.queue-item').forEach((button, i) => {
-      const q = entity.queue[i], def = q.type === 'unit' ? UNITS[q.kind as UnitKind] : TECHS[q.kind as Tech];
+      const q = entity.queue[i], def = q.type === 'unit' ? UNITS[this.queueKind(q) as UnitKind] : TECHS[q.kind as Tech];
       const remaining = Math.max(0, Math.ceil(q.duration - q.elapsed));
       button.title = `${def.name}: ${remaining}s remaining. Click to cancel and refund.`;
       button.setAttribute('aria-label', `Cancel ${def.name.toLowerCase()} (${remaining}s remaining)`);
@@ -862,17 +872,17 @@ class App {
   renderGlobalQueue() {
     const el = $('#global-queue'), buildings = this.game.buildings(1).filter(b => b.progress === 1 && b.queue.length);
     el.hidden = !buildings.length;
-    const signature = `${deUI.revision}:` + buildings.map(b => `${b.id}:${b.queue[0].type}:${b.queue[0].kind}:${b.queue.length}`).join('|');
+    const signature = `${deUI.revision}:` + buildings.map(b => `${b.id}:${b.queue[0].type}:${this.queueKind(b.queue[0])}:${b.queue.length}`).join('|');
     if (el.dataset.queue !== signature) {
       el.dataset.queue = signature;
       el.innerHTML = buildings.map(b => {
         const q = b.queue[0];
-        return `<button class="global-queue-item" data-action="production-building" data-kind="${b.id}">${deUI.image(`${q.type === 'unit' ? 'unit' : 'tech'}:${q.kind}`,icon(q.type === 'unit' ? unitIcon[q.kind] : 'crown'))}<span class="global-queue-count">${b.queue.length}</span><span class="global-queue-progress" role="progressbar" aria-label="Production progress" aria-valuemin="0" aria-valuemax="100"><i></i></span></button>`;
+        return `<button class="global-queue-item" data-action="production-building" data-kind="${b.id}">${deUI.image(`${q.type === 'unit' ? 'unit' : 'tech'}:${this.queueKind(q)}`,icon(q.type === 'unit' ? unitIcon[this.queueKind(q)] : 'crown'))}<span class="global-queue-count">${b.queue.length}</span><span class="global-queue-progress" role="progressbar" aria-label="Production progress" aria-valuemin="0" aria-valuemax="100"><i></i></span></button>`;
       }).join('');
       deUI.hydrate(el);
     }
     el.querySelectorAll<HTMLButtonElement>('.global-queue-item').forEach((button, i) => {
-      const b = buildings[i], q = b.queue[0], def = q.type === 'unit' ? UNITS[q.kind as UnitKind] : TECHS[q.kind as Tech];
+      const b = buildings[i], q = b.queue[0], def = q.type === 'unit' ? UNITS[this.queueKind(q) as UnitKind] : TECHS[q.kind as Tech];
       const percent = Math.min(100, q.elapsed / q.duration * 100), remaining = Math.max(0, Math.ceil(q.duration - q.elapsed));
       const blocked = q.type === 'unit' && this.game.population(1) >= this.game.capacity(1) ? 'Population limit' : q.type === 'unit' && percent >= 100 ? 'Waiting for a free exit' : '';
       const label = `${BUILDINGS[b.kind].name}: ${def.name}, ${blocked || `${remaining}s remaining`}, ${b.queue.length} queued. Select and go to building.`;

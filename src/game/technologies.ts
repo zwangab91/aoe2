@@ -146,4 +146,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteTeutonicKnight: {"name":"Elite Teutonic Knight","description":"Upgrades existing and newly trained Teutonic Knights.","cost":{"food":950,"gold":500},"time":50,"age":4,"building":"castle","civilization":"teutons","upgradeFrom":"teutonicKnight","upgradeTo":"eliteTeutonicKnight"},
   ironclad: {"name":"Ironclad","description":"Siege weapons gain +4 melee armor, including packed and deployed Trebuchets.","cost":{"gold":350,"wood":400},"time":60,"age":3,"building":"castle","civilization":"teutons"},
   crenellations: {"name":"Crenellations","description":"Castles gain +3 range and sight. Garrisoned infantry contributes arrows.","cost":{"food":600,"stone":400},"time":60,"age":4,"building":"castle","civilization":"teutons"},
+  eliteTarkan: {"name":"Elite Tarkan","description":"Upgrades existing and newly trained Tarkans at Castles and Stables.","cost":{"food":1000,"gold":500},"time":45,"age":4,"building":"castle","civilization":"huns","upgradeFrom":"tarkan","upgradeTo":"eliteTarkan"},
+  marauders: {"name":"Marauders","description":"Tarkans can also be trained at Stables.","cost":{"gold":200,"wood":300},"time":40,"age":3,"building":"castle","civilization":"huns"},
+  atheism: {"name":"Atheism","description":"Enemy relics generate 50% less gold. Wonder and relic victories take 100 additional years for both players.","cost":{"food":500,"wood":300},"time":60,"age":4,"building":"castle","civilization":"huns"},
 };

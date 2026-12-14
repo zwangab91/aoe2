@@ -18,6 +18,47 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a Huns guest retains house-free capacity, paid Stable Tarkans and Elite research across authenticated retries and reconnects', () => {
+  const f = setup(); assert.equal(f.action(f.guest, { type: 'civilization', civilization: 'huns' }), null);
+  f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, populationLimit: 50 } }); const g = f.start(), p = g.state.players[2];
+  assert.equal(p.resources.wood, 100); assert.equal(g.capacity(2), 50); assert.equal(g.buildings(2).some(b => b.kind === 'house'), false);
+  g.state.ai.nextThink = g.state.ai.nextRaid = g.state.fogTimer = 1e9; g.state.units = []; g.state.buildings = []; g.state.nodes = []; g.state.terrain.fill(0); g.state.fog.fill(2); g.state.opponentView.fog.fill(2);
+  g.addBuilding('townCenter', 1, 10, 10); g.addBuilding('townCenter', 2, 85, 85); g.completeResearch(2, 'castleAge'); p.resources = { food: 10000, wood: 10000, gold: 10000, stone: 10000 };
+  const castle = g.addBuilding('castle', 2, 40, 40), stable = g.addBuilding('stable', 2, 48, 40); g.rebuildGrid();
+  const marauders = { type: 'command', id: 'hun-marauders', command: { type: 'research', id: castle.id, kind: 'marauders' } };
+  assert.match(f.action(f.host, marauders)!, /own living/); assert.equal(f.action(f.guest, marauders), null); assert.equal(f.action(f.guest, marauders), null); assert.equal(p.resources.wood, 9700); assert.equal(p.resources.gold, 9800);
+  f.advance(5); f.streams[1].disconnect(); const messages: ServerMessage[] = []; let disconnect = f.service.connect(f.guest.code, f.guest.token, { send(m) { messages.push(m); }, close() {} });
+  assert.equal(f.action(f.guest, marauders), null); assert.equal(castle.queue.length, 1);
+  for (let i = 0; i < 500 && !p.techs.includes('marauders'); i++) f.advance(.1);
+  const train = { type: 'command', id: 'hun-stable-one', command: { type: 'train', id: stable.id, kind: 'tarkan' } };
+  assert.equal(f.action(f.guest, train), null); assert.equal(f.action(f.guest, train), null); for (let i = 0; i < 200 && !g.units(2).length; i++) f.advance(.1);
+  assert.equal(g.units(2)[0].kind, 'tarkan'); g.completeResearch(2, 'imperialAge');
+  const elite = { type: 'command', id: 'hun-elite', command: { type: 'research', id: castle.id, kind: 'eliteTarkan' } };
+  assert.equal(f.action(f.guest, elite), null); assert.equal(f.action(f.guest, elite), null);
+  for (let i = 0; i < 500 && castle.queue[0].elapsed < 40; i++) f.advance(.1);
+  assert.equal(f.action(f.guest, { ...train, id: 'hun-stable-two' }), null); f.action(f.host, { type: 'pause', paused: true }); const queue = structuredClone(stable.queue);
+  disconnect(); messages.length = 0; disconnect = f.service.connect(f.guest.code, f.guest.token, { send(m) { messages.push(m); }, close() {} });
+  const snapshot = messages.find(m => m.type === 'state')!; if (snapshot.type === 'state') { assert.equal(snapshot.state.players[1].civilization, 'huns'); assert.deepEqual(snapshot.state.buildings.find(b => b.id === stable.id)!.queue, queue); }
+  f.action(f.host, { type: 'pause', paused: false });
+  for (let i = 0; i < 300 && (stable.queue.length || castle.queue.length); i++) f.advance(.1);
+  assert.equal(g.units(2).filter(u => u.kind === 'eliteTarkan').length, 2); assert.deepEqual(p.resources, { food: 8880, wood: 9700, gold: 9180, stone: 10000 });
+  assert.deepEqual(f.streams[0].received.state!.players[2].techs, []); assert.equal(g.capacity(2), 50); disconnect();
+});
+
+test('paid guest Atheism updates public objective time and enemy relic income without disclosing private research or charging retries', () => {
+  const f = setup(); f.action(f.guest, { type: 'civilization', civilization: 'huns' }); f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, victory: 'standard' } }); const g = f.start(), p = g.state.players[2];
+  g.state.ai.nextThink = g.state.ai.nextRaid = g.state.fogTimer = 1e9; g.state.units = []; g.state.buildings = []; g.state.nodes = []; g.state.terrain.fill(0); g.state.fog.fill(2); g.state.opponentView.fog.fill(2);
+  g.addBuilding('townCenter', 1, 10, 10); g.addBuilding('townCenter', 2, 85, 85); const castle = g.addBuilding('castle', 2, 40, 40), monastery = g.addBuilding('monastery', 1, 55, 55); g.addBuilding('wonder', 1, 60, 60);
+  const id = g.state.nextId++; g.state.nodes.push({ entity: 'resource', id, kind: 'relic', resource: 'gold', x: 55, y: 55, amount: 0, variant: 0 }); monastery.relics.push(id); g.completeResearch(2, 'imperialAge'); p.resources = { food: 10000, wood: 10000, gold: 10000, stone: 10000 }; g.rebuildGrid();
+  const command = { type: 'command', id: 'hun-atheism', command: { type: 'research', id: castle.id, kind: 'atheism' } }; assert.match(f.action(f.host, command)!, /own living/); assert.equal(f.action(f.guest, command), null); assert.equal(f.action(f.guest, command), null);
+  f.advance(10); f.streams[1].disconnect(); const messages: ServerMessage[] = []; const disconnect = f.service.connect(f.guest.code, f.guest.token, { send(m) { messages.push(m); }, close() {} }); assert.equal(f.action(f.guest, command), null);
+  castle.queue[0].elapsed = 59.9; g.state.victoryTimers[1].wonder = 999.8; f.advance(.3); assert.equal(g.state.status, 'playing'); assert.ok(p.techs.includes('atheism'));
+  for (const stream of f.streams.slice(0, 1)) { const v = stream.received.state!; assert.equal(v.observedVictoryDuration, 1500); assert.equal(v.observedRelicGoldRate, .25); assert.deepEqual(v.players[2].techs, []); assert.deepEqual(v.players[2].resources, { food: 0, wood: 0, gold: 0, stone: 0 }); }
+  const latest = messages.filter(m => m.type === 'state').at(-1)!; if (latest.type === 'state') { assert.equal(latest.state.observedVictoryDuration, 1500); assert.ok(latest.state.players[1].techs.includes('atheism')); }
+  const before = g.state.players[1].resources.gold, time = g.state.time; f.advance(3); assert.ok(Math.abs(g.state.players[1].resources.gold - before - (g.state.time - time) * .25) < 1e-7);
+  assert.equal(f.action(f.guest, command), null); assert.deepEqual(p.resources, { food: 9500, wood: 9700, gold: 10000, stone: 10000 }); disconnect();
+});
+
 test('guest naval research, charge and in-flight bursts survive reconnects and retries without duplicate purchases or explosions', () => {
   const f = setup(), g = f.start(), p = g.state.players[2]; g.aiEnabled = false;
   g.state.ai.nextThink = g.state.ai.nextRaid = g.state.fogTimer = 1e9; g.state.units = []; g.state.buildings = []; g.state.nodes = [];

@@ -1,4 +1,4 @@
-import { buildingStats, unitStats } from '../game/rules';
+import { buildingStats, relicGoldRate, standardVictoryDuration, unitStats } from '../game/rules';
 import { buildingMemories, entityVisible, fogFor, pointVisible } from '../game/visibility';
 import { intelligenceView } from '../game/intelligence';
 import type { CombatDisplay, GameState, Owner, Player } from '../game/types';
@@ -38,6 +38,8 @@ export function playerView(state: GameState, viewer: Owner): GameState {
   }));
   const view: GameState = { ...state, units, buildings,
     observedIntelligence: intelligenceView(state, viewer),
+    observedVictoryDuration: Object.values(state.victoryTimers).some(t => t.wonder > 0 || t.relic > 0) ? standardVictoryDuration(state) : undefined,
+    observedRelicGoldRate: state.buildings.some(b => b.owner === viewer && b.hp > 0 && b.progress === 1 && b.relics.length) ? relicGoldRate(state, viewer) : undefined,
     nodes: visibleNodes.map(n => { const shown = { ...n, owner: n.owner ? owner(n.owner) : n.owner, ...(n.owner === viewer ? {} : { destination: null, target: null, herdQueue: undefined }) }; delete shown.deer; delete shown.animalRoute; return shown; }),
     fog: fogFor(state, viewer), rememberedBuildings: buildingMemories(state, viewer).map(m => ({ ...m, owner: owner(m.owner) })),
     opponentView: { fog: new Array(state.size * state.size).fill(0), buildings: [] },

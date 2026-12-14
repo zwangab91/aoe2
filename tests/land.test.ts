@@ -19,8 +19,8 @@ function field(civilization: Civilization = 'britons') {
   return g;
 }
 
-test('63 ordinary land units match the pinned DE base statistics and 118 technologies match prices and times', () => {
-  assert.equal(Object.keys(ref.units).length, 63); assert.equal(Object.keys(ref.techs).length, 118);
+test('65 ordinary land units match the pinned DE base statistics and 121 technologies match prices and times', () => {
+  assert.equal(Object.keys(ref.units).length, 65); assert.equal(Object.keys(ref.techs).length, 121);
   for (const [kind, r] of Object.entries(ref.units) as [UnitKind, any][]) {
     const u = UNITS[kind];
     for (const [key, source] of Object.entries({ hp: 'HP', attack: 'Attack', armor: 'MeleeArmor', pierceArmor: 'PierceArmor', speed: 'Speed', trainTime: 'TrainTime', cooldown: 'ReloadTime', vision: 'LineOfSight' })) assert.equal((u as any)[key], r[source], `${kind}.${key}`);
@@ -34,8 +34,8 @@ test('63 ordinary land units match the pinned DE base statistics and 118 technol
   assert.deepEqual(UNITS.trebuchet.packedStats, { speed: ref.packedTrebuchet.Speed, armor: ref.packedTrebuchet.MeleeArmor, pierceArmor: ref.packedTrebuchet.PierceArmor });
 });
 
-test('implemented land availability matches nine pinned trees and the separately sourced captured-Stable exception', () => {
-  for (const civilization of ['britons', 'franks', 'byzantines', 'spanish', 'celts', 'goths', 'aztecs', 'japanese', 'teutons'] as Civilization[]) {
+test('implemented land availability matches ten pinned trees and the separately sourced captured-Stable exception', () => {
+  for (const civilization of ['britons', 'franks', 'byzantines', 'spanish', 'celts', 'goths', 'aztecs', 'japanese', 'teutons', 'huns'] as Civilization[]) {
     const g = field(civilization), p = g.state.players[1], c = ref.civilizations[civilization]; p.age = 4;
     p.techs = Object.keys(TECHS) as Tech[];
     for (const [kind, r] of Object.entries(ref.units) as [UnitKind, any][]) assert.equal(unitRequirement(kind, p) === null, (ref.specialAvailability?.[kind]?.civilizations.includes(civilization) ?? false) || c.Unit.includes(kind === 'trebuchet' ? ref.packedTrebuchet.ID : r.ID), `${civilization} ${kind}`);

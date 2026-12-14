@@ -1696,6 +1696,16 @@
     "scope": "Unit collision radii; export build is unrecorded."
   },
   "unitRadii": {
+    "tarkan": {
+      "ID": 755,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteTarkan": {
+      "ID": 757,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
     "teutonicKnight": {
       "ID": 25,
       "radius": 0.2,

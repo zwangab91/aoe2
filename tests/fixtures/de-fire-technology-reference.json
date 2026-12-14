@@ -33,8 +33,8 @@
     }
   },
   "help": {
-    "siphons": "Research <b>Siphons</b> (\u2039cost\u203a)<br>\nFire Ships gain an explosive charge attack.",
-    "incendiaries": "Research <b>Incendiaries</b> (\u2039cost\u203a)<br>\nFire Ships detonate when sunk, gaining blast radius."
+    "siphons": "Research <b>Siphons</b> (‹cost›)<br>\nFire Ships gain an explosive charge attack.",
+    "incendiaries": "Research <b>Incendiaries</b> (‹cost›)<br>\nFire Ships detonate when sunk, gaining blast radius."
   },
   "fireShips": {
     "1103": {
@@ -659,6 +659,50 @@
           "use_type": "Tech"
         }
       ]
+    },
+    "huns": {
+      "path": "data/trees/HUNS.json",
+      "blob": "977437455ef652a373193c3c66c34c0028e5ba4e",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
     }
   },
   "secondaryReports": {
@@ -731,7 +775,7 @@
     "The burst uses the reported fixed attack classes, speed, arc and radius with the existing fixed-aim projectile collision model, .1 contact radius, full collateral damage and no friendly fire.",
     "Incendiaries applies its fixed attack classes immediately on lethal damage or explicit deletion, to living enemy units and buildings within three tiles of their footprint. It excludes garrisoned targets and allies, does not damage resources, and can chain once per killed ship.",
     "Existing upgrades retain charge. Conversion retains it when the recipient has Siphons and removes it otherwise; newly eligible ships default to full. Own snapshots retain charge; enemy views omit it.",
-    "Current research location, costs, durations, age/prerequisite and all nine implemented civilization availabilities come from the current tree. Internal names and Repeatable metadata in the data export are not used as the displayed name or permission to research repeatedly."
+    "Current research location, costs, durations, age/prerequisite and all ten implemented civilization availabilities come from the current tree. Internal names and Repeatable metadata in the data export are not used as the displayed name or permission to research repeatedly."
   ],
   "unresolved": [
     "Independent current-DE effect extraction and native testing; the public technical reports concern an older build and their raw local receipts are unavailable here.",

@@ -12,6 +12,9 @@ const has = (p: Player, t: Tech) => p.techs.includes(t);
 const count = (p: Player, ...techs: Tech[]) => techs.reduce((n, t) => n + Number(has(p, t)), 0);
 export const isMonk = (kind: UnitKind) => UNITS[kind].class === 'monk';
 export const tributeRate = (player: Player) => has(player, 'banking') ? 0 : has(player, 'coinage') ? .2 : .3;
+/** The non-stacking, both-player Atheism timer policy is scoped in de-huns-reference.json. */
+export const standardVictoryDuration = (state: GameState) => 1000 + (Object.values(state.players).some(p => has(p, 'atheism')) ? 500 : 0);
+export const relicGoldRate = (state: GameState, owner: Owner) => .5 * (state.players[owner].civilization === 'aztecs' ? 1.33 : 1) * (has(state.players[owner === 1 ? 2 : 1], 'atheism') ? .5 : 1);
 export const isMounted = (kind: UnitKind) => kind === 'missionary' || ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
 export const isGunpowder = (kind: UnitKind) => ['handCannoneer', 'bombardCannon', 'cannonGalleon', 'conquistador'].includes(UNITS[kind].base ?? kind);
 /** Native class 36; mounted gunpowder belongs to class 23. */
@@ -149,6 +152,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
     if (d.class !== 'skirmisher') s.cooldown *= d.class === 'cavalryArcher' ? .9 : .85;
   }
   if (isShip(kind)) { s.pierceArmor += count(p, 'careening', 'dryDock'); s.speed *= 1.1 ** count(p, 'clinkerConstruction', 'carvelHull'); }
+  if (kind === 'trebuchet' && p.civilization === 'huns') s.accuracy = Math.min(100, s.accuracy + 35);
   if (kind === 'trebuchet' && has(p, 'warwolf')) { s.splash = .5; s.accuracy = 100; }
   if (has(p, 'greekFire')) {
     if ((d.base ?? kind) === 'fireGalley') s.range++;
@@ -206,6 +210,7 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
   const cost = { ...(type === 'unit' ? UNITS[kind as UnitKind].cost : type === 'building' ? BUILDINGS[kind as BuildingKind].cost : TECHS[kind as Tech].cost) };
   let factor = 1;
   if (type === 'unit' && p.civilization === 'goths' && isInfantry(kind as UnitKind)) factor = (90 - p.age * 5) / 100;
+  if (type === 'unit' && p.civilization === 'huns' && isMountedArcher(kind as UnitKind)) factor = p.age >= 4 ? .8 : p.age >= 3 ? .9 : 1;
   if (type === 'unit' && p.civilization === 'byzantines' && ['spearman', 'skirmisher', 'camel'].includes(UNITS[kind as UnitKind].class)) factor = .75;
   if (type === 'tech' && p.civilization === 'byzantines' && kind === 'imperialAge') factor = .67;
   for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
@@ -225,6 +230,7 @@ export function productionRate(building: BuildingKind, p: Player, type: 'unit' |
     if (has(p, 'perfusion')) rate *= 2;
   }
   if (p.civilization === 'celts' && building === 'siegeWorkshop') rate *= 1.2;
+  if (p.civilization === 'huns' && building === 'stable') rate *= 1.2;
   if (building === 'stable' && has(p, 'chivalry')) rate *= 1.4;
   if (type === 'unit') {
     if (p.civilization === 'aztecs' && kind && UNITS[kind].attack > 0 && kind !== 'villager' && !UNITS[kind].scenarioOnly) rate *= 1.15;

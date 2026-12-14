@@ -12,7 +12,8 @@
     "goths": 3,
     "aztecs": 15,
     "japanese": 5,
-    "teutons": 4
+    "teutons": 4,
+    "huns": 17
   },
   "units": {
     "villager": 83,
@@ -99,7 +100,9 @@
     "varangianGuard": 2703,
     "eliteVarangianGuard": 2704,
     "teutonicKnight": 25,
-    "eliteTeutonicKnight": 554
+    "eliteTeutonicKnight": 554,
+    "tarkan": 755,
+    "eliteTarkan": 757
   },
   "extraUnits": [
     293,
