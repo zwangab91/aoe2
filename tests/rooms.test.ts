@@ -76,6 +76,17 @@ test('a Celt guest trains its own Woad Raiders through the authority and receive
   assert.equal(host.units.some(u => u.id === unit.id), false, 'unseen enemy army remains hidden');
 });
 
+test('both human seats travel at simulation speed across waypoints and receive the authoritative positions', () => {
+  const f = setup(), game = f.start(); game.state.units = []; game.state.nodes = []; game.state.terrain.fill(0); game.rebuildGrid();
+  const units = [game.addUnit('villager', 1, 30.5, 30.5), game.addUnit('villager', 2, 30.5, 40.5)];
+  for (const [i, seat] of [f.host, f.guest].entries()) assert.equal(f.action(seat, { type: 'command', id: 'march', command: { type: 'command', ids: [units[i].id], point: { x: 60.5, y: units[i].y } } }), null);
+  f.advance(10);
+  for (const [i, u] of units.entries()) {
+    assert.ok(Math.abs(u.x - 30.5 - .8 * game.state.time) < 1e-7); assert.equal(u.y, i ? 40.5 : 30.5);
+    assert.equal(f.streams[i].received.state!.units.find(v => v.id === u.id)?.x, u.x);
+  }
+});
+
 test('shared pause and dropped streams freeze time; reconnect preserves queues, seat and fog', () => {
   const f = setup(), game = f.start(), town = game.buildings(2).find(b => b.kind === 'townCenter')!;
   f.action(f.guest, { type: 'command', id: 'train', command: { type: 'train', id: town.id, kind: 'villager' } });

@@ -384,12 +384,20 @@ export class Game {
       }
       u.pathTimer = u.path.length ? 2 : 3;
     }
-    if (!u.path.length) return false;
-    const next = u.path[0]; if (grid[Math.floor(next.y) * this.state.size + Math.floor(next.x)]) { u.path = []; u.pathTimer = 0; return false; }
-    const dx = next.x - u.x, dy = next.y - u.y, step = unitStats(u.kind, this.state.players[u.owner], u).speed * dt, length = Math.hypot(dx, dy);
-    u.facing = dx - dy >= 0 ? 1 : -1;
-    if (length <= step) { u.x = next.x; u.y = next.y; u.path.shift(); if (!u.path.length) u.pathTimer = 0; }
-    else { u.x += dx / length * step; u.y += dy / length * step; }
+    let remaining = unitStats(u.kind, this.state.players[u.owner], u).speed * dt;
+    while (u.path.length && remaining > 1e-9) {
+      const next = u.path[0], size = this.state.size;
+      const x = Math.floor(u.x), y = Math.floor(u.y), nx = Math.floor(next.x), ny = Math.floor(next.y);
+      // Construction or a locked gate can invalidate a cached A* edge before
+      // its next refresh. Preserve the planner's diagonal corner restriction.
+      if (grid[ny * size + nx] || x !== nx && y !== ny && (grid[y * size + nx] || grid[ny * size + x])) { u.path = []; u.pathTimer = 0; break; }
+      const dx = next.x - u.x, dy = next.y - u.y, length = Math.hypot(dx, dy);
+      if (length > 1e-9) u.facing = dx - dy >= 0 ? 1 : -1;
+      if (length <= remaining) {
+        u.x = next.x; u.y = next.y; remaining -= length; u.path.shift();
+        if (!u.path.length) u.pathTimer = 0;
+      } else { u.x += dx / length * remaining; u.y += dy / length * remaining; remaining = 0; }
+    }
     return false;
   }
   private enemyInRange(e: Unit | Building, radius: number, minimum = 0): Unit | Building | undefined {

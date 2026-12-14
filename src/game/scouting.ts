@@ -66,12 +66,19 @@ export function explore(game: Game, unit: Unit, attack = false): boolean {
   game.setOrder(unit, { type: attack ? 'attackMove' : 'move', x: target.x, y: target.y }); return true;
 }
 
-/** A discovered shore beyond the home land component can host a scouting party. */
+/** Discovered shores without an existing land scouting party can receive one. */
 export function explorationLanding(game: Game, ship: Unit, home: Point): Point | null {
   const { size } = game.state, fog = fogFor(game.state, ship.owner);
   const land = game.gridFor({ kind: 'villager', owner: ship.owner }), water = game.gridFor(ship);
-  const start = game.openPoint(home, ship.owner), connected = new Uint8Array(size * size), queue: number[] = [Math.floor(start.y) * size + Math.floor(start.x)];
-  connected[queue[0]] = 1;
+  // An unloaded party explores its own known land component. Repeatedly
+  // ferrying more troops there can strand the entire army on a small island.
+  // Enemy positions and unexplored tiles do not seed this search.
+  const starts = [game.openPoint(home, ship.owner), ...game.units(ship.owner).filter(u => !u.garrisonedIn && !isShip(u.kind) && u.kind !== 'villager' && UNITS[u.kind].attack > 0)];
+  const connected = new Uint8Array(size * size), queue: number[] = [];
+  for (const start of starts) {
+    const i = Math.floor(start.y) * size + Math.floor(start.x);
+    if (!connected[i] && fog[i] && !land[i]) { connected[i] = 1; queue.push(i); }
+  }
   for (let i = 0; i < queue.length; i++) {
     const index = queue[i], x = index % size, y = Math.floor(index / size);
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {

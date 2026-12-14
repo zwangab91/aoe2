@@ -104,6 +104,22 @@ test('scouting landings require a discovered shore and do not read a hidden enem
   assert.deepEqual(explorationLanding(g, ship, home), destination);
 });
 
+test('transport scouting skips islands already covered by a landed party and continues to an unserved discovered shore', () => {
+  const g = field(); g.state.buildings = []; g.state.terrain.fill(2); g.state.opponentView.fog.fill(2);
+  for (const [left, top, width] of [[70, 70, 15], [45, 20, 6], [15, 20, 6]]) for (let y = top; y < top + width; y++) for (let x = left; x < left + width; x++) g.state.terrain[y * g.state.size + x] = 0;
+  g.rebuildGrid(); const home = { x: 76.5, y: 76.5 }, ship = g.addUnit('transportShip', 2, 50.5, 26.5);
+  const first = explorationLanding(g, ship, home)!; assert.ok(first.x >= 45 && first.x <= 51);
+  const scout = g.addUnit('scout', 2, first.x, first.y);
+  const next = explorationLanding(g, ship, home)!; assert.ok(next.x >= 15 && next.x <= 21, 'the next party explores the other discovered island');
+  scout.garrisonedIn = ship.id; ship.cargo = [scout.id]; assert.deepEqual(explorationLanding(g, ship, home), first, 'passengers cannot scout land');
+  scout.garrisonedIn = null; ship.cargo = []; scout.hp = 0;
+  g.addUnit('knight', 1, first.x, first.y); g.addUnit('villager', 2, first.x, first.y);
+  assert.deepEqual(explorationLanding(g, ship, home), first, 'dead scouts, workers and enemy units do not cover a scouting destination');
+  scout.hp = scout.maxHp;
+  for (let y = 20; y < 26; y++) for (let x = 15; x < 21; x++) g.state.opponentView.fog[y * g.state.size + x] = 0;
+  assert.equal(explorationLanding(g, ship, home), null, 'an undiscovered island is not a landing objective');
+});
+
 test('schema 12 migrates AI knowledge conservatively and validates its independent map, memories and scout', () => {
   const g = field(); const raw = JSON.parse(g.serialize()); raw.version = 11; delete raw.opponentView; delete raw.ai.scout;
   const old = Game.deserialize(JSON.stringify(raw)); assert.equal(old.state.version, 12); assert.deepEqual(knownTargets(old), []); assert.equal(old.state.ai.scout, null);
