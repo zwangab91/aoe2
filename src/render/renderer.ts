@@ -122,12 +122,15 @@ export class Renderer {
   }
   private buildingSprite(building: Building | BuildingMemory, game:Game): HTMLCanvasElement {
     const { civilization, age, level, shape } = building.entity === 'memory' ? building : buildingAppearance(building, game.state);
-    const key = `${building.kind}:${building.owner}:${isGate(building.kind) && building.gateOpen}:${level}:${civilization}:${age}:${shape}:${building.kind==='house'?building.id%3:0}`;
+    const stage=['farm','fishTrap'].includes(building.kind)?-1:deAssets.constructionStage(building.kind,building.progress);
+    const key = `${building.kind}:${building.owner}:${isGate(building.kind) && building.gateOpen}:${level}:${civilization}:${age}:${shape}:${building.kind==='house'?building.id%3:0}:${stage}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas'); sprite.width = 512; sprite.height = 512;
       const ctx = sprite.getContext('2d')!; ctx.translate(256, 384);
-      if(!deAssets.drawBuilding(ctx,{kind:building.kind,owner:building.owner,id:building.id,gateOpen:building.gateOpen},civilization,age,level,shape))drawBuilding(ctx, { ...building, progress: 1 },0,level);
+      if(stage>=0){
+        if(!deAssets.drawConstruction(ctx,building))drawBuilding(ctx,{...building,progress:(stage+.5)/3},0,level);
+      }else if(!deAssets.drawBuilding(ctx,{kind:building.kind,owner:building.owner,id:building.id,gateOpen:building.gateOpen},civilization,age,level,shape))drawBuilding(ctx, { ...building, progress: 1 },0,level);
       this.sprites.set(key, sprite);
     }
     return sprite;
@@ -234,7 +237,7 @@ export class Renderer {
         if(!['deepFish','shoreFish'].includes(entity.kind)||!deAssets.drawResource(ctx,entity,realTime))ctx.drawImage(this.resourceSprite(entity,state.time), -100, -200);
       } else if (entity.entity === 'building' || entity.entity === 'memory') {
         ctx.save(); ctx.scale(1.03, .5); ctx.fillStyle = '#26342624'; ctx.beginPath(); ctx.ellipse(8, 6, BUILDINGS[entity.kind].size * 29, BUILDINGS[entity.kind].size * 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        ctx.globalAlpha=(entity.progress < 1 ? .35 + entity.progress * .65 : 1) * (entity.entity === 'memory' ? .48 : 1);
+        ctx.globalAlpha=entity.entity === 'memory' ? .48 : 1;
         ctx.drawImage(this.buildingSprite(entity,game), -256, -384);
         ctx.globalAlpha=1;
         if (entity.entity === 'building' && entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);

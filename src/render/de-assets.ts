@@ -10,6 +10,7 @@ type Frame = [number,number,number,number,number,number,number,number];
 type Part = [number|number[],number,number,number,number];
 type Animation = { idle:number[]; walk?:number[][]; attack?:number[][]; sails?:(number|null)[][]; sailAt?:[number,number][] };
 type Job = { task:number[][]; walk:number[][]; carry?:number[][]; attack?:number[][] };
+type Construction = { image:string; frames:[number,number,number,number,number,number][] };
 interface Pack {
   version:number; generation:string; tilePx:number;
   pages:Record<string,[string,string|null]>; frames:Record<string,Frame>;
@@ -18,6 +19,7 @@ interface Pack {
   animals?:Partial<Record<NodeKind,Animation>>;
   villagers:Record<string,Record<string,Job>>;
   terrain:{tilePx:number;textures:Record<string,[string,number,string]>};
+  construction?:{tilePx:number;buildings:Partial<Record<BuildingKind,Construction>>};
 }
 const COLORS:Record<number,string> = {0:'#d9d4c7',1:'#2f54e8',2:'#de3030'};
 const resourceIds:Record<string,number> = source.resources;
@@ -90,6 +92,20 @@ export class DEAssets {
     ctx.drawImage(image,sx,sy,w,h,dx,dy,w*k,h*k);
     if(m&&color)ctx.drawImage(this.tint(id,color,this.image(page[1])!),dx,dy,w*k,h*k);
     return true;
+  }
+  constructionStage(kind:BuildingKind,progress:number):number {
+    if(progress>=1)return -1;
+    const count=this.pack?.construction?.buildings[kind]?.frames.length||3;
+    return Math.min(count-1,Math.max(0,Math.floor(progress*count)));
+  }
+  drawConstruction(ctx:Ctx,b:Pick<Building,'kind'|'progress'>):boolean {
+    const pack=this.pack?.construction,entry=pack?.buildings[b.kind];
+    if(!pack||!entry||b.progress>=1)return false;
+    const image=this.image(entry.image);if(!image)return false;
+    const frame=entry.frames[this.constructionStage(b.kind,b.progress)];if(!frame)return false;
+    const [x,y,w,h,ax,ay]=frame,k=64/pack.tilePx;
+    ctx.drawImage(image,x,y,w,h,-ax*k,-ay*k,w*k,h*k);
+    this.stats.buildingDraws++;return true;
   }
   drawBuilding(ctx:Ctx,b:Pick<Building,'kind'|'owner'|'id'> & Partial<Building>,civ:Civilization,age:number,level=0,shape=2):boolean {
     if(!this.pack)return false;

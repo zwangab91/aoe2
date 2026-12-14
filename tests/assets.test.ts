@@ -33,6 +33,28 @@ test('sheep walking art retains its source pin, eight directions and three frame
  assert.equal(lock.files.find((f:any)=>f.path==='source/britons.json').sha256,ref.source.sha256);assert.match(ref.limitations.join(' '),/not verified native animation timing/);
 });
 
+test('construction art records a separate immutable archive and anchored stages for nine supported buildings',()=>{
+ const source=JSON.parse(readFileSync('assets/de-construction-source.json','utf8')),receipt=lock.supplements.construction;
+ assert.equal(receipt.commit,source.commit);assert.deepEqual(receipt.archive,source.archive);assert.equal(source.gameUpdate,null);
+ assert.equal(Object.keys(source.buildings).length,9);assert.equal(receipt.frames,24);assert.equal(source.tilePx,96);
+ const images=new Set<string>();
+ for(const [kind,entry] of Object.entries(source.buildings) as [keyof typeof BUILDINGS,any][]){
+  assert.ok(BUILDINGS[kind]);assert.equal(entry.frames.length,3);
+  const path=`construction/${entry.atlas.sha256}.webp`,file=lock.files.find((f:any)=>f.path===path);assert.equal(file?.bytes,entry.atlas.bytes);assert.equal(file?.sha256,entry.atlas.sha256);images.add(path);
+  for(const [, ,width,height,ax,ay] of entry.frames){assert.ok(ax*64/96<=256);assert.ok((width-ax)*64/96<=256);assert.ok(ay*64/96<=384);assert.ok((height-ay)*64/96<=128);}
+ }
+ assert.equal(images.size,8);assert.equal(source.buildings.tower.atlas.sha256,source.buildings.bombardTower.atlas.sha256);
+ assert.match(source.limitations.join(' '),/thresholds.*not been measured/);
+});
+
+test('construction import rejects changed archive bytes and unsafe image receipts before admission',async()=>{
+ // @ts-expect-error The data-curation CLI is a standalone JavaScript module.
+ const {constructionEntries}=await import('../scripts/curate-construction.mjs');
+ const source=JSON.parse(readFileSync('assets/de-construction-source.json','utf8'));
+ assert.throws(()=>constructionEntries(Buffer.from('not the pinned archive'),source),/integrity mismatch/);
+ source.buildings.castle.atlas.sha256='../outside';assert.throws(()=>constructionEntries(Buffer.alloc(0),source),/source mapping/);
+});
+
 test('installed DE pack matches every locked byte and has no dangling frame references',{skip:!existsSync('public/de-assets/pack.json')},()=>{
  const root='public/de-assets',bytes=readFileSync(join(root,'pack.json')),p=JSON.parse(bytes.toString());assert.equal(hash(bytes),lock.packSha256);
  for(const f of lock.files){const b=readFileSync(join(root,f.path));assert.equal(b.length,f.bytes,f.path);assert.equal(hash(b),f.sha256,f.path);}
@@ -44,4 +66,7 @@ test('installed DE pack matches every locked byte and has no dangling frame refe
  for(const a of Object.values(p.animals) as any[]){frames(a.idle);frames(a.walk);}
  for(const frame of Object.values(p.frames) as number[][]){assert.ok(p.pages[frame[0]]);assert.ok(frame[1]>=0&&frame[2]>=0&&frame[3]>0&&frame[4]>0);}
  for(const file of Object.values(p.pages).flat().filter(Boolean) as string[])assert.ok(lock.files.some((f:any)=>f.path===file),file);
+ const construction=JSON.parse(readFileSync('assets/de-construction-source.json','utf8'));
+ assert.equal(p.construction.tilePx,construction.tilePx);
+ for(const [kind,entry] of Object.entries(construction.buildings) as [string,any][]){assert.deepEqual(p.construction.buildings[kind].frames,entry.frames);assert.equal(p.construction.buildings[kind].image,`construction/${entry.atlas.sha256}.webp`);}
 });

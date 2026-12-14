@@ -2,10 +2,12 @@ import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { curateConstruction } from './curate-construction.mjs';
 
 // Only static JSON/WebP is admitted. No source code or executables are downloaded.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = JSON.parse(await readFile(path.join(root, 'assets/de-source.json'), 'utf8'));
+const constructionSource = JSON.parse(await readFile(path.join(root, 'assets/de-construction-source.json'), 'utf8'));
 const target = path.join(root, 'public/de-assets');
 const base = `${source.repository.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/${source.commit}`;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -79,15 +81,18 @@ const files = [...new Set([...pages].flatMap(id => manifest.pages[id]).filter(Bo
 console.log(`Curating ${frames.size} frames across ${pages.size} atlas pages; ${files.length} image files.`);
 let next = 0;
 await Promise.all(Array.from({ length: 6 }, async () => { while (next < files.length) { const i = next++; await get(files[i]); if ((i + 1) % 40 === 0) console.log(`${i + 1}/${files.length} images checked`); } }));
+const construction = await curateConstruction(constructionSource, target, locked);
+roster.push(...construction.files);
 const pack = { version: 1, generation: source.generation, tilePx: manifest.tilePx,
   frames: Object.fromEntries([...frames].sort((a,b)=>a-b).map(id=>[id,manifest.frames[id]])),
   pages: Object.fromEntries([...pages].sort((a,b)=>a-b).map(id=>[id,manifest.pages[id]])),
-  civilizations, gaia, animals, fish, villagers: manifest.villagers, terrain: { tilePx: terrain.tilePx, textures } };
+  civilizations, gaia, animals, fish, villagers: manifest.villagers, terrain: { tilePx: terrain.tilePx, textures }, construction: construction.pack };
 await writeFile(path.join(target, 'pack.json'), JSON.stringify(pack));
-await writeFile(path.join(target, 'CREDITS.txt'), `Age of Empires II: Definitive Edition artwork © Microsoft Corporation.\nSource: ${source.repository}/tree/${source.commit}\n${source.rights}\n${source.fidelity}\nThis project is not endorsed by Microsoft.\n`);
+await writeFile(path.join(target, 'CREDITS.txt'), `Age of Empires II: Definitive Edition artwork © Microsoft Corporation.\nSource: ${source.repository}/tree/${source.commit}\n${source.rights}\n${source.fidelity}\nConstruction: ${constructionSource.repository}/tree/${constructionSource.commit}\n${constructionSource.rights}\nThis project is not endorsed by Microsoft.\n`);
 const receipt = { version: 1, repository: source.repository, commit: source.commit, generation: source.generation,
   rights: source.rights, fidelity: source.fidelity, frames: frames.size, pages: pages.size,
-  packSha256: sha(JSON.stringify(pack)), files: roster.sort((a,b)=>a.path.localeCompare(b.path)) };
+  packSha256: sha(JSON.stringify(pack)), supplements: { construction: construction.receipt }, files: roster.sort((a,b)=>a.path.localeCompare(b.path)) };
 if (expected && !process.argv.includes('--update-lock') && expected.packSha256 !== receipt.packSha256) throw Error('Generated pack changed. Review the importer and update the lock deliberately.');
 await writeFile(expectedFile, JSON.stringify(receipt, null, 2) + '\n');
 console.log(`${downloaded} downloaded, ${reused} verified from cache. ${Math.round(roster.reduce((s,f)=>s+f.bytes,0)/1024/1024)} MiB. Pack: ${target}`);
+console.log(`Construction: ${construction.receipt.buildings} building types, ${construction.receipt.frames} unique stages, ${construction.files.length} images.`);

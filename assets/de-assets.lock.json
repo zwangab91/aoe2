@@ -7,7 +7,23 @@
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
   "frames": 15720,
   "pages": 327,
-  "packSha256": "c13d3e597195db53ecd5cbed89c4227a405d138b06769916f867f1d2634d3b40",
+  "packSha256": "95c53f647ce313e85f7c07386a91f936812c09e29f31f939bf1a666a40878930",
+  "supplements": {
+    "construction": {
+      "repository": "https://github.com/robfulcher321-cloud/Extra-sprites-for-aoe2-companion",
+      "commit": "e078f454818fad0dc7149b222f445652ad7ac927",
+      "archive": {
+        "path": "packs/buildings.aoe2pack",
+        "bytes": 13901268,
+        "sha256": "3e4c5f00efa943cbae4a0772950e5fcd37df4cfc56de732176dba0c23113867e",
+        "format": 2,
+        "headerSha256": "379a63f357499a95fc67d81bc0b881bf574c98853fe3cc78345e8ae837234535"
+      },
+      "rights": "Age of Empires II: Definitive Edition artwork © Microsoft / World’s Edge. Upstream describes a personal, non-commercial companion export; redistribution permission for this project remains unverified. Downloaded artwork stays outside Git.",
+      "buildings": 9,
+      "frames": 24
+    }
+  },
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -403,6 +419,46 @@
       "path": "b-west-other-0.403417c4e2.webp",
       "bytes": 388354,
       "sha256": "abcf7c8f59a5af9956ff398fad4f2ea8f9750a71a2d8f6731a984b5a542f2dcb"
+    },
+    {
+      "path": "construction/1e01864c3ead4cf5c8d08546d8eb919449d90646c69643c1a1ac64fdb549d463.webp",
+      "bytes": 66532,
+      "sha256": "1e01864c3ead4cf5c8d08546d8eb919449d90646c69643c1a1ac64fdb549d463"
+    },
+    {
+      "path": "construction/1e2d2e431b8711ade362d6846af3a270028d42d0ac575c96dab09ab1c64d44b2.webp",
+      "bytes": 135148,
+      "sha256": "1e2d2e431b8711ade362d6846af3a270028d42d0ac575c96dab09ab1c64d44b2"
+    },
+    {
+      "path": "construction/28eda51b54008840bdde54caf378cab20e3e49a6a9f961be6de87e848d0a249f.webp",
+      "bytes": 86950,
+      "sha256": "28eda51b54008840bdde54caf378cab20e3e49a6a9f961be6de87e848d0a249f"
+    },
+    {
+      "path": "construction/6bdb021353514c6ecfe3d8a985d719af1f687ac3b47faa7cede61825f8426109.webp",
+      "bytes": 25280,
+      "sha256": "6bdb021353514c6ecfe3d8a985d719af1f687ac3b47faa7cede61825f8426109"
+    },
+    {
+      "path": "construction/96a70957425c47d4dbb1aa4db0ec0f588982a822aa9b00e660302aa0e1426358.webp",
+      "bytes": 33746,
+      "sha256": "96a70957425c47d4dbb1aa4db0ec0f588982a822aa9b00e660302aa0e1426358"
+    },
+    {
+      "path": "construction/c845df2bd31de20b51b2215beca0a0ab645f5a23c767a26b7f8e7cdb074058cb.webp",
+      "bytes": 101450,
+      "sha256": "c845df2bd31de20b51b2215beca0a0ab645f5a23c767a26b7f8e7cdb074058cb"
+    },
+    {
+      "path": "construction/d233ab096dfdf72ef251dfb302b02224d3ba8c620c04a3f78f5a299023af4fcd.webp",
+      "bytes": 71792,
+      "sha256": "d233ab096dfdf72ef251dfb302b02224d3ba8c620c04a3f78f5a299023af4fcd"
+    },
+    {
+      "path": "construction/f7178e60299a75444b62914096a8b5fea82a551d5f2fe6bf71536c9f2e9f7372.webp",
+      "bytes": 70878,
+      "sha256": "f7178e60299a75444b62914096a8b5fea82a551d5f2fe6bf71536c9f2e9f7372"
     },
     {
       "path": "gaia-0.c50bf06585.webp",

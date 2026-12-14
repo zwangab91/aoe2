@@ -1,14 +1,14 @@
 # Definitive Edition artwork
 
-The optional local pack contains actual artwork extracted from Age of Empires II: Definitive Edition. It substantially improves the previous procedural battlefield. It does **not** establish pixel-identical fidelity: the upstream sprites are cropped, scaled to 0.75 and encoded as WebP; terrain uses 32 texels per tile. The original game executable, native SLD files, original audio and campaign scripts are not included.
+The optional local pack contains actual artwork extracted from Age of Empires II: Definitive Edition. It substantially improves the previous procedural battlefield. It does **not** establish pixel-identical fidelity: the main atlas sprites are cropped, scaled to 0.75 and encoded as WebP; terrain uses 32 texels per tile. The construction supplement uses separately cropped WebP exports. The original game executable, native SLD files, original audio and campaign scripts are not included.
 
 ## Source and reproducibility
 
 Source: [AoE2 Replays](https://github.com/sk8erlucas/aoe2-replays/tree/88bcd1de957e319d152c08e5caa9065c77d9aa23), pinned commit `88bcd1de957e319d152c08e5caa9065c77d9aa23`, atlas generation `adae443c49fa`. Its [sprite extraction documentation](https://github.com/sk8erlucas/aoe2-replays/blob/88bcd1de957e319d152c08e5caa9065c77d9aa23/tools/sprites/README.md) describes extraction from the installed game. Its [credits](https://github.com/sk8erlucas/aoe2-replays/blob/88bcd1de957e319d152c08e5caa9065c77d9aa23/apps/web/public/images/CREDITS.md) distinguish game artwork from source code.
 
 - `assets/de-source.json` records the source pin, entity-ID mapping, selected terrain, and missing categories.
-- `scripts/curate-de-assets.mjs` downloads static JSON/WebP only, checks generation compatibility and WebP signatures, extracts the referenced frame subset, and checks SHA-256 integrity against `assets/de-assets.lock.json`.
-- The current selection has **15,720 frames, 327 atlas pages, and 658 source files** including base/color-mask pages, terrain and manifests: **42,451,918 bytes** before the generated subset manifest.
+- `scripts/curate-de-assets.mjs` checks generation compatibility, WebP signatures and SHA-256 integrity against `assets/de-assets.lock.json`. Its construction helper verifies a pinned static archive and extracts only the selected WebP slices; it never executes downloaded code.
+- The main selection has **15,720 frames and 327 atlas pages**, with **24 additional construction stages in eight supplemental images**. Together these are **666 source files** including base/color-mask pages, terrain and manifests: **43,043,694 bytes** before the generated subset manifest.
 - `public/de-assets/` is deliberately gitignored. Run `npm run assets:de` to reproduce it, then `npm run build`. No API key, game installation or paid generation service is needed.
 - In this Cloud environment, Node 24 needs `NODE_USE_ENV_PROXY=1 npm run assets:de` to use the configured network proxy. Normal direct internet connections need no extra variable.
 - Re-running verifies cached bytes. An importer/source selection change must deliberately run the affected `node scripts/curate-de-assets.mjs --update-lock` or `node scripts/curate-de-ui.mjs --update-lock` after review; unexpected source file hashes still fail.
@@ -19,7 +19,7 @@ Downloaded artwork is served locally from the same origin as the game. If the pa
 
 | Category | Implemented | Remaining gap |
 | --- | --- | --- |
-| Buildings | The 24 sprite-based building types, plus farm terrain; age and architecture selection for all eight supported civilizations; tower/wall upgrades; Town Center subparts; house variants | Original construction/destruction sequences, gate opening animation, animated windmill/special effects |
+| Buildings | The 24 sprite-based building types, plus farm terrain; age and architecture selection for all eight supported civilizations; tower/wall upgrades; Town Center subparts; house variants; three native construction stages for nine types | Remaining construction/destruction sequences, native stage thresholds, gate opening animation, animated windmill/special effects |
 | Units | All 83 ordinary roster types; packed/unpacked trebuchets; male/female villagers; available directional idle, walk and attack frames; worker task/carry animation | King and campaign commander; full animation timing, missing ship attack/movement sequences, death frames and projectile fidelity |
 | Ships | Hulls and independently anchored, direction-dependent sail layers | Full wake, explosion and fire effects |
 | Terrain/resources | Grass, dirt, beach, water, farm textures; trees/stumps, berries, mines, sheep, boar, deer, relics, fish | Native resolution, elevation, original terrain blending and all biomes |
@@ -105,3 +105,11 @@ The grass atlas is projected as a continuous repeating ground layer. Other terra
 Coinage and Banking use technology IDs 23/17 and native picture indices 7/3 from the same DE 188329 UI source. The reviewed lock update adds two PNGs totaling 5,013 bytes; the UI subset now contains 254 roles, 210 files and 1,483,567 bytes. No world artwork or previously locked source bytes changed, and downloaded artwork remains outside Git.
 
 Spies and the Regicide Treason command share native technology 408 / picture 19 from the same pinned UI tree. One new PNG adds 2,957 bytes and one role mapping; all previously locked file hashes are unchanged. The blinking minimap X is drawn by the browser, with provisional timing rather than imported native UI animation.
+
+## Construction supplement
+
+[Extra sprites for AoE2 Companion](https://github.com/robfulcher321-cloud/Extra-sprites-for-aoe2-companion/tree/e078f454818fad0dc7149b222f445652ad7ac927) supplies `packs/buildings.aoe2pack`, pinned to commit `e078f454818fad0dc7149b222f445652ad7ac927`. The 13,901,268-byte archive has SHA-256 `3e4c5f00efa943cbae4a0772950e5fcd37df4cfc56de732176dba0c23113867e`. Its public exporter describes extraction from an installed DE game, but does not record the game build. Its ownership notice attributes the artwork to Microsoft / World's Edge; permission for redistribution by this project remains unverified.
+
+`assets/de-construction-source.json` records the archive/header hashes, source keys, unit IDs, slice offsets, image hashes and anchored frame rectangles. `scripts/curate-construction.mjs` verifies the archive before reading its JSON header and selecting nine construction mappings. It admits eight unchanged WebP images totaling 591,776 bytes. Tower tiers and Bombard Towers share one image. Only this subset is served from `public/de-assets/construction/`; the full archive is a temporary cache outside the served directory. Existing source-file hashes remain unchanged, and the lock records the supplement separately from the original atlas generation.
+
+The renderer uses the source's 96-pixel tile scale and frame anchors. Progress selects three stages at one-third intervals, then the normal completed building; these thresholds are a browser policy pending native measurement. Stages are cached separately and also drive pixel selection. Remembered enemy foundations use their saved progress, so hidden completion does not reveal itself. A missing supplement, missing image, or older pack retains procedural scaffold rendering. Farms and fish traps keep their terrain/platform presentation. Town Centers, Houses, Blacksmiths, Monasteries, Wonders, Docks, walls and other unmapped types do not gain native construction art from this supplement. King and commander artwork remain unresolved.
