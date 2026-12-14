@@ -122,4 +122,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteWoadRaider: {"name":"Elite Woad Raider","description":"Upgrades existing and newly trained Woad Raiders.","building":"castle","age":4,"civilization":"celts","upgradeFrom":"woadRaider","upgradeTo":"eliteWoadRaider","cost":{"food":1000,"gold":800},"time":45},
   stronghold: {"name":"Stronghold","description":"Castles and Watch Towers fire 33% faster. Castles heal nearby infantry within 7 tiles.","building":"castle","age":3,"civilization":"celts","cost":{"food":250,"gold":200},"time":30},
   furorCeltica: {"name":"Furor Celtica","description":"Siege Workshop units gain 40% hit points.","building":"castle","age":4,"civilization":"celts","cost":{"food":750,"gold":450},"time":50},
+  eliteHuskarl: {"name":"Elite Huskarl","description":"Upgrades existing and newly trained Huskarls at Castles and Barracks.","cost":{"food":1200,"gold":550},"time":40,"age":4,"building":"castle","civilization":"goths","upgradeFrom":"huskarl","upgradeTo":"eliteHuskarl"},
+  anarchy: {"name":"Anarchy","description":"Huskarls can also be trained at Barracks.","cost":{"food":450,"gold":250},"time":40,"age":3,"building":"castle","civilization":"goths"},
+  perfusion: {"name":"Perfusion","description":"Barracks work 100% faster, including training and research.","cost":{"gold":600,"wood":400},"time":40,"age":4,"building":"castle","civilization":"goths"},
 };

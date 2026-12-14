@@ -3911,6 +3911,166 @@
       "Trait": 0,
       "TraitPiece": 0,
       "internal_name": "UWBRS"
+    },
+    "huskarl": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 10,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 10,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 35
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 41,
+      "LanguageNameId": 5104,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 13,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "GBRSK"
+    },
+    "eliteHuskarl": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 12,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 29
+        },
+        {
+          "Amount": 3,
+          "Class": 21
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 35
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 555,
+      "LanguageNameId": 5454,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 8,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 13,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UGBRS"
     }
   },
   "packedTrebuchet": {
@@ -5030,6 +5190,37 @@
       "Repeatable": true,
       "ResearchTime": 50,
       "internal_name": "Celtic Furor Celtica"
+    },
+    "eliteHuskarl": {
+      "Cost": {
+        "Food": 1200,
+        "Gold": 550
+      },
+      "ID": 365,
+      "ResearchTime": 40,
+      "internal_name": "Elite Huskarl"
+    },
+    "anarchy": {
+      "Cost": {
+        "Food": 450,
+        "Gold": 250
+      },
+      "ID": 16,
+      "LanguageNameId": 7427,
+      "Repeatable": false,
+      "ResearchTime": 40,
+      "internal_name": "Gothic Anarchy"
+    },
+    "perfusion": {
+      "Cost": {
+        "Gold": 600,
+        "Wood": 400
+      },
+      "ID": 457,
+      "LanguageNameId": 7439,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Gothic Perfusion"
     }
   },
   "civilizations": {
@@ -5763,6 +5954,161 @@
       "internal_name": "Celts",
       "meta": {},
       "name_string_id": 10283
+    },
+    "goths": {
+      "Building": [
+        12,
+        45,
+        49,
+        50,
+        68,
+        70,
+        72,
+        79,
+        82,
+        84,
+        87,
+        101,
+        103,
+        104,
+        109,
+        199,
+        209,
+        276,
+        562,
+        584,
+        598,
+        621,
+        792
+      ],
+      "Tech": [
+        8,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        34,
+        35,
+        39,
+        45,
+        46,
+        47,
+        48,
+        50,
+        51,
+        54,
+        55,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        81,
+        82,
+        93,
+        101,
+        102,
+        103,
+        199,
+        200,
+        201,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        219,
+        221,
+        231,
+        233,
+        249,
+        252,
+        278,
+        279,
+        280,
+        315,
+        321,
+        322,
+        373,
+        374,
+        380,
+        408,
+        435,
+        438,
+        441,
+        457,
+        906,
+        907,
+        908,
+        909,
+        910
+      ],
+      "Unit": [
+        4,
+        5,
+        6,
+        7,
+        13,
+        17,
+        21,
+        24,
+        36,
+        38,
+        39,
+        41,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        279,
+        280,
+        283,
+        331,
+        358,
+        359,
+        422,
+        440,
+        441,
+        442,
+        448,
+        473,
+        474,
+        527,
+        528,
+        529,
+        532,
+        539,
+        542,
+        545,
+        546,
+        550,
+        555,
+        567,
+        759,
+        761,
+        1103,
+        1104,
+        1105,
+        1258,
+        1795,
+        2626,
+        2627,
+        2628
+      ],
+      "era": "base",
+      "help_string_id": 120152,
+      "internal_name": "Goths",
+      "meta": {},
+      "name_string_id": 10273
     }
   },
   "trees": {
@@ -13304,7 +13650,123 @@
           "use_type": "Tech"
         }
       ]
-    }
+    },
+    "goths": [
+      {
+        "age_id": 3,
+        "building_id": 12,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105104,
+        "id": "Unit_759_12",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Huskarl",
+        "name_string_id": 14104,
+        "node_id": 759,
+        "node_status": "ResearchRequired",
+        "node_type": "UniqueUnit",
+        "picture_index": 50,
+        "row": 4,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 4,
+        "building_id": 12,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105454,
+        "id": "Unit_761_12",
+        "link_id": 759,
+        "link_node_type": "UniqueUnit",
+        "name": "Elite Huskarl",
+        "name_string_id": 14454,
+        "node_id": 761,
+        "node_status": "ResearchRequired",
+        "node_type": "UniqueUnit",
+        "picture_index": 478,
+        "row": 6,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 3,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105104,
+        "id": "Unit_41_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Huskarl",
+        "name_string_id": 14104,
+        "node_id": 41,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueUnit",
+        "picture_index": 50,
+        "row": 5,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 4,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105454,
+        "id": "Unit_555_82",
+        "link_id": 41,
+        "link_node_type": "UniqueUnit",
+        "name": "Elite Huskarl",
+        "name_string_id": 14454,
+        "node_id": 555,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueUnit",
+        "picture_index": 478,
+        "row": 6,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 3,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107427,
+        "id": "Tech_16_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Anarchy",
+        "name_string_id": 17427,
+        "node_id": 16,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueTech",
+        "picture_index": 33,
+        "row": 5,
+        "use_type": "Tech"
+      },
+      {
+        "age_id": 4,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107439,
+        "id": "Tech_457_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Perfusion",
+        "name_string_id": 17439,
+        "node_id": 457,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueTech",
+        "picture_index": 107,
+        "row": 6,
+        "use_type": "Tech"
+      }
+    ]
   },
   "help": {
     "28054": "Research <b>Treadmill Crane</b> (‹cost›)<br>\nVillagers construct buildings +20% faster.",

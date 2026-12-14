@@ -8,7 +8,8 @@
     "franks": 2,
     "byzantines": 7,
     "spanish": 14,
-    "celts": 13
+    "celts": 13,
+    "goths": 3
   },
   "units": {
     "villager": 83,
@@ -79,7 +80,9 @@
     "warHulk": 2627,
     "carrack": 2628,
     "woadRaider": 232,
-    "eliteWoadRaider": 534
+    "eliteWoadRaider": 534,
+    "huskarl": 41,
+    "eliteHuskarl": 555
   },
   "extraUnits": [
     293,

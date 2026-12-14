@@ -10,14 +10,14 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
   | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'mangonel' | 'onager' | 'siegeOnager'
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
-  | 'conquistador' | 'eliteConquistador' | 'missionary' | 'woadRaider' | 'eliteWoadRaider'
+  | 'conquistador' | 'eliteConquistador' | 'missionary' | 'woadRaider' | 'eliteWoadRaider' | 'huskarl' | 'eliteHuskarl'
   | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon' | 'dromon' | 'hulk' | 'warHulk' | 'carrack'
   | 'mountedCrossbowman' | 'heavyMountedCrossbowman'
   | 'fireGalley' | 'fireShip' | 'fastFireShip' | 'demolitionRaft' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard' | 'king' | 'commander';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
   | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
 export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic' | 'shoreFish' | 'deepFish';
-export type Tech = 'eliteWoadRaider' | 'stronghold' | 'furorCeltica' | 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
+export type Tech = 'eliteHuskarl' | 'anarchy' | 'perfusion' | 'eliteWoadRaider' | 'stronghold' | 'furorCeltica' | 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
   | 'doubleBitAxe' | 'bowSaw' | 'twoManSaw' | 'horseCollar' | 'heavyPlow' | 'cropRotation'
   | 'goldMining' | 'goldShaftMining' | 'stoneMining' | 'stoneShaftMining'
   | 'forging' | 'ironCasting' | 'blastFurnace' | 'fletching' | 'bodkinArrow' | 'bracer'
@@ -39,7 +39,7 @@ export type Difficulty = 'relaxed' | 'standard' | 'veteran';
 export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade' | 'king';
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
-export type Civilization = 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts';
+export type Civilization = 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths';
 export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal';
 export type ScenarioId = 'orleansRoad' | 'orleansSiege' | 'orleansRelief';
 export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'campaign';
@@ -50,6 +50,7 @@ export interface UnitDefinition {
   name: string; description: string; hp: number; attack: number; range: number;
   speed: number; armor: number; cooldown: number; cost: Cost; trainTime: number;
   age: number; building: BuildingKind; hotkey: string;
+  additionalBuildings?: Partial<Record<BuildingKind, Tech>>;
   class: UnitClass; damageType: 'melee' | 'pierce'; pierceArmor: number;
   requires?: Tech[];
   base?: UnitKind; upgrade?: Tech; minRange?: number; splash?: number; vision?: number;

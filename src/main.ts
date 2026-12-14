@@ -12,6 +12,7 @@ import { multiplayerHome, roomLobby } from './ui/multiplayer';
 import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
+import { researchTime, unitHasProducer } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
@@ -292,7 +293,7 @@ class App {
     if (key === 'q' && this.selectedUnits().length) { this.attackMove = true; this.updateUI(); return; }
     const entity = this.firstSelected();
     if (entity?.entity === 'building' && entity.owner === 1) {
-      const kind = (Object.keys(UNITS) as UnitKind[]).find(k => !UNITS[k].base && UNITS[k].building === entity.kind && (!UNITS[k].civilization || UNITS[k].civilization === this.game.state.players[1].civilization) && UNITS[k].hotkey.toLowerCase() === key);
+      const kind = (Object.keys(UNITS) as UnitKind[]).find(k => !UNITS[k].base && unitHasProducer(k, entity.kind) && (!UNITS[k].civilization || UNITS[k].civilization === this.game.state.players[1].civilization) && UNITS[k].hotkey.toLowerCase() === key);
       if (kind) { this.execute({ type: 'train', id: entity.id, kind }); return; }
     }
     if (event.shiftKey && this.tab === 'build' && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) {
@@ -309,7 +310,7 @@ class App {
     else if (action === 'menu') this.showMenu();
     else if (action === 'help') this.showHelp();
     else if (action === 'tech-tree') this.showTechTree();
-    else if (action === 'tree-detail') {const [type,id]=kind!.split(':');const d=type==='unit'?UNITS[id as UnitKind]:TECHS[id as Tech],requirements=[...(d.requires??[])];if(type==='unit'&&UNITS[id as UnitKind].upgrade)requirements.push(UNITS[id as UnitKind].upgrade!);$('#tree-info').textContent=d.name+': '+d.description+(requirements.length?' Requires '+[...new Set(requirements)].map(t=>TECHS[t].name).join(', ')+'.':'');}
+    else if (action === 'tree-detail') {const [type,id]=kind!.split(':');const d=type==='unit'?UNITS[id as UnitKind]:TECHS[id as Tech],requirements=[...(d.requires??[])];if(type==='unit'&&UNITS[id as UnitKind].upgrade)requirements.push(UNITS[id as UnitKind].upgrade!);$('#tree-info').textContent=d.name+': '+d.description+(type==='unit'?Object.entries(UNITS[id as UnitKind].additionalBuildings??{}).map(([b,t])=>' '+BUILDINGS[b as BuildingKind].name+' production requires '+TECHS[t].name+'.').join(''):'')+(requirements.length?' Requires '+[...new Set(requirements)].map(t=>TECHS[t].name).join(', ')+'.':'');}
     else if (action === 'close') {if(this.started)this.dialog.close();else this.showHome();}
     else if (action === 'start') this.startNew();
     else if (action === 'home') this.showHome();
@@ -707,11 +708,11 @@ class App {
         for (const tech of Object.keys(TECHS) as Tech[]) {
           const d = TECHS[tech];
           if (d.legacy || d.building !== entity.kind || player.techs.includes(tech) || civ.unavailable.includes(tech) || d.civilization && d.civilization !== player.civilization) continue;
-          html += this.commandCard('research', tech, d.name, `${d.description} Research time: ${d.time}s.`, 'gear', this.game.cost('tech', tech), '', 'technology-card');
+          html += this.commandCard('research', tech, d.name, `${d.description} Research time: ${Math.round(researchTime(tech, player) * 10) / 10}s.`, 'gear', this.game.cost('tech', tech), '', 'technology-card');
         }
       } else {
         for (const base of Object.keys(UNITS) as UnitKind[]) {
-          if (UNITS[base].scenarioOnly || UNITS[base].base || UNITS[base].building !== entity.kind || civ.unavailableUnits.includes(base) || UNITS[base].civilization && UNITS[base].civilization !== player.civilization) continue;
+          if (UNITS[base].scenarioOnly || UNITS[base].base || !unitHasProducer(base, entity.kind) || civ.unavailableUnits.includes(base) || UNITS[base].civilization && UNITS[base].civilization !== player.civilization) continue;
           const kind = resolvedUnit(base, player), d = UNITS[kind];
           html += this.commandCard('train', kind, `Train ${d.name.toLowerCase()}`, `${d.description} Training time: ${Math.round(d.trainTime / productionRate(entity.kind, this.game.state.players[entity.owner], 'unit', kind) * 10) / 10}s.`, unitIcon[kind], this.game.cost('unit',kind), d.hotkey);
         }
@@ -743,7 +744,7 @@ class App {
       const action = button.dataset.action, kind = button.dataset.kind!; let error = '';
       if (action === 'build' || action === 'train' || action === 'research') {
         if (action === 'research') error = techRequirement(kind as Tech,1,this.game.state) ?? '';
-        else if (action === 'train') error = unitRequirement(kind as UnitKind,player) ?? '';
+        else if (action === 'train') error = unitRequirement(kind as UnitKind,player,entity?.entity === 'building' ? entity.kind : undefined) ?? '';
         else error = buildingRequirement(kind as BuildingKind,1,this.game.state) ?? '';
         if (!error && !this.game.canAfford(this.game.cost(action === 'build' ? 'building' : action === 'train' ? 'unit' : 'tech', kind as UnitKind))) error = 'Need resources';
         if (!error && action !== 'build' && entity?.entity === 'building' && entity.queue.length >= 15) error = 'Queue full';

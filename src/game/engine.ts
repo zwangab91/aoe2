@@ -8,6 +8,7 @@ import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
 import { classDamage, combatStats } from './rules';
+import { populationBonus, researchTime } from './rules';
 import { BUILDING_WEAPONS, UNIT_VOLLEYS, UNIT_WEAPONS } from './ranged-data';
 import type { RangedWeapon } from './ranged-data';
 import { interceptPoint, projectilePosition, randomShot, segmentHitsBox, segmentHitsCircle, unitRadius } from './projectiles';
@@ -85,7 +86,7 @@ export class Game {
   units(owner: Owner): Unit[] { return this.state.units.filter(u => u.owner === owner && u.hp > 0); }
   buildings(owner: Owner): Building[] { return this.state.buildings.filter(b => b.owner === owner && b.hp > 0); }
   population(owner: Owner): number { return this.units(owner).reduce((n,u)=>n+(UNITS[u.kind].population ?? 1),0); }
-  capacity(owner: Owner): number { return Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
+  capacity(owner: Owner): number { return populationBonus(this.state.players[owner]) + Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
   reservedPopulation(owner: Owner): number { return this.population(owner) + this.buildings(owner).reduce((sum, b) => sum + b.queue.filter(q => q.type === 'unit').length, 0); }
   cost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, owner: Owner = 1): Cost { return adjustedCost(type, kind, this.state.players[owner]); }
   canAfford(cost: Cost, owner: Owner = 1): boolean { return Object.entries(cost).every(([key, value]) => this.state.players[owner].resources[key as Resource] + 1e-8 >= value); }
@@ -154,8 +155,7 @@ export class Game {
     const b = this.get(buildingId); if (this.state.status !== 'playing') return 'The battle has ended.';
     if (b?.entity !== 'building' || b.hp <= 0 || b.progress < 1) return 'Finish construction first.';
     const p = this.state.players[b.owner], kind = resolvedUnit(requested, p), def = UNITS[kind];
-    if (def.building !== b.kind) return 'Select the correct production building.';
-    const error = unitRequirement(kind, p); if (error) return error;
+    const error = unitRequirement(kind, p, b.kind); if (error) return error;
     if (b.queue.length >= 15) return 'Production queue is full.';
     // Housing pauses production progress, not purchases into the queue.
     const paidCost = this.cost('unit', kind, b.owner);
@@ -171,10 +171,11 @@ export class Game {
     if (b.queue.length >= 15) return 'Production queue is full.';
     const paidCost = this.cost('tech', tech, b.owner);
     if (!this.pay(paidCost, b.owner)) return 'Not enough resources.';
-    b.queue.push({ type: 'tech', kind: tech, elapsed: 0, duration: def.time / productionRate(b.kind, this.state.players[b.owner], 'tech'), paidCost }); this.state.players[b.owner].research.push(tech); return null;
+    b.queue.push({ type: 'tech', kind: tech, elapsed: 0, duration: researchTime(tech, this.state.players[b.owner]), paidCost }); this.state.players[b.owner].research.push(tech); return null;
   }
   completeResearch(owner: Owner, tech: Tech, paid = false) {
     const p = this.state.players[owner], newlyCompleted = !p.techs.includes(tech);
+    const queuedRates = new Map(this.buildings(owner).flatMap(b => b.queue.map(q => [q, productionRate(b.kind, p, q.type, q.type === 'unit' ? q.kind as UnitKind : undefined)] as const)));
     if (newlyCompleted) p.techs.push(tech);
     if (paid && newlyCompleted && p.civilization === 'spanish' && !['feudal', 'castleAge', 'imperialAge'].includes(tech)) p.resources.gold += 20;
     p.research = p.research.filter(t => t !== tech);
@@ -183,7 +184,15 @@ export class Game {
     if (tech === 'feudal') p.age = 2; if (tech === 'castleAge') p.age = 3; if (tech === 'imperialAge') p.age = 4;
     grantFreeTechnologies(p);
     for (const u of this.units(owner)) { u.kind = upgradedUnit(u.kind, p); refreshStats(u, p); }
-    for (const b of this.buildings(owner)) refreshStats(b, p);
+    for (const b of this.buildings(owner)) {
+      refreshStats(b, p);
+      // Work-rate research also accelerates work already bought. Preserve the
+      // completed fraction, the paid price and the original unit training time.
+      for (const q of b.queue) {
+        const ratio = queuedRates.get(q)! / productionRate(b.kind, p, q.type, q.type === 'unit' ? q.kind as UnitKind : undefined);
+        q.duration *= ratio; q.elapsed *= ratio;
+      }
+    }
     this.notify(TECHS[tech].name + ' completed.', 'success', undefined, owner);
   }
   cancelProduction(buildingId: number, index: number, owner: Owner = 1): boolean {
@@ -549,13 +558,18 @@ export class Game {
       if (target.entity === 'resource' && (target.hp ?? 0) > 0) {
         const range = target.kind === 'sheep' ? .8 : 4;
         if (!this.move(u, target, dt, range)) return;
-        if (u.cooldown <= 0) { target.hp! -= target.kind === 'sheep' ? 7 : 3; target.target = u.id; target.destination = null; u.cooldown = 2; this.state.effects.push({ kind: 'arrow', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner }); }
+        if (u.cooldown <= 0) { target.hp! -= target.kind === 'sheep' ? 7 : target.kind === 'boar' && p.civilization === 'goths' ? 8 : 3; target.target = u.id; target.destination = null; u.cooldown = 2; this.state.effects.push({ kind: 'arrow', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner }); }
         return;
       }
       const half = target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0;
       if (!this.move(u, target, dt, target.entity === 'resource' ? 1.15 : .4, half)) return;
-      const amount = Math.min(target.amount, gatherRate(p, target, u.kind) * dt, carryCapacity(p, target, u.kind) - u.carrying);
-      u.work += dt; u.carrying += amount; target.amount = Math.max(0, target.amount - amount);
+      // The older extracted hunting effect pairs +23% productivity with a
+      // compensating work-rate multiplier. Current help says "20% longer";
+      // precise current-build rounding and decay interactions need validation.
+      const gothHunter = p.civilization === 'goths' && u.kind === 'villager' && (target.kind === 'boar' || target.kind === 'deer');
+      const productivity = gothHunter ? 1.23 : 1, workRate = gothHunter ? .813008 : 1;
+      const amount = Math.min(target.amount * productivity, gatherRate(p, target, u.kind) * workRate * productivity * dt, carryCapacity(p, target, u.kind) - u.carrying);
+      u.work += dt; u.carrying += amount; target.amount = Math.max(0, target.amount - amount / productivity);
       if (target.amount <= 1e-8) { target.amount = 0; this.rebuildGrid(); } return;
     }
     this.finish(u);

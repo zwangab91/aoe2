@@ -1971,6 +1971,16 @@
       "ID": 534,
       "radius": 0.2,
       "source": "DE 147949 full extraction"
+    },
+    "huskarl": {
+      "ID": 41,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteHuskarl": {
+      "ID": 555,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
     }
   },
   "provisionalFlight": {

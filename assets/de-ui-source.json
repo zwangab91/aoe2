@@ -7,7 +7,8 @@
     "data/trees/FRANKS.json",
     "data/trees/BYZANTINES.json",
     "data/trees/SPANISH.json",
-    "data/trees/CELTS.json"
+    "data/trees/CELTS.json",
+    "data/trees/GOTHS.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -231,7 +232,12 @@
     "unit:eliteWoadRaider": "img/Unit/475.png",
     "tech:stronghold": "img/Tech/33.png",
     "tech:furorCeltica": "img/Tech/107.png",
-    "tech:eliteWoadRaider": "img/Unit/475.png"
+    "tech:eliteWoadRaider": "img/Unit/475.png",
+    "unit:huskarl": "img/Unit/50.png",
+    "unit:eliteHuskarl": "img/Unit/478.png",
+    "tech:anarchy": "img/Tech/33.png",
+    "tech:perfusion": "img/Tech/107.png",
+    "tech:eliteHuskarl": "img/Unit/478.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1221,6 +1227,29 @@
     },
     "tech:eliteWoadRaider": {
       "upgradeTo": "eliteWoadRaider"
+    },
+    "unit:huskarl": {
+      "node_id": 41,
+      "picture_index": 50,
+      "name": "Huskarl"
+    },
+    "unit:eliteHuskarl": {
+      "node_id": 555,
+      "picture_index": 478,
+      "name": "Elite Huskarl"
+    },
+    "tech:anarchy": {
+      "node_id": 16,
+      "picture_index": 33,
+      "name": "Anarchy"
+    },
+    "tech:perfusion": {
+      "node_id": 457,
+      "picture_index": 107,
+      "name": "Perfusion"
+    },
+    "tech:eliteHuskarl": {
+      "upgradeTo": "eliteHuskarl"
     }
   },
   "missing": [

@@ -151,6 +151,7 @@ export const buildingLevel = (kind: BuildingKind, p: Player) => kind === 'tower'
 export const buildingName = (kind: BuildingKind, p: Player) => kind === 'tower' ? ['Watch Tower','Guard Tower','Keep'][buildingLevel(kind,p)] : ['wall','gate'].includes(kind) && has(p,'fortifiedWall') ? kind === 'wall' ? 'Fortified Wall' : 'Fortified Gate' : BUILDINGS[kind].name;
 export function buildingRequirement(kind: BuildingKind, owner: Owner, state: GameState): string | null {
   const d = BUILDINGS[kind], p = state.players[owner];
+  if (CIVILIZATIONS[p.civilization].unavailableBuildings?.includes(kind)) return 'Unavailable to this civilization.';
   if (d.requiresTechs?.some(t => CIVILIZATIONS[p.civilization].unavailable.includes(t))) return 'Unavailable to this civilization.';
   if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age-1] + '.';
   const missingTech = d.requiresTechs?.find(t => !has(p,t)); if (missingTech) return 'Requires ' + TECHS[missingTech].name + '.';
@@ -160,6 +161,7 @@ export function buildingRequirement(kind: BuildingKind, owner: Owner, state: Gam
 export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, p: Player): Cost {
   const cost = { ...(type === 'unit' ? UNITS[kind as UnitKind].cost : type === 'building' ? BUILDINGS[kind as BuildingKind].cost : TECHS[kind as Tech].cost) };
   let factor = 1;
+  if (type === 'unit' && p.civilization === 'goths' && isInfantry(kind as UnitKind)) factor = (90 - p.age * 5) / 100;
   if (type === 'unit' && p.civilization === 'byzantines' && ['spearman', 'skirmisher', 'camel'].includes(UNITS[kind as UnitKind].class)) factor = .75;
   if (type === 'tech' && p.civilization === 'byzantines' && kind === 'imperialAge') factor = .67;
   for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
@@ -172,6 +174,10 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
 }
 export function productionRate(building: BuildingKind, p: Player, type: 'unit' | 'tech', kind?: UnitKind) {
   let rate = p.civilization === 'britons' && building === 'archery' ? 1.1 : 1;
+  if (building === 'barracks') {
+    if (p.civilization === 'goths') rate *= 1.2;
+    if (has(p, 'perfusion')) rate *= 2;
+  }
   if (p.civilization === 'celts' && building === 'siegeWorkshop') rate *= 1.2;
   if (building === 'stable' && has(p, 'chivalry')) rate *= 1.4;
   if (type === 'unit') {
@@ -180,6 +186,9 @@ export function productionRate(building: BuildingKind, p: Player, type: 'unit' |
   }
   return rate;
 }
+export const researchTime = (tech: Tech, p: Player) => (tech === 'loom' && p.civilization === 'goths' ? 1 : TECHS[tech].time) / productionRate(TECHS[tech].building, p, 'tech');
+export const populationBonus = (p: Player) => p.civilization === 'goths' && p.age === 4 ? 10 : 0;
+export const unitHasProducer = (kind: UnitKind, building: BuildingKind) => UNITS[kind].building === building || !!UNITS[kind].additionalBuildings?.[building];
 export function constructionRate(kind: BuildingKind, p: Player, builder: UnitKind = 'villager') {
   if (builder !== 'villager') return 1;
   // Existing starting Town Centers are already complete. Nomad is unsupported.
@@ -189,12 +198,17 @@ export function grantFreeTechnologies(p: Player) {
   const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : [];
   for (const [i, t] of free.entries()) if (p.age >= i + 2 && !has(p, t)) p.techs.push(t);
 }
-export function unitRequirement(kind: UnitKind, p: Player): string | null {
+export function unitRequirement(kind: UnitKind, p: Player, building?: BuildingKind): string | null {
   const d = UNITS[kind], civ = CIVILIZATIONS[p.civilization];
   if (d.scenarioOnly) return 'This unit cannot be trained.';
   if (d.civilization && d.civilization !== p.civilization || civ.unavailableUnits.includes(kind) || civ.unavailableUnits.includes(d.base ?? kind) || d.upgrade && civ.unavailable.includes(d.upgrade)) return 'Unavailable to this civilization.';
   if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age - 1] + '.';
   if (d.upgrade && !has(p, d.upgrade)) return 'Requires ' + TECHS[d.upgrade].name + '.';
+  if (building && building !== d.building) {
+    const unlock = d.additionalBuildings?.[building];
+    if (!unlock) return 'Select the correct production building.';
+    if (!has(p, unlock)) return 'Requires ' + TECHS[unlock].name + '.';
+  }
   const missing = d.requires?.find(t => !has(p, t)); return missing ? 'Requires ' + TECHS[missing].name + '.' : null;
 }
 export function techRequirement(tech: Tech, owner: Owner, state: GameState): string | null {
@@ -214,7 +228,7 @@ export function techRequirement(tech: Tech, owner: Owner, state: GameState): str
 export const farmFood = (p: Player) => 175 + Number(has(p, 'horseCollar')) * 75 + Number(has(p, 'heavyPlow')) * 125 + Number(has(p, 'cropRotation')) * 175;
 export function carryCapacity(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
   if (kind === 'fishingShip') return 15 + 5 * count(p, 'fishingLines', 'gillnets');
-  const base = source.kind === 'boar' || source.kind === 'deer' ? 35 : 10;
+  const base = source.kind === 'boar' || source.kind === 'deer' ? 35 + (p.civilization === 'goths' ? 15 : 0) : 10;
   return base * (1 + Number(has(p, 'wheelbarrow')) * .25 + Number(has(p, 'handCart')) * .5) + Number(source.kind === 'farm' && has(p, 'heavyPlow'));
 }
 export function gatherRate(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
@@ -259,6 +273,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   };
   if (kind === 'villager' && has(p, 'sappers')) { add(11, 15); add(13, 15); add(17, 3); }
   if (isInfantry(kind) && has(p, 'arson')) add(21, 2);
+  if (isInfantry(kind) && p.civilization === 'goths') add(21, p.age - 1);
   if (base === 'mountedCrossbowman' && has(p, 'cranequins')) add(1, 2);
   if (base === 'cataphract' && has(p, 'logistica')) add(1, 6);
   if (isRam(kind)) add(11, entity.cargo.length * 10);

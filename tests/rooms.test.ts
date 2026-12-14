@@ -18,6 +18,27 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a Goth guest unlocks Barracks Huskarls through authoritative paid research and retries charge once', () => {
+  const f = setup(); assert.equal(f.action(f.guest, { type: 'civilization', civilization: 'goths' }), null);
+  const g = f.start(), p = g.state.players[2]; p.age = 3;
+  p.resources = { food: 10000, wood: 10000, gold: 10000, stone: 10000 };
+  g.state.nodes = []; g.state.terrain.fill(0);
+  const castle = g.addBuilding('castle', 2, 50, 50), barracks = g.addBuilding('barracks', 2, 57, 50); g.rebuildGrid();
+  const train = { type: 'command', id: 'goth-locked', command: { type: 'train', id: barracks.id, kind: 'huskarl' } };
+  assert.equal(f.action(f.guest, train), 'Requires Anarchy.');
+  const research = { type: 'command', id: 'goth-anarchy', command: { type: 'research', id: castle.id, kind: 'anarchy' } };
+  assert.equal(f.action(f.guest, research), null); assert.equal(f.action(f.guest, research), null);
+  assert.equal(p.resources.food, 9550); assert.equal(p.resources.gold, 9750); assert.equal(castle.queue.length, 1);
+  f.advance(24); assert.ok(p.techs.includes('anarchy'));
+  const unlocked = { ...train, id: 'goth-unlocked' }; assert.equal(f.action(f.guest, unlocked), null); assert.equal(f.action(f.guest, unlocked), null);
+  assert.equal(barracks.queue.length, 1); assert.equal(p.resources.food, 9494); assert.equal(p.resources.gold, 9724);
+  assert.match(f.action(f.host, { ...train, id: 'foreign-huskarl' })!, /own living/);
+  f.advance(7); assert.ok(g.units(2).some(u => u.kind === 'huskarl'));
+  const view = f.streams[1].received.state!;
+  assert.equal(view.players[1].civilization, 'goths'); assert.ok(view.players[1].techs.includes('anarchy'));
+  assert.ok(view.units.some(u => u.kind === 'huskarl' && u.owner === 1));
+});
+
 test('room codes, secret seats, host settings and readiness guard the same authoritative opening', () => {
   const f = setup(), room = f.service.get(f.host.code);
   assert.match(f.host.code, /^[A-Z2-9]{6}$/); assert.notEqual(f.host.token, f.guest.token); assert.equal(f.host.token.length, 32);

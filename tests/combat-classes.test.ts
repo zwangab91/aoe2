@@ -9,7 +9,7 @@ import type { Building, BuildingKind, Unit, UnitKind } from '../src/game/types';
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 const land = fixture('de-land-reference'), naval = fixture('de-naval-reference'), buildings = fixture('de-building-reference');
 const defenses = fixture('de-defense-effects'), effects = fixture('de-combat-effects');
-const rawClasses = (values: { Class: number; Amount: number }[]) => Object.fromEntries(values.map(v => [v.Class, v.Amount]));
+const rawClasses = (values: { Class: number; Amount: number }[]) => Object.fromEntries([...values].sort((a, b) => Number(a.Amount !== 0) - Number(b.Amount !== 0)).map(v => [v.Class, v.Amount]));
 function field() {
   const g = new Game(803); g.state.ai.nextThink = g.state.ai.nextRaid = 1e9;
   g.state.nodes = []; g.state.units = []; g.state.terrain.fill(0); g.state.fog.fill(2);
@@ -17,7 +17,7 @@ function field() {
 }
 
 test('combat profiles retain every attack and armor class in the pinned DE roster, including zero and negative amounts', () => {
-  assert.equal(Object.keys(UNIT_COMBAT).length, 69); assert.equal(Object.keys(BUILDING_COMBAT).length, 24);
+  assert.equal(Object.keys(UNIT_COMBAT).length, 71); assert.equal(Object.keys(BUILDING_COMBAT).length, 24);
   for (const [table, source] of [[UNIT_COMBAT, { ...land.units, ...naval.units }], [BUILDING_COMBAT, buildings.buildings]] as const) {
     for (const [kind, raw] of Object.entries(source) as [string, any][]) {
       const actual = (table as any)[kind];
