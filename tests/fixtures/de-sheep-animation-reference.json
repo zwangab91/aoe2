@@ -1,0 +1,72 @@
+{
+  "source": {
+    "repository": "https://github.com/sk8erlucas/aoe2-replays",
+    "commit": "88bcd1de957e319d152c08e5caa9065c77d9aa23",
+    "generation": "adae443c49fa",
+    "path": "apps/web/public/sprites/civs/1.json",
+    "sha256": "79e5c7afffb16a76643e09a7d644327cb5844e1a713004977a70d884a2b84d9e",
+    "scale": 0.75
+  },
+  "animal": "sheep",
+  "unitId": 594,
+  "idle": [
+    1120,
+    1121,
+    1124,
+    1128,
+    1131,
+    1135,
+    1138,
+    1141
+  ],
+  "walk": [
+    [
+      1144,
+      1145,
+      1151
+    ],
+    [
+      1165,
+      1166,
+      1167
+    ],
+    [
+      1146,
+      1147,
+      1148
+    ],
+    [
+      1149,
+      1150,
+      1152
+    ],
+    [
+      1153,
+      1154,
+      1155
+    ],
+    [
+      1156,
+      1157,
+      1158
+    ],
+    [
+      1159,
+      1160,
+      1161
+    ],
+    [
+      1162,
+      1163,
+      1164
+    ]
+  ],
+  "pages": {
+    "walk": 65
+  },
+  "limitations": [
+    "Eight exported headings and three walk frames per heading; these are resized exports, not native-resolution or pixel-equivalent graphics.",
+    "The 0.11-second presentation cadence is an engine choice, not verified native animation timing.",
+    "This source does not supply boar/deer walk cycles or a full sheep death transition."
+  ]
+}

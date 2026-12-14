@@ -41,7 +41,7 @@ if (manifest.version !== 3 || manifest.generation !== source.generation) throw E
 const frames = new Set(), pages = new Set();
 const add = x => { if (Array.isArray(x)) x.forEach(add); else if (Number.isInteger(x)) frames.add(x); };
 const animation = set => { add(set.idle); add(set.walk); add(set.attack); add(set.sails); };
-const civilizations = {};
+const civilizations = {}, animals = {};
 for (const [name, id] of Object.entries(source.civilizations)) {
   const civ = await get(`civs/${id}.json`, `source/${name}.json`);
   if (civ.generation !== manifest.generation) throw Error(`Mismatched civilization atlas: ${name}`);
@@ -56,7 +56,13 @@ for (const [name, id] of Object.entries(source.civilizations)) {
     units[type] = civ.units[type]; animation(units[type]);
   }
   civilizations[name] = { buildings, units };
+  if (name === source.animalCivilization) for (const [kind, id] of Object.entries(source.animalUnits ?? {})) {
+    const set = civ.units[id];
+    if (set?.idle?.length !== 8 || set.walk?.length !== 8 || set.walk.some(frames => !frames.length)) throw Error(`Missing animal animation ${kind}:${id}`);
+    animals[kind] = { idle: set.idle, walk: set.walk }; add(set.idle); add(set.walk);
+  }
 }
+if (Object.keys(animals).length !== Object.keys(source.animalUnits ?? {}).length) throw Error('Animal animation source civilization is missing.');
 const gaia = {}, fish = {}, textures = {};
 for (const id of [...Object.values(source.resources), ...Object.values(source.deadResources ?? {}), ...source.extraResources]) {
   if (!manifest.gaia[id]?.length) throw Error(`Missing Gaia resource ${id}`);
@@ -76,7 +82,7 @@ await Promise.all(Array.from({ length: 6 }, async () => { while (next < files.le
 const pack = { version: 1, generation: source.generation, tilePx: manifest.tilePx,
   frames: Object.fromEntries([...frames].sort((a,b)=>a-b).map(id=>[id,manifest.frames[id]])),
   pages: Object.fromEntries([...pages].sort((a,b)=>a-b).map(id=>[id,manifest.pages[id]])),
-  civilizations, gaia, fish, villagers: manifest.villagers, terrain: { tilePx: terrain.tilePx, textures } };
+  civilizations, gaia, animals, fish, villagers: manifest.villagers, terrain: { tilePx: terrain.tilePx, textures } };
 await writeFile(path.join(target, 'pack.json'), JSON.stringify(pack));
 await writeFile(path.join(target, 'CREDITS.txt'), `Age of Empires II: Definitive Edition artwork © Microsoft Corporation.\nSource: ${source.repository}/tree/${source.commit}\n${source.rights}\n${source.fidelity}\nThis project is not endorsed by Microsoft.\n`);
 const receipt = { version: 1, repository: source.repository, commit: source.commit, generation: source.generation,

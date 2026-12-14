@@ -10,6 +10,7 @@ export function stopHerd(node: ResourceNode) {
   node.destination = null;
   delete node.herdQueue;
   delete node.animalRoute;
+  if (node.sheepMotion) node.sheepMotion.moving = false;
 }
 
 export function commandHerd(node: ResourceNode, point: Point, queued: boolean) {
@@ -24,6 +25,8 @@ export function commandHerd(node: ResourceNode, point: Point, queued: boolean) {
 
 /** Cached land routes, with safe direct travel when the complete segment is clear. */
 export function moveAnimal(node: ResourceNode, goal: Point, speed: number, dt: number, size: number, blocked: Uint8Array, range = .15): boolean {
+  const before = { x: node.x, y: node.y };
+  if (node.sheepMotion) node.sheepMotion.moving = false;
   if (distance(node, goal) <= range + 1e-8) { delete node.animalRoute; return true; }
   const route = node.animalRoute ??= { goal: { ...goal }, path: [], retry: 0 };
   route.retry = Math.max(0, route.retry - dt);
@@ -48,6 +51,7 @@ export function moveAnimal(node: ResourceNode, goal: Point, speed: number, dt: n
       if (d <= amount + 1e-8) route.path.shift();
     }
   }
-  if (distance(node, goal) <= range + 1e-8) { delete node.animalRoute; return true; }
+  if (node.kind === 'sheep' && distance(node, before) > 1e-8) node.sheepMotion = { facing: Math.atan2(node.y - before.y, node.x - before.x), moving: true };
+  if (distance(node, goal) <= range + 1e-8) { delete node.animalRoute; if (node.sheepMotion) node.sheepMotion.moving = false; return true; }
   return false;
 }

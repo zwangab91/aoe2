@@ -1,6 +1,7 @@
 import source from '../../assets/de-source.json';
 import { BUILDINGS } from '../game/data';
 import { buildingLevel, isGate, isAnimalCarcass } from '../game/rules';
+import { sheepDirection, sheepStep } from './sheep-motion';
 import type { Game } from '../game/engine';
 import type { Building, BuildingKind, Civilization, NodeKind, ResourceNode, Unit, UnitKind } from '../game/types';
 
@@ -14,6 +15,7 @@ interface Pack {
   pages:Record<string,[string,string|null]>; frames:Record<string,Frame>;
   civilizations:Record<Civilization,{ buildings:Record<string,Record<string,Part[]>>; units:Record<string,Animation> }>;
   gaia:Record<string,number[]>; fish:Record<string,{frames:(number|null)[];ms:number}>;
+  animals?:Partial<Record<NodeKind,Animation>>;
   villagers:Record<string,Record<string,Job>>;
   terrain:{tilePx:number;textures:Record<string,[string,number,string]>};
 }
@@ -157,7 +159,23 @@ export class DEAssets {
     if(result)this.stats.unitDraws++;
     return result;
   }
-  drawResource(ctx:Ctx,node:Pick<ResourceNode,'kind'|'variant'|'amount'|'hp'|'owner'>,time=0):boolean {
+  resourceFrame(node:Pick<ResourceNode,'kind'|'variant'|'amount'|'hp'|'sheepMotion'>,time=0):number|undefined {
+    if (!this.pack || deadResourceIds[node.kind] !== undefined && node.amount <= 0) return;
+    const direction = sheepDirection(node), animation = this.pack.animals?.[node.kind];
+    if (direction !== undefined && animation) {
+      const walk = node.sheepMotion?.moving ? animation.walk?.[direction] : undefined;
+      if (walk?.length) return walk[sheepStep(node,time) % walk.length];
+      if (animation.idle[direction] !== undefined) return animation.idle[direction];
+    }
+    const id=isAnimalCarcass(node)?deadResourceIds[node.kind]:node.kind==='tree'&&node.amount<=0?415:resourceIds[node.kind];
+    const keys=id===undefined?undefined:this.pack.gaia[id];
+    return keys?.[Math.abs(Math.floor(node.variant))%keys.length];
+  }
+  resourceCacheKey(node:Pick<ResourceNode,'kind'|'variant'|'amount'|'hp'|'sheepMotion'>,time=0):string|undefined {
+    const frame=this.resourceFrame(node,time);
+    return frame!==undefined && this.frameReady(frame) ? `frame:${frame}` : undefined;
+  }
+  drawResource(ctx:Ctx,node:Pick<ResourceNode,'kind'|'variant'|'amount'|'hp'|'owner'|'sheepMotion'>,time=0):boolean {
     if(!this.pack)return false;
     if(deadResourceIds[node.kind]!==undefined&&node.amount<=0)return true;
     if(node.kind==='deepFish'||node.kind==='shoreFish'){
@@ -166,10 +184,9 @@ export class DEAssets {
       if(frame==null)return true;
       return this.blit(ctx,frame,null);
     }
-    const id=isAnimalCarcass(node)?deadResourceIds[node.kind]:node.kind==='tree'&&node.amount<=0?415:resourceIds[node.kind];
-    const keys=id===undefined?undefined:this.pack.gaia[id];
-    if(!keys?.length)return false;
-    const result=this.blit(ctx,keys[Math.abs(Math.floor(node.variant))%keys.length],node.kind==='sheep'?COLORS[node.owner??0]:null);
+    const frame=this.resourceFrame(node,time);
+    if(frame===undefined)return false;
+    const result=this.blit(ctx,frame,node.kind==='sheep'?COLORS[node.owner??0]:null);
     if(result)this.stats.resourceDraws++;return result;
   }
   drawTerrain(ctx:Ctx,key:string,x:number,y:number,edges=0):boolean {

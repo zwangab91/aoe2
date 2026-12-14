@@ -126,6 +126,8 @@ export interface ResourceNode extends Point {
   /** Cached sheep/boar route, omitted from multiplayer projections. */
   animalRoute?: { goal: Point; path: Point[]; retry: number };
   herdQueue?: Point[];
+  /** Actual last movement heading, in world radians; no route intent is exposed. */
+  sheepMotion?: { facing: number; moving: boolean };
 }
 export type Entity = Unit | Building | ResourceNode;
 export interface Player {

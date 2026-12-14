@@ -4,6 +4,7 @@ import { Game } from '../src/game/engine';
 import { applyCommand } from '../src/game/commands';
 import { animalLineClear } from '../src/game/deer';
 import { playerView } from '../src/network/view';
+import { sheepDirection } from '../src/render/sheep-motion';
 import type { Owner, ResourceNode } from '../src/game/types';
 
 function field() {
@@ -121,4 +122,26 @@ test('older animal saves initialize routes and malformed route or waypoint state
   }
   const legacy = structuredClone(valid); delete legacy.nodes[0].animalRoute; delete legacy.nodes[0].herdQueue;
   const loaded = Game.deserialize(JSON.stringify(legacy)); loaded.aiEnabled = false; step(loaded, 12); close(loaded.get(n.id) as ResourceNode, 46.5, 40.5);
+});
+
+test('sheep pose follows actual route headings, stops at obstacles and retains its facing through saves', () => {
+  const g = field(), n = animal(g); g.addBuilding('house', 1, 44, 41); g.rebuildGrid(); g.command([n.id], { x: 47.5, y: 40.5 }); step(g, .1);
+  assert.equal(n.sheepMotion?.moving, true); assert.ok(Math.abs(n.sheepMotion!.facing + Math.PI / 4) < 1e-7); assert.equal(sheepDirection(n), 0);
+  const copy = Game.deserialize(g.serialize()); copy.aiEnabled = false; step(g, 16); step(copy, 16); assert.deepEqual(copy.get(n.id), n); assert.equal(n.sheepMotion?.moving, false);
+  for (const [goal, expected] of [[{ x: 50.5, y: n.y }, 1], [{ x: n.x, y: 45.5 }, 3], [{ x: 45.5, y: n.y }, 5], [{ x: n.x, y: 38.5 }, 7]] as const) {
+    g.command([n.id], goal); step(g, .1); assert.equal(sheepDirection(n), expected); assert.equal(n.sheepMotion?.moving, true);
+    applyCommand(g, 1, { type: 'stop', ids: [n.id] }); assert.equal(n.sheepMotion?.moving, false);
+  }
+  g.command([n.id], { x: 55.5, y: 40.5 }); for (let y=0;y<g.state.size;y++)g.state.terrain[y*g.state.size+50]=2; g.rebuildGrid(); step(g, 2); assert.equal(n.sheepMotion?.moving, false);
+  const shown=playerView(g.state,2).nodes.find(e=>e.id===n.id)!; assert.deepEqual(shown.sheepMotion,n.sheepMotion); assert.equal(shown.animalRoute,undefined); assert.equal(shown.destination,null);
+});
+
+test('legacy sheep acquire motion state on movement and malformed saved display state is rejected', () => {
+  const g=field(),n=animal(g);g.command([n.id],{x:45.5,y:40.5});const raw=JSON.parse(g.serialize());assert.equal(raw.nodes[0].sheepMotion,undefined);
+  const old=Game.deserialize(JSON.stringify(raw));old.aiEnabled=false;step(old,.2);assert.equal((old.get(n.id) as ResourceNode).sheepMotion?.moving,true);
+  const valid=JSON.parse(old.serialize());
+  for(const motion of [null,{facing:4,moving:true},{facing:-4,moving:false},{facing:0,moving:1},{facing:Infinity,moving:true}]){
+    const bad=structuredClone(valid);bad.nodes[0].sheepMotion=motion;assert.throws(()=>Game.deserialize(JSON.stringify(bad)));
+  }
+  const wrong=structuredClone(valid);wrong.nodes[0].kind='deer';assert.throws(()=>Game.deserialize(JSON.stringify(wrong)));
 });

@@ -174,5 +174,9 @@
     "deer": 43,
     "boar": 356,
     "sheep": 595
-  }
+  },
+  "animalUnits": {
+    "sheep": 594
+  },
+  "animalCivilization": "britons"
 }

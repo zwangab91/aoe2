@@ -26,12 +26,22 @@ test('animal carcass mappings retain older unit associations and the pinned stat
  assert.match(ref.limitations.join(' '),/not the full death transition/);
 });
 
+test('sheep walking art retains its source pin, eight directions and three frames per direction',()=>{
+ const ref=JSON.parse(readFileSync(new URL('./fixtures/de-sheep-animation-reference.json',import.meta.url),'utf8'));
+ assert.equal(ref.source.commit,source.commit);assert.equal(ref.source.generation,source.generation);assert.equal(source.animalUnits.sheep,ref.unitId);assert.equal(source.animalCivilization,'britons');
+ assert.equal(ref.idle.length,8);assert.equal(ref.walk.length,8);assert.ok(ref.walk.every((frames:number[])=>frames.length===3));assert.equal(new Set(ref.walk.flat()).size,24);
+ assert.equal(lock.files.find((f:any)=>f.path==='source/britons.json').sha256,ref.source.sha256);assert.match(ref.limitations.join(' '),/not verified native animation timing/);
+});
+
 test('installed DE pack matches every locked byte and has no dangling frame references',{skip:!existsSync('public/de-assets/pack.json')},()=>{
  const root='public/de-assets',bytes=readFileSync(join(root,'pack.json')),p=JSON.parse(bytes.toString());assert.equal(hash(bytes),lock.packSha256);
  for(const f of lock.files){const b=readFileSync(join(root,f.path));assert.equal(b.length,f.bytes,f.path);assert.equal(hash(b),f.sha256,f.path);}
  const frames=(a:any)=>{if(Array.isArray(a))for(const v of a)frames(v);else if(a!==undefined&&a!==null)assert.ok(p.frames[a],`Missing frame ${a}`);};
  for(const c of Object.values(p.civilizations) as any[]){for(const ages of Object.values(c.buildings) as any[])for(const parts of Object.values(ages) as any[])for(const part of parts)frames(part[0]);for(const u of Object.values(c.units) as any[])for(const key of ['idle','walk','attack','sails'])frames(u[key]);}
  for(const id of [...Object.values(source.resources),...Object.values(source.deadResources),...source.extraResources] as number[]){assert.ok(p.gaia[id]?.length,`Missing Gaia ${id}`);frames(p.gaia[id]);}
+ const animalRef=JSON.parse(readFileSync(new URL('./fixtures/de-sheep-animation-reference.json',import.meta.url),'utf8'));
+ assert.deepEqual(p.animals.sheep,{idle:animalRef.idle,walk:animalRef.walk});
+ for(const a of Object.values(p.animals) as any[]){frames(a.idle);frames(a.walk);}
  for(const frame of Object.values(p.frames) as number[][]){assert.ok(p.pages[frame[0]]);assert.ok(frame[1]>=0&&frame[2]>=0&&frame[3]>0&&frame[4]>0);}
  for(const file of Object.values(p.pages).flat().filter(Boolean) as string[])assert.ok(lock.files.some((f:any)=>f.path===file),file);
 });

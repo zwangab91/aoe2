@@ -93,6 +93,7 @@ export function readSave(json: string): GameState {
       if (e.deer !== undefined && (e.kind !== 'deer' || !e.deer || !point(e.deer.home) || !['idle','flee','return'].includes(e.deer.mode) || !finite(e.deer.rest) || e.deer.rest < 0 || e.deer.rest > 10 || !finite(e.deer.retry) || e.deer.retry < 0 || e.deer.retry > 1 || !Array.isArray(e.deer.path) || e.deer.path.length > size * size || !e.deer.path.every(point))) fail();
       if (e.animalRoute !== undefined && (!['sheep','boar'].includes(e.kind) || !e.animalRoute || !point(e.animalRoute.goal) || !finite(e.animalRoute.retry) || e.animalRoute.retry < 0 || e.animalRoute.retry > 1 || !Array.isArray(e.animalRoute.path) || e.animalRoute.path.length > size * size || !e.animalRoute.path.every(point))) fail();
       if (e.herdQueue !== undefined && (e.kind !== 'sheep' || !Array.isArray(e.herdQueue) || e.herdQueue.length > 100 || !e.herdQueue.every(point))) fail();
+      if (e.sheepMotion !== undefined && (e.kind !== 'sheep' || !e.sheepMotion || !finite(e.sheepMotion.facing) || Math.abs(e.sheepMotion.facing) > Math.PI || typeof e.sheepMotion.moving !== 'boolean')) fail();
     } else {
       delete e.observedCombat; // Multiplayer display metadata is not an offline saved stat override.
       if (![1,2].includes(e.owner) || !finite(e.hp) || !finite(e.maxHp) || e.maxHp <= 0 || !finite(e.cooldown) || !finite(e.lastHit)) fail();

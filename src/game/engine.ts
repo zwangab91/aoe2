@@ -836,6 +836,7 @@ export class Game {
       if (n.amount <= 0 || (n.hp ?? 0) <= 0) { n.amount = Math.max(0, n.amount - dt * (n.kind === 'deer' ? DEER.decay : n.kind === 'sheep' ? .25 : .4)); stopHerd(n); n.target = null; delete n.deer; continue; }
       if (n.kind === 'deer') { updateDeer(n, this.state.units, this.state.size, this.blocked, dt); continue; }
       if (n.kind === 'sheep') {
+        if (n.sheepMotion) n.sheepMotion.moving = false;
         const protectedByCelt = n.owner && this.state.players[n.owner].civilization === 'celts' && this.state.units.some(u => u.owner === n.owner && !u.garrisonedIn && u.hp > 0 && distance(u, n) < (unitStats(u.kind, this.state.players[u.owner]).vision ?? (u.kind === 'villager' ? 4 : 6)));
         if (!protectedByCelt) {
           const near = this.state.units.filter(u => !u.garrisonedIn && u.hp > 0 && distance(u, n) < 3).sort((a, b) => distance(a, n) - distance(b, n))[0];

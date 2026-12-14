@@ -4,6 +4,7 @@ import { Game } from '../game/engine';
 import { buildingAppearance, hiddenBuildings } from '../game/visibility';
 import type { Building, BuildingKind, BuildingMemory, Entity, Point, ResourceNode, Unit } from '../game/types';
 import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
+import { sheepDirection, sheepStep } from './sheep-motion';
 import { deAssets } from './de-assets';
 
 export interface RenderOptions {
@@ -90,7 +91,7 @@ export class Renderer {
       } else {
         const localX = (sx - p.x) / this.zoom, localY = (sy - p.y) / this.zoom;
         const shoal = entity.kind === 'deepFish' || entity.kind === 'shoreFish';
-        if (shoal ? (localX/26)**2 + (localY/12)**2 < 1 : Math.abs(localX) < 100 && localY > -200 && localY < 56 && this.pixelHit(this.resourceSprite(entity), localX + 100, localY + 200)) candidates.push({ entity, depth, distance: localX * localX + localY * localY });
+        if (shoal ? (localX/26)**2 + (localY/12)**2 < 1 : Math.abs(localX) < 100 && localY > -200 && localY < 56 && this.pixelHit(this.resourceSprite(entity,game.state.time), localX + 100, localY + 200)) candidates.push({ entity, depth, distance: localX * localX + localY * localY });
       }
     }
     return candidates.sort((a, b) => b.depth - a.depth || a.distance - b.distance)[0]?.entity;
@@ -104,13 +105,15 @@ export class Renderer {
     return mask[(y * sprite.width + x) * 4 + 3] > 70;
   }
 
-  private resourceSprite(node: Pick<ResourceNode,'kind'|'variant'|'amount'|'hp'|'owner'>): HTMLCanvasElement {
-    const key = `resource:${node.kind}:${node.variant}:${node.amount<=0}:${isAnimalCarcass(node)}:${node.owner??0}`;
+  private resourceSprite(node: Pick<ResourceNode,'kind'|'variant'|'amount'|'hp'|'owner'|'sheepMotion'>,time=0): HTMLCanvasElement {
+    const direction=sheepDirection(node), facing=direction===undefined?'static':direction>=3&&direction<=5?'left':'right';
+    const pose=deAssets.resourceCacheKey(node,time)??`fallback:${node.kind==='sheep'?0:node.variant}:${facing}:${sheepStep(node,time)%4}`;
+    const key = `resource:${node.kind}:${node.amount<=0}:${isAnimalCarcass(node)}:${node.owner??0}:${pose}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas'); sprite.width = 200; sprite.height = 256;
       const ctx = sprite.getContext('2d')!; ctx.translate(100, 200);
-      if(!deAssets.drawResource(ctx,node))drawResource(ctx,{...node,id:0});
+      if(!deAssets.drawResource(ctx,node,time))drawResource(ctx,{...node,id:0},time);
       this.sprites.set(key, sprite);
     }
     return sprite;
@@ -222,7 +225,7 @@ export class Renderer {
       }
       if (entity.entity === 'resource') {
         if (state.fog[Math.floor(entity.y) * state.size + Math.floor(entity.x)] === 1) ctx.globalAlpha = .48;
-        if(!['deepFish','shoreFish'].includes(entity.kind)||!deAssets.drawResource(ctx,entity,realTime))ctx.drawImage(this.resourceSprite(entity), -100, -200);
+        if(!['deepFish','shoreFish'].includes(entity.kind)||!deAssets.drawResource(ctx,entity,realTime))ctx.drawImage(this.resourceSprite(entity,state.time), -100, -200);
       } else if (entity.entity === 'building' || entity.entity === 'memory') {
         ctx.save(); ctx.scale(1.03, .5); ctx.fillStyle = '#26342624'; ctx.beginPath(); ctx.ellipse(8, 6, BUILDINGS[entity.kind].size * 29, BUILDINGS[entity.kind].size * 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         ctx.globalAlpha=(entity.progress < 1 ? .35 + entity.progress * .65 : 1) * (entity.entity === 'memory' ? .48 : 1);

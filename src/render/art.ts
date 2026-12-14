@@ -1,5 +1,6 @@
 import { deAssets } from './de-assets';
 import { isGate, isAnimalCarcass } from '../game/rules';
+import { sheepDirection, sheepStep } from './sheep-motion';
 import { BUILDINGS, UNITS } from '../game/data';
 import type { Building, BuildingKind, ResourceNode, Unit, UnitKind, Civilization } from '../game/types';
 
@@ -470,7 +471,7 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
   ctx.restore();
 }
 
-export function drawResource(ctx: Ctx, node: Pick<ResourceNode, 'kind' | 'variant' | 'amount' | 'id' | 'hp' | 'owner'>, time = 0) {
+export function drawResource(ctx: Ctx, node: Pick<ResourceNode, 'kind' | 'variant' | 'amount' | 'id' | 'hp' | 'owner' | 'sheepMotion'>, time = 0) {
   const v = node.variant;
   if (node.kind === 'shoreFish' || node.kind === 'deepFish') {
     if (node.amount > 0) {
@@ -514,12 +515,15 @@ export function drawResource(ctx: Ctx, node: Pick<ResourceNode, 'kind' | 'varian
       if (sheep && node.owner) line(ctx,[8,-6],[10,0],node.owner===1?blue.flag:red.flag,3);
       return;
     }
-    for (const x of [-9,-5,6,10]) line(ctx,[x,-10],[x+1,0],boar?'#413b2d':'#7e7155',2);
+    const direction = sheepDirection(node), stride = direction !== undefined && node.sheepMotion?.moving ? [0,3,0,-3][sheepStep(node,time)%4] : 0;
+    ctx.save(); if (direction !== undefined && direction >= 3 && direction <= 5) ctx.scale(-1,1);
+    for (const [i,x] of [-9,-5,6,10].entries()) line(ctx,[x,-10],[x+1+stride*(i%2?1:-1),0],boar?'#413b2d':'#7e7155',2);
     ellipse(ctx,0,-12,boar ? 16 : 12,boar ? 9 : 7,coat); ellipse(ctx,12,-15,5,5,sheep?'#857e63':coat);
     if (sheep) for (let i=0;i<5;i++) ellipse(ctx,-8+i*4,-16,5,4,'#ede5cb');
     if (sheep && node.owner) line(ctx,[8,-17],[10,-11],node.owner===1?blue.flag:red.flag,3);
     if (boar) line(ctx,[15,-11],[19,-17],'#dacb9a',2);
     if (!sheep && !boar) { line(ctx,[13,-18],[11,-31],'#816e4e',2); line(ctx,[11,-27],[7,-31],'#816e4e',1.5); }
+    ctx.restore();
   } else if (node.kind === 'relic') {
     if (node.amount <= 0) return;
     box(ctx,-.2,-.2,.4,.4,8,'#c7b787','#968764','#dfce93');
