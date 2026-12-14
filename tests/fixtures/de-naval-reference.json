@@ -9,6 +9,72 @@
   },
   "note": "Pinned secondary DE update 188329 reference, identified by the source commit message. This checkpoint covers these ships and technologies, not the entire naval roster or simulation. Demolition contact range and projectile/volley behavior remain approximations.",
   "units": {
+    "catapultGalleon": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 30,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 130,
+          "Class": 11
+        },
+        {
+          "Amount": 30,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 20
+        }
+      ],
+      "BlastWidth": 0.3,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 100,
+        "Wood": 225
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 140,
+      "ID": 2633,
+      "LanguageNameId": 5572,
+      "LineOfSight": 14,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 3,
+      "PierceArmor": 6,
+      "Range": 12,
+      "RechargeRate": 0,
+      "ReloadTime": 6,
+      "Speed": 1,
+      "TrainTime": 55,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "CATAGA"
+    },
     "fishingShip": {
       "AccuracyPercent": 0,
       "Armours": [
@@ -3125,6 +3191,122 @@
     "Hulk projectile release geometry and negative building-attack arithmetic require native validation"
   ],
   "civilizations": {
+    "aztecs": {
+      "Unit": [
+        4,
+        6,
+        7,
+        13,
+        17,
+        21,
+        24,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        279,
+        280,
+        331,
+        358,
+        422,
+        440,
+        473,
+        492,
+        527,
+        529,
+        532,
+        539,
+        545,
+        548,
+        550,
+        567,
+        588,
+        725,
+        726,
+        751,
+        752,
+        753,
+        1103,
+        1104,
+        1105,
+        1258,
+        2626,
+        2627,
+        2628,
+        2633
+      ],
+      "Tech": [
+        8,
+        12,
+        13,
+        14,
+        17,
+        22,
+        23,
+        24,
+        34,
+        35,
+        45,
+        46,
+        47,
+        48,
+        54,
+        55,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        77,
+        93,
+        101,
+        102,
+        103,
+        140,
+        182,
+        194,
+        199,
+        200,
+        201,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        230,
+        231,
+        233,
+        249,
+        252,
+        278,
+        279,
+        280,
+        315,
+        316,
+        319,
+        321,
+        322,
+        373,
+        374,
+        377,
+        380,
+        408,
+        438,
+        439,
+        441,
+        460,
+        602,
+        608,
+        875,
+        906,
+        908
+      ]
+    },
     "britons": {
       "Unit": [
         13,

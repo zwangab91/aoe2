@@ -221,3 +221,24 @@ test('an Aztec guest captures a host Stable and trains one Xolotl despite a retr
   f.advance(16);assert.equal(g.units(2).filter(u=>u.kind==='xolotlWarrior').length,1);
   assert.ok(f.streams[1].received.state!.units.some(u=>u.kind==='xolotlWarrior'&&u.owner===1));
 });
+
+test('an Aztec guest buys Heavy Warships and a Catapult once through retries, with private upgraded fleet snapshots', () => {
+  const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'aztecs'}),null);
+  const g=f.start(),p=g.state.players[2];p.age=4;p.resources={food:10000,wood:10000,gold:10000,stone:10000};
+  g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.opponentView.fog.fill(2);g.state.fogTimer=1e9;
+  for(let y=0;y<g.state.size;y++)for(let x=40;x<56;x++)g.state.terrain[y*g.state.size+x]=2;
+  const dock=g.addBuilding('dock',2,39.5,40.5),researchDock=g.addBuilding('dock',2,39.5,50.5);
+  g.addBuilding('house',2,34,40);g.addBuilding('house',2,34,45);g.completeResearch(2,'warGalley');
+  const fire=g.addUnit('fireShip',2,47,43),hulk=g.addUnit('warHulk',2,49,46),galley=g.addUnit('warGalley',2,45,46);
+  for(const u of [fire,hulk,galley])u.stance='noAttack';g.rebuildGrid();
+  const research={type:'command',id:'guest-heavy-warships',command:{type:'research',id:researchDock.id,kind:'galleon'}};
+  const train={type:'command',id:'guest-catapult',command:{type:'train',id:dock.id,kind:'catapultGalleon'}};
+  for(const order of [research,train]){assert.equal(f.action(f.guest,order),null);assert.equal(f.action(f.guest,order),null);}
+  assert.deepEqual(p.resources,{food:10000,wood:9375,gold:9585,stone:10000});assert.equal(dock.queue.length,1);assert.equal(researchDock.queue.length,1);
+  assert.match(f.action(f.host,{...train,id:'foreign-catapult'})!,/own living/);f.advance(39);
+  assert.equal(fire.kind,'fastFireShip');assert.equal(hulk.kind,'carrack');assert.equal(galley.kind,'warGalley');
+  assert.equal(g.units(2).filter(u=>u.kind==='catapultGalleon').length,1);assert.ok(!g.units(2).some(u=>u.kind==='galleon'));
+  assert.equal(f.action(f.guest,train),null);assert.equal(dock.queue.length,0);
+  const view=f.streams[1].received.state!;assert.equal(view.players[1].civilization,'aztecs');assert.ok(view.players[1].techs.includes('galleon'));
+  assert.ok(view.units.some(u=>u.kind==='catapultGalleon'&&u.owner===1));assert.equal(view.players[2].resources.gold,0);
+});

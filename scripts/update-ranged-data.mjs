@@ -15,7 +15,7 @@ const table = (name, type, entries) => `export const ${name}: ${type} = {\n${ent
 writeFileSync(new URL('../src/game/ranged-data.ts', import.meta.url), `// Generated offline by scripts/update-ranged-data.mjs.
 // Accuracy/delay: DE 188329. Flight: DE 147949. Collision export: build unrecorded.
 // Mounted crossbowmen provisionally reuse cavalry-archer flight parameters.
-// Hulk speed is corroborated by a newer extraction of unrecorded build; flight geometry is provisional.
+// Hulk/Catapult Galleon speeds are corroborated by an extraction of unrecorded build; flight geometry is provisional.
 import type { BuildingKind, UnitKind } from './types';
 export type ProjectileVisual = 'arrow' | 'bolt' | 'axe' | 'stone' | 'cannon' | 'bullet' | 'fire';
 export interface RangedWeapon { accuracy: number; delay: number; minRange: number; speed: number; dispersion: number; radius: number; arc: number; ballistics: boolean; piercing: boolean; blastScale: number; visual: ProjectileVisual; }

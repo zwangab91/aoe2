@@ -3,7 +3,7 @@
   "repository": "https://github.com/SiegeEngineers/aoe2techtree",
   "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
   "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git.",
-  "packSha256": "82c702a28ee74b0660f20eb14c10d230a3b4f6fa8c99e91b5f4cb49e25233431",
+  "packSha256": "6c34a6cf287df2538a0ab698a7fe8a3932c206f8a408646609bf16be8471b798",
   "files": [
     {
       "path": "data/trees/AZTECS.json",
@@ -879,6 +879,11 @@
       "path": "img/Unit/567.png",
       "bytes": 2715,
       "sha256": "6d79c13ff1514e3d3f32a8e01018ed5dd60d50afb704f715d670715465b7bdb2"
+    },
+    {
+      "path": "img/Unit/591.png",
+      "bytes": 2426,
+      "sha256": "bb2319506841515d9a2ea3846ba332e00a71f28e6123b41075f6eb6e9ac8a416"
     },
     {
       "path": "img/Unit/60.png",

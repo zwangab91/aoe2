@@ -250,7 +250,8 @@
     "tech:atlatl": "img/Tech/33.png",
     "tech:garlandWars": "img/Tech/107.png",
     "tech:devotion": "img/Tech/131.png",
-    "tech:heresy": "img/Tech/108.png"
+    "tech:heresy": "img/Tech/108.png",
+    "unit:catapultGalleon": "img/Unit/591.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1324,6 +1325,11 @@
       "name": "Xolotl Warrior",
       "source": "DE 147949 unit IconID; unit is absent from the current exported ordinary tree.",
       "note": "The pinned UI repository omits picture 351. Use the ordinary native world-sprite portrait fallback; do not substitute another unit icon."
+    },
+    "unit:catapultGalleon": {
+      "node_id": 2633,
+      "picture_index": 591,
+      "name": "Catapult Galleon"
     }
   },
   "missing": [
@@ -1334,5 +1340,5 @@
     "original game fonts",
     "unit:xolotlWarrior"
   ],
-  "rights": "Age of Empires II artwork \u00a9 Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
+  "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
 }

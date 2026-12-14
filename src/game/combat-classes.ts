@@ -64,6 +64,7 @@ export const UNIT_COMBAT: Record<Exclude<UnitKind, 'king' | 'commander'>, Combat
   eliteEagleWarrior: {"attacks":{"4":9,"8":4,"15":0,"16":2,"20":5,"21":0,"25":10,"30":3},"armors":{"1":0,"3":4,"4":0,"29":0,"31":0}},
   jaguarWarrior: {"attacks":{"1":5,"4":15,"8":0,"15":0,"21":2,"29":2,"30":0},"armors":{"1":0,"3":2,"4":1,"19":0,"31":0}},
   eliteJaguarWarrior: {"attacks":{"1":6,"4":19,"8":0,"15":0,"21":2,"29":2,"30":0},"armors":{"1":0,"3":2,"4":2,"19":0,"31":0}},
+  catapultGalleon: {"attacks":{"4":30,"11":130,"20":10},"armors":{"3":6,"4":0,"16":0,"31":0,"60":0}},
   fishingShip: {"attacks":{},"armors":{"3":1,"4":1,"16":0,"31":0,"34":0}},
   transportShip: {"attacks":{},"armors":{"3":2,"4":0,"16":0,"31":0}},
   tradeCog: {"attacks":{},"armors":{"3":6,"4":0,"16":0,"31":0}},

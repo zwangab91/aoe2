@@ -9,6 +9,12 @@
     "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02"
   },
   "rangedUnits": {
+    "catapultGalleon": {
+      "ID": 2633,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
     "archer": {
       "ID": 4,
       "AccuracyPercent": 80,
@@ -1690,6 +1696,11 @@
     "scope": "Unit collision radii; export build is unrecorded."
   },
   "unitRadii": {
+    "catapultGalleon": {
+      "ID": 2633,
+      "radius": 0.5,
+      "source": "Secondary extraction of unrecorded build, using outline_size_x; see de-catapult-reference.json."
+    },
     "xolotlWarrior": {
       "ID": 1570,
       "radius": 0.25,
@@ -2092,6 +2103,16 @@
     }
   },
   "provisionalWeapons": {
+    "catapultGalleon": {
+      "speed": 3.75,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0.5,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "stone"
+    },
     "hulk": {
       "speed": 3,
       "dispersion": 0,

@@ -1,11 +1,12 @@
 // Generated offline by scripts/update-ranged-data.mjs.
 // Accuracy/delay: DE 188329. Flight: DE 147949. Collision export: build unrecorded.
 // Mounted crossbowmen provisionally reuse cavalry-archer flight parameters.
-// Hulk speed is corroborated by a newer extraction of unrecorded build; flight geometry is provisional.
+// Hulk/Catapult Galleon speeds are corroborated by an extraction of unrecorded build; flight geometry is provisional.
 import type { BuildingKind, UnitKind } from './types';
 export type ProjectileVisual = 'arrow' | 'bolt' | 'axe' | 'stone' | 'cannon' | 'bullet' | 'fire';
 export interface RangedWeapon { accuracy: number; delay: number; minRange: number; speed: number; dispersion: number; radius: number; arc: number; ballistics: boolean; piercing: boolean; blastScale: number; visual: ProjectileVisual; }
 export const UNIT_WEAPONS: Partial<Record<UnitKind, RangedWeapon>> = {
+  catapultGalleon: {"accuracy":100,"delay":0,"minRange":3,"speed":3.75,"dispersion":0,"radius":0.1,"arc":0.5,"ballistics":false,"piercing":false,"blastScale":1,"visual":"stone"},
   archer: {"accuracy":80,"delay":0.35,"minRange":0,"speed":7,"dispersion":0.33,"radius":0.1,"arc":-0.06,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
   crossbowman: {"accuracy":85,"delay":0.35,"minRange":0,"speed":7,"dispersion":0.33,"radius":0.1,"arc":-0.06,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
   arbalester: {"accuracy":90,"delay":0.342222,"minRange":0,"speed":7,"dispersion":0.33,"radius":0.1,"arc":-0.06,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
@@ -48,6 +49,8 @@ export const BUILDING_WEAPONS: Partial<Record<BuildingKind, RangedWeapon>> = {
 };
 
 export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number> = {
+  catapultGalleon: 0.5,
+  xolotlWarrior: 0.25,
   villager: 0.2,
   militia: 0.2,
   manAtArms: 0.2,
@@ -124,7 +127,6 @@ export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number>
   eliteEagleWarrior: 0.2,
   jaguarWarrior: 0.2,
   eliteJaguarWarrior: 0.2,
-  xolotlWarrior: 0.25,
 };
 
 // Dromon: DE 147949 count/spawn. Hulk: corroborated count, chosen spawn area. Native release geometry is unverified.

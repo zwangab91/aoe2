@@ -120,13 +120,13 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
     if ((d.base ?? kind) === 'fireGalley') s.range++;
     if (kind === 'dromon') s.splash = (d.splash ?? 0) + .2;
   }
-  if (kind === 'dromon' && has(p, 'chemistry')) s.attack++;
+  if (['dromon', 'catapultGalleon'].includes(kind) && has(p, 'chemistry')) s.attack++;
   if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireGalley') s.cooldown /= 1.25;
   // The older Spanish effect targets Hand Cannoneers/cannons, not Conquistadors.
   if (p.civilization === 'spanish' && ['handCannoneer', 'bombardCannon', 'cannonGalleon'].includes(d.base ?? kind)) s.cooldown *= .85;
   if (['tradeCog', 'tradeCart'].includes(kind) && has(p, 'caravan')) s.speed *= 1.5;
-  if (has(p, 'siegeEngineers') && (d.class === 'siege' && d.range > 2 || kind === 'dromon')) s.range++;
-  if (kind === 'dromon' && has(p, 'siegeEngineers')) s.vision = (s.vision ?? 14) + 1;
+  if (has(p, 'siegeEngineers') && (d.class === 'siege' && d.range > 2 || ['dromon', 'catapultGalleon'].includes(kind))) s.range++;
+  if (['dromon', 'catapultGalleon'].includes(kind) && has(p, 'siegeEngineers')) s.vision = (s.vision ?? 14) + 1;
   if (isMonk(kind)) { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
   if (isMonk(kind) && p.civilization === 'aztecs') s.hp += 5 * p.techs.filter(t => TECHS[t].building === 'monastery').length;
   if (kind === 'missionary' && has(p, 'inquisition')) { s.range++; s.vision = (s.vision ?? 9) + 1; }
@@ -292,7 +292,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   if (has(p, 'siegeEngineers')) {
     if (kind === 'petard') { multiply(11, 140); multiply(22, 140); multiply(26, 140); }
     else if (base === 'demolitionRaft') multiply(11, 140);
-    else if (kind === 'dromon') { multiply(11, 120); multiply(22, 120); multiply(26, 120); }
+    else if (['dromon', 'catapultGalleon'].includes(kind)) { multiply(11, 120); multiply(22, 120); multiply(26, 120); }
     else if (def.class === 'siege') multiply(11, 120);
   }
   return { attacks, armors: { ...profile.armors, 3: s.pierceArmor, 4: s.armor } };

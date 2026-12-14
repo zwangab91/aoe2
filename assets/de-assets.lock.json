@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 14914,
-  "pages": 296,
-  "packSha256": "ab1192c1f78cf82109d3044c8370435a0d95a259353bbe65583a72595fc9a6fb",
+  "frames": 14930,
+  "pages": 297,
+  "packSha256": "84b39f8c7b1db86cc301aa950b80184c73272b5cde409f6ab766ff80a9dc51d8",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -1918,6 +1918,16 @@
       "path": "u_shp_carrack-0.d88fb473bd.webp",
       "bytes": 53338,
       "sha256": "af6f684c35ffb7a733ae76bdfa1c0fb43f898f7ebe039932be86258472304d78"
+    },
+    {
+      "path": "u_shp_catapult_galleon_idle-0-mask.e32b316b2f.webp",
+      "bytes": 6502,
+      "sha256": "421b77f443638b776eb5feda2ea02cf3c0eb9169e325d5743f7ca1b6dd154d68"
+    },
+    {
+      "path": "u_shp_catapult_galleon_idle-0.e41a368c50.webp",
+      "bytes": 77336,
+      "sha256": "cc9dd2f8dea77d3039dc55ef6be7e55ee5fae158965cf8a3034c7d006f9d3e67"
     },
     {
       "path": "u_shp_demo_raft-0-mask.c158fd9062.webp",

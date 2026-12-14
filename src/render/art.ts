@@ -356,9 +356,9 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
         if (kind === 'tradeCog') for (const x of [-20,-10,0]) ellipse(ctx,x,-14,4,5,'#d1b768');
       }
       if (kind === 'cannonGalleon') { line(ctx,[20,-17],[46,-25],'#343e39',8); ellipse(ctx,46,-25,4,5,'#182926'); }
-      if (kind === 'dromon') {
+      if (kind === 'dromon' || kind === 'catapultGalleon') {
         line(ctx,[12,-17],[27,-42],'#6d4d2d',4); line(ctx,[30,-17],[16,-36],'#b69b68',3);
-        line(ctx,[20,-28],[38,-46],'#9f7e4d',4); ellipse(ctx,38,-46,5,3,'#d58b3a');
+        line(ctx,[20,-28],[38,-46],'#9f7e4d',4); ellipse(ctx,38,-46,5,3,kind === 'catapultGalleon' ? '#7e8279' : '#d58b3a');
       }
       if (kind === 'hulk') {
         polygon(ctx,[[18,-22],[33,-25],[37,-12],[20,-9]],'#796347','#423a2d',1.5);
