@@ -22,6 +22,13 @@ test('authenticated ownership rejects foreign or mixed selections before any mut
   assert.equal(g.serialize(), original);
 });
 
+test('extra selection or entity fields cannot bypass command ownership or replace the actual target',()=>{
+  const g=field(),owned=g.addUnit('militia',1,40,40),foreign=g.addUnit('militia',2,42,40),town=g.buildings(2)[0];
+  const held=g.addUnit('villager',2,town.x,town.y);held.garrisonedIn=town.id;town.garrison.push(held.id);assert.equal(g.train(town.id,'villager'),null);const before=g.serialize();
+  for(const ids of [[],[owned.id],null,'invalid',{}])for(const action of [{type:'train',id:town.id,kind:'villager'},{type:'research',id:town.id,kind:'loom'},{type:'cancel',id:town.id,index:0},{type:'ungarrison',id:town.id},{type:'ungarrison',id:town.id,unitId:held.id},{type:'gate',id:town.id}]){assert.match(applyCommand(g,1,{...action,ids})!,/own living/);assert.equal(g.serialize(),before);}
+  for(const action of [{type:'delete',ids:[owned.id,foreign.id]},{type:'stop',ids:[foreign.id]},{type:'command',ids:[foreign.id],point:{x:45,y:45}},{type:'stance',ids:[foreign.id],stance:'noAttack'}]){assert.match(applyCommand(g,1,{...action,id:owned.id})!,/own living/);assert.equal(g.serialize(),before);}
+});
+
 test('both players can queue movement, gather, repair and attack using their own visibility', () => {
   const g = field(), v = g.addUnit('villager', 2, 40, 40), enemy = g.addUnit('militia', 1, 42, 40);
   const tree = { entity: 'resource' as const, id: g.state.nextId++, kind: 'tree' as const, resource: 'wood' as const, x: 42, y: 42, amount: 100, variant: 0 }; g.state.nodes.push(tree);

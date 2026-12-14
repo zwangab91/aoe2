@@ -321,7 +321,19 @@ export class Game {
     if (!landing) { this.notify('No reachable landing on that shore.', 'warning', undefined, ship.owner); return false; }
     this.setOrder(ship,{type:'unload',...landing.water,land:landing.land},queued); return true;
   }
+  unloadUnit(id: number, unitId: number, destination: Point, queued = false, owner: Owner = 1): string | null {
+    const ship = this.get(id), unit = this.get(unitId);
+    if (ship?.entity !== 'unit' || ship.kind !== 'transportShip' || ship.owner !== owner || ship.hp <= 0 || ship.garrisonedIn) return 'Select your Transport Ship.';
+    if (unit?.entity !== 'unit' || unit.owner !== owner || unit.hp <= 0 || unit.garrisonedIn !== ship.id || !ship.cargo.includes(unit.id)) return 'That unit is no longer aboard this ship.';
+    const landing = this.landingPoint(ship, destination);
+    if (!landing) return 'No reachable landing on that shore.';
+    this.setOrder(ship, {type:'unload', ...landing.water, land:landing.land, unitId}, queued); return null;
+  }
   private updateUnload(ship: Unit, order: Extract<Order,{type:'unload'}>, dt: number) {
+    if (order.unitId !== undefined) {
+      const unit = this.get(order.unitId);
+      if (ship.kind !== 'transportShip' || unit?.entity !== 'unit' || unit.hp <= 0 || unit.owner !== ship.owner || unit.garrisonedIn !== ship.id || !ship.cargo.includes(unit.id)) { this.finish(ship); return; }
+    }
     if (ship.kind === 'siegeTower') {
       if (!ship.cargo.length || !validTowerUnload(order)) { this.finish(ship); return; }
       if (!this.move(ship,order,dt,.15)) return;
@@ -345,9 +357,10 @@ export class Game {
     ship.work += dt; if (ship.work < .5) return; ship.work = 0;
     // A single real shoreline tile is used for each passenger; normal separation
     // handles disembarked units without ever placing them on water.
-    const u = this.get(ship.cargo.shift()!);
+    const index = order.unitId === undefined ? 0 : ship.cargo.indexOf(order.unitId);
+    const u = this.get(ship.cargo.splice(index, 1)[0]);
     if (u?.entity === 'unit' && u.hp > 0) { u.garrisonedIn = null; Object.assign(u,order.land); this.finish(u); }
-    if (!ship.cargo.length) this.finish(ship);
+    if (order.unitId !== undefined || !ship.cargo.length) this.finish(ship);
   }
   private releaseLandCarrier(ram: Unit, unitId?: number): number {
     // Land-carrier passengers emerge on its walkable tile; normal separation spreads them.

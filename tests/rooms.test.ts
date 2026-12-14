@@ -400,3 +400,14 @@ test('selective release authenticates both occupant and host, deduplicates retri
  const view=packets.filter(m=>m.type==='state').at(-1)!;if(view.type==='state'){assert.deepEqual(view.state.buildings.find(x=>x.id===b.id)!.garrison,[units[0].id]);assert.equal(view.state.units.find(u=>u.id===units[0].id)!.owner,1);assert.equal(view.state.units.find(u=>u.id===units[1].id)!.garrisonedIn,null);}
  assert.deepEqual(g.state.players[2].resources,resources);assert.match(f.action(f.guest,{...release,id:'stale-release'})!,/no longer garrisoned/);assert.deepEqual(b.garrison,[units[0].id]);
 });
+
+test('a guest queues an individual shore landing once and reconnects with private passenger identity before unloading only that unit',()=>{
+ const f=setup(),g=f.start();g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.opponentView.fog.fill(2);g.state.fogTimer=1e9;
+ for(let y=0;y<g.state.size;y++)for(let x=40;x<56;x++)g.state.terrain[y*g.state.size+x]=2;
+ const ship=g.addUnit('transportShip',2,40.5,45.5),units=[0,1,2].map(()=>{const u=g.addUnit('militia',2,ship.x,ship.y);u.garrisonedIn=ship.id;ship.cargo.push(u.id);return u;});g.rebuildGrid();const resources={...g.state.players[2].resources};
+ const command={type:'command',id:'one-passenger',command:{type:'unloadUnit',id:ship.id,unitId:units[1].id,point:{x:62.5,y:45.5},owner:1}};
+ assert.match(f.action(f.host,command)!,/own living/);assert.match(f.action(f.host,{...command,id:'spoofed-passenger',command:{...command.command,ids:[]}})!,/own living/);assert.equal(f.action(f.guest,command),null);assert.equal(f.action(f.guest,command),null);f.advance(2);assert.equal(ship.order.type,'unload');
+ assert.deepEqual(f.streams[0].received.state!.units.find(u=>u.id===ship.id)!.order,{type:'idle'});assert.ok(!f.streams[0].received.state!.units.some(u=>units.some(p=>p.id===u.id)));
+ f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,command),null);f.advance(.2);const sailing=packets.filter(m=>m.type==='state').at(-1)!;if(sailing.type==='state'){const order=sailing.state.units.find(u=>u.id===ship.id)!.order;assert.equal(order.type,'unload');if(order.type==='unload')assert.equal(order.unitId,units[1].id);}
+ f.advance(25);assert.deepEqual(ship.cargo,[units[0].id,units[2].id]);assert.equal(units[1].garrisonedIn,null);assert.ok(units[1].x>=56);assert.equal(f.action(f.guest,command),null);assert.deepEqual(ship.cargo,[units[0].id,units[2].id]);assert.deepEqual(g.state.players[2].resources,resources);
+});

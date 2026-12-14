@@ -16,6 +16,7 @@ export type GameCommand =
   | { type: 'formation'; ids: number[]; formation: Formation }
   | { type: 'stop' | 'pack' | 'unpack' | 'delete'; ids: number[] }
   | { type: 'ungarrison'; id: number; unitId?: number }
+  | { type: 'unloadUnit'; id: number; unitId: number; point: Point; queued?: boolean }
   | { type: 'gate' | 'reseed' | 'treason'; id: number }
   | { type: 'trade'; resource: 'food' | 'wood' | 'stone'; buy: boolean }
   | { type: 'tribute'; resource: Resource; amount: 100 | 500 }
@@ -25,7 +26,7 @@ export type GameCommand =
 export function validCommand(value: unknown, size: number): value is GameCommand {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const c = value as Record<string, any>, id = (v: unknown) => Number.isSafeInteger(v) && Number(v) > 0;
-  const point = (v: any) => v && typeof v === 'object' && !Array.isArray(v) && [v.x, v.y].every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n < size);
+  const point = (v: any) => !!v && typeof v === 'object' && !Array.isArray(v) && [v.x, v.y].every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n < size);
   const ids = (v: unknown) => Array.isArray(v) && v.length > 0 && v.length <= 200 && v.every(id) && new Set(v).size === v.length;
   const optionalBoolean = (v: unknown) => v === undefined || typeof v === 'boolean';
   switch (c.type) {
@@ -39,6 +40,7 @@ export function validCommand(value: unknown, size: number): value is GameCommand
     case 'formation': return ids(c.ids) && ['line', 'box', 'spread', 'flank'].includes(c.formation);
     case 'stop': case 'pack': case 'unpack': case 'delete': return ids(c.ids);
     case 'ungarrison': return id(c.id) && (c.unitId === undefined || id(c.unitId));
+    case 'unloadUnit': return id(c.id) && id(c.unitId) && point(c.point) && optionalBoolean(c.queued);
     case 'gate': case 'reseed': case 'treason': return id(c.id);
     case 'trade': return ['food', 'wood', 'stone'].includes(c.resource) && typeof c.buy === 'boolean';
     case 'tribute': return ['food', 'wood', 'gold', 'stone'].includes(c.resource) && [100,500].includes(c.amount);
@@ -50,7 +52,14 @@ export function validCommand(value: unknown, size: number): value is GameCommand
 export function applyCommand(game: Game, actor: Owner, value: unknown): string | null {
   if (actor !== 1 && actor !== 2 || !validCommand(value, game.state.size)) return 'Invalid command.';
   if (game.state.status !== 'playing') return 'The battle has ended.';
-  const c = value, ids = 'ids' in c ? c.ids : 'id' in c ? [c.id] : [];
+  const c = value;
+  let ids: number[];
+  // Select the ownership fields by command type, never by extra caller-supplied keys.
+  switch (c.type) {
+    case 'command': case 'place': case 'wall': case 'stance': case 'formation': case 'stop': case 'pack': case 'unpack': case 'delete': ids = c.ids; break;
+    case 'train': case 'research': case 'cancel': case 'ungarrison': case 'unloadUnit': case 'gate': case 'reseed': case 'treason': ids = [c.id]; break;
+    default: ids = [];
+  }
   // Reject the whole command before any mutation, including refunds or grouped orders.
   if (ids.some(id => { const e = game.get(id); return !e || e.owner !== actor || (e.entity === 'resource' ? e.kind !== 'sheep' || !(e.hp! > 0) || e.amount <= 0 : e.hp <= 0); })) return 'You can only command your own living units and buildings.';
   switch (c.type) {
@@ -78,6 +87,7 @@ export function applyCommand(game: Game, actor: Owner, value: unknown): string |
       if (unit?.entity !== 'unit' || unit.owner !== actor || unit.hp <= 0 || unit.garrisonedIn !== host.id || !occupants.includes(unit.id)) return 'That unit is no longer garrisoned here.';
       return game.ungarrison(host.id, false, unit.id) ? null : 'There is no clear exit for that unit.';
     }
+    case 'unloadUnit': return game.unloadUnit(c.id, c.unitId, c.point, c.queued, actor);
     case 'gate': game.toggleGate(c.id, actor); return null;
     case 'reseed': { const b = game.get(c.id)!; if (b.entity !== 'building' || !['farm', 'fishTrap'].includes(b.kind)) return 'Select a farm or fish trap.'; b.autoReseed = !b.autoReseed; return null; }
     case 'trade': return game.trade(c.resource, c.buy, actor);

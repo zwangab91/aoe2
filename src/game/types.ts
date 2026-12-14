@@ -81,7 +81,7 @@ export type Order =
   | { type: 'move' | 'attackMove'; x: number; y: number }
   | { type: 'attackGround'; x: number; y: number }
   | { type: 'patrol'; x: number; y: number; origin: Point; returning: boolean }
-  | { type: 'unload'; x: number; y: number; land: Point }
+  | { type: 'unload'; x: number; y: number; land: Point; unitId?: number }
   | { type: 'trade'; home: number; partner: number; returning: boolean; loaded: number }
   | { type: 'attack' | 'convert' | 'gather' | 'relic'; target: number; lastSeen?: Point }
   | { type: 'build' | 'repair' | 'garrison' | 'heal' | 'follow' | 'guard' | 'board'; target: number }

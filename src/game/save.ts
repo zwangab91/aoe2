@@ -60,7 +60,7 @@ export function readSave(json: string): GameState {
     if (o.type === 'idle' || o.type === 'pack' || o.type === 'unpack') return true;
     if (o.type === 'move' || o.type === 'attackMove' || o.type === 'attackGround') return !!point(o);
     if (o.type === 'patrol') return !!point(o) && !!point(o.origin) && typeof o.returning === 'boolean';
-    if (o.type === 'unload') return !!point(o) && !!point(o.land);
+    if (o.type === 'unload') return !!point(o) && !!point(o.land) && (o.unitId === undefined || Number.isSafeInteger(o.unitId) && o.unitId > 0);
     if (o.type === 'trade') return integer(o.home) && integer(o.partner) && o.home !== o.partner && typeof o.returning === 'boolean' && finite(o.loaded) && o.loaded >= 0 && o.loaded <= 1000;
     if (o.type === 'attack' || o.type === 'convert' || o.type === 'gather' || o.type === 'relic') return integer(o.target) && (o.lastSeen === undefined || !!point(o.lastSeen));
     if (!['board', 'gather', 'build', 'attack', 'repair', 'garrison', 'heal', 'convert', 'relic', 'follow', 'guard', 'return'].includes(o.type)) return false;
@@ -147,6 +147,7 @@ export function readSave(json: string): GameState {
     if (carrier.cargo.length && carrier.kind !== 'transportShip' && !landCarrier || carrier.garrisonedIn && carrier.cargo.length || landCarrier && carrier.cargo.length > (UNITS[carrier.kind].cargo ?? 0)) fail();
     for (const id of carrier.cargo) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.id !== carrier.id && u.garrisonedIn === carrier.id && u.owner === carrier.owner && canCarryKind(u.kind,carrier.kind))) fail(); garrisoned.add(id); }
     if (carrier.kind === 'siegeTower' && [carrier.order,...carrier.orders].some(o => o.type === 'unload' && !validTowerUnload(o))) fail();
+    if (carrier.kind !== 'transportShip' && [carrier.order,...carrier.orders].some(o => o.type === 'unload' && o.unitId !== undefined)) fail();
   }
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || state.ai.scout !== null && (!integer(state.ai.scout) || state.ai.scout >= state.nextId) || !finite(state.fogTimer) || !integer(state.eventId)) fail();

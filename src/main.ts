@@ -5,7 +5,7 @@ import './style.css';
 import './ui/hud.css';
 import './ui/multiplayer.css';
 import { applyCommand } from './game/commands';
-import type { GameCommand } from './game/commands';
+import type { CommandMode, GameCommand } from './game/commands';
 import { RoomClient, savedRoom } from './network/client';
 import type { RoomAction, RoomSettings } from './network/protocol';
 import { multiplayerHome, roomLobby } from './ui/multiplayer';
@@ -13,7 +13,7 @@ import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { TREASON_GOLD, TREASON_SECONDS } from './game/intelligence';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate, isLandCarrier } from './game/rules';
+import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
@@ -72,7 +72,7 @@ class App {
   placement: BuildingKind | null = null;
   attackMove = false;
   forceMove = false;
-  commandMode: 'garrison' | 'patrol' | 'guard' | 'follow' | 'unload' | 'attackGround' | undefined;
+  commandMode: CommandMode | { shipId: number; unitId: number } | undefined;
   mouse: Point = { x: 0, y: 0 };
   drag: { start: Point; end: Point } | null = null;
   pointer: { button: number; start: Point; last: Point; moved: boolean; touch: boolean } | null = null;
@@ -144,8 +144,12 @@ class App {
   }
   issueCommand(point: Point, target?: Entity) {
     if (!this.selected.size || this.game.state.status !== 'playing') return;
-    this.execute({ type: 'command', ids: [...this.selected], point, target: this.forceMove ? undefined : target?.id, attackMove: this.attackMove, queued: this.keys.has('shift'), mode: this.commandMode }, error => { if (error) this.toast(error, true); });
-    this.marker = { ...point, time: this.realTime, attack: this.attackMove || target?.entity !== 'resource' && target?.owner === 2 };
+    const unloadingOne = typeof this.commandMode === 'object';
+    const command: GameCommand = typeof this.commandMode === 'object'
+      ? {type:'unloadUnit', id:this.commandMode.shipId, unitId:this.commandMode.unitId, point, queued:this.keys.has('shift')}
+      : { type: 'command', ids: [...this.selected], point, target: this.forceMove ? undefined : target?.id, attackMove: this.attackMove, queued: this.keys.has('shift'), mode: this.commandMode };
+    this.execute(command, error => { if (error) this.toast(error, true); });
+    this.marker = { ...point, time: this.realTime, attack: this.attackMove || !unloadingOne && target?.entity !== 'resource' && target?.owner === 2 };
     this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.audio.play(this.marker.attack ? 'attack' : 'order');
     this.signature = ''; this.updateUI();
   }
@@ -302,7 +306,7 @@ class App {
     if (key === 'b' && !event.shiftKey && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) { this.tab = 'build'; this.signature = ''; this.updateUI(); return; }
     if (key === 'x') { this.handleAction('stop'); return; }
     if (key === 'delete' && this.firstSelected()?.entity !== 'resource') { this.handleAction('delete'); return; }
-    if (key === 'q' && this.selectedUnits().length) { this.attackMove = true; this.updateUI(); return; }
+    if (key === 'q' && this.selectedUnits().length) { this.handleAction('attack-move'); this.updateUI(); return; }
     const entity = this.firstSelected();
     if (entity?.entity === 'building' && entity.owner === 1) {
       const civilization = this.game.state.players[1].civilization, civ = CIVILIZATIONS[civilization];
@@ -356,8 +360,8 @@ class App {
       else { this.placement = kind as BuildingKind; this.attackMove = false; this.forceMove = false; this.audio.play('select'); }
     } else if (action === 'pack' || action === 'unpack') { const ids = this.selectedUnits().filter(u => u.kind === 'trebuchet').map(u => u.id); if (ids.length) this.execute({ type: action, ids }); this.signature = ''; }
     else if (action === 'stop') { if (this.selected.size) this.execute({ type: 'stop', ids: [...this.selected] }); this.placement = null; this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.audio.play('order'); }
-    else if (action === 'attack-move') { this.attackMove = true; this.forceMove = false; this.placement = null; }
-    else if (action === 'move') { this.forceMove = true; this.attackMove = false; this.placement = null; }
+    else if (action === 'attack-move') { this.attackMove = true; this.forceMove = false; this.placement = null; this.commandMode = undefined; }
+    else if (action === 'move') { this.forceMove = true; this.attackMove = false; this.placement = null; this.commandMode = undefined; }
     else if (action === 'cancel-queue') { const e = this.firstSelected(); if (e) this.execute({ type: 'cancel', id: e.id, index: Number(index) }); }
     else if (action === 'production-building') {
       const building = this.game.get(Number(kind));
@@ -377,6 +381,12 @@ class App {
     }
     else if (action === 'ungarrison') { const b = this.firstSelected(); if (b) this.execute({ type: 'ungarrison', id: b.id }); this.signature = ''; }
     else if (action === 'release-one') { const host = this.firstSelected(); if (host) this.execute({ type: 'ungarrison', id: host.id, unitId: Number(kind) }); }
+    else if (action === 'unload-one') {
+      const ship = this.firstSelected();
+      if (ship?.entity === 'unit' && ship.kind === 'transportShip' && ship.owner === 1 && ship.cargo.includes(Number(kind))) {
+        this.commandMode = {shipId:ship.id, unitId:Number(kind)}; this.placement = null; this.attackMove = this.forceMove = false;
+      }
+    }
     else if (action === 'gate') { const b = this.firstSelected(); if (b) this.execute({ type: 'gate', id: b.id }); this.signature = ''; }
     else if (action === 'reseed') { const b = this.firstSelected(); if (b?.entity === 'building') this.execute({ type: 'reseed', id: b.id }); this.signature = ''; }
     else if (action === 'trade-buy' || action === 'trade-sell') { this.execute({ type: 'trade', resource: kind as 'food' | 'wood' | 'stone', buy: action === 'trade-buy' }); this.signature = ''; }
@@ -611,6 +621,10 @@ class App {
     $('#objective-list').innerHTML = objectives.map((o, i) => `<li class="${o.done ? 'complete' : ''}"><span>${o.done ? icon('check') : `${i + 1}`}</span>${o.text}</li>`).join('');
     for (const id of this.selected) { const entity = this.game.get(id); if (!entity || !this.game.isSelectable(entity)) this.selected.delete(id); }
     const selected = this.firstSelected();
+    if (typeof this.commandMode === 'object') {
+      const unit = this.game.get(this.commandMode.unitId);
+      if (this.selected.size !== 1 || selected?.entity !== 'unit' || selected.id !== this.commandMode.shipId || selected.owner !== 1 || unit?.entity !== 'unit' || unit.owner !== 1 || unit.hp <= 0 || unit.garrisonedIn !== selected.id || !selected.cargo.includes(unit.id)) this.commandMode = undefined;
+    }
     const selectedPlayer = selected && selected.entity !== 'resource' ? state.players[selected.owner] : null;
     const signature = JSON.stringify({ spies: selected?.entity==='building'&&selected.kind==='castle'&&state.options.mode!=='regicide'&&!player.techs.includes('spies')?this.game.cost('tech','spies').gold:null, resourceDead:selected?.entity==='resource'&&isAnimalCarcass(selected), art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.owner ?? 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.rallyTarget === selected.id, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed,selected.militaryKills,selected.observedCombat] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
     if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); deUI.hydrate(); }
@@ -627,7 +641,8 @@ class App {
     const grid = $('#action-grid'); $('.command-scroll-hint').hidden = grid.scrollHeight <= grid.clientHeight + 2;
     const hint = $('#placement-hint');
     hint.hidden = !this.placement && !this.attackMove && !this.forceMove && !this.commandMode;
-    hint.innerHTML = this.placement ? `${icon('hammer')} Place ${BUILDINGS[this.placement].name.toLowerCase()} <span>Click or drag walls · Shift to queue · Esc to cancel</span>` : `${icon(this.attackMove ? 'sword' : 'arrow')} ${this.commandMode ?? (this.attackMove ? 'Attack-move' : 'Move')} <span>Click a destination · Esc to cancel</span>`;
+    const passenger = typeof this.commandMode === 'object' ? this.game.get(this.commandMode.unitId) : undefined;
+    hint.innerHTML = this.placement ? `${icon('hammer')} Place ${BUILDINGS[this.placement].name.toLowerCase()} <span>Click or drag walls · Shift to queue · Esc to cancel</span>` : passenger?.entity === 'unit' ? `${icon('arrow')} Unload ${UNITS[passenger.kind].name} <span>Choose a reachable shore · Shift to queue · Esc to cancel</span>` : `${icon(this.attackMove ? 'sword' : 'arrow')} ${this.commandMode ?? (this.attackMove ? 'Attack-move' : 'Move')} <span>Click a destination · Esc to cancel</span>`;
     for (const event of state.events.filter(e => e.id > this.lastEvent && (e.owner ?? 1) === 1)) {
       this.lastEvent = event.id;
       if (!this.started) continue;
@@ -686,8 +701,9 @@ class App {
     $('.selection-panel').querySelectorAll<HTMLButtonElement>('[data-unit-id]').forEach(button => {
       const unit = this.game.get(Number(button.dataset.unitId)); if (unit?.entity !== 'unit') return;
       const health = Math.max(0, Math.ceil(unit.hp)), fraction = Math.max(0, Math.min(1, unit.hp / unit.maxHp));
-      const label = button.dataset.action === 'release-one' ? `Release ${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP.` : `${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP. Select this unit.`;
+      const label = button.dataset.action === 'unload-one' ? `Unload ${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP. Choose a shore.` : button.dataset.action === 'release-one' ? `Release ${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP.` : `${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP. Select this unit.`;
       button.title = label; button.setAttribute('aria-label', label);
+      if (button.dataset.action === 'unload-one') button.setAttribute('aria-pressed', String(typeof this.commandMode === 'object' && this.commandMode.unitId === unit.id));
       button.dataset.health = fraction < 1/3 ? 'low' : fraction < 2/3 ? 'medium' : 'high';
       const meter = button.querySelector<HTMLElement>('.group-health')!;
       meter.setAttribute('aria-valuenow', String(health)); meter.setAttribute('aria-valuemax', String(unit.maxHp));
@@ -698,14 +714,16 @@ class App {
   renderGarrison(entity?: Entity) {
     const el = $('#garrison-units');
     if (!entity || entity.entity === 'resource' || entity.owner !== 1 || this.selected.size !== 1) { el.innerHTML = ''; el.dataset.garrison = ''; return; }
-    const ids = entity.entity === 'building' ? entity.garrison : isLandCarrier(entity.kind) ? entity.cargo : [];
+    const ids = entity.entity === 'building' ? entity.garrison : UNITS[entity.kind].cargo ? entity.cargo : [];
     const units = ids.map(id => this.game.get(id)).filter((u): u is Unit => u?.entity === 'unit' && u.hp > 0 && u.owner === 1 && u.garrisonedIn === entity.id);
     if (!units.length) { el.innerHTML = ''; el.dataset.garrison = ''; return; }
     const capacity = entity.entity === 'building' ? BUILDINGS[entity.kind].garrison : cargoCapacity(entity.kind, this.game.state.players[1]);
     const signature = `${deUI.revision}:${entity.id}:${capacity}:` + units.map(u => `${u.id}:${u.kind}`).join('|');
     if (el.dataset.garrison === signature) return;
     el.dataset.garrison = signature;
-    el.innerHTML = `<span class="garrison-label">Garrison<strong>${units.length} / ${capacity}</strong></span><div class="garrison-portraits">${units.map(u => `<button class="garrison-unit" data-action="release-one" data-kind="${u.id}" data-unit-id="${u.id}"><span class="group-portrait">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</span><span class="group-health" role="meter" aria-label="Health" aria-valuemin="0"><i></i></span></button>`).join('')}</div>`;
+    const ship = entity.entity === 'unit' && entity.kind === 'transportShip';
+    el.setAttribute('aria-label', ship ? 'Passengers; select a portrait then choose a shore to unload that unit' : 'Garrisoned units; select a portrait to release that unit');
+    el.innerHTML = `<span class="garrison-label">${ship ? 'Passengers' : 'Garrison'}<strong>${units.length} / ${capacity}</strong></span><div class="garrison-portraits">${units.map(u => `<button class="garrison-unit" data-action="${ship ? 'unload-one' : 'release-one'}" data-kind="${u.id}" data-unit-id="${u.id}"><span class="group-portrait">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</span><span class="group-health" role="meter" aria-label="Health" aria-valuemin="0"><i></i></span></button>`).join('')}</div>`;
     deUI.hydrate(el);
   }
 

@@ -1,0 +1,35 @@
+import {test,expect,type Page} from '@playwright/test';
+
+async function begin(page:Page,count=3){
+  await page.goto('/?test=1');await page.getByRole('button',{name:/^Single Player/}).click();await page.getByRole('button',{name:'Begin your reign'}).click();await page.keyboard.press('Space');
+  return page.evaluate(count=>{const d=(window as any).__rts,g=d.game;g.aiEnabled=false;g.state.ai.nextThink=g.state.ai.nextRaid=g.state.fogTimer=1e9;g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.opponentView.fog.fill(2);for(let y=0;y<g.state.size;y++)for(let x=40;x<56;x++)g.state.terrain[y*g.state.size+x]=2;
+    const ship=g.addUnit('transportShip',1,40.5,45.5),ids:number[]=[];for(let i=0;i<count;i++){const u=g.addUnit('militia',1,ship.x,ship.y);u.hp=10+i;u.garrisonedIn=ship.id;ship.cargo.push(u.id);ids.push(u.id);}g.rebuildGrid();d.select([ship.id]);d.renderer.center(ship);return{ship:ship.id,ids,shore:{x:56.5,y:45.5}};
+  },count);
+}
+async function shoreClick(page:Page,point:{x:number;y:number},touch=false){await page.evaluate(p=>(window as any).__rts.renderer.center(p),point);const p=await page.evaluate(p=>(window as any).__rts.renderer.worldToScreen(p.x,p.y),point),box=await page.locator('#world').boundingBox();if(!box)throw Error('No battlefield');if(touch)await page.touchscreen.tap(box.x+p.x,box.y+p.y);else await page.mouse.click(box.x+p.x,box.y+p.y);}
+const portrait=(page:Page,id:number)=>page.locator(`#garrison-units [data-unit-id="${id}"]`);
+
+test('choosing a passenger can be cancelled or replaced; its saved crossing unloads only that identity and ordinary unload still releases the rest',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));const f=await begin(page),chosen=f.ids[1];await expect(page.locator('.garrison-unit')).toHaveCount(3);
+  await portrait(page,chosen).focus();await page.keyboard.press('Enter');await expect(portrait(page,chosen)).toHaveAttribute('aria-pressed','true');await expect(page.locator('#placement-hint')).toContainText('Unload Militia');expect(await page.evaluate(id=>(window as any).__rts.game.get(id).order.type,f.ship)).toBe('idle');
+  await page.keyboard.press('Escape');await expect(portrait(page,chosen)).toHaveAttribute('aria-pressed','false');await expect(page.locator('#placement-hint')).not.toBeVisible();
+  await portrait(page,chosen).click();await page.getByRole('button',{name:'Move',exact:true}).click();await shoreClick(page,{x:44.5,y:45.5});expect(await page.evaluate(id=>(window as any).__rts.game.get(id).order.type,f.ship)).toBe('move');await page.keyboard.press('x');
+  await portrait(page,chosen).click();await page.keyboard.press('q');await expect(portrait(page,chosen)).toHaveAttribute('aria-pressed','false');await page.keyboard.press('Escape');
+  await portrait(page,chosen).click();await shoreClick(page,f.shore);await expect.poll(()=>page.evaluate(id=>(window as any).__rts.game.get(id).order.unitId,f.ship)).toBe(chosen);await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<20;i++)g.tick(.1);});
+  const before=await page.evaluate(id=>{const g=(window as any).__rts.game;return{order:g.get(id).order,cargo:g.get(id).cargo,resources:g.state.players[1].resources};},f.ship);await page.keyboard.press('Control+s');await page.reload();await page.evaluate(()=>window.addEventListener('click',()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:' '})),{once:true}));await page.getByRole('button',{name:'Continue saved game'}).click();await page.evaluate(id=>{const d=(window as any).__rts;d.select([id]);d.renderer.center(d.game.get(id));},f.ship);
+  expect(await page.evaluate(id=>{const g=(window as any).__rts.game;return{order:g.get(id).order,cargo:g.get(id).cargo,resources:g.state.players[1].resources};},f.ship)).toEqual(before);await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<350;i++)g.tick(.1);});await expect(page.locator('.garrison-unit')).toHaveCount(2);
+  expect(await page.evaluate(f=>{const g=(window as any).__rts.game,u=g.get(f.ids[1]);return{cargo:g.get(f.ship).cargo,inside:u.garrisonedIn,hp:u.hp,terrain:g.state.terrain[Math.floor(u.y)*g.state.size+Math.floor(u.x)]};},f)).toEqual({cargo:[f.ids[0],f.ids[2]],inside:null,hp:11,terrain:0});
+  await page.getByRole('button',{name:'Unload (2)',exact:true}).click();await shoreClick(page,f.shore);await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<25;i++)g.tick(.1);});await expect(page.locator('#garrison-units')).toBeEmpty();expect(await page.evaluate(id=>(window as any).__rts.game.get(id).cargo.length,f.ship)).toBe(0);expect(errors).toEqual([]);
+});
+
+test('phone passenger portraits scroll to the last occupant, wait for a shore tap and leave the other nineteen aboard',async({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  try{const f=await begin(page,20),chosen=f.ids.at(-1)!;await expect(page.locator('.garrison-unit')).toHaveCount(20);await portrait(page,chosen).scrollIntoViewIfNeeded();await portrait(page,chosen).tap();await expect(portrait(page,chosen)).toHaveAttribute('aria-pressed','true');await expect(page.locator('#placement-hint')).toContainText('Choose a reachable shore');expect(await page.evaluate(id=>(window as any).__rts.game.get(id).cargo.length,f.ship)).toBe(20);
+    await shoreClick(page,f.shore,true);await page.evaluate(()=>{const g=(window as any).__rts.game;for(let i=0;i<350;i++)g.tick(.1);});await expect(page.locator('.garrison-unit')).toHaveCount(19);expect(await page.evaluate(f=>{const g=(window as any).__rts.game,u=g.get(f.ids.at(-1));return{cargo:g.get(f.ship).cargo,inside:u.garrisonedIn,land:g.state.terrain[Math.floor(u.y)*g.state.size+Math.floor(u.x)],overflow:document.documentElement.scrollWidth>innerWidth};},f)).toEqual({cargo:f.ids.slice(0,-1),inside:null,land:0,overflow:false});await expect(page.locator('#minimap')).toBeVisible();expect(errors).toEqual([]);
+  }finally{await context.close();}
+});
+
+test('unreachable landing feedback preserves cargo and losing the selected ship cancels passenger targeting without exposing enemy cargo',async({page})=>{
+  const f=await begin(page);await page.evaluate(()=>{const g=(window as any).__rts.game;g.state.terrain.fill(2);g.rebuildGrid();});await portrait(page,f.ids[0]).click();await shoreClick(page,f.shore);await expect(page.locator('#toast')).toContainText('No reachable landing');expect(await page.evaluate(id=>(window as any).__rts.game.get(id).cargo,f.ship)).toEqual(f.ids);await expect(portrait(page,f.ids[0])).toHaveAttribute('aria-pressed','false');
+  await portrait(page,f.ids[0]).click();await page.evaluate(f=>{const g=(window as any).__rts.game;g.get(f.ship).owner=2;for(const id of f.ids)g.get(id).owner=2;},f);await expect(page.locator('#placement-hint')).not.toBeVisible();await expect(page.locator('#garrison-units')).toBeEmpty();
+});
