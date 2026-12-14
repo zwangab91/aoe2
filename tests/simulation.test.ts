@@ -189,11 +189,11 @@ test('relics are carried, deposited, generate gold, and drop when a monastery is
 });
 
 test('trebuchets deploy before firing and pack before moving; siege splash damages nearby units',()=>{
-  const g=fixture(),u=g.addUnit('trebuchet',1,34.5,48.5),target=g.addBuilding('house',2,45,49);g.rebuildGrid();
-  g.setOrder(u,{type:'attack',target:target.id});advance(g,4);assert.equal(target.hp,target.maxHp);advance(g,2);assert.ok(target.hp<target.maxHp);assert.equal(u.packed,false);
+  const g=fixture(),u=g.addUnit('trebuchet',1,34.5,48.5),target=g.addBuilding('castle',2,45,49);g.rebuildGrid();
+  g.setOrder(u,{type:'attack',target:target.id});advance(g,4);assert.equal(target.hp,target.maxHp);advance(g,2);assert.equal(target.hp,target.maxHp);assert.ok(g.state.projectiles.some(p=>p.sourceId===u.id));assert.equal(u.packed,false);advance(g,3.6);assert.ok(target.hp<target.maxHp);
   const x=u.x;g.setOrder(u,{type:'move',x:30.5,y:48.5});advance(g,4);assert.equal(u.x,x);advance(g,3);assert.ok(u.x<x);assert.equal(u.packed,true);
   const mang=g.addUnit('mangonel',1,50,40),enemy=g.addUnit('militia',2,55,40),friend=g.addUnit('militia',1,55.3,40);
-  enemy.stance=friend.stance='noAttack';g.setOrder(mang,{type:'attack',target:enemy.id});g.updateFog();advance(g,.1);assert.ok(friend.hp<friend.maxHp);
+  enemy.stance=friend.stance='noAttack';g.setOrder(mang,{type:'attack',target:enemy.id});g.updateFog();advance(g,.1);assert.equal(friend.hp,friend.maxHp);advance(g,1.5);assert.ok(friend.hp<friend.maxHp);
 });
 
 test('queued waypoints and stand-ground orders retain their command semantics',()=>{
@@ -240,7 +240,7 @@ test('save round trips deterministically, migrates v1, and rejects invalid order
     const broken=JSON.parse(g.serialize());change(broken);assert.throws(()=>Game.deserialize(JSON.stringify(broken)),/damaged/);
   }
   const old=new Game(803,'standard',{start:'settlement'});const legacy:any=JSON.parse(old.serialize());legacy.version=1;delete legacy.options;delete legacy.market;
-  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,8);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
+  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,9);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
 });
 
 test('every trainable variant and technology has an executable upgrade chain',()=>{

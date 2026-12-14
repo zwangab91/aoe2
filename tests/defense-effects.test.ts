@@ -55,10 +55,14 @@ test('ship, spearman and camel counters are separate from base pierce damage and
 test('tower fires the corrected ship damage in simulation and retains research through save/load', () => {
   const g = field(), tower = g.addBuilding('tower', 1, 37.5, 40.5), ship = g.addUnit('galley', 2, 42.5, 40.5);
   ship.stance = 'noAttack'; g.state.fog.fill(2); g.command([tower.id], ship, ship.id); g.tick(.1);
+  assert.equal(ship.hp, ship.maxHp); assert.equal(g.state.projectiles[0].target, ship.id);
+  for (let i = 0; i < 8; i++) g.tick(.1);
   assert.equal(ship.hp, ship.maxHp - 7);
-  g.completeResearch(1, 'heatedShot'); tower.cooldown = 0; g.tick(.1); assert.equal(ship.hp, ship.maxHp - 20);
+  g.completeResearch(1, 'heatedShot'); tower.cooldown = 0; g.tick(.1);
+  for (let i = 0; i < 8; i++) g.tick(.1);
+  assert.equal(ship.hp, ship.maxHp - 20);
   const loaded = Game.deserialize(g.serialize()), restored = loaded.get(tower.id)!; if (restored.entity !== 'building') assert.fail();
-  restored.cooldown = 0; loaded.tick(.1); assert.equal(loaded.get(ship.id)!.hp, ship.maxHp - 33);
+  restored.cooldown = 0; loaded.tick(.1); for (let i = 0; i < 8; i++) loaded.tick(.1); assert.equal(loaded.get(ship.id)!.hp, ship.maxHp - 33);
 });
 
 test('Town Center construction follows foundation 621, not the completed unit 109 train-time field', () => {

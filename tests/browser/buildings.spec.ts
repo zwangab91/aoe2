@@ -14,6 +14,7 @@ test('University Heated Shot research changes coastal defense damage and survive
     const uni = g.addBuilding('university', 1, 32, 40), tower = g.addBuilding('tower', 1, 37.5, 40.5), ship = g.addUnit('galley', 2, 42.5, 40.5);
     ship.stance = 'noAttack'; g.rebuildGrid(); g.state.fog.fill(2);
     g.command([tower.id], ship, ship.id); g.tick(.1); tower.cooldown = 1e9;
+    for (let i = 0; i < 8; i++) g.tick(.1);
     d.select([uni.id]); return { tower: tower.id, ship: ship.id };
   });
   expect(await page.evaluate(id => (window as any).__rts.game.get(id).hp, ids.ship)).toBe(103);
@@ -22,13 +23,15 @@ test('University Heated Shot research changes coastal defense damage and survive
   await page.evaluate(() => { const g = (window as any).__rts.game; for (let i = 0; i < 301; i++) g.tick(.1); });
   expect(await page.evaluate(() => (window as any).__rts.game.state.players[1].techs)).toContain('heatedShot');
   await page.evaluate(ids => {
-    const d = (window as any).__rts, g = d.game; g.get(ids.tower).cooldown = 0; g.tick(.1); d.select([ids.ship]);
+    const d = (window as any).__rts, g = d.game; g.get(ids.tower).cooldown = 0; g.tick(.1);
+    for (let i = 0; i < 8; i++) g.tick(.1); d.select([ids.ship]);
   }, ids);
   await expect(page.locator('#selected-hp')).toHaveText('90 / 110');
   await page.keyboard.press('Control+s'); await page.reload(); await page.getByRole('button', { name: 'Continue saved game' }).click();
+  await page.keyboard.press('Space');
   await page.evaluate(ids => {
-    const d = (window as any).__rts, g = d.game; g.state.paused = true;
-    g.get(ids.tower).cooldown = 0; g.tick(.1); g.state.fog.fill(2); d.select([ids.ship]);
+    const d = (window as any).__rts, g = d.game;
+    g.get(ids.tower).cooldown = 0; g.tick(.1); for (let i = 0; i < 8; i++) g.tick(.1); g.state.fog.fill(2); d.select([ids.ship]);
   }, ids);
   await expect(page.locator('#selected-hp')).toHaveText('77 / 110');
   expect(errors).toEqual([]);

@@ -92,7 +92,7 @@ test('sinking a loaded transport removes passengers; saves reject inconsistent c
   for(const change of [(raw:any)=>raw.units.find((u:any)=>u.id===ship.id).cargo.push(v.id),(raw:any)=>raw.units.find((u:any)=>u.id===v.id).owner=2]){const raw=JSON.parse(g.serialize());change(raw);assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/damaged/);}
   ship.hp=0;advance(g,1);assert.equal(g.get(v.id),undefined);assert.equal(g.get(ship.id),undefined);
   const old=JSON.parse(new Game(803).serialize());old.version=2;for(const u of old.units)delete u.cargo;
-  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,8);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
+  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,9);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
 });
 
 test('naval counters, demolition blast, shore bombardment and technology effects work in simulation',()=>{
@@ -100,7 +100,7 @@ test('naval counters, demolition blast, shore bombardment and technology effects
   advance(g,15);assert.equal(g.get(galley.id),undefined);assert.ok(fire.hp>60);
   const demo=g.addUnit('heavyDemolitionShip',1,48.5,48.5),a=g.addUnit('fireGalley',2,49.2,48.5),b=g.addUnit('galley',2,49.8,49);a.stance='noAttack';b.stance='noAttack';
   g.setOrder(demo,{type:'attack',target:a.id});advance(g,1);assert.equal(g.get(demo.id),undefined);assert.equal(g.get(a.id),undefined);assert.equal(g.get(b.id),undefined);
-  const cannon=g.addUnit('cannonGalleon',1,53.5,62.5),tower=g.addBuilding('tower',2,60.5,62.5);cannon.stance='standGround';const hp=tower.hp;advance(g,1);assert.ok(tower.hp<hp-200);
+  const cannon=g.addUnit('cannonGalleon',1,53.5,62.5),tower=g.addBuilding('tower',2,60.5,62.5);cannon.stance='standGround';const hp=tower.hp;advance(g,1);assert.equal(tower.hp,hp);advance(g,1.2);assert.ok(tower.hp<hp-200);
   const p=g.state.players[1],s=g.addUnit('galley',1,45.5,60.5);g.completeResearch(1,'warGalley');assert.equal(s.kind,'warGalley');g.completeResearch(1,'careening');assert.equal(unitStats(s.kind,p).pierceArmor,5);
   const before=unitStats(s.kind,p).speed;g.completeResearch(1,'dryDock');assert.equal(unitStats(s.kind,p).speed,before);assert.equal(unitStats(s.kind,p).pierceArmor,6);
   g.completeResearch(1,'clinkerConstruction');g.completeResearch(1,'carvelHull');assert.ok(Math.abs(unitStats(s.kind,p).speed-before*1.21)<1e-9);
@@ -222,7 +222,7 @@ test('v5 naval saves retain paid queues, advanced ships, cargo and completed upg
   const old=coast(),dock=old.addBuilding('dock',1,39.5,40.5),fire=old.addUnit('fireShip',1,44,42);
   old.completeResearch(1,'feudal');old.completeResearch(1,'castleAge');const raw=JSON.parse(old.serialize());raw.version=5;
   raw.buildings.find((b:any)=>b.id===dock.id).queue=[{type:'tech',kind:'warGalley',duration:50,elapsed:10},{type:'unit',kind:'demolitionShip',duration:31,elapsed:0}];
-  const g=Game.deserialize(JSON.stringify(raw));assert.equal(g.state.version,8);const migrated=g.get(dock.id)!;assert.equal(migrated.entity,'building');if(migrated.entity!=='building')return;
+  const g=Game.deserialize(JSON.stringify(raw));assert.equal(g.state.version,9);const migrated=g.get(dock.id)!;assert.equal(migrated.entity,'building');if(migrated.entity!=='building')return;
   assert.deepEqual(migrated.queue[0].paidCost,{food:230,gold:100});assert.deepEqual(migrated.queue[1].paidCost,{wood:70,gold:50});assert.equal((g.get(fire.id) as any).kind,'fireShip');
   const before={...g.state.players[1].resources};g.cancelProduction(dock.id,0);assert.equal(g.state.players[1].resources.food,before.food+230);
   migrated.queue[0].elapsed=migrated.queue[0].duration;g.tick(.1);assert.ok(g.units(1).some(u=>u.kind==='demolitionShip'),'legacy advanced production never downgrades');

@@ -22,7 +22,9 @@ The global production queue stays visible while you command units. Each icon sho
 
 Building HP and armor advance with the age. Fortified Wall upgrades gates as well as walls, Hoardings adds 1,000 Castle HP, and the selection panel shows building attack, armor and range. Towers and Castles apply their ship, spearman and camel counters; Heated Shot upgrades ship-specific bonus damage. Town Centers take 150 base construction seconds. Base building numbers follow the pinned DE update 188329 tech-tree data; age effects use a separately pinned update 147949 extraction. Sources and remaining differences are recorded in the parity checklist.
 
-Damage uses the separate DE attack and armor categories for the implemented ordinary roster. This includes overlapping archer/cavalry-archer counters, ram and Cataphract armor, stone-defense bonuses, and Petard bonuses against Castles and walls. Masonry, Arson, Sappers and Siege Engineers affect their specified categories. Projectile travel, elevation, exact blast behavior and several upgrade interactions still differ from DE.
+Damage uses the separate DE attack and armor categories for the implemented ordinary roster. This includes overlapping archer/cavalry-archer counters, ram and Cataphract armor, stone-defense bonuses, and Petard bonuses against Castles and walls. Masonry, Arson, Sappers and Siege Engineers affect their specified categories.
+
+Arrows, bolts, thrown axes, gunfire and siege shots now prepare, fly, and apply damage on impact. Thumb Ring improves base accuracy; Ballistics predicts moving targets, which can still dodge by turning after a shot launches. Saves preserve firing preparation, incoming projectiles and deterministic scatter. Accuracy/delay values use DE update 188329; flight parameters use the older update 147949 extraction, with provisional mounted-crossbowman flight data. Fire streams, exact scatter, projectile interception/piercing, elevation, blast behavior and several upgrade interactions remain incomplete.
 
 | Control | Action |
 | --- | --- |

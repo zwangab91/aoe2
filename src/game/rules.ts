@@ -2,6 +2,7 @@ import { AGE_BUILDINGS, AGE_NAMES, BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from
 import { BUILDING_AGES } from './building-ages';
 import { BUILDING_COMBAT, BUILDING_COMBAT_UPGRADES, PACKED_TREBUCHET, UNIT_COMBAT } from './combat-classes';
 import type { CombatProfile } from './combat-classes';
+import { UNIT_WEAPONS } from './ranged-data';
 import type { Building, BuildingKind, Cost, Entity, GameState, Owner, Player, ResourceNode, Tech, Unit, UnitKind } from './types';
 
 const has = (p: Player, t: Tech) => p.techs.includes(t);
@@ -29,7 +30,7 @@ export function upgradedUnit(kind: UnitKind, p: Player): UnitKind {
 }
 export const resolvedUnit = (kind: UnitKind, p: Player) => upgradedUnit(UNITS[kind].base ?? kind, p);
 export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' | 'packed'>) {
-  const d = UNITS[kind], s = { ...d, ...(unit?.packed ? d.packedStats : {}) };
+  const d = UNITS[kind], s = { ...d, ...(unit?.packed ? d.packedStats : {}), accuracy: UNIT_WEAPONS[kind]?.accuracy ?? 100, minRange: UNIT_WEAPONS[kind]?.minRange ?? d.minRange };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
   const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && kind !== 'handCannoneer' || (d.base ?? kind) === 'galley';
   if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
@@ -61,7 +62,10 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   if (p.civilization === 'britons' && d.class === 'archer' && kind !== 'handCannoneer') s.range += Number(p.age >= 3) + Number(p.age >= 4);
   if (has(p, 'yeomen') && ['archer', 'skirmisher'].includes(d.class) && kind !== 'handCannoneer') s.range++;
   if (has(p, 'cranequins') && (d.base ?? kind) === 'mountedCrossbowman') s.range++;
-  if (has(p, 'thumbRing') && arrows && d.class !== 'skirmisher' && !isShip(kind)) s.cooldown /= d.class === 'cavalryArcher' ? 1.11 : 1.18;
+  if (has(p, 'thumbRing') && arrows && !isShip(kind)) {
+    s.accuracy = 100;
+    if (d.class !== 'skirmisher') s.cooldown *= d.class === 'cavalryArcher' ? .9 : .85;
+  }
   if (isShip(kind)) { s.pierceArmor += count(p, 'careening', 'dryDock'); s.speed *= 1.1 ** count(p, 'clinkerConstruction', 'carvelHull'); }
   if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireGalley') s.cooldown /= 1.25;
   if (['tradeCog', 'tradeCart'].includes(kind) && has(p, 'caravan')) s.speed *= 1.5;
@@ -210,6 +214,9 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
 export function attackDamage(attacker: Unit | Building, target: Unit | Building, state: GameState): number {
   const attacks = combatStats(attacker, state.players[attacker.owner]).attacks;
   const armors = combatStats(target, state.players[target.owner]).armors;
+  return classDamage(attacks, armors);
+}
+export function classDamage(attacks: CombatProfile['attacks'], armors: CombatProfile['armors']): number {
   const entries = Object.entries(attacks);
   if (!entries.length) return 0;
   let damage = 0;

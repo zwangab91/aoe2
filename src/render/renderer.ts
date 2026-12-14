@@ -265,6 +265,25 @@ export class Renderer {
       polygon(ctx, [iso(-half, -half), iso(half, -half), iso(half, half), iso(-half, half)], valid ? '#89bd7f45' : '#cb605d65', valid ? '#b3d89d' : '#ed9c88', 2);
       ctx.restore();
     }
+    for (const shot of state.projectiles) {
+      if (!game.isExplored(projectilePosition(shot))) continue;
+      const t = Math.min(1, shot.elapsed / shot.duration), start = iso(shot.x, shot.y), end = iso(shot.tx, shot.ty);
+      const arc = Math.sin(t * Math.PI) * Math.min(180, Math.abs(shot.arc) * Math.hypot(end[0] - start[0], end[1] - start[1]));
+      const x = start[0] + (end[0] - start[0]) * t, y = start[1] + (end[1] - start[1]) * t - arc - 18 * (shot.ground ? 1 - t : 1);
+      ctx.save();
+      if (shot.visual === 'stone' || shot.visual === 'cannon' || shot.visual === 'bullet') {
+        ctx.fillStyle = '#0005'; ctx.beginPath(); ctx.ellipse(x, y + arc + 18, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = shot.visual === 'stone' ? '#96846a' : shot.visual === 'bullet' ? '#ead6ac' : '#292a25';
+        ctx.strokeStyle = '#191a17'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x, y, shot.visual === 'stone' ? 4.5 : shot.visual === 'bullet' ? 1.8 : 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.translate(x, y); ctx.rotate(shot.visual === 'axe' ? t * Math.PI * 8 : Math.atan2(end[1] - start[1], end[0] - start[0]));
+        ctx.strokeStyle = '#ceb988'; ctx.lineWidth = shot.visual === 'bolt' ? 2 : 1.5;
+        ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(3, 0); ctx.stroke();
+        ctx.fillStyle = '#c5cbd0'; ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(0, shot.visual === 'axe' ? -5 : -2); ctx.lineTo(0, shot.visual === 'axe' ? 5 : 2); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
     for (const effect of state.effects) {
       if (!game.isExplored(effect)) continue;
       const start = iso(effect.x, effect.y), t = 1 - effect.life / effect.maxLife;
@@ -334,3 +353,4 @@ export class Renderer {
     ctx.strokeStyle = '#f2e4ae'; ctx.lineWidth = 1.7; ctx.beginPath(); corners.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
   }
 }
+import { projectilePosition } from '../game/projectiles';

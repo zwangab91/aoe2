@@ -64,5 +64,5 @@ test('relief mission emits timed waves, preserves its clock in saves, and requir
 test('scenario saves reject invalid modes, missing heroes, target substitutions and duplicate progress',()=>{
  const g=mission('orleansSiege');assert.equal(Game.deserialize(g.serialize()).state.scenario!.id,'orleansSiege');
  for(const change of [(r:any)=>r.options.mode='unknown',(r:any)=>r.scenario.heroId=r.nextId+10,(r:any)=>r.units.find((u:any)=>u.id===r.scenario.heroId).kind='villager',(r:any)=>r.scenario.targets[1]=r.scenario.targets[0],(r:any)=>r.scenario.flags=['ambush','ambush']]){const raw=JSON.parse(g.serialize());change(raw);assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/incompatible/);}
- const old=JSON.parse(new Game().serialize());old.version=4;delete old.scenario;delete old.options.mode;delete old.options.scenario;const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,8);assert.equal(migrated.state.options.mode,'randomMap');assert.equal(migrated.state.scenario,null);
+ const old=JSON.parse(new Game().serialize());old.version=4;delete old.scenario;delete old.options.mode;delete old.options.scenario;const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,9);assert.equal(migrated.state.options.mode,'randomMap');assert.equal(migrated.state.scenario,null);
 });

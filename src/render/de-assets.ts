@@ -142,7 +142,7 @@ export class DEAssets {
       }
     }
     if(!result){
-      const animation=moving?set.walk:((u.order.type==='attack'||u.order.type==='attackGround')&&u.cooldown>0?set.attack:undefined);
+      const animation=moving?set.walk:(u.attackWindup || (u.order.type==='attack'||u.order.type==='attackGround')&&u.cooldown>0?set.attack:undefined);
       const angle=this.angle(u,game,animation?.length??set.idle.length);
       const id=animation?cycle(animation[angle],time,moving?.11:.14):set.idle[angle];
       // Ships have separately anchored sail layers and null frames at hidden angles.

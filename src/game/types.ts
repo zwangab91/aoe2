@@ -1,3 +1,5 @@
+import type { CombatClasses } from './combat-classes';
+import type { ProjectileVisual } from './ranged-data';
 export type Resource = 'food' | 'wood' | 'gold' | 'stone';
 export type Stockpile = Record<Resource, number>;
 export type Cost = Partial<Stockpile>;
@@ -87,6 +89,7 @@ export interface Unit extends Point {
   orders: Order[]; stance: Stance; formation: Formation; anchor: Point;
   garrisonedIn: number | null; faith: number; relicId: number | null; packed: boolean;
   cargo: number[];
+  attackWindup: { target: number | null; point: Point; elapsed: number } | null;
 }
 export interface Production { kind: UnitKind | Tech; type: 'unit' | 'tech'; elapsed: number; duration: number; paidCost?: Cost }
 export interface Building extends Point {
@@ -107,11 +110,19 @@ export interface Player {
 }
 export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
+export interface Projectile extends Point {
+  id: number; owner: Owner; sourceId: number; target: number | null;
+  tx: number; ty: number; elapsed: number; duration: number; attacks: CombatClasses;
+  radius: number; blastRadius: number; splashAllies: boolean; splashScale: number;
+  ground: boolean; volley: number; cutsTrees?: 'single' | 'area';
+  visual: ProjectileVisual; arc: number;
+}
 export interface GameState {
-  version: 8; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 9; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';
+  projectiles: Projectile[]; randomState: number;
   ai: { nextThink: number; nextRaid: number; raids: number }; fogTimer: number;
   scenario: ScenarioProgress | null; options: MatchOptions; market: Record<'food' | 'wood' | 'stone', number>;
   victoryTimers: Record<Owner, { wonder: number; relic: number }>;

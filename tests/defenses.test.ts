@@ -16,7 +16,7 @@ test('fortifications upgrade existing and future defenses without repairing dama
 
 test('Bombard Tower requires Chemistry, research and an eligible civilization; focus fire overrides proximity',()=>{
  const g=field(),p=g.state.players[1];p.age=4;p.civilization='byzantines';const uni=g.addBuilding('university',1,32,30);assert.match(g.research(uni.id,'bombardTower')!,/Chemistry/);assert.match(g.canPlace('bombardTower',40.5,30.5)!,/Bombard Tower/);g.completeResearch(1,'chemistry');assert.equal(g.research(uni.id,'bombardTower'),null);step(g,101);g.state.fog.fill(2);assert.equal(g.canPlace('bombardTower',40.5,30.5),null);
- const tower=g.addBuilding('bombardTower',1,40.5,30.5),near=g.addUnit('knight',2,43,30.5),far=g.addUnit('ram',2,46,30.5);near.stance=far.stance='noAttack';g.state.fog.fill(2);g.command([tower.id],far,far.id);step(g,.1);assert.equal(near.hp,near.maxHp);assert.equal(far.hp,far.maxHp-1);assert.equal(tower.cooldown,6);
+ const tower=g.addBuilding('bombardTower',1,40.5,30.5),near=g.addUnit('knight',2,43,30.5),far=g.addUnit('ram',2,46,30.5);near.stance=far.stance='noAttack';g.state.fog.fill(2);g.command([tower.id],far,far.id);step(g,.1);assert.equal(far.hp,far.maxHp);assert.equal(tower.cooldown,6);assert.equal(g.state.projectiles[0].target,far.id);step(g,1.9);assert.equal(near.hp,near.maxHp);assert.equal(far.hp,far.maxHp-1);
  p.civilization='britons';assert.match(g.canPlace('bombardTower',50.5,30.5)!,/Unavailable/);
 });
 
@@ -34,11 +34,11 @@ test('rams carry six infantry, gain speed and building damage, retain cargo on u
 
 test('destroyed rams release infantry; corrupted ram passenger references are rejected',()=>{
  const g=field(),ram=g.addUnit('ram',1,40.5,40.5),u=g.addUnit('spearman',1,40.5,40.5);ram.stance=u.stance='noAttack';g.setOrder(u,{type:'board',target:ram.id});step(g,.1);const raw=JSON.parse(g.serialize());raw.units.find((e:any)=>e.id===u.id).kind='knight';assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/incompatible/);ram.hp=0;step(g,.1);assert.ok(g.get(u.id));assert.equal(u.garrisonedIn,null);
- const legacy=JSON.parse(g.serialize());legacy.version=3;legacy.buildings.forEach((b:any)=>delete b.attackTarget);assert.equal(Game.deserialize(JSON.stringify(legacy)).state.version,8);
+ const legacy=JSON.parse(g.serialize());legacy.version=3;legacy.buildings.forEach((b:any)=>delete b.attackTarget);assert.equal(Game.deserialize(JSON.stringify(legacy)).state.version,9);
 });
 
 test('attack ground hits friendly units, clears siege-onager trees, and trebuchets explicitly pack and deploy',()=>{
- const g=field(),siege=g.addUnit('siegeOnager',1,40.5,40.5),friend=g.addUnit('militia',1,46.5,40.5),enemy=g.addUnit('militia',2,46.5,40.5);friend.stance=enemy.stance='noAttack';const tree={entity:'resource' as const,id:g.state.nextId++,kind:'tree' as const,resource:'wood' as const,x:46.5,y:41,amount:100,variant:0};g.state.nodes.push(tree);g.rebuildGrid();g.command([siege.id],{x:46.5,y:40.5},undefined,false,false,'attackGround');step(g,.1);assert.ok(friend.hp<=0&&enemy.hp<=0);assert.equal(tree.amount,0);assert.equal(g.state.players[1].kills,1);
+ const g=field(),siege=g.addUnit('siegeOnager',1,40.5,40.5),friend=g.addUnit('militia',1,46.5,40.5),enemy=g.addUnit('militia',2,46.5,40.5);friend.stance=enemy.stance='noAttack';const tree={entity:'resource' as const,id:g.state.nextId++,kind:'tree' as const,resource:'wood' as const,x:46.5,y:41,amount:100,variant:0};g.state.nodes.push(tree);g.rebuildGrid();g.command([siege.id],{x:46.5,y:40.5},undefined,false,false,'attackGround');step(g,.1);assert.equal(friend.hp,friend.maxHp);assert.equal(tree.amount,100);step(g,1.8);assert.ok(friend.hp<=0&&enemy.hp<=0);assert.equal(tree.amount,0);assert.equal(g.state.players[1].kills,1);
  const treb=g.addUnit('trebuchet',1,50,50);treb.stance='noAttack';g.setOrder(treb,{type:'unpack'});step(g,4.9);assert.equal(treb.packed,true);step(g,.2);assert.equal(treb.packed,false);g.setOrder(treb,{type:'pack'});step(g,5.1);assert.equal(treb.packed,true);assert.doesNotThrow(()=>Game.deserialize(g.serialize()));
 });
 

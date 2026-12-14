@@ -12,7 +12,7 @@ export function readSave(json: string): GameState {
   const fail = (): never => { throw new Error('This saved game is damaged or from an incompatible version.'); };
   const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
   const own = (dictionary: object, key: unknown) => typeof key === 'string' && Object.hasOwn(dictionary, key);
-  if (!raw || ![1, 2, 3, 4, 5, 6, 7, 8].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
+  if (!raw || ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
   const legacyNaval = raw.version <= 5;
   const legacyLand = raw.version <= 6;
   const legacyBuildings = raw.version <= 7;
@@ -30,6 +30,10 @@ export function readSave(json: string): GameState {
   if (raw.version === 5) raw.version = 6;
   if (raw.version === 6) raw.version = 7;
   if (raw.version === 7) raw.version = 8;
+  if (raw.version === 8) {
+    raw.version = 9; raw.projectiles = []; raw.randomState = (raw.seed ^ 0x9e3779b9) >>> 0;
+    for (const u of raw.units) if (u) u.attackWindup = null;
+  }
   const state = raw as GameState, size = state.size;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
@@ -70,8 +74,18 @@ export function readSave(json: string): GameState {
         for (const q of e.queue) if (!q || !(q.type === 'unit' ? own(UNITS,q.kind) : q.type === 'tech' && own(TECHS,q.kind)) || !finite(q.elapsed) || !finite(q.duration) || q.duration <= 0 || q.elapsed < 0 || !paidCost(q.paidCost)) fail();
       } else if (e.entity === 'unit') {
         if (!own(UNITS, e.kind) || !order(e.order) || !Array.isArray(e.orders) || e.orders.length > 100 || !e.orders.every(order) || !Array.isArray(e.path) || e.path.length > size * size || !e.path.every(point) || !finite(e.pathTimer) || !finite(e.carrying) || e.carrying < 0 || !['food','wood','gold','stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing) || !['aggressive','defensive','standGround','noAttack'].includes(e.stance) || !['line','box','spread','flank'].includes(e.formation) || !point(e.anchor) || e.garrisonedIn !== null && !integer(e.garrisonedIn) || !finite(e.faith) || e.faith < 0 || e.faith > 100 || e.relicId !== null && !integer(e.relicId) || typeof e.packed !== 'boolean' || !Array.isArray(e.cargo) || e.cargo.length > 20 || !e.cargo.every(integer)) fail();
+        const windup = e.attackWindup;
+        if (windup !== null && (!windup || !point(windup.point) || !finite(windup.elapsed) || windup.elapsed < 0 || windup.elapsed > 60 || windup.target !== null && (!integer(windup.target) || windup.target >= state.nextId))) fail();
       } else fail();
     }
+  }
+  if (!integer(state.randomState) || state.randomState > 0xffffffff || !Array.isArray(state.projectiles) || state.projectiles.length > 10000) fail();
+  for (const shot of state.projectiles) {
+    if (!shot || !integer(shot.id) || ids.has(shot.id) || ![1, 2].includes(shot.owner) || !integer(shot.sourceId) || shot.sourceId >= state.nextId || shot.target !== null && (!integer(shot.target) || shot.target >= state.nextId) || !point(shot)) fail();
+    if (![shot.tx, shot.ty].every(n => finite(n) && n >= -size && n <= size * 2) || !finite(shot.duration) || shot.duration <= 0 || shot.duration > 60 || !finite(shot.elapsed) || shot.elapsed < 0 || shot.elapsed > shot.duration) fail();
+    if (!shot.attacks || typeof shot.attacks !== 'object' || Array.isArray(shot.attacks) || !Object.keys(shot.attacks).length || Object.keys(shot.attacks).length > 64 || !Object.entries(shot.attacks).every(([k, v]) => /^(0|[1-9]\d{0,2})$/.test(k) && Number(k) <= 255 && finite(v) && Math.abs(v) <= 100000)) fail();
+    if (!finite(shot.radius) || shot.radius < 0 || shot.radius > 5 || !finite(shot.blastRadius) || shot.blastRadius < 0 || shot.blastRadius > 10 || ![.5, 1].includes(shot.splashScale) || !integer(shot.volley) || shot.volley < 1 || shot.volley > 20 || typeof shot.ground !== 'boolean' || typeof shot.splashAllies !== 'boolean' || shot.cutsTrees !== undefined && !['single', 'area'].includes(shot.cutsTrees) || !['arrow', 'bolt', 'axe', 'stone', 'cannon', 'bullet'].includes(shot.visual) || !finite(shot.arc) || Math.abs(shot.arc) > 1) fail();
+    ids.add(shot.id);
   }
   if (state.nextId <= Math.max(0,...ids)) fail();
   if(scenario){

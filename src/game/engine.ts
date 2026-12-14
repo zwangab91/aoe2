@@ -5,7 +5,11 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
-import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameState, MatchOptions, Order, Owner, Player, Point, Resource, ResourceNode, Stance, Tech, Unit, UnitKind } from './types';
+import { classDamage, combatStats } from './rules';
+import { BUILDING_WEAPONS, UNIT_WEAPONS } from './ranged-data';
+import type { RangedWeapon } from './ranged-data';
+import { interceptPoint, randomShot, unitRadius } from './projectiles';
+import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameState, MatchOptions, Order, Owner, Player, Point, Projectile, Resource, ResourceNode, Stance, Tech, Unit, UnitKind } from './types';
 
 const emptyStockpile = () => ({ food: 0, wood: 0, gold: 0, stone: 0 });
 const newPlayer = (civilization: Civilization): Player => ({ resources: { ...STARTING_RESOURCES }, age: 1, techs: [], research: [], gathered: emptyStockpile(), kills: 0, lost: 0, civilization, resigned: false });
@@ -30,9 +34,9 @@ export class Game {
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 8, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      version: 9, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
-      events: [], effects: [], difficulty, status: 'playing', fogTimer: 0,
+      events: [], effects: [], projectiles: [], randomState: (seed ^ 0x9e3779b9) >>> 0, difficulty, status: 'playing', fogTimer: 0,
       ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
       scenario: null, options: settings, market: { food: 100, wood: 100, stone: 130 }, victoryTimers: { 1: { wonder: 0, relic: 0 }, 2: { wonder: 0, relic: 0 } },
     };
@@ -69,7 +73,7 @@ export class Game {
   addUnit(kind: UnitKind, owner: Owner, x: number, y: number): Unit {
     const hp = unitStats(kind, this.state.players[owner]).hp;
     const unit: Unit = { entity: 'unit', id: this.state.nextId++, kind, owner, x, y, hp, maxHp: hp, order: { type: 'idle' }, path: [], pathTimer: 0, cooldown: 0, work: 0, carrying: 0, carryKind: 'food', facing: 1, lastHit: -100,
-      orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet', cargo: [] };
+      orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet', cargo: [], attackWindup: null };
     this.state.units.push(unit); return unit;
   }
   get(id: number): Entity | undefined { return this.state.units.find(e => e.id === id) ?? this.state.buildings.find(e => e.id === id) ?? this.state.nodes.find(e => e.id === id); }
@@ -183,9 +187,9 @@ export class Game {
     if (!queued) unit.orders = [];
     this.transition(unit, order); unit.anchor = { x: unit.x, y: unit.y };
   }
-  private transition(unit: Unit, order: Order) { unit.order = structuredClone(order); unit.path = []; unit.pathTimer = 0; unit.work = 0; }
+  private transition(unit: Unit, order: Order) { unit.order = structuredClone(order); unit.path = []; unit.pathTimer = 0; unit.work = 0; unit.attackWindup = null; }
   private finish(unit: Unit) { this.transition(unit, unit.orders.shift() ?? { type: 'idle' }); unit.anchor = { x: unit.x, y: unit.y }; }
-  setStance(ids: number[], stance: Stance) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) { u.stance = stance; u.anchor = { x: u.x, y: u.y }; } } }
+  setStance(ids: number[], stance: Stance) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) { u.stance = stance; u.anchor = { x: u.x, y: u.y }; if (stance === 'noAttack') u.attackWindup = null; } } }
   setFormation(ids: number[], formation: Formation) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) u.formation = formation; } }
   command(ids: number[], point: Point, targetId?: number, attackMove = false, queued = false, mode?: 'garrison' | 'patrol' | 'guard' | 'follow' | 'unload' | 'attackGround') {
     const target = targetId ? this.get(targetId) : undefined;
@@ -333,6 +337,7 @@ export class Game {
     dt = Math.min(dt, .1); this.state.time += dt;
     for (const effect of this.state.effects) effect.life -= dt;
     this.state.effects = this.state.effects.filter(e => e.life > 0);
+    this.updateProjectiles(dt);
     for (const b of this.state.buildings) if (b.hp > 0 && b.progress === 1) this.updateBuilding(b, dt);
     for (const u of this.state.units) if (u.hp > 0) this.updateUnit(u, dt);
     this.updateAnimals(dt); this.separateUnits(); this.cleanup();
@@ -342,6 +347,7 @@ export class Game {
     this.checkVictory(dt);
   }
   private move(u: Unit, target: Point, dt: number, range = .55, footprint = 0): boolean {
+    u.attackWindup = null;
     const d = Math.hypot(Math.max(0, Math.abs(u.x - target.x) - footprint), Math.max(0, Math.abs(u.y - target.y) - footprint));
     if (d <= range) { u.path = []; return true; }
     if (u.kind === 'trebuchet' && !u.packed) { u.work += dt; if (u.work < 5) return false; u.packed = true; u.work = 0; }
@@ -375,10 +381,11 @@ export class Game {
     return nearest;
   }
   private updateUnit(u: Unit, dt: number) {
+    const attackDt = Math.max(0, dt - Math.max(0, u.cooldown));
     u.cooldown = Math.max(0, u.cooldown - dt);
     const p = this.state.players[u.owner];
     if (u.kind === 'monk') u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
-    if (u.garrisonedIn) { const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * (p.techs.includes('herbalMedicine') ? .6 : .1)); } return; }
+    if (u.garrisonedIn) { u.attackWindup = null; const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * (p.techs.includes('herbalMedicine') ? .6 : .1)); } return; }
     const order = u.order;
     if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {
       if (u.kind === 'monk') {
@@ -387,8 +394,9 @@ export class Game {
       } else if (u.kind !== 'villager' && UNITS[u.kind].attack > 0 && u.stance !== 'noAttack') {
         const stats = unitStats(u.kind, p), radius = u.stance === 'standGround' ? stats.range : Math.max(stats.range, 6);
         const enemy = this.enemyInRange(u, radius, stats.minRange ?? 0);
-        if (enemy && (u.stance !== 'defensive' || distance(u.anchor, enemy) <= 6)) { this.fight(u, enemy, dt, u.stance !== 'standGround'); return; }
+        if (enemy && (u.stance !== 'defensive' || distance(u.anchor, enemy) <= 6)) { this.fight(u, enemy, dt, u.stance !== 'standGround', attackDt); return; }
       }
+      u.attackWindup = null;
       if (order.type === 'idle') { if (u.stance === 'defensive' && distance(u, u.anchor) > .7) this.move(u, u.anchor, dt); else if (u.orders.length) this.finish(u); return; }
     }
     if (order.type === 'move' || order.type === 'attackMove') { if (this.move(u, order, dt)) this.finish(u); return; }
@@ -399,7 +407,7 @@ export class Game {
       if (u.kind !== 'trebuchet' || u.packed === (order.type === 'pack')) { this.finish(u); return; }
       u.work += dt; if (u.work >= 5) { u.packed = order.type === 'pack'; this.finish(u); } return;
     }
-    if (order.type === 'attackGround') { this.attackGround(u,order,dt); return; }
+    if (order.type === 'attackGround') { this.attackGround(u,order,dt,attackDt); return; }
     if (order.type === 'unload') { this.updateUnload(u, order, dt); return; }
     if (order.type === 'trade') { this.updateTrade(u, order, dt); return; }
     if (!('target' in order)) return;
@@ -414,7 +422,7 @@ export class Game {
     if (order.type === 'attack' && target.entity !== 'resource') {
       if (target.owner === u.owner) { this.finish(u); return; }
       if (u.owner === 1 && !this.isVisible(target)) { this.transition(u, { type: 'attackMove', x: target.x, y: target.y }); return; }
-      this.fight(u, target, dt); return;
+      this.fight(u, target, dt, true, attackDt); return;
     }
     if ((order.type === 'guard' || order.type === 'follow') && target.entity !== 'resource') { this.move(u, target, dt, 2, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return; }
     if (order.type === 'board' && target.entity === 'unit') {
@@ -531,36 +539,92 @@ export class Game {
     target.owner = u.owner; refreshStats(target, p); this.rebuildGrid(); this.finish(u);
     this.notify((u.owner === 1 ? 'Converted ' : 'Enemy converted ') + (target.entity === 'unit' ? UNITS[target.kind].name : BUILDINGS[target.kind].name) + '.', oldOwner === 1 ? 'battle' : 'success', target);
   }
-  private attackGround(u: Unit, point: Point, dt: number) {
+  private readyRangedShot(u: Unit, target: number | null, point: Point, weapon: RangedWeapon, dt: number): boolean {
+    if (u.cooldown > 1e-8) return false;
+    if (u.attackWindup?.target !== target || target === null && u.attackWindup && distance(u.attackWindup.point, point) > .01) u.attackWindup = null;
+    u.attackWindup ??= { target, point: { x: point.x, y: point.y }, elapsed: 0 };
+    u.attackWindup.elapsed += weapon.delay ? dt : 0;
+    if (u.attackWindup.elapsed + 1e-8 < weapon.delay) return false;
+    // Reload includes the firing animation; cancelling before release fires no shot.
+    u.cooldown = Math.max(0, unitStats(u.kind, this.state.players[u.owner], u).cooldown - u.attackWindup.elapsed);
+    u.attackWindup = null; return true;
+  }
+  private launchProjectile(source: Unit | Building, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false) {
+    const p = this.state.players[source.owner];
+    let aim = { x: point.x, y: point.y };
+    if (target?.entity === 'unit' && weapon.ballistics && p.techs.includes('ballistics') && target.path.length) {
+      const next = target.path[0], length = distance(next, target), speed = unitStats(target.kind, this.state.players[target.owner], target).speed;
+      if (length > .001) aim = interceptPoint(source, aim, { x: (next.x - target.x) / length * speed, y: (next.y - target.y) / length * speed }, weapon.speed);
+    }
+    const accuracy = source.entity === 'unit' ? unitStats(source.kind, p, source).accuracy : weapon.accuracy;
+    if (!ground && accuracy < 100 && randomShot(this.state) * 100 >= accuracy) {
+      // Circular scatter is provisional; the primary data supplies hit percentage,
+      // while dispersion and speed come from the separately pinned full extraction.
+      const angle = randomShot(this.state) * Math.PI * 2, radius = Math.sqrt(randomShot(this.state)) * weapon.dispersion * distance(source, aim);
+      aim.x += Math.cos(angle) * radius; aim.y += Math.sin(angle) * radius;
+    }
+    const def = source.entity === 'unit' ? UNITS[source.kind] : undefined;
+    this.state.projectiles.push({
+      id: this.state.nextId++, sourceId: source.id, owner: source.owner, target: target?.id ?? null,
+      x: source.x, y: source.y, tx: aim.x, ty: aim.y, elapsed: 0, duration: Math.max(.05, distance(source, aim) / weapon.speed),
+      attacks: { ...combatStats(source, p).attacks }, radius: weapon.radius, blastRadius: def?.splash ?? (ground ? .35 : 0),
+      splashAllies: ground || !!def?.splashAllies, splashScale: def?.class === 'siege' ? .5 : 1, ground,
+      volley: source.entity === 'building' && source.kind !== 'bombardTower' ? 1 + Math.floor(source.garrison.length / 5) : 1,
+      ...(ground && def?.cutsTrees ? { cutsTrees: def.cutsTrees } : {}), visual: weapon.visual, arc: weapon.arc,
+    });
+  }
+  private updateProjectiles(dt: number) {
+    const flying: Projectile[] = [];
+    for (const shot of this.state.projectiles) {
+      shot.elapsed += dt;
+      if (shot.elapsed + 1e-8 < shot.duration) { flying.push(shot); continue; }
+      const point = { x: shot.tx, y: shot.ty };
+      const targets = [...this.state.units, ...this.state.buildings].filter(t => t.hp > 0 && t.id !== shot.sourceId && !(t.entity === 'unit' && t.garrisonedIn));
+      const overlaps = (t: Unit | Building, radius: number) => entityDistance(point, t) <= radius + (t.entity === 'unit' ? unitRadius(t.kind) : 0);
+      const intended = targets.find(t => t.id === shot.target && t.owner !== shot.owner && overlaps(t, shot.radius));
+      const direct = intended ?? targets.find(t => t.owner !== shot.owner && overlaps(t, shot.radius));
+      for (const target of targets) {
+        if (target.owner === shot.owner && !shot.splashAllies) continue;
+        const primary = !shot.ground && target === direct;
+        if (!primary && (!shot.blastRadius || !overlaps(target, shot.blastRadius))) continue;
+        const multiplier = shot.ground || primary && target === intended ? 1 : primary ? .5 : shot.splashScale;
+        const damage = classDamage(shot.attacks, combatStats(target, this.state.players[target.owner]).armors) * multiplier * shot.volley;
+        this.damage(target, damage, shot);
+        if (target.entity === 'unit' && target.hp > 0 && target.kind === 'villager' && target.stance !== 'noAttack' && target.order.type === 'idle') {
+          const source = this.get(shot.sourceId);
+          if (source && source.entity !== 'resource' && source.hp > 0 && source.owner !== target.owner) this.transition(target, { type: 'attack', target: source.id });
+        }
+      }
+      if (shot.cutsTrees) {
+        const trees = this.state.nodes.filter(n => n.kind === 'tree' && n.amount > 0 && distance(n, point) <= (shot.cutsTrees === 'area' ? shot.blastRadius : .8)).sort((a, b) => distance(a, point) - distance(b, point));
+        for (const tree of shot.cutsTrees === 'single' ? trees.slice(0, 1) : trees) tree.amount = 0;
+        if (trees.length) this.rebuildGrid();
+      }
+      this.state.effects.push({ kind: 'hit', x: point.x, y: point.y, tx: point.x, ty: point.y, life: .25, maxLife: .25, owner: shot.owner });
+    }
+    this.state.projectiles = flying;
+  }
+  private attackGround(u: Unit, point: Point, dt: number, attackDt: number) {
     const d = unitStats(u.kind,this.state.players[u.owner],u), range = distance(u,point);
     if (!d.attackGround) { this.finish(u); return; }
     if (range > d.range) { this.move(u,point,dt,d.range); return; }
-    if (range < (d.minRange ?? 0)) return;
+    if (range < (d.minRange ?? 0)) { u.attackWindup = null; return; }
     u.path = []; u.facing = point.x-u.x-(point.y-u.y) >= 0 ? 1 : -1;
     if (u.kind === 'trebuchet' && u.packed) { u.work += dt; if (u.work < 5) return; u.packed = false; u.work = 0; }
-    if (u.cooldown > 0) return;
-    const radius = d.splash ?? .35;
-    for (const target of [...this.state.units,...this.state.buildings]) if (target.hp > 0 && target.id !== u.id && !(target.entity === 'unit' && target.garrisonedIn) && entityDistance(point,target) <= radius) this.damage(target,attackDamage(u,target,this.state),u);
-    if (d.cutsTrees) {
-      const trees = this.state.nodes.filter(n => n.kind === 'tree' && n.amount > 0 && distance(n,point) <= (d.cutsTrees === 'area' ? radius : .8)).sort((a,b) => distance(a,point)-distance(b,point));
-      for (const tree of d.cutsTrees === 'single' ? trees.slice(0,1) : trees) tree.amount = 0;
-      if (trees.length) this.rebuildGrid();
-    }
-    u.cooldown = d.cooldown; this.state.effects.push({kind:'arrow',x:u.x,y:u.y,tx:point.x,ty:point.y,life:.4,maxLife:.4,owner:u.owner});
+    const weapon = UNIT_WEAPONS[u.kind];
+    if (weapon && this.readyRangedShot(u, null, point, weapon, attackDt)) this.launchProjectile(u, point, null, weapon, true);
   }
-  private fight(u: Unit, target: Unit | Building, dt: number, chase = true) {
+  private fight(u: Unit, target: Unit | Building, dt: number, chase = true, attackDt = dt) {
     const p = this.state.players[u.owner], d = unitStats(u.kind, p), range = entityDistance(u, target);
     if (d.attack <= 0 || u.relicId) return;
-    if (range > d.range) { if (chase) this.move(u, target, dt, d.range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return; }
-    if (range < (d.minRange ?? 0)) return;
+    if (range > d.range) { u.attackWindup = null; if (chase) this.move(u, target, dt, d.range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return; }
+    if (range < (d.minRange ?? 0)) { u.attackWindup = null; return; }
     u.path = []; u.facing = target.x - u.x - (target.y - u.y) >= 0 ? 1 : -1;
     if (u.kind === 'trebuchet' && u.packed) { u.work += dt; if (u.work < 5) return; u.packed = false; u.work = 0; }
+    const weapon = UNIT_WEAPONS[u.kind];
+    if (weapon) { if (this.readyRangedShot(u, target.id, target, weapon, attackDt)) this.launchProjectile(u, target, target, weapon); return; }
     if (u.cooldown > 0) return;
-    const movingTarget = target.entity === 'unit' && target.path.length > 0;
-    // Deterministic accuracy schedule. Ballistics removes the moving-target penalty.
-    const shot = Math.floor(this.state.time * 10) + u.id;
-    const missed = d.damageType === 'pierce' && d.class !== 'siege' && (d.base ?? u.kind) !== 'fireGalley' && movingTarget && !p.techs.includes('ballistics') && shot % 4 === 0;
-    if (!missed) this.damage(target, attackDamage(u, target, this.state), u);
+    this.damage(target, attackDamage(u, target, this.state), u);
     const splash = d.splash ?? ((d.base ?? u.kind) === 'cataphract' && p.techs.includes('logistica') ? .7 : 0);
     if (splash) for (const other of [...this.state.units, ...this.state.buildings]) if (other.id !== target.id && other.id !== u.id && other.hp > 0 && !(other.entity === 'unit' && other.garrisonedIn) && entityDistance(target, other) < splash && (d.splashAllies || other.owner !== u.owner)) this.damage(other, d.suicide ? attackDamage(u,other,this.state) : d.class === 'siege' ? attackDamage(u, other, this.state) * .5 : 5, u);
     if (d.suicide) { u.hp = 0; this.state.players[u.owner].lost++; }
@@ -568,7 +632,7 @@ export class Game {
     this.state.effects.push({ kind: d.range > 2 ? 'arrow' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner });
     if (target.entity === 'unit' && target.hp > 0 && target.stance !== 'noAttack' && target.kind !== 'monk' && target.order.type === 'idle') { if (target.kind === 'villager') this.transition(target, { type: 'attack', target: u.id }); }
   }
-  private damage(target: Unit | Building, amount: number, attacker: Unit | Building) {
+  private damage(target: Unit | Building, amount: number, attacker: { owner: Owner }) {
     if (target.hp <= 0) return; target.hp -= Math.max(1, amount);
     if (target.owner === 1 && this.state.time - target.lastHit > 15 && !this.state.events.some(e => e.type === 'battle' && this.state.time - e.time < 12)) this.notify('Your forces are under attack!', 'battle', target);
     target.lastHit = this.state.time;
@@ -589,7 +653,8 @@ export class Game {
       const valid = focus && focus.entity !== 'resource' && focus.owner !== b.owner && focus.hp > 0 && !(focus.entity === 'unit' && focus.garrisonedIn);
       if (!valid) b.attackTarget = null;
       const target = valid && entityDistance(b,focus) <= stats.range && entityDistance(b,focus) >= min ? focus : this.enemyInRange(b, stats.range, min);
-      if (target) { this.damage(target, attackDamage(b, target, this.state) * (b.kind === 'bombardTower' ? 1 : 1 + Math.floor(b.garrison.length / 5)), b); this.state.effects.push({ kind: 'arrow', x: b.x, y: b.y, tx: target.x, ty: target.y, life: .4, maxLife: .4, owner: b.owner }); b.cooldown = BUILDINGS[b.kind].cooldown ?? 2; }
+      const weapon = BUILDING_WEAPONS[b.kind];
+      if (target && weapon) { this.launchProjectile(b, target, target, weapon); b.cooldown = BUILDINGS[b.kind].cooldown ?? 2; }
     }
     const job = b.queue[0]; if (!job || job.type === 'unit' && this.population(b.owner) >= this.capacity(b.owner)) return;
     job.elapsed += dt; if (job.elapsed + 1e-8 < job.duration) return;
