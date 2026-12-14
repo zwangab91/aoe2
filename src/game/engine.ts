@@ -1,4 +1,5 @@
 import { hasSinkingBlast, isFireShip, SIPHON_BURST, SINKING_BLAST, unitCharge } from './naval-fire';
+import { NOMAD_RESOURCES, nomadVillagers } from './nomad';
 import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './scenarios';
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
@@ -43,10 +44,14 @@ export class Game {
     const settings = { ...DEFAULT_OPTIONS, ...options };
     if (settings.mode === 'campaign') { settings.scenario = settings.scenario ?? 'orleansRoad'; settings.map = 'arabia'; settings.start = 'standard'; settings.civilization = 'franks'; settings.enemyCivilization = 'britons'; seed = SCENARIOS[settings.scenario].seed; } else settings.scenario = null;
     if (settings.mode === 'deathMatch' || settings.mode === 'regicide') settings.start = 'standard';
+    if (settings.map === 'nomad') {
+      if (settings.mode !== 'randomMap') settings.map = 'arabia';
+      else { settings.start = 'standard'; if (settings.victory === 'strongholds') settings.victory = 'conquest'; }
+    }
     if (settings.start === 'settlement') settings.map = 'rivers';
     const size = settings.start === 'settlement' ? 60 : 96;
-    const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
-    const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
+    const map: ReturnType<typeof generateMap> & { bases?: Point[] } = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
+    const bases = map.bases ?? [{ x: 15, y: 29 }, { x: 44, y: 27 }];
     this.state = {
       version: 12, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], rememberedBuildings: [], fog: Array<number>(size * size).fill(0),
       opponentView: { fog: Array<number>(size * size).fill(0), buildings: [] },
@@ -59,7 +64,14 @@ export class Game {
     this.waterBlocked = new Uint8Array(size * size);
     this.grids = { 1: new Uint8Array(size * size), 2: new Uint8Array(size * size) };
     for (const owner of [1, 2] as Owner[]) {
-      const b = bases[owner - 1]; this.addBuilding('townCenter', owner, b.x, b.y);
+      const b = bases[owner - 1];
+      if (settings.map === 'nomad') {
+        for (const point of nomadVillagers(b)) this.addUnit('villager', owner, point.x, point.y);
+        this.state.players[owner].resources.wood += NOMAD_RESOURCES.wood;
+        this.state.players[owner].resources.stone += NOMAD_RESOURCES.stone;
+        continue;
+      }
+      this.addBuilding('townCenter', owner, b.x, b.y);
       for (let i = 0; i < 3; i++) this.addUnit('villager', owner, b.x - 1.5 + i, b.y + 3.5);
       this.addUnit(this.state.players[owner].civilization === 'aztecs' ? 'eagleScout' : 'scout', owner, b.x + 4.5, b.y + 3.5);
       if (settings.start === 'settlement') {
@@ -84,7 +96,7 @@ export class Game {
     this.state.nodes = this.state.nodes.filter(n => !this.state.buildings.some(b => entityDistance(n, b) < .4));
     this.rebuildGrid();
     for (const unit of this.state.units) { Object.assign(unit, this.openPoint(unit, unit.owner)); unit.anchor = { x: unit.x, y: unit.y }; }
-    this.updateFog(); if (settings.mode === 'randomMap') this.notify('Build your economy, advance through four ages, and conquer your rival.', 'info');
+    this.updateFog(); if (settings.mode === 'randomMap') this.notify(settings.map === 'nomad' ? 'Three villagers, no Town Center. Explore, choose a site, and build your first settlement.' : 'Build your economy, advance through four ages, and conquer your rival.', 'info');
   }
   addBuilding(kind: BuildingKind, owner: Owner, x: number, y: number, complete = true): Building {
     const hp = buildingStats(kind, this.state.players[owner]).hp;

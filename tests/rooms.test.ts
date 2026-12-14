@@ -554,3 +554,20 @@ test('a guest queues an individual shore landing once and reconnects with privat
  f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,command),null);f.advance(.2);const sailing=packets.filter(m=>m.type==='state').at(-1)!;if(sailing.type==='state'){const order=sailing.state.units.find(u=>u.id===ship.id)!.order;assert.equal(order.type,'unload');if(order.type==='unload')assert.equal(order.unitId,units[1].id);}
  f.advance(25);assert.deepEqual(ship.cargo,[units[0].id,units[2].id]);assert.equal(units[1].garrisonedIn,null);assert.ok(units[1].x>=56);assert.equal(f.action(f.guest,command),null);assert.deepEqual(ship.cargo,[units[0].id,units[2].id]);assert.deepEqual(g.state.players[2].resources,resources);
 });
+
+
+test('Nomad rooms preserve paid first-town construction and guest resources through retries, early-age rejection and reconnect', () => {
+  const f = setup(); assert.equal(f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, map: 'nomad' } }), null); const g = f.start();
+  assert.equal(g.state.buildings.length, 0); assert.equal(g.population(2), 3); assert.equal(g.state.players[2].resources.wood, 475);
+  g.state.nodes = []; g.state.terrain.fill(0); g.state.fog.fill(0); g.state.opponentView.fog.fill(1); g.state.fogTimer = 1e9;
+  for (const [i, u] of g.units(2).entries()) { u.x = 41.5 + i; u.y = 46.5; } g.rebuildGrid();
+  const build = { type: 'command', id: 'nomad-town', command: { type: 'place', kind: 'townCenter', ids: g.units(2).map(u => u.id), point: { x: 44, y: 44 } } };
+  assert.match(f.action(f.host, build)!, /own living/); assert.equal(f.action(f.guest, build), null); assert.equal(f.action(f.guest, build), null);
+  const town = g.buildings(2)[0]; assert.deepEqual(g.state.players[2].resources, { food: 200, wood: 200, gold: 100, stone: 200 });
+  assert.match(f.action(f.guest, { ...build, id: 'nomad-extra', command: { ...build.command, point: { x: 52, y: 44 } } })!, /Castle Age/);
+  f.advance(15); assert.ok(town.progress > 0 && town.progress < 1); f.action(f.host, { type: 'pause', paused: true }); const progress = town.progress;
+  f.streams[1].disconnect(); const messages: ServerMessage[] = []; f.service.connect(f.guest.code, f.guest.token, { send(m) { messages.push(m); }, close() {} });
+  const shown = messages.find(m => m.type === 'state')!; assert.equal(shown.type, 'state'); if (shown.type === 'state') { assert.equal(shown.state.options.map, 'nomad'); assert.equal(shown.state.buildings.find(b => b.id === town.id)!.progress, progress); assert.equal(shown.state.players[1].resources.wood, 200); assert.equal(shown.state.players[2].resources.wood, 0); }
+  assert.equal(f.action(f.guest, build), null); assert.equal(g.buildings(2).length, 1); f.action(f.host, { type: 'pause', paused: false }); f.advance(120); assert.equal(town.progress, 1); assert.equal(g.capacity(2), 5);
+  const train = { type: 'command', id: 'nomad-villager', command: { type: 'train', id: town.id, kind: 'villager' } }; assert.equal(f.action(f.guest, train), null); assert.equal(f.action(f.guest, train), null); f.advance(26); assert.equal(g.population(2), 4); assert.equal(g.state.players[2].resources.food, 150); assert.equal(g.state.status, 'playing');
+});

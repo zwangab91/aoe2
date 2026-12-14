@@ -40,7 +40,7 @@ export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirm
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
 export type Civilization = 'huns' | 'teutons' | 'japanese' | 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths' | 'aztecs';
-export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal';
+export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal' | 'nomad';
 export type ScenarioId = 'orleansRoad' | 'orleansSiege' | 'orleansRelief';
 export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'campaign';
 export interface ScenarioProgress { id: ScenarioId; heroId: number; targets: number[]; flags: string[]; nextWave: number; waves: number; }

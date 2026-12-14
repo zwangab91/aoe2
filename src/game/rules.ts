@@ -201,7 +201,8 @@ export function buildingRequirement(kind: BuildingKind, owner: Owner, state: Gam
   const d = BUILDINGS[kind], p = state.players[owner];
   if (CIVILIZATIONS[p.civilization].unavailableBuildings?.includes(kind)) return 'Unavailable to this civilization.';
   if (d.requiresTechs?.some(t => CIVILIZATIONS[p.civilization].unavailable.includes(t))) return 'Unavailable to this civilization.';
-  if (p.age < d.age) return 'Requires ' + AGE_NAMES[d.age-1] + '.';
+  const firstTown = kind === 'townCenter' && !state.buildings.some(b => b.owner === owner && b.kind === 'townCenter' && b.hp > 0);
+  if (p.age < d.age && !firstTown) return 'Requires ' + AGE_NAMES[d.age-1] + '.';
   const missingTech = d.requiresTechs?.find(t => !has(p,t)); if (missingTech) return 'Requires ' + TECHS[missingTech].name + '.';
   const missing = d.requires?.find(k => !state.buildings.some(b => b.owner === owner && b.kind === k && b.hp > 0 && b.progress === 1));
   return missing ? 'Requires ' + BUILDINGS[missing].name + '.' : null;
@@ -247,7 +248,7 @@ export const unitHasProducer = (kind: UnitKind, building: BuildingKind) => UNITS
 export const canHoldProduction = (building: BuildingKind) => !!BUILDINGS[building].garrison && Object.values(UNITS).some(d => !d.scenarioOnly && (d.building === building || d.additionalBuildings?.[building]));
 export function constructionRate(kind: BuildingKind, p: Player, builder: UnitKind = 'villager') {
   if (builder !== 'villager') return 1;
-  // Existing starting Town Centers are already complete. Nomad is unsupported.
+  // The initial Nomad Town Center exception is still pending; see PARITY.md.
   return (p.civilization === 'spanish' ? kind === 'wonder' ? 1.2 : 1.3 : 1) * (has(p, 'treadmillCrane') ? 1.2 : 1);
 }
 export function grantFreeTechnologies(p: Player) {

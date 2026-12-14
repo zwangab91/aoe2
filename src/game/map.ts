@@ -1,5 +1,6 @@
 import type { GameState, MapKind, Point, ResourceNode, NodeKind, Resource } from './types';
 import { DEER } from './deer';
+import { nomadVillagers } from './nomad';
 
 export function seeded(seed: number): () => number {
   let t = seed >>> 0;
@@ -65,6 +66,8 @@ export function generateMap(seed: number, size = 60): { terrain: number[]; nodes
 export function generateRandomMap(seed: number, kind: MapKind, size = 96): { terrain: number[]; nodes: ResourceNode[]; bases: Point[] } {
   const random = seeded(seed), terrain = Array<number>(size * size).fill(0), nodes: ResourceNode[] = [];
   const bases = [{ x: size / 4, y: size / 2 }, { x: size * 3 / 4, y: size / 2 }];
+  if (kind === 'nomad') for (const base of bases) { base.x += Math.floor(random() * 9) - 4; base.y += Math.floor(random() * 13) - 6; }
+  const scattered = kind === 'nomad' ? bases.flatMap(nomadVillagers) : [];
   const occupied = new Set<number>();
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const river = size / 2 + Math.sin(y / 10) * 3, distance = Math.abs(x - river);
@@ -80,6 +83,11 @@ export function generateRandomMap(seed: number, kind: MapKind, size = 96): { ter
       ground = edge > 0 ? 2 : edge > -1.8 ? 4 : ground;
     }
     if (kind === 'coastal') { const edge = y - (size * .68 + Math.sin(x / 9) * 2); ground = edge > 0 ? 2 : edge > -2 ? 4 : ground; }
+    if (kind === 'nomad') {
+      const edge = Math.hypot((x - size / 2) / (size * .46), (y - size / 2) / (size * .39)) + Math.sin((x + seed % 17) / 9) * Math.cos(y / 11) * .035;
+      ground = edge > 1 ? 2 : edge > .94 ? 4 : ground;
+      if (scattered.some(p => Math.hypot(x - p.x, y - p.y) < 2.5)) ground = 0;
+    }
     if (bases.some(b => Math.hypot(x - b.x, y - b.y) < 5)) ground = random() < .7 ? 1 : 0;
     terrain[y * size + x] = ground;
   }
@@ -89,6 +97,7 @@ export function generateRandomMap(seed: number, kind: MapKind, size = 96): { ter
     const fish = kind === 'shoreFish' || kind === 'deepFish';
     if (x < 2 || y < 2 || x > size - 2 || y > size - 2 || occupied.has(tile) || (fish ? terrain[tile] !== 2 : [2, 3].includes(terrain[tile]))) return;
     if (bases.some(b => Math.abs(x - b.x) < 3 && Math.abs(y - b.y) < 3)) return;
+    if (scattered.some(p => Math.hypot(x - p.x, y - p.y) < 1.5)) return;
     const resource = kind === 'tree' ? 'wood' : kind === 'stone' ? 'stone' : kind === 'gold' || kind === 'relic' ? 'gold' : 'food';
     const amounts: Record<NodeKind, number> = { tree: 100, berries: 125, gold: 800, stone: 350, sheep: 100, boar: 340, deer: DEER.food, relic: 1, shoreFish: 200, deepFish: 225 };
     nodes.push({ entity: 'resource', id: 1000 + nodes.length, kind, resource, x, y, amount: amounts[kind], variant: Math.floor(random() * 8), hp: kind === 'boar' ? 75 : kind === 'deer' ? DEER.hp : kind === 'sheep' ? 7 : undefined, owner, destination: null, target: null, cooldown: 0 });
@@ -101,7 +110,7 @@ export function generateRandomMap(seed: number, kind: MapKind, size = 96): { ter
     cluster('berries', b.x - 7, b.y - 6, 6);
     cluster('gold', b.x + 7, b.y - 7, 7);
     cluster('stone', b.x + 8, b.y + 5, 5);
-    for (let i = 0; i < 4; i++) add('sheep', b.x - 3 + i % 2, b.y + 3 + Math.floor(i / 2), (index + 1) as 1 | 2);
+    for (let i = 0; i < 4; i++) add('sheep', b.x - 3 + i % 2, b.y + 3 + Math.floor(i / 2), kind === 'nomad' ? 0 : (index + 1) as 1 | 2);
     cluster('sheep', b.x - 10, b.y + 8, 4);
     add('boar', b.x + 5, b.y - 9); add('boar', b.x - 9, b.y + 6);
     cluster('deer', b.x - 13, b.y - 9, 4);

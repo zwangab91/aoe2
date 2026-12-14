@@ -1322,7 +1322,7 @@
     "Trebuchet accuracy adds the older 35 percentage points to the current 15-percent base. Native scatter, footprint and small-target hit behavior still require comparison.",
     "Atheism halves enemy relic gold income. Other relic resources are not implemented. Its victory-delay policy adds 100 years (500 simulation seconds) to both players while at least one player has researched it, without stacking a second research from the opposing player. Native audience, stacking and mid-countdown handling remain unvalidated.",
     "The current Repeatable export metadata is not used to permit repeating the unique technologies. Both are one-time research.",
-    "Nomadic maps and the scouting Horse bonus are absent. Native AI, campaigns, team modes, exact animation/sound and full behavioral/pixel parity remain incomplete."
+    "An original Nomad map family is implemented; the first-Town-Center scouting Horse bonus and other nomadic maps remain absent. Native AI, campaigns, team modes, exact animation/sound and full behavioral/pixel parity remain incomplete."
   ],
   "availability": {
     "unitIds": {

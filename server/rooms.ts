@@ -25,7 +25,8 @@ function civilization(value: unknown): Civilization {
 }
 export function roomSettings(value: unknown): RoomSettings {
   const s = value as Partial<RoomSettings> | null;
-  if (!s || typeof s !== 'object' || Array.isArray(s) || !['randomMap', 'deathMatch', 'regicide'].includes(s.mode!) || !['arabia', 'blackForest', 'rivers', 'coastal', 'islands'].includes(s.map!) || !Number.isInteger(s.seed) || s.seed! < 1 || s.seed! > 999999 || !['conquest', 'standard'].includes(s.victory!) || ![50, 75, 100, 200].includes(s.populationLimit!)) throw new RoomError('Invalid match settings.');
+  if (!s || typeof s !== 'object' || Array.isArray(s) || !['randomMap', 'deathMatch', 'regicide'].includes(s.mode!) || !['arabia', 'blackForest', 'rivers', 'coastal', 'islands', 'nomad'].includes(s.map!) || !Number.isInteger(s.seed) || s.seed! < 1 || s.seed! > 999999 || !['conquest', 'standard'].includes(s.victory!) || ![50, 75, 100, 200].includes(s.populationLimit!)) throw new RoomError('Invalid match settings.');
+  if (s.map === 'nomad' && s.mode !== 'randomMap') throw new RoomError('Nomad requires Random Map mode.');
   return { mode: s.mode!, map: s.map!, seed: s.seed!, victory: s.mode === 'regicide' ? 'conquest' : s.victory!, populationLimit: s.populationLimit! };
 }
 

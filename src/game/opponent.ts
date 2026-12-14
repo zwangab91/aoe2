@@ -24,7 +24,18 @@ export function updateAI(game: Game) {
     }
     return false;
   };
-  if (!town) { if (villagers.length && p.age >= 3) build('townCenter'); return; }
+  if (!town) {
+    if (villagers.length && !build('townCenter')) {
+      // Join the scattered workers to explore a contiguous foundation area.
+      const leader = villagers[0];
+      for (const worker of villagers.slice(1)) if (worker.order.type === 'idle' && Math.hypot(worker.x - leader.x, worker.y - leader.y) > 2) game.setOrder(worker, { type: 'move', x: leader.x, y: leader.y });
+    }
+    return;
+  }
+  if (town.progress < 1) {
+    for (const worker of villagers) if (!worker.garrisonedIn && (worker.order.type !== 'build' || worker.order.target !== town.id)) game.setOrder(worker, { type: 'build', target: town.id });
+    return;
+  }
   // Resume unfinished construction if a builder has been killed or diverted.
   const orphan = bs.find(b => b.kind !== 'fishTrap' && b.progress < 1 && !villagers.some(v => v.order.type === 'build' && v.order.target === b.id));
   if (orphan) { const worker = villagers.find(v => !v.garrisonedIn && v.order.type !== 'build'); if (worker) game.setOrder(worker, { type: 'build', target: orphan.id }); }
@@ -52,7 +63,7 @@ export function updateAI(game: Game) {
     const gold = game.state.nodes.filter(n => n.kind === 'gold' && game.isVisible(n, 2)).sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0]; build('miningCamp', gold);
   }
   const workerTarget = p.age === 1 ? 22 : p.age === 2 ? 32 : p.age === 3 ? 48 : 60;
-  const navalMap = ['islands','coastal'].includes(game.state.options.map);
+  const navalMap = ['islands','coastal','nomad'].includes(game.state.options.map);
   if (navalMap && villagers.length >= 7 && !has('dock')) build('dock');
   if (navalMap) updateNavy(game);
   if (!town.queue.length && villagers.length < workerTarget) game.train(town.id, 'villager');
