@@ -360,6 +360,10 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
         line(ctx,[12,-17],[27,-42],'#6d4d2d',4); line(ctx,[30,-17],[16,-36],'#b69b68',3);
         line(ctx,[20,-28],[38,-46],'#9f7e4d',4); ellipse(ctx,38,-46,5,3,'#d58b3a');
       }
+      if (kind === 'hulk') {
+        polygon(ctx,[[18,-22],[33,-25],[37,-12],[20,-9]],'#796347','#423a2d',1.5);
+        for (const y of [-23,-17,-11]) { line(ctx,[27,y],[45,y-5],'#454e4b',3); line(ctx,[31,y-5],[35,y+2],'#b7a675',2); }
+      }
       if (kind === 'fireGalley') { line(ctx,[23,-17],[43,-22],'#4a4e39',4); if (unit.cooldown>0) polygon(ctx,[[42,-26],[58,-31],[49,-23],[57,-20],[42,-20]],'#e6a04d'); }
       if (kind === 'galley') for (const x of [-23,-9,7]) line(ctx,[x,2],[x-12,12], '#d6bc85',2);
       if (small) { line(ctx,[19,-20],[39,-36],'#6d5636',2); polygon(ctx,[[26,-32],[41,-35],[34,-14]],'#d2c29170','#d2c291',1); }

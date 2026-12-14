@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 13304,
-  "pages": 244,
-  "packSha256": "fb30df02b46a589f1b75ae5546c571c657455f57235afb2e04e5231066663856",
+  "frames": 13352,
+  "pages": 247,
+  "packSha256": "cb9634473d64df4d42ecac8b150720cb8be031cccbc473bdb880200bc4fdb365",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -1445,6 +1445,16 @@
       "sha256": "17955317dbe3a31d445b4e1f185940a405989a5b8f654984185cc0365b8a6758"
     },
     {
+      "path": "u_shp_carrack-0-mask.6079cbeb73.webp",
+      "bytes": 24994,
+      "sha256": "e0b8c0efeff4a94b00a995e5c62f231f02fc447c8dad7f5bfaa6866a5ebb5330"
+    },
+    {
+      "path": "u_shp_carrack-0.d88fb473bd.webp",
+      "bytes": 53338,
+      "sha256": "af6f684c35ffb7a733ae76bdfa1c0fb43f898f7ebe039932be86258472304d78"
+    },
+    {
       "path": "u_shp_demo_raft-0-mask.c158fd9062.webp",
       "bytes": 14528,
       "sha256": "d84d9bb5618abe48adc1b76bd4dbb6ca473fb0f8ba50ec144441dfb796846ee5"
@@ -1570,6 +1580,16 @@
       "sha256": "877609e5a9153b14759876283f5f101476e07196163c773607525f5354268c03"
     },
     {
+      "path": "u_shp_holk-0-mask.a719d69b61.webp",
+      "bytes": 10988,
+      "sha256": "675c859aa3dad8e57895c78a00f61b56af9629861c470c2ddeffffbf07a3ce5f"
+    },
+    {
+      "path": "u_shp_holk-0.7f0bd39e1e.webp",
+      "bytes": 38330,
+      "sha256": "a6599347a674f2edf5b9e38d000cb014e3423472ada21c315d76b7d5d9d8612d"
+    },
+    {
       "path": "u_shp_sail_medi-0-mask.f58b2dab4f.webp",
       "bytes": 84834,
       "sha256": "e6f5089ff51ce36eabed12f8a093fb4992222752145b02c53137975d8d0a3762"
@@ -1608,6 +1628,16 @@
       "path": "u_shp_war_galley-0.7efa491d56.webp",
       "bytes": 60820,
       "sha256": "08054979f56dba40f07d6d774d810647587b95d21ea64351c8f2412de47688cb"
+    },
+    {
+      "path": "u_shp_war_holk-0-mask.1fc727faa5.webp",
+      "bytes": 21394,
+      "sha256": "e1bb15be79d0b2454ae061ab293f7781a92bb1e82a7a768a9e09eb270b210a04"
+    },
+    {
+      "path": "u_shp_war_holk-0.522297ab59.webp",
+      "bytes": 48880,
+      "sha256": "463fffd14cdd80bd1677afd727254dbbe7d89fbc9ad115e80a3bec4b2d64023d"
     },
     {
       "path": "u_sie_battering_ram_attackA-0-mask.87e6a3ddaa.webp",

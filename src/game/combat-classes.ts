@@ -69,6 +69,9 @@ export const UNIT_COMBAT: Record<Exclude<UnitKind, 'king' | 'commander'>, Combat
   cannonGalleon: {"attacks":{"4":50,"11":200,"20":25},"armors":{"3":5,"4":0,"16":0,"23":0,"31":0,"60":0}},
   eliteCannonGalleon: {"attacks":{"4":60,"11":275,"20":25},"armors":{"3":6,"4":0,"16":0,"23":0,"31":0,"60":0}},
   dromon: {"attacks":{"4":8,"11":34,"20":2,"22":15,"26":9},"armors":{"3":6,"4":1,"16":0,"31":0,"60":0}},
+  hulk: {"attacks":{"4":4,"11":0,"16":0,"21":-3,"41":1},"armors":{"3":1,"4":3,"16":0}},
+  warHulk: {"attacks":{"4":4,"11":0,"16":0,"21":-3,"41":1},"armors":{"3":1,"4":4,"16":0}},
+  carrack: {"attacks":{"4":4,"11":0,"16":0,"21":-3,"41":1},"armors":{"3":1,"4":6,"16":0}},
 };
 
 export const PACKED_TREBUCHET: CombatProfile = {"attacks":{"3":200,"11":250},"armors":{"3":8,"4":2,"20":0,"31":0}};

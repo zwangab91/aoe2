@@ -1,6 +1,7 @@
 // Generated offline by scripts/update-ranged-data.mjs.
 // Accuracy/delay: DE 188329. Flight: DE 147949. Collision export: build unrecorded.
 // Mounted crossbowmen provisionally reuse cavalry-archer flight parameters.
+// Hulk speed is corroborated by a newer extraction of unrecorded build; flight geometry is provisional.
 import type { BuildingKind, UnitKind } from './types';
 export type ProjectileVisual = 'arrow' | 'bolt' | 'axe' | 'stone' | 'cannon' | 'bullet' | 'fire';
 export interface RangedWeapon { accuracy: number; delay: number; minRange: number; speed: number; dispersion: number; radius: number; arc: number; ballistics: boolean; piercing: boolean; blastScale: number; visual: ProjectileVisual; }
@@ -34,6 +35,9 @@ export const UNIT_WEAPONS: Partial<Record<UnitKind, RangedWeapon>> = {
   conquistador: {"accuracy":65,"delay":0.404444,"minRange":0,"speed":7.5,"dispersion":0.75,"radius":0.1,"arc":0.1,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bullet"},
   eliteConquistador: {"accuracy":70,"delay":0.404444,"minRange":0,"speed":7.5,"dispersion":0.75,"radius":0.1,"arc":0.1,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bullet"},
   dromon: {"accuracy":100,"delay":0,"minRange":3,"speed":3.5,"dispersion":0,"radius":0.1,"arc":0.4,"ballistics":false,"piercing":false,"blastScale":1,"visual":"fire"},
+  hulk: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bolt"},
+  warHulk: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bolt"},
+  carrack: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bolt"},
 };
 
 export const BUILDING_WEAPONS: Partial<Record<BuildingKind, RangedWeapon>> = {
@@ -108,9 +112,15 @@ export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number>
   eliteConquistador: 0.25,
   missionary: 0.2,
   dromon: 0.5,
+  hulk: 0.5,
+  warHulk: 0.5,
+  carrack: 0.5,
 };
 
-// Five Dromon projectiles/spawn area from DE 147949; native release geometry is unverified.
+// Dromon: DE 147949 count/spawn. Hulk: corroborated count, chosen spawn area. Native release geometry is unverified.
 export const UNIT_VOLLEYS: Partial<Record<UnitKind, { count: number; spawn: [number, number] }>> = {
   dromon: {"count":5,"spawn":[1.5,1.5]},
+  hulk: {"count":3,"spawn":[0.5,0.5]},
+  warHulk: {"count":3,"spawn":[0.5,0.5]},
+  carrack: {"count":3,"spawn":[0.5,0.5]},
 };

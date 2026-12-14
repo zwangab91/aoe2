@@ -73,7 +73,10 @@
     "conquistador": 771,
     "eliteConquistador": 773,
     "missionary": 775,
-    "dromon": 1795
+    "dromon": 1795,
+    "hulk": 2626,
+    "warHulk": 2627,
+    "carrack": 2628
   },
   "extraUnits": [
     293,

@@ -182,6 +182,24 @@
       "AccuracyPercent": 100,
       "AttackDelaySeconds": 0,
       "MinRange": 3
+    },
+    "hulk": {
+      "ID": 2626,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "warHulk": {
+      "ID": 2627,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "carrack": {
+      "ID": 2628,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
     }
   },
   "buildingAccuracy": {
@@ -1931,13 +1949,25 @@
       "ID": 1795,
       "radius": 0.5,
       "source": "DE 147949 full extraction; current base statistics come from DE 188329."
+    },
+    "hulk": {
+      "ID": 2626,
+      "radius": 0.5
+    },
+    "warHulk": {
+      "ID": 2627,
+      "radius": 0.5
+    },
+    "carrack": {
+      "ID": 2628,
+      "radius": 0.5
     }
   },
   "provisionalFlight": {
     "mountedCrossbowman": "cavalryArcher",
     "heavyMountedCrossbowman": "heavyCavalryArcher"
   },
-  "note": "Mounted crossbowmen are newer than the full-data extraction. Their speed/dispersion/Ballistics behavior provisionally follows cavalry archers, not a verified projectile-ID mapping. Fire streams, projectile interception, pierce-through and exact scatter distribution remain separate gaps. Spanish unit collision radii come from DE 147949 rather than the replay export.",
+  "note": "Mounted crossbowmen are newer than the full-data extraction. Their speed/dispersion/Ballistics behavior provisionally follows cavalry archers, not a verified projectile-ID mapping. Fire streams, projectile interception, pierce-through and exact scatter distribution remain separate gaps. Spanish unit collision radii come from DE 147949 rather than the replay export. Hulk-line count/speed are corroborated by newer secondary extractions, not the 147949 flight source. Radius .1, straight arc, zero dispersion, no Ballistics, bolt glyph and .5-square spawn area are chosen defaults; see de-hulk-reference.json. Three equal-strength shots and negative building-attack arithmetic remain unvalidated against native DE.",
   "piercingUnits": {
     "scorpion": {
       "ID": 279,
@@ -2010,5 +2040,61 @@
       ],
       "SecondaryProjectileUnit": -1
     }
-  }
+  },
+  "provisionalWeapons": {
+    "hulk": {
+      "speed": 3,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "bolt"
+    },
+    "warHulk": {
+      "speed": 3,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "bolt"
+    },
+    "carrack": {
+      "speed": 3,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "bolt"
+    }
+  },
+  "provisionalVolleys": {
+    "hulk": {
+      "count": 3,
+      "spawn": [
+        0.5,
+        0.5
+      ]
+    },
+    "warHulk": {
+      "count": 3,
+      "spawn": [
+        0.5,
+        0.5
+      ]
+    },
+    "carrack": {
+      "count": 3,
+      "spawn": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "hulkSource": "de-hulk-reference.json"
 }

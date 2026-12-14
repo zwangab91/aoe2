@@ -593,7 +593,7 @@ export class Game {
     const volley = UNIT_VOLLEYS[source.kind];
     for (let i = 0; i < (volley?.count ?? 1); i++) {
       // Each shot has independent flight, collision and saved state. The source
-      // gives an XY spawn area; exact native geometry/release spacing is unverified.
+      // uses a recorded or explicitly provisional XY spawn area; native release spacing is unverified.
       const angle = 2 * Math.PI * (i - 1) / Math.max(1, (volley?.count ?? 1) - 1);
       const origin = i && volley ? {
         x: Math.max(0, Math.min(this.state.size - .001, source.x + Math.cos(angle) * volley.spawn[0] / 2)),

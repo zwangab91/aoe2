@@ -64,7 +64,7 @@ export function upgradedUnit(kind: UnitKind, p: Player): UnitKind {
 export const resolvedUnit = (kind: UnitKind, p: Player) => upgradedUnit(UNITS[kind].base ?? kind, p);
 export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' | 'packed'>) {
   const d = UNITS[kind], s = { ...d, ...(unit?.packed ? d.packedStats : {}), accuracy: UNIT_WEAPONS[kind]?.accuracy ?? 100, minRange: UNIT_WEAPONS[kind]?.minRange ?? d.minRange };
-  const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
+  const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class) || (d.base ?? kind) === 'hulk';
   const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && !isGunpowder(kind) || (d.base ?? kind) === 'galley';
   if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
   if (arrows) {

@@ -222,7 +222,10 @@
     "tech:eliteConquistador": "img/Unit/489.png",
     "unit:dromon": "img/Unit/406.png",
     "tech:warwolf": "img/Tech/107.png",
-    "tech:greekFire": "img/Tech/33.png"
+    "tech:greekFire": "img/Tech/33.png",
+    "unit:hulk": "img/Unit/566.png",
+    "unit:warHulk": "img/Unit/565.png",
+    "unit:carrack": "img/Unit/567.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1174,6 +1177,21 @@
       "node_id": 464,
       "picture_index": 33,
       "name": "Greek Fire"
+    },
+    "unit:hulk": {
+      "node_id": 2626,
+      "picture_index": 566,
+      "name": "Hulk"
+    },
+    "unit:warHulk": {
+      "node_id": 2627,
+      "picture_index": 565,
+      "name": "War Hulk"
+    },
+    "unit:carrack": {
+      "node_id": 2628,
+      "picture_index": 567,
+      "name": "Carrack"
     }
   },
   "missing": [

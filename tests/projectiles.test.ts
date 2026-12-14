@@ -22,11 +22,15 @@ function duel(kind: UnitKind = 'archer', accurate = true) {
 function stop(g: Game, archer: Unit) { archer.stance = 'noAttack'; g.setOrder(archer, { type: 'idle' }); }
 
 test('ranged accuracy/delays match DE 188329 while flight metadata retains its explicitly older source', () => {
-  assert.equal(Object.keys(UNIT_WEAPONS).length, 29); assert.equal(Object.keys(UNIT_RADII).length, 64); const player = field().state.players[1];
+  assert.equal(Object.keys(UNIT_WEAPONS).length, 32); assert.equal(Object.keys(UNIT_RADII).length, 67); const player = field().state.players[1];
   for (const [kind, raw] of Object.entries(ref.rangedUnits) as [UnitKind, any][]) {
     const weapon = UNIT_WEAPONS[kind]!;
     assert.equal(weapon.accuracy, raw.AccuracyPercent, kind); assert.equal(weapon.delay, raw.AttackDelaySeconds, kind);
     assert.equal(unitStats(kind, player).minRange, raw.MinRange, kind);
+    if (ref.provisionalWeapons?.[kind]) {
+      assert.deepEqual(weapon, { accuracy: raw.AccuracyPercent, delay: raw.AttackDelaySeconds, minRange: raw.MinRange, ...ref.provisionalWeapons[kind] });
+      continue; // Separately documented newer extraction and chosen geometry.
+    }
     const launcher = ref.launchers[ref.provisionalFlight[kind] ?? kind], projectile = ref.projectiles[launcher.ProjectileUnitID];
     assert.equal(weapon.speed, Number(projectile.Speed), kind); assert.equal(weapon.dispersion, Number(launcher.AccuracyDispersion), kind);
     assert.equal(weapon.ballistics, ref.ballistics.EffectCommands.some((c: any) => c.Type === 0 && c.A === projectile.ID && c.C === 19 && c.D === 1), kind);

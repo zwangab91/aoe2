@@ -992,6 +992,204 @@
       "Trait": 2,
       "TraitPiece": 0,
       "internal_name": "DROMON"
+    },
+    "hulk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": -3,
+          "Class": 21
+        },
+        {
+          "Amount": 1,
+          "Class": 41
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 35,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 85,
+      "ID": 2626,
+      "LanguageNameId": 5523,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 3,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 1.75,
+      "Speed": 1.42,
+      "TrainTime": 42,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "Hulk"
+    },
+    "warHulk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": -3,
+          "Class": 21
+        },
+        {
+          "Amount": 1,
+          "Class": 41
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 35,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 110,
+      "ID": 2627,
+      "LanguageNameId": 5524,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 4,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 1.5,
+      "Speed": 1.42,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "War hulk"
+    },
+    "carrack": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 6,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": -3,
+          "Class": 21
+        },
+        {
+          "Amount": 1,
+          "Class": 41
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 35,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 135,
+      "ID": 2628,
+      "LanguageNameId": 5525,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 6,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 1.5,
+      "Speed": 1.52,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "Carrack"
     }
   },
   "techs": {
@@ -1132,7 +1330,13 @@
     "528003": "Research <b>Clinker Construction</b> (‹cost›)<br>\nShips move +10% faster.",
     "528004": "Research <b>Carvel Hull</b> (‹cost›)<br>\nShips move +10% faster.",
     "528005": "Research <b>Fishing Lines</b> (‹cost›)<br>\nFishing Ships gather +10% faster and carry +5.",
-    "26055": "Build <b>Dromon</b> (‹cost›)<br>\nAnti-building Siege Warship with long range blast attack, but cannot attack enemies at close range. Strong vs. buildings. Weak vs. units at close range.<br>\n<i>Upgrades: attack, range, armor, speed, cost, creation speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+    "26055": "Build <b>Dromon</b> (‹cost›)<br>\nAnti-building Siege Warship with long range blast attack, but cannot attack enemies at close range. Strong vs. buildings. Weak vs. units at close range.<br>\n<i>Upgrades: attack, range, armor, speed, cost, creation speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "26523": "Build <b>Hulk</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: to War Hulk (Dock); attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "26524": "Build <b>War Hulk</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: to Carrack (Dock); attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "26525": "Build <b>Carrack</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "28067": "Research <b>Forging</b> (‹cost›)<br>\nInfantry, Cavalry and Hulk-line +1 attack.",
+    "28068": "Research <b>Iron Casting</b> (‹cost›)<br>\nInfantry, Cavalry and Hulk-line +1 attack.",
+    "28075": "Research <b>Blast Furnace</b> (‹cost›)<br>\nInfantry, Cavalry and Hulk-line +2 attack."
   },
   "navalTrees": {
     "britons": [
@@ -1365,6 +1569,36 @@
         "building_id": 209,
         "link_id": null,
         "picture_index": 97
+      },
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "NotAvailable",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
       }
     ],
     "franks": [
@@ -1597,6 +1831,36 @@
         "building_id": 209,
         "link_id": null,
         "picture_index": 97
+      },
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
       }
     ],
     "byzantines": [
@@ -1848,15 +2112,217 @@
         "picture_index": 406,
         "row": 7,
         "use_type": "Unit"
+      },
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
+      }
+    ],
+    "spanish": [
+      {
+        "name": "Fishing Ship",
+        "node_id": 13,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 24
+      },
+      {
+        "name": "Transport Ship",
+        "node_id": 545,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 1,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 95
+      },
+      {
+        "name": "Fire Galley",
+        "node_id": 1103,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 203
+      },
+      {
+        "name": "Fire Ship",
+        "node_id": 529,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1103,
+        "picture_index": 86
+      },
+      {
+        "name": "Fast Fire Ship",
+        "node_id": 532,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 529,
+        "picture_index": 85
+      },
+      {
+        "name": "Galley",
+        "node_id": 539,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 87
+      },
+      {
+        "name": "War Galley",
+        "node_id": 21,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 539,
+        "picture_index": 25
+      },
+      {
+        "name": "Galleon",
+        "node_id": 442,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 21,
+        "picture_index": 60
+      },
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
+      },
+      {
+        "name": "Demolition Raft",
+        "node_id": 1104,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 202
+      },
+      {
+        "name": "Demolition Ship",
+        "node_id": 527,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 1104,
+        "picture_index": 84
+      },
+      {
+        "name": "Heavy Demolition Ship",
+        "node_id": 528,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 527,
+        "picture_index": 83
+      },
+      {
+        "name": "Trade Cog",
+        "node_id": 17,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 23
+      },
+      {
+        "name": "Cannon Galleon",
+        "node_id": 420,
+        "node_type": "Unit",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 55
+      },
+      {
+        "name": "Elite Cannon Galleon",
+        "node_id": 691,
+        "node_type": null,
+        "node_status": "ResearchedCompleted",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 420,
+        "picture_index": 298
       }
     ]
   },
   "remaining": [
-    "Hulk/War Hulk/Carrack multi-projectile attacks",
     "Siphons",
     "Incendiaries",
     "Whales and oysters",
-    "Native projectile release geometry, scatter, collision and naval friendly-fire comparison"
+    "Native projectile release geometry, scatter, collision and naval friendly-fire comparison",
+    "Hulk projectile release geometry and negative building-attack arithmetic require native validation"
   ],
   "civilizations": {
     "britons": {
@@ -1873,7 +2339,9 @@
         539,
         545,
         1103,
-        1104
+        1104,
+        2626,
+        2627
       ],
       "Tech": [
         34,
@@ -1901,7 +2369,10 @@
         539,
         545,
         1103,
-        1104
+        1104,
+        2626,
+        2627,
+        2628
       ],
       "Tech": [
         34,
@@ -1928,7 +2399,10 @@
         545,
         1103,
         1104,
-        1795
+        1795,
+        2626,
+        2627,
+        2628
       ],
       "Tech": [
         34,
