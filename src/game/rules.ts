@@ -10,6 +10,7 @@ import type { Building, BuildingKind, Cost, Entity, GameState, Owner, Player, Re
 const has = (p: Player, t: Tech) => p.techs.includes(t);
 const count = (p: Player, ...techs: Tech[]) => techs.reduce((n, t) => n + Number(has(p, t)), 0);
 export const isMonk = (kind: UnitKind) => UNITS[kind].class === 'monk';
+export const tributeRate = (player: Player) => has(player, 'banking') ? 0 : has(player, 'coinage') ? .2 : .3;
 export const isMounted = (kind: UnitKind) => kind === 'missionary' || ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
 export const isGunpowder = (kind: UnitKind) => ['handCannoneer', 'bombardCannon', 'cannonGalleon', 'conquistador'].includes(UNITS[kind].base ?? kind);
 /** Native class 36; mounted gunpowder belongs to class 23. */

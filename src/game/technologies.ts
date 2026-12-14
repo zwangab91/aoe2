@@ -4,6 +4,8 @@ const upgrade = (name: string, building: BuildingKind, age: number, time: number
   ({ ...t(name, 'Upgrades existing and newly trained units in this line.', building, age, time, cost, requires), upgradeFrom: from, upgradeTo: to });
 
 export const TECHS: Record<Tech, TechDefinition> = {
+  coinage: t('Coinage', 'Reduces the extra cost of tribute to 20%. The recipient receives the full amount.', 'market', 3, 70, { food: 200, gold: 100 }),
+  banking: t('Banking', 'Removes the extra cost of tribute. The recipient receives the full amount.', 'market', 4, 70, { food: 300, gold: 200 }, ['coinage']),
   arrowslits: t('Arrowslits', 'Watch Towers gain 1 attack, Guard Towers gain 2, and Keeps gain 3.', 'university', 4, 25, { food: 250, wood: 250 }),
   parthianTactics: t('Parthian Tactics', 'Mounted bow archers gain 1 melee armor, 2 pierce armor, and 2 bonus attack against the Spearman line. Does not affect mounted gunpowder units.', 'archery', 4, 65, { food: 200, gold: 250 }),
   feudal: t('Feudal Age', 'Requires two different Dark Age economic or military buildings.', 'townCenter', 1, 130, { food: 500 }),

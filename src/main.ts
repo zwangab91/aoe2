@@ -12,7 +12,7 @@ import { multiplayerHome, roomLobby } from './ui/multiplayer';
 import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass } from './game/rules';
+import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
@@ -83,6 +83,7 @@ class App {
   started = false;
   speed = 1.7;
   tab = 'commands';
+  tributeAmount: 100 | 500 = 100;
   signature = '';
   accumulator = 0;
   lastFrame = performance.now();
@@ -153,6 +154,11 @@ class App {
   }
 
   bindInput() {
+    document.addEventListener('change',event=>{
+      const target=event.target as HTMLSelectElement;
+      if(target.id!=='tribute-amount')return;
+      this.tributeAmount=target.value==='500'?500:100;this.signature='';this.updateUI();$('#tribute-amount')?.focus();
+    });
     document.addEventListener('change',event=>{ const target=event.target as HTMLSelectElement; if (target.id.startsWith('room-')) { this.changeRoomSetting(target.id); return; }if(target.id==='tree-civilization'||target.id==='tree-building'){this.showTechTree($<HTMLSelectElement>('#tree-civilization').value as Civilization,$<HTMLSelectElement>('#tree-building').value as BuildingKind|'all');} if(target.id==='game-mode'){const mode=target.value as GameMode;$('#mode-description').textContent=GAME_MODES[mode].description;const start=$<HTMLSelectElement>('#start-type');start.disabled=mode!=='randomMap';if(start.disabled)start.value='standard';$<HTMLSelectElement>('#victory-type').disabled=mode==='regicide';} });
     document.addEventListener('click', event => {
       const target = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
@@ -364,6 +370,7 @@ class App {
     else if (action === 'gate') { const b = this.firstSelected(); if (b) this.execute({ type: 'gate', id: b.id }); this.signature = ''; }
     else if (action === 'reseed') { const b = this.firstSelected(); if (b?.entity === 'building') this.execute({ type: 'reseed', id: b.id }); this.signature = ''; }
     else if (action === 'trade-buy' || action === 'trade-sell') { this.execute({ type: 'trade', resource: kind as 'food' | 'wood' | 'stone', buy: action === 'trade-buy' }); this.signature = ''; }
+    else if (action === 'tribute') { this.execute({ type: 'tribute', resource: kind as Resource, amount: this.tributeAmount }, error => this.actionResult(error,'success')); }
     else if (action === 'delete') {
       if (this.activeModal === 'delete') { this.execute({ type: 'delete', ids: [...this.selected] }, error => { this.actionResult(error); if (!error) { this.dialog.close(); this.select([]); } }); }
       else if ([...this.selected].some(id => { const e=this.game.get(id);return e?.entity !== 'resource' && e?.owner === 1; })) this.openDialog('<div class="menu-body"><h2 id="dialog-title">Delete selected units or buildings?</h2><p>Completed units and buildings are removed without a resource refund. Unfinished construction refunds its unused portion.</p><button class="primary-button" data-action="delete">Delete selection</button><button class="text-button" data-action="close">Keep selection</button></div>','delete');
@@ -677,7 +684,7 @@ class App {
   }
 
   commandCard(action: string, kind: string, label: string, description: string, glyph: string, cost: Cost = {}, hotkey = '', extra = '') {
-    const key = action === 'train' ? `unit:${kind}` : action === 'build' ? `building:${kind}` : action === 'research' ? `tech:${kind}` : action.startsWith('trade-') ? `resource:${kind}` : '';
+    const key = action === 'train' ? `unit:${kind}` : action === 'build' ? `building:${kind}` : action === 'research' ? `tech:${kind}` : (action.startsWith('trade-') || action === 'tribute') ? `resource:${kind}` : '';
     const fallback = action === 'build' || action === 'train' ? `<img src="${portrait(kind as UnitKind | BuildingKind,1,0,this.game.state.players[1].civilization,this.game.state.players[1].age)}" alt=""/>` : icon(action === 'formation' ? `formation-${kind}` : action === 'stance' ? `stance-${kind}` : glyph);
     return `<button class="command-card ${extra}" data-action="${action}" data-kind="${kind}" data-description="${escape(description)}" data-hotkey="${escape(hotkey)}" title="${escape(label + ' — ' + description)}" aria-label="${escape(label)}">${hotkey ? `<kbd>${hotkey}</kbd>` : ''}<span class="command-art">${key ? deUI.image(key,fallback) : fallback}</span><span class="command-name">${label}</span><span class="command-cost">${costHTML(cost)}</span><span class="command-lock" hidden></span></button>`;
   }
@@ -697,7 +704,7 @@ class App {
     const tabs = $('#action-tabs'), grid = $('#action-grid'), player = this.game.state.players[1], civ = CIVILIZATIONS[player.civilization];
     const workers = this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind));
     const ownedBuilding = entity?.entity === 'building' && entity.owner === 1;
-    tabs.innerHTML = (workers ? `<button class="deck-tab ${this.tab === 'commands' ? 'active' : ''}" data-action="tab" data-kind="commands">Orders</button><button class="deck-tab ${this.tab === 'build' ? 'active' : ''}" data-action="tab" data-kind="build">Build</button>` : ownedBuilding ? `<button class="deck-tab ${this.tab !== 'research' ? 'active' : ''}" data-action="tab" data-kind="commands">Production</button><button class="deck-tab ${this.tab === 'research' ? 'active' : ''}" data-action="tab" data-kind="research">Research</button>` : '<span class="deck-title">Commands</span>');
+    tabs.innerHTML = (workers ? `<button class="deck-tab ${this.tab === 'commands' ? 'active' : ''}" data-action="tab" data-kind="commands">Orders</button><button class="deck-tab ${this.tab === 'build' ? 'active' : ''}" data-action="tab" data-kind="build">Build</button>` : ownedBuilding ? `<button class="deck-tab ${this.tab !== 'research' && this.tab !== 'tribute' ? 'active' : ''}" data-action="tab" data-kind="commands">Production</button><button class="deck-tab ${this.tab === 'research' ? 'active' : ''}" data-action="tab" data-kind="research">Research</button>${entity?.kind==='market'&&entity.progress===1?`<button class="deck-tab ${this.tab==='tribute'?'active':''}" data-action="tab" data-kind="tribute">Tribute</button>`:''}` : '<span class="deck-title">Commands</span>');
     $('#action-caption').textContent = workers && this.tab === 'build' ? 'Scroll for buildings · Shift queues construction' : ownedBuilding ? 'Right-click enemy to focus fire, or ground to rally' : 'Shift queues orders';
     grid.className = workers && this.tab === 'build' ? 'building-grid' : '';
     if (entity?.entity === 'resource' && entity.kind === 'sheep' && entity.owner === 1 && entity.hp! > 0 && entity.amount > 0) {
@@ -712,6 +719,14 @@ class App {
     }
     if (entity.entity === 'building') {
       if (entity.progress < 1) { grid.innerHTML = `<div class="construction-message">${icon('hammer')}<div><strong>Under construction</strong><p>Assign villagers to finish this ${BUILDINGS[entity.kind].name}. Additional builders work with diminishing returns.</p></div></div>` + this.commandCard('delete','','Cancel building','Refund the unfinished portion.','close'); return; }
+      if(entity.kind==='market'&&this.tab==='tribute'){
+        grid.classList.add('tribute-grid');
+        const name=this.network.session?this.network.room?.seats.find(s=>s.owner!==this.network.session!.owner)?.name??'Opponent':'Computer';
+        const recipient=`${name} (${CIVILIZATIONS[this.game.state.players[2].civilization].name})`,amount=this.tributeAmount,cost=this.game.tributeCost(amount),fee=Math.round(tributeRate(player)*100);
+        $('#action-caption').textContent='The recipient receives the full amount';
+        grid.innerHTML=`<div class="tribute-summary"><strong>Send to ${escape(recipient)}</strong><span>Opponent · ${fee}% tribute fee</span><label>Amount <select id="tribute-amount" aria-label="Tribute amount"><option value="100" ${amount===100?'selected':''}>100</option><option value="500" ${amount===500?'selected':''}>500</option></select></label></div>`+
+          (['food','wood','gold','stone'] as const).map(resource=>this.commandCard('tribute',resource,`Send ${amount} ${resource}`,`${recipient} receives ${amount} ${resource}. You pay ${cost} ${resource}, including a ${cost-amount} tribute fee.`,resource,{[resource]:cost})).join('');return;
+      }
       let html = '';
       if (this.tab === 'research') {
         for (const tech of Object.keys(TECHS) as Tech[]) {
@@ -761,6 +776,7 @@ class App {
       }
       if (action === 'trade-buy' && !this.game.canAfford({gold:this.game.marketPrice(kind as 'food',true)})) error = 'Need gold';
       if (action === 'trade-sell' && !this.game.canAfford({[kind]:100})) error = 'Need resources';
+      if (action === 'tribute') error = this.game.tributeRequirement(kind as Resource,this.tributeAmount) ?? '';
       button.disabled = !!error;
       button.dataset.queueWait = !error && action === 'train' && this.game.population(1) >= this.game.capacity(1) ? 'Queued units wait for population space.' : '';
       button.setAttribute('aria-description', [button.dataset.description, error, button.dataset.queueWait].filter(Boolean).join(' '));

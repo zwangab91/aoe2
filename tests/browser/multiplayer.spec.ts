@@ -119,6 +119,34 @@ test('portrait lobbies keep both seats and controls usable and leaving a live ma
   } finally { await f.close(); }
 });
 
+test('a human guest constructs a Market and sends full tribute to the named host without revealing either rival economy',async({browser})=>{
+  test.setTimeout(110000);const f=await battle(browser,'deathMatch');
+  try{
+    // The ordinary Market prerequisite still applies in Death Match: first build a Mill.
+    for(const [kind,label] of [['mill','Mill'],['market','Market']] as const){
+      const site=await f.guest.evaluate(kind=>{
+        const d=(window as any).__rts,g=d.game,town=g.buildings(1).find((b:any)=>b.kind==='townCenter');d.select(g.units(1).filter((u:any)=>u.kind==='villager').map((u:any)=>u.id));
+        const errors=new Set<string>();
+        for(let radius=4;radius<9;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+          if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;
+          const p={x:Math.floor(town.x)+dx,y:Math.floor(town.y)+dy},error=g.canPlace(kind,p.x,p.y);
+          if(!error){d.renderer.center(p);return p;}errors.add(error);
+        }
+        throw Error(`No explored ${kind} site: ${[...errors].join('; ')}`);
+      },kind);
+      await f.guest.getByRole('button',{name:label,exact:true}).click();await worldClick(f.guest,site);
+      await expect.poll(async()=>(await state(f.guest)).buildings.some((b:any)=>b.kind===kind&&b.progress===1),{timeout:45000}).toBe(true);
+    }
+    await f.guest.evaluate(()=>{const d=(window as any).__rts,b=d.game.buildings(1).find((b:any)=>b.kind==='market');d.select([b.id]);d.renderer.center(b);});
+    const beforeGuest=await state(f.guest),beforeHost=await state(f.host);expect(beforeGuest.players[1].techs).toContain('banking');
+    await f.guest.getByRole('button',{name:'Tribute',exact:true}).click();await expect(f.guest.locator('.tribute-summary')).toContainText('Blue commander');await expect(f.guest.locator('.tribute-summary')).toContainText('0%');await f.guest.getByLabel('Tribute amount').selectOption('500');await f.guest.getByRole('button',{name:'Send 500 food',exact:true}).click();
+    await expect.poll(async()=>(await state(f.guest)).players[1].resources.food).toBe(beforeGuest.players[1].resources.food-500);await expect.poll(async()=>(await state(f.host)).players[1].resources.food).toBe(beforeHost.players[1].resources.food+500);
+    for(const page of [f.host,f.guest])expect((await state(page)).players[2].resources).toEqual({food:0,wood:0,gold:0,stone:0});
+    await f.host.keyboard.press('Space');await expect(f.guest.locator('#paused-banner')).toBeVisible();await f.guest.reload();await f.guest.getByRole('button',{name:/^Multiplayer/}).click();await f.guest.getByRole('button',{name:`Rejoin room ${f.code}`,exact:true}).click();await expect(f.guest.locator('#dialog')).not.toBeVisible();
+    expect((await state(f.guest)).players[1].resources.food).toBe(beforeGuest.players[1].resources.food-500);expect((await state(f.host)).players[1].resources.food).toBe(beforeHost.players[1].resources.food+500);expect(f.errors).toEqual([]);
+  }finally{await f.close();}
+});
+
 test('static-only hosting explains unavailable multiplayer without trapping the player', async ({ page }) => {
   await page.route('**/api/rooms', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Static site</title>' }));
   await page.goto('/'); await page.getByRole('button', { name: /^Multiplayer/ }).click();

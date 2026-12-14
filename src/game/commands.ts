@@ -1,7 +1,7 @@
 import { BUILDINGS, TECHS, UNITS } from './data';
 import { stopHerd } from './animal-movement';
 import type { Game } from './engine';
-import type { BuildingKind, Formation, Owner, Point, Stance, Tech, UnitKind } from './types';
+import type { BuildingKind, Formation, Owner, Point, Resource, Stance, Tech, UnitKind } from './types';
 
 export type CommandMode = 'garrison' | 'patrol' | 'guard' | 'follow' | 'unload' | 'attackGround';
 export type GameCommand =
@@ -16,6 +16,7 @@ export type GameCommand =
   | { type: 'stop' | 'pack' | 'unpack' | 'delete'; ids: number[] }
   | { type: 'ungarrison' | 'gate' | 'reseed'; id: number }
   | { type: 'trade'; resource: 'food' | 'wood' | 'stone'; buy: boolean }
+  | { type: 'tribute'; resource: Resource; amount: 100 | 500 }
   | { type: 'resign' };
 
 /** Network inputs are intent only. The authenticated seat supplies the actor. */
@@ -37,6 +38,7 @@ export function validCommand(value: unknown, size: number): value is GameCommand
     case 'stop': case 'pack': case 'unpack': case 'delete': return ids(c.ids);
     case 'ungarrison': case 'gate': case 'reseed': return id(c.id);
     case 'trade': return ['food', 'wood', 'stone'].includes(c.resource) && typeof c.buy === 'boolean';
+    case 'tribute': return ['food', 'wood', 'gold', 'stone'].includes(c.resource) && [100,500].includes(c.amount);
     case 'resign': return true;
     default: return false;
   }
@@ -70,6 +72,7 @@ export function applyCommand(game: Game, actor: Owner, value: unknown): string |
     case 'gate': game.toggleGate(c.id, actor); return null;
     case 'reseed': { const b = game.get(c.id)!; if (b.entity !== 'building' || !['farm', 'fishTrap'].includes(b.kind)) return 'Select a farm or fish trap.'; b.autoReseed = !b.autoReseed; return null; }
     case 'trade': return game.trade(c.resource, c.buy, actor);
+    case 'tribute': return game.tribute(c.resource, c.amount, actor);
     case 'resign': game.resign(actor); return null;
   }
 }

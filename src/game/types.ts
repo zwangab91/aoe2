@@ -28,7 +28,7 @@ export type Tech = 'eliteSamurai' | 'yasama' | 'kataparuto' | 'devotion' | 'here
   | 'cappedRam' | 'siegeRam' | 'onager' | 'siegeOnager' | 'heavyScorpion'
   | 'ballistics' | 'chemistry' | 'siegeEngineers' | 'masonry' | 'architecture' | 'guardTower' | 'keep' | 'murderHoles' | 'arrowslits' | 'parthianTactics'
   | 'sanctity' | 'fervor' | 'redemption' | 'atonement' | 'blockPrinting' | 'illumination' | 'theocracy' | 'faith' | 'herbalMedicine'
-  | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
+  | 'guilds' | 'coinage' | 'banking' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
   | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull'
   | 'heavyMountedCrossbowman' | 'eliteVarangianGuard' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'

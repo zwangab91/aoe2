@@ -6,6 +6,7 @@ import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjust
 import { updateAI } from './opponent';
 import { conversionTime } from './conversion';
 import { combatGoldRate } from './combat-income';
+import { tributeRate } from './rules';
 import { DEER, updateDeer, animalLineClear } from './deer';
 import { commandHerd, moveAnimal, stopHerd } from './animal-movement';
 import { isLandCarrier } from './rules';
@@ -372,6 +373,21 @@ export class Game {
     if (!order.returning && u.orders.length) this.finish(u);
   }
   marketPrice(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): number { const fee = this.state.players[owner].techs.includes('guilds') ? .15 : .3; return buy ? Math.ceil(this.state.market[resource] * (1 + fee)) : Math.floor(this.state.market[resource] * (1 - fee)); }
+  tributeCost(amount: number, owner: Owner = 1): number { return amount + Math.round(amount * tributeRate(this.state.players[owner])); }
+  tributeRequirement(resource: Resource, amount: number, owner: Owner = 1): string | null {
+    if (![1,2].includes(owner) || !['food','wood','gold','stone'].includes(resource) || ![100,500].includes(amount)) return 'Invalid tribute.';
+    if (this.state.status !== 'playing' || this.state.players[1].resigned || this.state.players[2].resigned) return 'The battle has ended.';
+    if (!this.buildings(owner).some(b => b.kind === 'market' && b.progress === 1)) return 'Build a market first.';
+    return this.canAfford({[resource]:this.tributeCost(amount,owner)},owner) ? null : 'Not enough resources for the tribute and fee.';
+  }
+  tribute(resource: Resource, amount: number, owner: Owner = 1): string | null {
+    const error=this.tributeRequirement(resource,amount,owner);if(error)return error;
+    const cost=this.tributeCost(amount,owner),recipient:Owner=owner===1?2:1;
+    this.pay({[resource]:cost},owner);this.state.players[recipient].resources[resource]+=amount;
+    this.notify(`Sent ${amount} ${resource} in tribute (${cost-amount} fee).`,'success',undefined,owner);
+    this.notify(`Your opponent sent you ${amount} ${resource}.`,'success',undefined,recipient);
+    return null;
+  }
   trade(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): string | null {
     if (!this.buildings(owner).some(b => b.kind === 'market' && b.progress === 1)) return 'Build a market first.';
     const price = this.marketPrice(resource, buy, owner), cost = buy ? { gold: price } : { [resource]: 100 };

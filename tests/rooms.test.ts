@@ -18,6 +18,22 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('tribute charges the authenticated guest once, respects paid research and reconnects without exposing the rival stockpile',()=>{
+  const f=setup(),g=f.start(),p=g.state.players[2],host=g.state.players[1];g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);
+  p.age=4;p.resources={food:2000,wood:2000,gold:2000,stone:2000};host.resources={food:1000,wood:1000,gold:1000,stone:1000};const market=g.addBuilding('market',2,50,40);g.rebuildGrid();
+  const gift={type:'command',id:'tribute-food',command:{type:'tribute',resource:'food',amount:500,owner:1}};
+  assert.equal(f.action(f.guest,gift),null);assert.equal(f.action(f.guest,gift),null);assert.equal(p.resources.food,1350);assert.equal(host.resources.food,1500);
+  assert.equal(f.action(f.host,{...gift,id:'no-host-market'}),'Build a market first.');
+  const coinage={type:'command',id:'tribute-coinage',command:{type:'research',id:market.id,kind:'coinage'}};
+  assert.equal(f.action(f.guest,coinage),null);assert.equal(f.action(f.guest,coinage),null);assert.equal(p.resources.food,1150);assert.equal(p.resources.gold,1900);f.advance(42);assert.ok(p.techs.includes('coinage'));
+  assert.equal(f.action(f.guest,{type:'command',id:'tribute-wood',command:{type:'tribute',resource:'wood',amount:500}}),null);assert.equal(p.resources.wood,1400);assert.equal(host.resources.wood,1500);
+  const banking={type:'command',id:'tribute-banking',command:{type:'research',id:market.id,kind:'banking'}};assert.equal(f.action(f.guest,banking),null);f.advance(42);assert.ok(p.techs.includes('banking'));assert.equal(p.resources.food,850);assert.equal(p.resources.gold,1700);
+  const gold={type:'command',id:'tribute-gold',command:{type:'tribute',resource:'gold',amount:500}};assert.equal(f.action(f.guest,gold),null);assert.equal(p.resources.gold,1200);assert.equal(host.resources.gold,1500);
+  f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,gold),null);f.advance(.2);assert.equal(p.resources.gold,1200);assert.equal(host.resources.gold,1500);
+  const guestView=packets.filter(m=>m.type==='state').at(-1)!;assert.equal(guestView.type,'state');if(guestView.type==='state'){assert.deepEqual(guestView.state.players[1].resources,p.resources);assert.ok(guestView.state.players[1].techs.includes('banking'));assert.deepEqual(guestView.state.players[2].resources,{food:0,wood:0,gold:0,stone:0});}
+  assert.deepEqual(f.streams[0].received.state!.players[1].resources,host.resources);assert.deepEqual(f.streams[0].received.state!.players[2].techs,[]);
+});
+
 test('a Japanese guest researches Imperial attack technologies once and retains them across reconnects',()=>{
   const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'japanese'}),null);const g=f.start(),p=g.state.players[2];p.age=4;p.resources={food:10000,wood:10000,gold:10000,stone:10000};g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);
   const range=g.addBuilding('archery',2,30.5,30.5),university=g.addBuilding('university',2,36.5,30.5);g.addUnit('cavalryArcher',2,40,40);g.addBuilding('tower',2,40.5,30.5);g.rebuildGrid();g.updateFog();

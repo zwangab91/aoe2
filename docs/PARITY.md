@@ -534,15 +534,15 @@ Gold generation is implemented as an explicitly **provisional policy**, not a ve
 
 Production, refunds, queued Elite replacement, save continuation, AI recruitment and authoritative room commands include the new line. Native directional sprites and portraits come from the existing pinned importers; an original fallback axe unit remains available without the pack. Raw Microsoft artwork remains gitignored. Current source data and older mechanical evidence are separated in `tests/fixtures/de-varangian-reference.json`.
 
-The current eight-civilization name/ID audit now maps every ordinary unit in their pinned lists, including Castle/Barracks Huskarl aliases 41/759 and 555/761. This is roster coverage, not behavioral parity. After the Imperial research checkpoint, the audit identifies these still-unimplemented research entries:
+The current eight-civilization name/ID audit now maps every ordinary unit in their pinned lists, including Castle/Barracks Huskarl aliases 41/759 and 555/761. This is roster coverage, not behavioral parity. After the tribute checkpoint, the audit identifies these still-unimplemented research entries:
 
 | Supported civilizations | Missing current reference technologies |
 | --- | --- |
-| All eight | Coinage (23), Banking (17), Spies/Treason (408) |
+| All eight | Spies/Treason (408) |
 | Britons, Franks, Byzantines, Spanish, Goths | Siphons (909) |
 | Goths | Incendiaries (910) |
 
-Tribute/team diplomacy and live vision rules are still needed for the corresponding Market/Castle technologies. Native campaign content, the remaining civilization roster and behavioral validation remain larger gaps.
+Two-player tribute is implemented below; teams, selectable diplomacy and live vision rules remain missing. Native campaign content, the remaining civilization roster and behavioral validation remain larger gaps.
 
 Validation: **342 local Node checks and all 91 browser cases passed**, with TypeScript and both production builds. The production UI bought Elite Varangian Guard, Gambesons and Logistica and trained one additional Guard: four Elite Guards remained, with exactly 1,665 food and 1,220 gold spent. Normal production desktop (1440×900) and phone (390×844) checks issued canvas/touch attacks, observed combat income, 15 primary damage plus five damage on each adjacent Knight, and stopped the selected Guard through the command button. Inspected captures show native sprites/portraits, the researched armor, usable commands and minimap, with no application/request errors, horizontal overflow or development API. The client and authoritative server were refreshed together. Exact native gold timing, contact geometry, full game content and pixel parity remain unverified.
 
@@ -561,3 +561,15 @@ Paid queues, refunds, saved research, existing/future units and relevant AI rese
 The native grass atlas now renders as one continuous projected layer, removing the artificial diamond grid caused by compositing separately antialiased tiles over black. Dirt, sand, water and farm tiles sample neighboring texture pixels into their borders without stretching their UV coordinates. Fog traces the outer boundaries and holes of each visibility region, then composites once after terrain; adjacent explored tiles no longer create brighter seams, and tile overlap cannot paint across the interior of an unexplored tile.
 
 Portable browser checks use a constant-color synthetic texture at five zoom levels (0.55, 0.73, 1, 1.37 and 1.65) and device pixel ratios 1 and 2. Fully visible, remembered and unexplored ground each retain uniform expected pixel values; mixed regions, holes and diagonal contacts preserve their visibility. This validates this browser's raster composition, not DE's native fog geometry, resolution, terrain blending or overall pixel fidelity. No gameplay rules, source artwork or asset hashes changed.
+
+## Tribute and Market research checkpoint
+
+Implemented **Coinage and Banking**, bringing the active technology count to 132 plus three legacy definitions. `de-tribute-reference.json` pins DE 188329 prices, research times, Market/age requirements, native portraits, current help strings and availability across all eight supported civilization trees. Coinage costs 200 food/100 gold and takes 70 base seconds in Castle Age; Banking costs 300 food/200 gold and takes 70 base seconds in Imperial Age, after completed Coinage. Paid queues, cancellation refunds, partial-research saves and completed-state restoration use the existing research system.
+
+A completed owned Market exposes a Tribute tab with 100- or 500-resource lots. Food, wood, gold and stone arrive in full; the sender pays an additional 30%, 20% after Coinage, or zero after Banking. Guilds and buy/sell prices remain separate. The recipient needs no Market. Invalid amounts, missing or unfinished Markets, insufficient stock, resigned players and ended matches reject the transaction without changing either economy.
+
+The authoritative multiplayer command charges the authenticated sender, resolves the other seat as recipient, and uses existing command-ID deduplication. Opponent stockpiles remain private; sender and recipient receive their own notifications. The controls display the actual receiving player's name, civilization, relationship, fee and total cost. Single-player can send tribute to its hostile AI; the AI does not donate resources.
+
+This implements the current two-player transfer path, not full diplomacy. Team/allied bonuses, more than two players, choosing between multiple recipients, arbitrary or fractional amounts, permissions after the last Market is destroyed and the native DE diplomacy/tribute layout remain unvalidated or absent. Current source help supports the fee progression; no native-game transaction capture has been compared.
+
+Simulation checks cover both senders, all four resources, every supported lot/fee, insufficient balances, invalid inputs, research prerequisites/refunds and save/reconnect continuity. A live two-browser room constructs the prerequisite Mill and Market and transfers to the named host through authenticated UI commands. Production desktop and touch verification purchased both technologies and preserved exact sender/recipient balances through Save/Continue. Full local coverage is 357 Node checks and 99 browser cases, with six affected HUD/tribute cases repeated after the final layout adjustment; native transaction equivalence remains unclaimed.
