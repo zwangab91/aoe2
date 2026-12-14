@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 15576,
-  "pages": 318,
-  "packSha256": "3025165d97bc787c650334516d1146fc864f3850a33d66738f305f48ac2bed02",
+  "frames": 15624,
+  "pages": 321,
+  "packSha256": "df268efc7c3e9a25da11eb5a3745e51e9e0570d3a93c962d218041369e189082",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -2628,6 +2628,36 @@
       "path": "u_sie_siege_ram_walkA-0.08067e312e.webp",
       "bytes": 239100,
       "sha256": "3995805bc2b1d387ac6904dd7e6b6e03d42d2699df3c4f379beec5d288fc43c6"
+    },
+    {
+      "path": "u_sie_siege_tower_attackA-0-mask.bfd1275733.webp",
+      "bytes": 54868,
+      "sha256": "7905bc9dff2dce7d87d6bd7008e2ce133969160c94c5a4b0df597a642f34fdc3"
+    },
+    {
+      "path": "u_sie_siege_tower_attackA-0.6526313655.webp",
+      "bytes": 74334,
+      "sha256": "0e94805ed120f65cf9965f03b34ebc73d54875171ae127ce71352959cb74fae0"
+    },
+    {
+      "path": "u_sie_siege_tower_idleA-0-mask.b555975e40.webp",
+      "bytes": 27748,
+      "sha256": "7b5b59bdb42df402bba49424ef729f01bd99e180334863ad84291ac8834b9763"
+    },
+    {
+      "path": "u_sie_siege_tower_idleA-0.ba25e88e1f.webp",
+      "bytes": 36948,
+      "sha256": "53327ff2d5e5ab2de668164fd0e4fa7ef0b69f7a908f22f22e7d4e074ac7d08d"
+    },
+    {
+      "path": "u_sie_siege_tower_walkA-0-mask.e869f19748.webp",
+      "bytes": 74632,
+      "sha256": "22a3c0d0dd88ea58beb36ba4aac6a51fe48ce8278016d416495c58421b8d663e"
+    },
+    {
+      "path": "u_sie_siege_tower_walkA-0.ba32d3fee5.webp",
+      "bytes": 102236,
+      "sha256": "a6ea20b92902499f39fe01678468bc61a305757afee9a3a7477e034f2b3efd51"
     },
     {
       "path": "u_sie_unpacked_trebuchet_attackA-0-mask.8f71b52158.webp",

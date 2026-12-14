@@ -27,7 +27,8 @@ test('Celt source boundaries retain the current infantry bonus and older Strongh
   assert.equal(ref.units.woadRaider.HP, 70); assert.equal(ref.units.eliteWoadRaider.Attack, 15);
   assert.equal(ref.castleHealingTask.WorkValue1, 30); assert.equal(ref.castleHealingTask.WorkRange, 7);
   const ids = ref.olderEffects['239'].EffectCommands.map((e: any) => e.A);
-  for (const [kind, u] of Object.entries(UNITS)) if (u.building === 'siegeWorkshop') assert.ok(ids.includes(land.units[kind].ID), kind);
+  const records = { ...land.units, siegeTower: JSON.parse(readFileSync(new URL('./fixtures/de-siege-tower-reference.json',import.meta.url),'utf8')).unit };
+  for (const [kind, u] of Object.entries(UNITS)) if (u.building === 'siegeWorkshop') assert.ok(ids.includes(records[kind].ID), kind);
   assert.ok(!ids.includes(42) && !ids.includes(440), 'Trebuchets and Petards are outside the extracted HP effect');
   assert.match(ref.limitations.join(' '), /stacking.*unvalidated/);
 });

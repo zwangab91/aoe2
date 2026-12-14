@@ -1,6 +1,7 @@
 import { SCENARIOS, GAME_MODES } from './scenarios';
 import { BUILDINGS, CIVILIZATIONS, DEFAULT_OPTIONS, NODE_NAMES, TECHS, UNITS } from './data';
-import { adjustedCost, grantFreeTechnologies, isShip, refreshStats, upgradedUnit } from './rules';
+import { adjustedCost, canCarryKind, grantFreeTechnologies, isShip, isLandCarrier, refreshStats, upgradedUnit } from './rules';
+import { validTowerUnload } from './siege-tower';
 import { LEGACY_LAND_TECH_COSTS, LEGACY_LAND_UNIT_COSTS } from './legacy-costs';
 import type { Cost, GameState, Order, Owner, Point, Resource, Tech, UnitKind } from './types';
 
@@ -138,9 +139,10 @@ export function readSave(json: string): GameState {
   for (const carrier of state.units) {
     // Converted transports can retain more passengers than their new owner's
     // technology allows boarding. The absolute 20-unit limit is checked above.
-    const ram = (UNITS[carrier.kind].base ?? carrier.kind) === 'ram';
-    if (carrier.cargo.length && carrier.kind !== 'transportShip' && !ram || carrier.garrisonedIn && carrier.cargo.length || ram && carrier.cargo.length > (UNITS[carrier.kind].cargo ?? 0)) fail();
-    for (const id of carrier.cargo) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.id !== carrier.id && u.garrisonedIn === carrier.id && u.owner === carrier.owner && UNITS[u.kind].domain !== 'water' && (!ram || ['infantry','spearman'].includes(UNITS[u.kind].class)))) fail(); garrisoned.add(id); }
+    const landCarrier = isLandCarrier(carrier.kind);
+    if (carrier.cargo.length && carrier.kind !== 'transportShip' && !landCarrier || carrier.garrisonedIn && carrier.cargo.length || landCarrier && carrier.cargo.length > (UNITS[carrier.kind].cargo ?? 0)) fail();
+    for (const id of carrier.cargo) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.id !== carrier.id && u.garrisonedIn === carrier.id && u.owner === carrier.owner && canCarryKind(u.kind,carrier.kind))) fail(); garrisoned.add(id); }
+    if (carrier.kind === 'siegeTower' && [carrier.order,...carrier.orders].some(o => o.type === 'unload' && !validTowerUnload(o))) fail();
   }
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || state.ai.scout !== null && (!integer(state.ai.scout) || state.ai.scout >= state.nextId) || !finite(state.fogTimer) || !integer(state.eventId)) fail();

@@ -1,0 +1,440 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "scope": "Siege Tower 1105 numeric stats, help, civilization availability and Castle-Age Siege Workshop tree nodes."
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Supplementary raw Siege Tower tasks and type information only; obsolete numeric stats are not used."
+  },
+  "unit": {
+    "AccuracyPercent": 0,
+    "Armours": [
+      {
+        "Amount": -2,
+        "Class": 4
+      },
+      {
+        "Amount": 100,
+        "Class": 3
+      },
+      {
+        "Amount": 0,
+        "Class": 17
+      },
+      {
+        "Amount": 0,
+        "Class": 20
+      },
+      {
+        "Amount": 0,
+        "Class": 31
+      }
+    ],
+    "Attack": 0,
+    "AttackDelaySeconds": 0,
+    "Attacks": [],
+    "BlastWidth": 0,
+    "ChargeEvent": 0,
+    "ChargeType": 0,
+    "Cost": {
+      "Gold": 120,
+      "Wood": 100
+    },
+    "FrameDelay": 0,
+    "GarrisonCapacity": 10,
+    "HP": 175,
+    "ID": 1105,
+    "LanguageNameId": 5445,
+    "LineOfSight": 6,
+    "MaxCharge": 0,
+    "MeleeArmor": -2,
+    "MinRange": 0,
+    "PierceArmor": 100,
+    "Range": 0,
+    "RechargeRate": 0,
+    "ReloadTime": 0,
+    "Speed": 0.96,
+    "TrainTime": 36,
+    "Trait": 1,
+    "TraitPiece": 0,
+    "internal_name": "SIEGTWR"
+  },
+  "help": "Build <b>Siege Tower</b> (\u2039cost\u203a)<br>\nQuick land transport used to unload units over enemy walls. Resistant to most ranged attacks. Weak vs. melee units. Cannot be converted by enemy Monks from distance. Cannot be used by Mounted Units.<br>\n<i>Upgrades: more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a \u2039garrison\u203a",
+  "civilizations": {
+    "britons": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "franks": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "byzantines": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "spanish": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "celts": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "goths": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "aztecs": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "japanese": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    }
+  },
+  "olderUnit": {
+    "ID": 1105,
+    "Name": "SIEGTWR",
+    "Class": 13,
+    "GarrisonCapacity": 10,
+    "Bird": {
+      "DefaultTaskID": -1,
+      "SearchRadius": 8,
+      "WorkRate": 3,
+      "DropSites": [],
+      "TaskSwapGroup": 0,
+      "AttackSound": 422,
+      "MoveSound": 421,
+      "RunPattern": 0,
+      "TaskList": [
+        {
+          "TaskType": 1,
+          "ID": 0,
+          "IsDefault": 0,
+          "ActionType": 3,
+          "ClassID": 20,
+          "UnitID": -1,
+          "TerrainID": -1,
+          "ResourceIn": -1,
+          "ResourceMultiplier": -1,
+          "ResourceOut": -1,
+          "UnusedResource": -1,
+          "WorkValue1": 0,
+          "WorkValue2": 0,
+          "WorkRange": 1,
+          "AutoSearchTargets": 0,
+          "SearchWaitTime": 0,
+          "EnableTargeting": 0,
+          "CombatLevelFlag": 0,
+          "GatherType": 0,
+          "WorkFlag2": 0,
+          "TargetDiplomacy": 4,
+          "CarryCheck": 0,
+          "PickForConstruction": 0,
+          "MovingGraphicID": -1,
+          "ProceedingGraphicID": -1,
+          "WorkingGraphicID": -1,
+          "CarryingGraphicID": -1,
+          "ResourceGatheringSoundID": -1,
+          "ResourceDepositSoundID": -1
+        },
+        {
+          "TaskType": 1,
+          "ID": 1,
+          "IsDefault": 0,
+          "ActionType": 14,
+          "ClassID": 27,
+          "UnitID": -1,
+          "TerrainID": -1,
+          "ResourceIn": -1,
+          "ResourceMultiplier": -1,
+          "ResourceOut": -1,
+          "UnusedResource": -1,
+          "WorkValue1": 0,
+          "WorkValue2": 5,
+          "WorkRange": 5,
+          "AutoSearchTargets": 0,
+          "SearchWaitTime": 0,
+          "EnableTargeting": 0,
+          "CombatLevelFlag": 0,
+          "GatherType": 0,
+          "WorkFlag2": 0,
+          "TargetDiplomacy": 5,
+          "CarryCheck": 1,
+          "PickForConstruction": 0,
+          "MovingGraphicID": -1,
+          "ProceedingGraphicID": -1,
+          "WorkingGraphicID": 9292,
+          "CarryingGraphicID": -1,
+          "ResourceGatheringSoundID": -1,
+          "ResourceDepositSoundID": -1
+        }
+      ]
+    },
+    "Creatable": {
+      "ResourceCosts": [
+        {
+          "Type": 1,
+          "Amount": 200,
+          "Flag": 1
+        },
+        {
+          "Type": 3,
+          "Amount": 160,
+          "Flag": 1
+        },
+        {
+          "Type": 4,
+          "Amount": 1,
+          "Flag": 0
+        }
+      ],
+      "TrainTime": 36,
+      "TrainLocationID": 49,
+      "ButtonID": 14,
+      "RearAttackModifier": 0,
+      "FlankAttackModifier": 1,
+      "CreatableType": 5,
+      "HeroMode": 0,
+      "GarrisonGraphic": 9297,
+      "TotalProjectiles": 0,
+      "MaxTotalProjectiles": 2,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "1.000000",
+        "1.000000"
+      ],
+      "SecondaryProjectileUnit": -1,
+      "SpecialGraphic": -1,
+      "SpecialAbility": 0,
+      "DisplayedPierceArmour": 100,
+      "SpawningGraphic": 12262,
+      "UpgradeGraphic": 12263,
+      "HeroGlowGraphic": 12221,
+      "MaxCharge": 0,
+      "RechargeRate": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "MinConversionTimeMod": 0,
+      "MaxConversionTimeMod": 0,
+      "ConversionChanceMod": 0
+    },
+    "Building": {
+      "ConstructionGraphicID": -1,
+      "SnowGraphicID": -1,
+      "AdjacentMode": 0,
+      "GraphicsAngle": 0,
+      "DisappearsWhenBuilt": 0,
+      "StackUnitID": -1,
+      "FoundationTerrainID": -1,
+      "OldOverlayID": -1,
+      "TechID": -1,
+      "CanBurn": 0,
+      "Annexes": [
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            0,
+            0
+          ]
+        },
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            0,
+            0
+          ]
+        },
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            0,
+            0
+          ]
+        },
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            0,
+            0
+          ]
+        }
+      ],
+      "HeadUnit": -1,
+      "TransformUnit": -1,
+      "TransformSound": -1,
+      "ConstructionSound": -1,
+      "GarrisonType": 0,
+      "GarrisonHealRate": 0,
+      "GarrisonRepairRate": 0,
+      "PileUnit": -1
+    },
+    "CollisionSize": {
+      "x": "0.45",
+      "y": "0.45",
+      "z": 3
+    }
+  },
+  "limitations": [
+    "Current DE numeric stats and civilization availability are pinned. Passenger eligibility beyond the help text, cargo speed changes, exact native wall geometry, unload timing, collapse and conversion passenger behavior remain unverified.",
+    "Engine wall crossing is limited to a single completed stone or palisade wall, with opposite clear cardinal tiles. Gates, diagonal crossings and multiple wall layers are not implemented.",
+    "The engine retains its deterministic conversion model. Siege Towers require contact and do not require Redemption."
+  ]
+}

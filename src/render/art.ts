@@ -385,7 +385,15 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     ctx.scale(.75,.75);
     for (const x of [-17,17]) { ellipse(ctx,x,0,6,9,'#443e2f'); ellipse(ctx,x,-1,3,6,'#a08b5b'); }
     polygon(ctx,[[-23,-7],[4,-21],[23,-7],[-4,6]],'#a88d58','#51452f',2);
-    if (kind === 'trebuchet') {
+    if (kind === 'siegeTower') {
+      polygon(ctx,[[-19,-9],[-19,-70],[9,-81],[9,-19]],'#a08250','#4b3c28',2);
+      polygon(ctx,[[9,-19],[9,-81],[25,-68],[25,-6]],'#725939','#3d3020',2);
+      for (const y of [-23,-39,-55,-70]) line(ctx,[-19,y],[9,y-11],'#c4a877',3);
+      line(ctx,[-17,-66],[7,-25],'#654a2c',4); line(ctx,[-17,-19],[7,-72],'#654a2c',4);
+      polygon(ctx,[[-22,-71],[7,-83],[29,-69],[1,-56]],'#b49965','#4b3c28',2);
+      polygon(ctx,[[-10,-66],[-10,-51],[-1,-54],[-1,-70]],colors.mid,colors.dark);
+      line(ctx,[21,-70],[21,-96],'#4c3924',2); polygon(ctx,[[21,-96],[36,-92],[21,-86]],colors.mid,colors.dark);
+    } else if (kind === 'trebuchet') {
       line(ctx,[-15,-7],[0,-53],'#6c5536',5); line(ctx,[14,-7],[0,-53],'#6c5536',5);
       line(ctx,[-14,unit.packed ? -28 : -76],[15,-23],'#b29a69',6);
       polygon(ctx,[[5,-30],[19,-33],[22,-20],[8,-17]],'#615b49','#b8ad88');

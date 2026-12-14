@@ -7,7 +7,7 @@ export type Owner = 1 | 2;
 export type UnitKind = 'samurai' | 'eliteSamurai' | 'catapultGalleon' | 'xolotlWarrior' | 'eagleScout' | 'eagleWarrior' | 'eliteEagleWarrior' | 'jaguarWarrior' | 'eliteJaguarWarrior' | 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
   | 'spearman' | 'pikeman' | 'halberdier' | 'archer' | 'crossbowman' | 'arbalester' | 'skirmisher' | 'eliteSkirmisher'
   | 'scout' | 'lightCavalry' | 'hussar' | 'knight' | 'cavalier' | 'paladin' | 'camel' | 'heavyCamel'
-  | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'mangonel' | 'onager' | 'siegeOnager'
+  | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'siegeTower' | 'mangonel' | 'onager' | 'siegeOnager'
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
   | 'conquistador' | 'eliteConquistador' | 'missionary' | 'woadRaider' | 'eliteWoadRaider' | 'huskarl' | 'eliteHuskarl'

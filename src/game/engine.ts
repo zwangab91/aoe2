@@ -7,6 +7,8 @@ import { updateAI } from './opponent';
 import { conversionTime } from './conversion';
 import { DEER, updateDeer, animalLineClear } from './deer';
 import { commandHerd, moveAnimal, stopHerd } from './animal-movement';
+import { isLandCarrier } from './rules';
+import { isTowerWall, towerCrossings, validTowerUnload } from './siege-tower';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
@@ -230,12 +232,13 @@ export class Game {
     for (const [i, u] of units.entries()) {
       let order: Order;
       if (mode === 'attackGround') { if (UNITS[u.kind].attackGround) this.setOrder(u,{ type: 'attackGround', ...point },queued); continue; }
-      if (mode === 'unload' || u.kind === 'transportShip' && u.cargo.length && terrainAt(this.state, point.x, point.y) !== 2 && !(target?.entity === 'unit' && target.owner === u.owner)) {
-        this.unloadAt(u, point, queued); continue;
+      if (mode === 'unload' || !mode && u.kind === 'siegeTower' && u.cargo.length && target?.entity === 'building' && isTowerWall(target) || u.kind === 'transportShip' && u.cargo.length && terrainAt(this.state, point.x, point.y) !== 2 && !(target?.entity === 'unit' && target.owner === u.owner)) {
+        this.unloadAt(u, target?.entity === 'building' && isTowerWall(target) ? target : point, queued); continue;
       }
       const route = target?.entity === 'building' ? this.tradeRoute(u, target) : null;
       if (route) order = route;
-      else if (target?.entity === 'unit' && canBoard(u,target)) order = { type: 'board', target: target.id };
+      else if (!mode && u.kind === 'villager' && target?.entity === 'unit' && target.owner === owner && isMechanical(target.kind) && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
+      else if ((!mode || mode === 'garrison') && target?.entity === 'unit' && canBoard(u,target)) order = { type: 'board', target: target.id };
       else if (mode === 'patrol') order = { type: 'patrol', ...point, origin: { x: u.x, y: u.y }, returning: false };
       else if (mode && target && target.entity !== 'resource' && target.owner === owner) order = { type: mode, target: target.id };
       else if (target && isAlive(target) && this.isVisible(target, owner) && target.entity !== 'resource' && target.owner !== owner) order = { type: isMonk(u.kind) ? 'convert' : 'attack', target: target.id, lastSeen: { x: target.x, y: target.y } };
@@ -245,7 +248,6 @@ export class Game {
       else if (target?.entity === 'building' && u.kind === (BUILDINGS[target.kind].builder ?? 'villager') && target.owner === owner && target.progress < 1) order = { type: 'build', target: target.id };
       else if (target && canGather(u, target) && (target.entity === 'building' && target.autoReseed || isGatherable(target)) && (target.entity === 'resource' || target.owner === owner)) order = { type: 'gather', target: target.id };
       else if (u.kind === 'villager' && target?.entity === 'building' && target.owner === owner && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
-      else if (u.kind === 'villager' && target?.entity === 'unit' && target.owner === owner && isMechanical(target.kind) && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
       else if (u.carrying > 0 && target?.entity === 'building' && isDropoff(u, target)) order = { type: 'return', target: target.id, resume: 0 };
       else {
         const width = u.formation === 'line' ? Math.ceil(Math.sqrt(units.length) * 1.5) : Math.ceil(Math.sqrt(units.length)), spacing = u.formation === 'spread' ? 2 : .8;
@@ -301,14 +303,37 @@ export class Game {
   }
   unloadAt(ship: Unit, destination: Point, queued = false): boolean {
     if (!ship.cargo.length) return false;
-    if (isRam(ship.kind)) { const land = this.openPoint(destination,ship.owner); if (!this.canReach(ship,land)) return false; this.setOrder(ship,{type:'unload',...land,land},queued); return true; }
+    if (ship.kind === 'siegeTower') {
+      const wall = this.state.buildings.find(b => Math.floor(b.x) === Math.floor(destination.x) && Math.floor(b.y) === Math.floor(destination.y) && isTowerWall(b) && this.isVisible(b,ship.owner));
+      if (wall) {
+        const landing = towerCrossings(wall,this.state.size,this.gridFor(ship)).sort((a,b) => distance(ship,a)-distance(ship,b)).find(o => this.canReach(ship,o,.15));
+        if (!landing) { this.notify('No clear landing across that wall.', 'warning', undefined, ship.owner); return false; }
+        this.setOrder(ship,landing,queued); return true;
+      }
+    }
+    if (isLandCarrier(ship.kind)) { const land = this.openPoint(destination,ship.owner); if (!this.canReach(ship,land)) return false; this.setOrder(ship,{type:'unload',...land,land},queued); return true; }
     if (ship.kind !== 'transportShip') return false;
     const landing = this.landingPoint(ship,destination);
     if (!landing) { this.notify('No reachable landing on that shore.', 'warning', undefined, ship.owner); return false; }
     this.setOrder(ship,{type:'unload',...landing.water,land:landing.land},queued); return true;
   }
   private updateUnload(ship: Unit, order: Extract<Order,{type:'unload'}>, dt: number) {
-    if (isRam(ship.kind)) { if (this.move(ship,order,dt,.55)) { this.releaseRam(ship); this.finish(ship); } return; }
+    if (ship.kind === 'siegeTower') {
+      if (!ship.cargo.length || !validTowerUnload(order)) { this.finish(ship); return; }
+      if (!this.move(ship,order,dt,.15)) return;
+      if (order.x === order.land.x && order.y === order.land.y) { this.releaseLandCarrier(ship); this.finish(ship); return; }
+      const wall = this.state.buildings.find(b => b.x === (order.x+order.land.x)/2 && b.y === (order.y+order.land.y)/2 && isTowerWall(b));
+      if (!wall || !this.isVisible(wall,ship.owner)) { this.finish(ship); return; }
+      // Recheck after every passenger: construction or a second wall may have blocked the far tile.
+      if (!towerCrossings(wall,this.state.size,this.gridFor(ship)).some(o => o.x === order.x && o.y === order.y && o.land.x === order.land.x && o.land.y === order.land.y)) return;
+      ship.facing = (order.land.x-ship.x)-(order.land.y-ship.y) >= 0 ? 1 : -1;
+      ship.work += dt; if (ship.work + 1e-8 < .5) return; ship.work = 0;
+      const u = this.get(ship.cargo.shift()!);
+      if (u?.entity === 'unit' && u.hp > 0) { u.garrisonedIn = null; Object.assign(u,order.land); this.finish(u); }
+      if (!ship.cargo.length) this.finish(ship);
+      return;
+    }
+    if (isRam(ship.kind)) { if (this.move(ship,order,dt,.55)) { this.releaseLandCarrier(ship); this.finish(ship); } return; }
     if (ship.kind !== 'transportShip' || !ship.cargo.length) { this.finish(ship); return; }
     if (!this.move(ship,order,dt,.15)) return;
     const tile = Math.floor(order.land.y)*this.state.size+Math.floor(order.land.x);
@@ -320,8 +345,8 @@ export class Game {
     if (u?.entity === 'unit' && u.hp > 0) { u.garrisonedIn = null; Object.assign(u,order.land); this.finish(u); }
     if (!ship.cargo.length) this.finish(ship);
   }
-  private releaseRam(ram: Unit) {
-    // Passengers emerge at the ram's walkable tile; normal unit separation spreads them.
+  private releaseLandCarrier(ram: Unit) {
+    // Land-carrier passengers emerge on its walkable tile; normal separation spreads them.
     const point = this.openPoint(ram,ram.owner);
     if (distance(point,ram) > 1.6) return;
     for (const id of ram.cargo) { const u = this.get(id); if (u?.entity === 'unit' && u.hp > 0) { u.garrisonedIn = null; Object.assign(u,point); this.finish(u); } }
@@ -354,7 +379,7 @@ export class Game {
     this.state.market[resource] = Math.max(20, Math.min(999, this.state.market[resource] + (buy ? 3 : -3))); return null;
   }
   ungarrison(id: number) {
-    const b = this.get(id); if (b?.entity === 'unit' && isRam(b.kind)) { this.releaseRam(b); return; } if (b?.entity !== 'building') return;
+    const b = this.get(id); if (b?.entity === 'unit' && isLandCarrier(b.kind)) { this.releaseLandCarrier(b); return; } if (b?.entity !== 'building') return;
     for (const uid of b.garrison) { const u = this.get(uid); if (u?.entity !== 'unit') continue; u.garrisonedIn = null; Object.assign(u, this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, u.owner)); this.setOrder(u, b.rally ? { type: 'move', ...b.rally } : { type: 'idle' }); }
     b.garrison = [];
   }
@@ -599,9 +624,9 @@ export class Game {
   private heal(u: Unit, target: Unit, dt: number) { if (this.move(u, target, dt, 4)) target.hp = Math.min(target.maxHp, target.hp + dt * (this.state.players[u.owner].civilization === 'byzantines' ? 5 : 2.5)); }
   private convert(u: Unit, target: Unit | Building, dt: number) {
     const p = this.state.players[u.owner], enemy = this.state.players[target.owner], techs = p.techs;
-    if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'palisadeGate', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (['king','commander'].includes(target.kind) || isMonk(target.kind) && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && !techs.includes('redemption'))) { this.finish(u); return; }
+    if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'palisadeGate', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (['king','commander'].includes(target.kind) || isMonk(target.kind) && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && target.kind !== 'siegeTower' && !techs.includes('redemption'))) { this.finish(u); return; }
     if (u.faith < 99.999) return;
-    if (!this.move(u, target, dt, target.entity === 'building' ? .9 : unitStats(u.kind, p).range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0)) { u.work = 0; return; }
+    if (!this.move(u, target, dt, target.entity === 'building' || target.kind === 'siegeTower' ? .9 : unitStats(u.kind, p).range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0)) { u.work = 0; return; }
     u.work += dt;
     if (u.work + 1e-8 < conversionTime(u, target, this.state)) return;
     const oldOwner = target.owner;
@@ -871,7 +896,7 @@ export class Game {
   }
   private cleanup() {
     const dropRelic = (id: number, p: Point) => { const node = this.get(id); if (node?.entity === 'resource' && node.kind === 'relic') { Object.assign(node, this.openPoint(p)); node.amount = 1; } };
-    for (const carrier of this.state.units) if (carrier.hp <= 0) { if (isRam(carrier.kind)) this.releaseRam(carrier); else for (const id of carrier.cargo) { const u = this.get(id); if (u?.entity === 'unit' && u.hp > 0) { u.hp = 0; this.state.players[u.owner].lost++; } } }
+    for (const carrier of this.state.units) if (carrier.hp <= 0) { if (isLandCarrier(carrier.kind)) this.releaseLandCarrier(carrier); else for (const id of carrier.cargo) { const u = this.get(id); if (u?.entity === 'unit' && u.hp > 0) { u.hp = 0; this.state.players[u.owner].lost++; } } }
     for (const carrier of this.state.units) carrier.cargo = carrier.cargo.filter(id => this.state.units.some(u => u.id === id && u.hp > 0 && u.garrisonedIn === carrier.id));
     for (const u of this.state.units) if (u.hp <= 0 && u.relicId) dropRelic(u.relicId, u);
     for (const b of this.state.buildings) b.garrison = b.garrison.filter(id => this.state.units.some(u => u.id === id && u.hp > 0 && u.garrisonedIn === b.id));

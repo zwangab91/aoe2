@@ -18,6 +18,24 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a guest trains, boards and crosses a wall with a Siege Tower; retries and reconnects preserve private cargo',()=>{
+  const f=setup(),g=f.start(),p=g.state.players[2];g.state.nodes=[];g.state.units=[];g.state.terrain.fill(0);p.age=3;p.resources={food:10000,wood:10000,gold:10000,stone:10000};
+  const workshop=g.addBuilding('siegeWorkshop',2,30,34),tower=g.addUnit('siegeTower',2,36.5,40.5),passenger=g.addUnit('archer',2,35.5,40.5),wall=g.addBuilding('wall',1,40.5,40.5);
+  passenger.stance='noAttack';g.addBuilding('outpost',1,36.5,44.5);g.addBuilding('outpost',2,43.5,44.5);g.rebuildGrid();g.updateFog();
+  const train={type:'command',id:'guest-tower',command:{type:'train',id:workshop.id,kind:'siegeTower'}};
+  assert.equal(f.action(f.guest,train),null);assert.equal(f.action(f.guest,train),null);assert.equal(workshop.queue.length,1);assert.equal(p.resources.wood,9900);assert.equal(p.resources.gold,9880);
+  assert.match(f.action(f.host,{...train,id:'foreign-tower'})!,/own living/);
+  const board={type:'command',id:'board-tower',command:{type:'command',ids:[passenger.id],point:{x:tower.x,y:tower.y},target:tower.id}};
+  assert.equal(f.action(f.guest,board),null);assert.equal(f.action(f.guest,board),null);f.advance(.2);assert.deepEqual(tower.cargo,[passenger.id]);
+  const rival=f.streams[0].received.state!;assert.deepEqual(rival.units.find(u=>u.id===tower.id)!.cargo,[]);assert.ok(!rival.units.some(u=>u.id===passenger.id));
+  const cross={type:'command',id:'cross-wall',command:{type:'command',ids:[tower.id],point:{x:wall.x,y:wall.y},target:wall.id}};
+  assert.equal(f.action(f.guest,cross),null);f.advance(.5);assert.equal(tower.order.type,'unload');
+  f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});
+  assert.equal(f.action(f.guest,cross),null);f.advance(5);assert.equal(passenger.garrisonedIn,null);assert.ok(passenger.x>41);assert.ok(tower.x<40);assert.equal(tower.cargo.length,0);
+  const shown=packets.filter(m=>m.type==='state').at(-1)!;assert.equal(shown.type,'state');if(shown.type==='state')assert.equal(shown.state.units.find(u=>u.id===passenger.id)!.owner,1);
+  f.advance(22);assert.equal(g.units(2).filter(u=>u.kind==='siegeTower').length,2);assert.equal(workshop.queue.length,0);
+});
+
 test('a Goth guest unlocks Barracks Huskarls through authoritative paid research and retries charge once', () => {
   const f = setup(); assert.equal(f.action(f.guest, { type: 'civilization', civilization: 'goths' }), null);
   const g = f.start(), p = g.state.players[2]; p.age = 3;

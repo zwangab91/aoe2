@@ -2032,6 +2032,11 @@
       "ID": 726,
       "radius": 0.2,
       "source": "DE 147949 full extraction"
+    },
+    "siegeTower": {
+      "ID": 1105,
+      "radius": 0.45,
+      "source": "DE 147949 full extraction"
     }
   },
   "provisionalFlight": {

@@ -258,7 +258,8 @@
     "tech:yasama": "img/Tech/33.png",
     "tech:kataparuto": "img/Tech/107.png",
     "tech:eliteSamurai": "img/Unit/483.png",
-    "building:palisadeGate": "img/Building/44.png"
+    "building:palisadeGate": "img/Building/44.png",
+    "unit:siegeTower": "img/Unit/212.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1365,6 +1366,11 @@
       "node_id": 792,
       "picture_index": 44,
       "name": "Palisade Gate"
+    },
+    "unit:siegeTower": {
+      "node_id": 1105,
+      "picture_index": 212,
+      "name": "Siege Tower"
     }
   },
   "missing": [

@@ -15,9 +15,14 @@ export const isGunpowder = (kind: UnitKind) => ['handCannoneer', 'bombardCannon'
 export const isInfantry = (kind: UnitKind) => ['infantry', 'spearman'].includes(UNITS[kind].class);
 export const isShip = (kind: UnitKind) => UNITS[kind].domain === 'water';
 export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
+export const isLandCarrier = (kind: UnitKind) => isRam(kind) || kind === 'siegeTower';
 export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].class === 'siege' || kind === 'tradeCart';
 export const cargoCapacity = (kind: UnitKind, _p: Player) => UNITS[kind].cargo ?? 0;
-export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== carrier.id && passenger.owner === carrier.owner && !passenger.garrisonedIn && !carrier.garrisonedIn && !passenger.cargo.length && (carrier.kind === 'transportShip' ? !isShip(passenger.kind) : isRam(carrier.kind) && isInfantry(passenger.kind));
+/** Share the passenger whitelist with save validation. Mounted and mechanical units cannot board a tower. */
+export const canCarryKind = (passenger: UnitKind, carrier: UnitKind) => carrier === 'transportShip' ? !isShip(passenger)
+  : carrier === 'siegeTower' ? !isMounted(passenger) && (['villager', 'infantry', 'spearman', 'archer', 'skirmisher', 'monk', 'king'].includes(UNITS[passenger].class) || passenger === 'petard')
+  : isRam(carrier) && isInfantry(passenger);
+export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== carrier.id && passenger.owner === carrier.owner && !passenger.garrisonedIn && !carrier.garrisonedIn && !passenger.cargo.length && canCarryKind(passenger.kind, carrier.kind);
 export const isGate = (kind: BuildingKind) => kind === 'gate' || kind === 'palisadeGate';
 export const isAnimalCarcass = (node: Pick<ResourceNode, 'kind' | 'hp'>) => ['sheep', 'boar', 'deer'].includes(node.kind) && (node.hp ?? 1) <= 0;
 export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean {
