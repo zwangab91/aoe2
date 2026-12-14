@@ -88,3 +88,22 @@ test('Warwolf is age-gated in the Castle and a commanded Trebuchet damages a nea
   expect(await page.evaluate(ids => { const g = (window as any).__rts.game; return [g.get(ids.enemy).hp, g.get(ids.nearby).hp]; }, ids)).toEqual([801, 801]);
   expect(errors).toEqual([]);
 });
+
+test('Dock shortcuts keep Trade Cog and Cannon Galleon production separate from the Dromon', async ({ page }) => {
+  const ids = await begin(page, 'byzantines');
+  await page.evaluate(ids => (window as any).__rts.select([ids.dock]), ids);
+  await page.keyboard.press('r');
+  expect(await page.evaluate(ids => (window as any).__rts.game.get(ids.dock).queue.map((q: any) => q.kind), ids)).toEqual(['tradeCog']);
+  await page.keyboard.press('v');
+  expect(await page.evaluate(ids => (window as any).__rts.game.get(ids.dock).queue.map((q: any) => q.kind), ids)).toEqual(['tradeCog']);
+  await page.evaluate(() => (window as any).__rts.game.completeResearch(1, 'imperialAge'));
+  await page.keyboard.press('v');
+  expect(await page.evaluate(ids => (window as any).__rts.game.get(ids.dock).queue.map((q: any) => q.kind), ids)).toEqual(['tradeCog', 'dromon']);
+  await expect(page.getByRole('button', { name: 'Train dromon', exact: true }).locator('kbd')).toHaveText('V');
+  await page.evaluate(ids => {
+    const g = (window as any).__rts.game; while (g.get(ids.dock).queue.length) g.cancelProduction(ids.dock, 0);
+    g.state.players[1].civilization = 'britons'; g.completeResearch(1, 'chemistry');
+  }, ids);
+  await page.keyboard.press('r'); await page.keyboard.press('c'); await page.keyboard.press('v');
+  expect(await page.evaluate(ids => (window as any).__rts.game.get(ids.dock).queue.map((q: any) => q.kind), ids)).toEqual(['tradeCog', 'cannonGalleon']);
+});
