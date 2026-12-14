@@ -2,7 +2,7 @@ import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './sce
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
 import { findPath } from './pathfinding';
-import { grantFreeTechnologies, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
+import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
@@ -171,8 +171,10 @@ export class Game {
     if (!this.pay(paidCost, b.owner)) return 'Not enough resources.';
     b.queue.push({ type: 'tech', kind: tech, elapsed: 0, duration: def.time / productionRate(b.kind, this.state.players[b.owner], 'tech'), paidCost }); this.state.players[b.owner].research.push(tech); return null;
   }
-  completeResearch(owner: Owner, tech: Tech) {
-    const p = this.state.players[owner]; if (!p.techs.includes(tech)) p.techs.push(tech);
+  completeResearch(owner: Owner, tech: Tech, paid = false) {
+    const p = this.state.players[owner], newlyCompleted = !p.techs.includes(tech);
+    if (newlyCompleted) p.techs.push(tech);
+    if (paid && newlyCompleted && p.civilization === 'spanish' && !['feudal', 'castleAge', 'imperialAge'].includes(tech)) p.resources.gold += 20;
     p.research = p.research.filter(t => t !== tech);
     // A legacy queued Fast Fire Ship upgrade adopts the shared DE upgrade line.
     if (tech === 'fastFireShip') for (const t of ['warGalley', 'galleon'] as Tech[]) if (!p.techs.includes(t)) p.techs.push(t);
@@ -219,10 +221,10 @@ export class Game {
       else if (target?.entity === 'unit' && canBoard(u,target)) order = { type: 'board', target: target.id };
       else if (mode === 'patrol') order = { type: 'patrol', ...point, origin: { x: u.x, y: u.y }, returning: false };
       else if (mode && target && target.entity !== 'resource' && target.owner === 1) order = { type: mode, target: target.id };
-      else if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) order = { type: u.kind === 'monk' ? 'convert' : 'attack', target: target.id, lastSeen: { x: target.x, y: target.y } };
-      else if (u.kind === 'monk' && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0) order = { type: 'relic', target: target.id };
-      else if (u.kind === 'monk' && target?.entity === 'unit' && target.owner === 1) order = { type: 'heal', target: target.id };
-      else if (u.kind === 'monk' && u.relicId && target?.entity === 'building' && target.kind === 'monastery' && target.owner === 1) order = { type: 'relic', target: target.id };
+      else if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) order = { type: isMonk(u.kind) ? 'convert' : 'attack', target: target.id, lastSeen: { x: target.x, y: target.y } };
+      else if (isMonk(u.kind) && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0) order = { type: 'relic', target: target.id };
+      else if (isMonk(u.kind) && target?.entity === 'unit' && target.owner === 1) order = { type: 'heal', target: target.id };
+      else if (isMonk(u.kind) && u.relicId && target?.entity === 'building' && target.kind === 'monastery' && target.owner === 1) order = { type: 'relic', target: target.id };
       else if (target?.entity === 'building' && u.kind === (BUILDINGS[target.kind].builder ?? 'villager') && target.owner === 1 && target.progress < 1) order = { type: 'build', target: target.id };
       else if (target && canGather(u, target) && (target.entity === 'building' && target.autoReseed || isGatherable(target)) && (target.entity === 'resource' || target.owner === 1)) order = { type: 'gather', target: target.id };
       else if (u.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
@@ -322,7 +324,7 @@ export class Game {
     if (order.returning) { this.state.players[u.owner].resources.gold += order.loaded; this.state.players[u.owner].gathered.gold += order.loaded; order.loaded = 0; }
     // Distance-based trade economy; exact classic coefficient still needs a
     // primary-reference fixture (tracked in docs/PARITY.md).
-    else order.loaded = Math.max(1,Math.round(distance(home,partner) ** 2 * .01));
+    else order.loaded = Math.max(1,Math.round(distance(home,partner) ** 2 * .01 * (this.state.players[u.owner].civilization === 'spanish' ? 1.25 : 1)));
     order.returning = !order.returning; u.path = []; u.pathTimer = 0;
     if (!order.returning && u.orders.length) this.finish(u);
   }
@@ -400,11 +402,11 @@ export class Game {
     const attackDt = Math.max(0, dt - Math.max(0, u.cooldown));
     u.cooldown = Math.max(0, u.cooldown - dt);
     const p = this.state.players[u.owner];
-    if (u.kind === 'monk') u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
+    if (isMonk(u.kind)) u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
     if (u.garrisonedIn) { u.attackWindup = null; const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * garrisonHealRate(host.kind, this.state.players[host.owner])); } return; }
     const order = u.order;
     if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {
-      if (u.kind === 'monk') {
+      if (isMonk(u.kind)) {
         const hurt = this.units(u.owner).find(t => t.id !== u.id && !t.garrisonedIn && t.hp < t.maxHp && !isMechanical(t.kind) && distance(u, t) < 6);
         if (hurt) { this.heal(u, hurt, dt); return; }
       } else if (u.kind !== 'villager' && UNITS[u.kind].attack > 0 && u.stance !== 'noAttack') {
@@ -479,9 +481,9 @@ export class Game {
       if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || !canGarrisonKind(u.kind, target.kind)) { this.finish(u); return; }
       if (this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) { this.deposit(u); u.garrisonedIn = target.id; target.garrison.push(u.id); u.x = target.x; u.y = target.y; this.finish(u); } return;
     }
-    if (order.type === 'heal' && u.kind === 'monk' && target.entity === 'unit') { if (target.owner !== u.owner || target.hp >= target.maxHp || isMechanical(target.kind)) this.finish(u); else this.heal(u, target, dt); return; }
-    if (order.type === 'convert' && u.kind === 'monk' && target.entity !== 'resource') { this.convert(u, target, dt); return; }
-    if (order.type === 'relic' && u.kind === 'monk') {
+    if (order.type === 'heal' && isMonk(u.kind) && target.entity === 'unit') { if (target.owner !== u.owner || target.hp >= target.maxHp || isMechanical(target.kind)) this.finish(u); else this.heal(u, target, dt); return; }
+    if (order.type === 'convert' && isMonk(u.kind) && target.entity !== 'resource') { this.convert(u, target, dt); return; }
+    if (order.type === 'relic' && isMonk(u.kind)) {
       if (target.entity === 'resource' && target.kind === 'relic' && !u.relicId) {
         if (!this.move(u, target, dt, .8)) return; u.relicId = target.id; target.amount = 0;
         const monastery = this.buildings(u.owner).filter(b => b.kind === 'monastery' && b.progress === 1).sort((a, b) => distance(u, a) - distance(u, b))[0];
@@ -497,7 +499,7 @@ export class Game {
       u.work += dt;
       if (order.type === 'build') {
         const builders = this.units(u.owner).filter(v => v.order.type === 'build' && v.order.target === target.id && entityDistance(v, target) <= .9).length;
-        const added = Math.min(1 - target.progress, dt / BUILDINGS[target.kind].buildTime * (u.kind === 'villager' && p.techs.includes('treadmillCrane') ? 1.2 : 1) * (1 + Math.max(0, builders - 1) / 3) / Math.max(1, builders));
+        const added = Math.min(1 - target.progress, dt / BUILDINGS[target.kind].buildTime * constructionRate(target.kind, p, u.kind) * (1 + Math.max(0, builders - 1) / 3) / Math.max(1, builders));
         target.progress += added; target.hp = Math.min(target.maxHp, target.hp + added * target.maxHp);
         if (target.progress >= 1 - 1e-8) { target.progress = 1; this.rebuildGrid(); if (target.owner === 1) this.notify(BUILDINGS[target.kind].name + ' completed.', 'success', target); this.state.effects.push({ kind: 'complete', x: target.x, y: target.y, life: 1.4, maxLife: 1.4 }); }
       } else {
@@ -557,14 +559,17 @@ export class Game {
   private heal(u: Unit, target: Unit, dt: number) { if (this.move(u, target, dt, 4)) target.hp = Math.min(target.maxHp, target.hp + dt * (this.state.players[u.owner].civilization === 'byzantines' ? 5 : 2.5)); }
   private convert(u: Unit, target: Unit | Building, dt: number) {
     const p = this.state.players[u.owner], enemy = this.state.players[target.owner], techs = p.techs;
-    if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (['king','commander'].includes(target.kind) || target.kind === 'monk' && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && !techs.includes('redemption'))) { this.finish(u); return; }
+    if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (['king','commander'].includes(target.kind) || isMonk(target.kind) && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && !techs.includes('redemption'))) { this.finish(u); return; }
     if (u.faith < 99.999) return;
     if (!this.move(u, target, dt, target.entity === 'building' ? .9 : unitStats(u.kind, p).range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0)) { u.work = 0; return; }
     u.work += dt;
-    const threshold = (4 + ((u.id * 13 + target.id * 7 + this.state.seed) >>> 0) % 61 / 10) * (enemy.techs.includes('faith') ? 2 : 1) * (target.entity === 'building' ? 2 : 1);
+    // Inquisition adjusts the existing simplified conversion window. Native
+    // attempt probabilities and building modifiers still need DE comparison.
+    const base = (4 + ((u.id * 13 + target.id * 7 + this.state.seed) >>> 0) % 61 / 10) * (target.entity === 'building' ? 2 : 1);
+    const threshold = Math.max(1, base - (techs.includes('inquisition') ? target.entity === 'building' ? 5 : 1 : 0)) * (enemy.techs.includes('faith') ? 2 : 1);
     if (u.work < threshold) return;
     const oldOwner = target.owner;
-    if (!techs.includes('theocracy')) for (const monk of this.units(u.owner)) if (monk.kind === 'monk' && monk.order.type === 'convert' && monk.order.target === target.id && distance(monk, target) <= unitStats(monk.kind, p).range) monk.faith = 0;
+    if (!techs.includes('theocracy')) for (const monk of this.units(u.owner)) if (isMonk(monk.kind) && monk.order.type === 'convert' && monk.order.target === target.id && distance(monk, target) <= unitStats(monk.kind, p).range) monk.faith = 0;
     u.faith = 0;
     if (target.entity === 'building') {
       this.ungarrison(target.id);
@@ -586,8 +591,10 @@ export class Game {
   }
   private launchProjectile(source: Unit | Building, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false, origin: Point = source) {
     const p = this.state.players[source.owner];
+    const spanishCannon = p.civilization === 'spanish' && source.entity === 'unit' && (UNITS[source.kind].base ?? source.kind) === 'cannonGalleon';
+    if (spanishCannon) weapon = { ...weapon, speed: 7 };
     let aim = { x: point.x, y: point.y };
-    if (target?.entity === 'unit' && weapon.ballistics && p.techs.includes('ballistics') && target.path.length) {
+    if (target?.entity === 'unit' && (spanishCannon || weapon.ballistics && p.techs.includes('ballistics')) && target.path.length) {
       const next = target.path[0], length = distance(next, target), speed = unitStats(target.kind, this.state.players[target.owner], target).speed;
       if (length > .001) aim = interceptPoint(origin, aim, { x: (next.x - target.x) / length * speed, y: (next.y - target.y) / length * speed }, weapon.speed);
     }
@@ -689,7 +696,7 @@ export class Game {
     if (d.suicide) { u.hp = 0; this.state.players[u.owner].lost++; }
     u.cooldown = d.cooldown;
     this.state.effects.push({ kind: d.range > 2 ? 'arrow' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner });
-    if (target.entity === 'unit' && target.hp > 0 && target.stance !== 'noAttack' && target.kind !== 'monk' && target.order.type === 'idle') { if (target.kind === 'villager') this.transition(target, { type: 'attack', target: u.id }); }
+    if (target.entity === 'unit' && target.hp > 0 && target.stance !== 'noAttack' && !isMonk(target.kind) && target.order.type === 'idle') { if (target.kind === 'villager') this.transition(target, { type: 'attack', target: u.id }); }
   }
   private damage(target: Unit | Building, amount: number, attacker: { owner: Owner }) {
     if (target.hp <= 0) return; target.hp -= Math.max(1, amount);
@@ -738,7 +745,7 @@ export class Game {
       else if (rallyTarget && this.isVisible(rallyTarget, u.owner) && canGather(u,rallyTarget) && isGatherable(rallyTarget)) this.setOrder(u, { type: 'gather', target: rallyTarget.id });
       else if (b.rally) this.setOrder(u, { type: 'move', ...this.openPoint(b.rally,u.owner,isShip(u.kind) ? 'water' : 'land') });
       if (b.owner === 1) this.notify(UNITS[u.kind].name + ' ready.', 'success', u);
-    } else this.completeResearch(b.owner, job.kind as Tech);
+    } else this.completeResearch(b.owner, job.kind as Tech, true);
     b.queue.shift();
   }
   private updateAnimals(dt: number) {

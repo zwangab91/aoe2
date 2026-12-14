@@ -10,6 +10,7 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
   | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'mangonel' | 'onager' | 'siegeOnager'
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
+  | 'conquistador' | 'eliteConquistador' | 'missionary'
   | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon'
   | 'mountedCrossbowman' | 'heavyMountedCrossbowman'
   | 'fireGalley' | 'fireShip' | 'fastFireShip' | 'demolitionRaft' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard' | 'king' | 'commander';
@@ -31,13 +32,14 @@ export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarro
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
   | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull'
   | 'heavyMountedCrossbowman' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'
+  | 'eliteConquistador' | 'inquisition' | 'supremacy'
   | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';
 export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade' | 'king';
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
-export type Civilization = 'britons' | 'franks' | 'byzantines';
+export type Civilization = 'britons' | 'franks' | 'byzantines' | 'spanish';
 export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal';
 export type ScenarioId = 'orleansRoad' | 'orleansSiege' | 'orleansRelief';
 export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'campaign';

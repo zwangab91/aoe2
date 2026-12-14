@@ -3534,6 +3534,227 @@
       "Trait": 0,
       "TraitPiece": 0,
       "internal_name": "Heavy Mounted Crossbowman"
+    },
+    "conquistador": {
+      "AccuracyPercent": 65,
+      "Armours": [
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 23
+        },
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 16,
+      "AttackDelaySeconds": 0.404444,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 16,
+          "Class": 3
+        },
+        {
+          "Amount": 4,
+          "Class": 17
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 60
+      },
+      "FrameDelay": 13,
+      "GarrisonCapacity": 0,
+      "HP": 55,
+      "ID": 771,
+      "LanguageNameId": 5687,
+      "LineOfSight": 8,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 6,
+      "RechargeRate": 0,
+      "ReloadTime": 2.9,
+      "Speed": 1.3,
+      "TrainTime": 26,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "CONQI"
+    },
+    "eliteConquistador": {
+      "AccuracyPercent": 70,
+      "Armours": [
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 23
+        },
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 19,
+      "AttackDelaySeconds": 0.404444,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 11
+        },
+        {
+          "Amount": 19,
+          "Class": 3
+        },
+        {
+          "Amount": 6,
+          "Class": 17
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 60
+      },
+      "FrameDelay": 13,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 773,
+      "LanguageNameId": 5689,
+      "LineOfSight": 9,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 6,
+      "RechargeRate": 0,
+      "ReloadTime": 2.9,
+      "Speed": 1.3,
+      "TrainTime": 24,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UCONQ"
+    },
+    "missionary": {
+      "AccuracyPercent": 38,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 25
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "AttackDelaySeconds": 0,
+      "Attacks": [],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 30,
+        "Gold": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 30,
+      "ID": 775,
+      "LanguageNameId": 5691,
+      "LineOfSight": 9,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 7,
+      "RechargeRate": 0,
+      "ReloadTime": 1.6,
+      "Speed": 1.1,
+      "TrainTime": 51,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "MONKY"
     }
   },
   "packedTrebuchet": {
@@ -4569,6 +4790,37 @@
       "Repeatable": true,
       "ResearchTime": 70,
       "internal_name": "Cranequins"
+    },
+    "eliteConquistador": {
+      "Cost": {
+        "Food": 900,
+        "Gold": 600
+      },
+      "ID": 60,
+      "ResearchTime": 60,
+      "internal_name": "Elite Conquistador"
+    },
+    "inquisition": {
+      "Cost": {
+        "Food": 100,
+        "Gold": 300
+      },
+      "ID": 492,
+      "LanguageNameId": 7286,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Spanish UT"
+    },
+    "supremacy": {
+      "Cost": {
+        "Food": 400,
+        "Gold": 250
+      },
+      "ID": 440,
+      "LanguageNameId": 7325,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Spanish Supremacy"
     }
   },
   "civilizations": {
@@ -4701,7 +4953,7 @@
         909,
         1452
       ],
-      "help": "Foot Archer civilization<br>\n<br>\n\u2022 Shepherds work +25% faster<br>\n\u2022 Town Centers cost -50% wood starting in Castle Age<br>\n\u2022 Foot Archers +1/+2 range in Castle/Imperial Age <br>\n<br>\n<b>Unique Unit:</b> <br>\nLongbowman (Foot Archer)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Yeomen (Foot Archers and Skirmisher-line +1 range; Watch Tower-line +2 attack)<br>\n\u2022 Warwolf (Trebuchets deal blast damage and are more accurate)<br>\n<br>\n<b>Team Bonus:</b> <br>\nArchery Ranges work +10% faster"
+      "help": "Foot Archer civilization<br>\n<br>\n• Shepherds work +25% faster<br>\n• Town Centers cost -50% wood starting in Castle Age<br>\n• Foot Archers +1/+2 range in Castle/Imperial Age <br>\n<br>\n<b>Unique Unit:</b> <br>\nLongbowman (Foot Archer)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Yeomen (Foot Archers and Skirmisher-line +1 range; Watch Tower-line +2 attack)<br>\n• Warwolf (Trebuchets deal blast damage and are more accurate)<br>\n<br>\n<b>Team Bonus:</b> <br>\nArchery Ranges work +10% faster"
     },
     "franks": {
       "Unit": [
@@ -4830,7 +5082,7 @@
         1452,
         1496
       ],
-      "help": "Cavalry civilization<br>\n<br>\n\u2022 Foragers work +15% faster<br>\n\u2022 Mill technologies free<br>\n\u2022 Mounted Units +20% HP starting in Feudal Age<br>\n\u2022 Castles cost -15/25% in Castle/Imperial Age<br>\n<br>\n<b>Unique Unit:</b> <br>\nThrowing Axeman (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Ordonnance Companies (Mounted Crossbowmen cost -40% gold)<br>\n\u2022 Chivalry (Stables work +40% faster)<br>\n<br>\n<b>Team Bonus:</b> <br>\nKnight-line +2 line of sight"
+      "help": "Cavalry civilization<br>\n<br>\n• Foragers work +15% faster<br>\n• Mill technologies free<br>\n• Mounted Units +20% HP starting in Feudal Age<br>\n• Castles cost -15/25% in Castle/Imperial Age<br>\n<br>\n<b>Unique Unit:</b> <br>\nThrowing Axeman (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Ordonnance Companies (Mounted Crossbowmen cost -40% gold)<br>\n• Chivalry (Stables work +40% faster)<br>\n<br>\n<b>Team Bonus:</b> <br>\nKnight-line +2 line of sight"
     },
     "byzantines": {
       "Unit": [
@@ -4969,7 +5221,180 @@
         908,
         909
       ],
-      "help": "Defensive civilization<br>\n<br>\n\u2022 Buildings +10/20/30/40% HP in Dark/Feudal/<br>\nCastle/Imperial Age<br>\n\u2022 Camel Riders, Skirmishers and Spearman-line cost -25%<br>\n\u2022 Town Watch, Town Patrol free<br>\n\u2022 Advancing to Imperial Age costs -33%<br>\n\u2022 Fire Ships and Dromons attack +25% faster<br>\n<br>\n<b>Unique Unit:</b> <br>\nCataphract (Cavalry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Greek Fire (Fire Ships +1 range; Dromons and Bombard Towers increased blast radius)<br>\n\u2022 Logistica (Cataphracts and Varangian Guards deal trample damage)<br>\n<br>\n<b>Team Bonus:</b> <br>\nMonks heal +100% faster"
+      "help": "Defensive civilization<br>\n<br>\n• Buildings +10/20/30/40% HP in Dark/Feudal/<br>\nCastle/Imperial Age<br>\n• Camel Riders, Skirmishers and Spearman-line cost -25%<br>\n• Town Watch, Town Patrol free<br>\n• Advancing to Imperial Age costs -33%<br>\n• Fire Ships and Dromons attack +25% faster<br>\n<br>\n<b>Unique Unit:</b> <br>\nCataphract (Cavalry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Greek Fire (Fire Ships +1 range; Dromons and Bombard Towers increased blast radius)<br>\n• Logistica (Cataphracts and Varangian Guards deal trample damage)<br>\n<br>\n<b>Team Bonus:</b> <br>\nMonks heal +100% faster"
+    },
+    "spanish": {
+      "Building": [
+        12,
+        45,
+        49,
+        50,
+        68,
+        70,
+        72,
+        79,
+        82,
+        84,
+        87,
+        101,
+        103,
+        104,
+        109,
+        117,
+        155,
+        199,
+        209,
+        234,
+        235,
+        236,
+        276,
+        487,
+        562,
+        584,
+        598,
+        621,
+        792
+      ],
+      "Tech": [
+        8,
+        13,
+        14,
+        15,
+        17,
+        22,
+        23,
+        34,
+        35,
+        39,
+        45,
+        46,
+        47,
+        48,
+        50,
+        51,
+        55,
+        63,
+        64,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        77,
+        80,
+        81,
+        82,
+        93,
+        101,
+        102,
+        103,
+        140,
+        194,
+        199,
+        200,
+        201,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        219,
+        221,
+        230,
+        231,
+        233,
+        249,
+        252,
+        278,
+        279,
+        280,
+        315,
+        316,
+        319,
+        321,
+        322,
+        373,
+        374,
+        375,
+        379,
+        408,
+        435,
+        437,
+        438,
+        439,
+        440,
+        441,
+        492,
+        602,
+        608,
+        875,
+        906,
+        907,
+        908,
+        909
+      ],
+      "Unit": [
+        4,
+        5,
+        6,
+        7,
+        13,
+        17,
+        21,
+        36,
+        38,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        279,
+        280,
+        283,
+        331,
+        358,
+        359,
+        420,
+        422,
+        440,
+        441,
+        442,
+        448,
+        473,
+        527,
+        528,
+        529,
+        532,
+        539,
+        545,
+        546,
+        548,
+        550,
+        567,
+        569,
+        691,
+        771,
+        773,
+        775,
+        1103,
+        1104,
+        1105,
+        1258,
+        2626,
+        2627,
+        2628,
+        2700,
+        2701
+      ],
+      "era": "base",
+      "help_string_id": 120163,
+      "internal_name": "Spanish",
+      "meta": {},
+      "name_string_id": 10284
     }
   },
   "trees": {
@@ -8161,13 +8586,13 @@
     ]
   },
   "help": {
-    "28258": "Research <b>Arson</b> (\u2039cost\u203a)<br>\nInfantry +2 attack vs. buildings.",
-    "28450": "Research <b>Gambesons</b> (\u2039cost\u203a)<br>\nMilitia-line, Fire Lancers and Varangian Guards +1 pierce armor.",
-    "528025": "Research <b>Ordonnance Companies</b> (\u2039cost\u203a)<br>\nMounted Crossbowmen cost -40% gold.",
-    "528024": "Research <b>Cranequins</b> (\u2039cost\u203a)<br>\nMounted Crossbowmen +1 range; +2 attack vs. Infantry.",
-    "28287": "Research <b>Chivalry</b> (\u2039cost\u203a)<br>\nStables work +40% faster.",
-    "28319": "Research <b>Conscription</b> (\u2039cost\u203a)<br>\nMilitary buildings (except Siege Workshops) work +33% faster.",
-    "28322": "Research <b>Sappers</b> (\u2039cost\u203a)<br>\nVillagers +15 attack vs. buildings and +3 attack vs. rams.",
-    "28054": "Research <b>Treadmill Crane</b> (\u2039cost\u203a)<br>\nVillagers construct buildings +20% faster."
+    "28054": "Research <b>Treadmill Crane</b> (‹cost›)<br>\nVillagers construct buildings +20% faster.",
+    "28258": "Research <b>Arson</b> (‹cost›)<br>\nInfantry +2 attack vs. buildings.",
+    "28287": "Research <b>Chivalry</b> (‹cost›)<br>\nStables work +40% faster.",
+    "28319": "Research <b>Conscription</b> (‹cost›)<br>\nMilitary buildings (except Siege Workshops) work +33% faster.",
+    "28322": "Research <b>Sappers</b> (‹cost›)<br>\nVillagers +15 attack vs. buildings and +3 attack vs. rams.",
+    "28450": "Research <b>Gambesons</b> (‹cost›)<br>\nMilitia-line, Fire Lancers and Varangian Guards +1 pierce armor.",
+    "528024": "Research <b>Cranequins</b> (‹cost›)<br>\nMounted Crossbowmen +1 range; +2 attack vs. Infantry.",
+    "528025": "Research <b>Ordonnance Companies</b> (‹cost›)<br>\nMounted Crossbowmen cost -40% gold."
   }
 }

@@ -327,7 +327,7 @@ function drawHorse(ctx: Ctx, x: number, y: number, facing: number, coat: string,
 export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' | 'id' | 'order' | 'carrying' | 'carryKind' | 'work' | 'cooldown'> & Partial<Pick<Unit, 'packed'>>, time: number, moving = false, large = false) {
   const { owner, facing } = unit, colors = owner === 1 ? blue : red, definition = UNITS[unit.kind];
   const base = definition.base ?? unit.kind;
-  const kind = base === 'commander' ? 'knight' : base === 'longbowman' || base === 'cavalryArcher' || base === 'mountedCrossbowman' ? 'archer' : base === 'cataphract' || base === 'camel' ? 'knight' : base;
+  const kind = base === 'conquistador' ? 'handCannoneer' : base === 'commander' ? 'knight' : base === 'longbowman' || base === 'cavalryArcher' || base === 'mountedCrossbowman' ? 'archer' : base === 'cataphract' || base === 'camel' ? 'knight' : base;
   const phase = moving ? time * 11 + unit.id : 0;
   ctx.save(); if (large) ctx.scale(2.6, 2.6);
   ellipse(ctx, 0, 1, kind === 'knight' || kind === 'scout' || kind === 'ram' ? 17 : 8, 4, '#26372c35');
@@ -369,7 +369,7 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     polygon(ctx,[[-29,-16],[-6,-21],[-3,-34],[-24,-31]],colors.mid,colors.dark,1);
     ctx.restore(); return;
   }
-  const mounted = ['cavalry','camel','cavalryArcher'].includes(definition.class);
+  const mounted = base === 'missionary' || ['cavalry','camel','cavalryArcher'].includes(definition.class);
   if (definition.class === 'siege' && kind !== 'ram') {
     ctx.scale(.75,.75);
     for (const x of [-17,17]) { ellipse(ctx,x,0,6,9,'#443e2f'); ellipse(ctx,x,-1,3,6,'#a08b5b'); }
@@ -396,7 +396,8 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     line(ctx,[-4,-12],[-6,0],'#514437',4); line(ctx,[4,-12],[7,-1],'#514437',4); polygon(ctx,[[-6,-26],[5,-26],[7,-11],[-6,-11]],colors.mid); ellipse(ctx,0,-31,4,5,'#cfad79'); ellipse(ctx,0,-35,5,2,'#6a5033');
     ctx.save(); ctx.translate(8,-12); barrel(ctx,0,0); ctx.restore(); line(ctx,[8,-23],[13,-28],'#c7ac6b',1); ellipse(ctx,13,-28,2,2,'#f0bf57'); ctx.restore(); return;
   }
-  if (kind === 'monk') {
+  if (definition.class === 'monk') {
+    if (mounted) { drawHorse(ctx, -2, -1, 1, '#9b8f7b', phase); ctx.translate(0, -20); }
     polygon(ctx,[[-5,-27],[5,-27],[10,0],[-9,0]],'#d4c8a3','#625d48');
     polygon(ctx,[[-5,-27],[2,-27],[4,-1],[-3,-1]],colors.mid);
     ellipse(ctx,0,-31,4,5,'#d3b88b'); ellipse(ctx,0,-34,5,3,'#8c8570');

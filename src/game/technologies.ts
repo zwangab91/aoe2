@@ -114,4 +114,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   cranequins: t('Cranequins', 'Mounted Crossbowmen gain 1 range and 2 bonus attack against infantry.', 'archery', 4, 70, { food: 300, gold: 200 }),
   ordonnanceCompanies: { ...t('Ordonnance Companies', 'Mounted Crossbowmen cost 40% less gold.', 'castle', 3, 40, { food: 400, gold: 250 }), civilization: 'franks' },
   chivalry: { ...t('Chivalry', 'Stables train units and research technologies 40% faster.', 'castle', 4, 40, { wood: 600, gold: 500 }), civilization: 'franks' },
+  eliteConquistador: {"name":"Elite Conquistador","description":"Upgrades all Conquistadors to Elite Conquistadors.","building":"castle","age":4,"civilization":"spanish","cost":{"food":900,"gold":600},"time":60,"upgradeFrom":"conquistador","upgradeTo":"eliteConquistador"},
+  inquisition: {"name":"Inquisition","description":"Monks and Missionaries convert faster. Missionaries gain +1 range.","building":"castle","age":3,"civilization":"spanish","cost":{"food":100,"gold":300},"time":40},
+  supremacy: {"name":"Supremacy","description":"Villagers gain +40 HP, +6 attack and +2 melee/pierce armor.","building":"castle","age":4,"civilization":"spanish","cost":{"food":400,"gold":250},"time":60},
 };

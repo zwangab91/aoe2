@@ -164,6 +164,18 @@
       "AccuracyPercent": 100,
       "AttackDelaySeconds": 0,
       "MinRange": 3
+    },
+    "conquistador": {
+      "ID": 771,
+      "AccuracyPercent": 65,
+      "AttackDelaySeconds": 0.404444,
+      "MinRange": 0
+    },
+    "eliteConquistador": {
+      "ID": 773,
+      "AccuracyPercent": 70,
+      "AttackDelaySeconds": 0.404444,
+      "MinRange": 0
     }
   },
   "buildingAccuracy": {
@@ -348,6 +360,18 @@
       "ProjectileUnitID": 506,
       "SecondaryProjectileUnit": -1,
       "AccuracyDispersion": 0
+    },
+    "conquistador": {
+      "ID": 771,
+      "ProjectileUnitID": 380,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.75"
+    },
+    "eliteConquistador": {
+      "ID": 773,
+      "ProjectileUnitID": 380,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.75"
     }
   },
   "projectiles": {
@@ -1821,13 +1845,28 @@
     "eliteCannonGalleon": {
       "ID": 691,
       "radius": 0.5
+    },
+    "conquistador": {
+      "ID": 771,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteConquistador": {
+      "ID": 773,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "missionary": {
+      "ID": 775,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
     }
   },
   "provisionalFlight": {
     "mountedCrossbowman": "cavalryArcher",
     "heavyMountedCrossbowman": "heavyCavalryArcher"
   },
-  "note": "Mounted crossbowmen are newer than the full-data extraction. Their speed/dispersion/Ballistics behavior provisionally follows cavalry archers, not a verified projectile-ID mapping. Fire streams, projectile interception, pierce-through and exact scatter distribution remain separate gaps.",
+  "note": "Mounted crossbowmen are newer than the full-data extraction. Their speed/dispersion/Ballistics behavior provisionally follows cavalry archers, not a verified projectile-ID mapping. Fire streams, projectile interception, pierce-through and exact scatter distribution remain separate gaps. Spanish unit collision radii come from DE 147949 rather than the replay export.",
   "piercingUnits": {
     "scorpion": {
       "ID": 279,

@@ -3,7 +3,7 @@ const ref = JSON.parse(readFileSync(new URL('../tests/fixtures/de-projectile-ref
 const profile = (kind, accuracy, delay) => {
   const launcher = ref.launchers[ref.provisionalFlight[kind] ?? kind];
   const id = launcher.ProjectileUnitID < 0 ? launcher.SecondaryProjectileUnit : launcher.ProjectileUnitID, p = ref.projectiles[id];
-  const visual = /scorpion/i.test(kind) ? 'bolt' : /Axeman/.test(kind) ? 'axe' : kind === 'handCannoneer' ? 'bullet'
+  const visual = /scorpion/i.test(kind) ? 'bolt' : /Axeman/.test(kind) ? 'axe' : kind === 'handCannoneer' || /[cC]onquistador/.test(kind) ? 'bullet'
     : /[cC]annon|bombardTower/.test(kind) ? 'cannon' : /mangonel|[oO]nager|trebuchet/.test(kind) ? 'stone' : 'arrow';
   return { accuracy, delay, minRange: ref.rangedUnits[kind]?.MinRange ?? 0, speed: Number(p.Speed), dispersion: Number(launcher.AccuracyDispersion), radius: Number(p.CollisionSize.x),
     arc: Number(p.Projectile.ProjectileArc), ballistics: ref.ballistics.EffectCommands.some(c => c.A === id && c.C === 19 && c.Type === 0 && c.D === 1),

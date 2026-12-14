@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 12917,
-  "pages": 228,
-  "packSha256": "8a2d8cdf0321044a7afd9b6ddf7b537056a6339d55a33e033525287832cedd33",
+  "frames": 13256,
+  "pages": 241,
+  "packSha256": "dc62a6369f363f3cd7e5eb52cd783c5178d032c7ec648d33b0d4ec8c44936af6",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -145,6 +145,16 @@
       "sha256": "9320b83aad3f75db45493f5a0eb5303af9f6a7f457e534c83d8381739e1c773b"
     },
     {
+      "path": "b-span-age3-0-mask.9c1d36a13c.webp",
+      "bytes": 8134,
+      "sha256": "9f42afe71cfb2abf9caff9c69a9913974478b51fbd01d02f0ae35974ee3f90ce"
+    },
+    {
+      "path": "b-span-age3-0.ed55538ac3.webp",
+      "bytes": 41466,
+      "sha256": "2063e92a13ebac51d5ed0f398c68c6255956dba21cabfec9a45088f7ac7fa67c"
+    },
+    {
       "path": "b-west-age2-0-mask.ce89caa7d9.webp",
       "bytes": 33320,
       "sha256": "8bae591c2368bb2e94960a1fa3b6d3b31cadc6d0ff5bab9084933f517c861f99"
@@ -228,6 +238,11 @@
       "path": "source/manifest.json",
       "bytes": 1632679,
       "sha256": "f62ee1c2513a981a105afa696b6b86b5c7ee2b7b76e5eb948b527b072a011e3e"
+    },
+    {
+      "path": "source/spanish.json",
+      "bytes": 195249,
+      "sha256": "550814b86d7f609ed7bb319c3baf956d6adfffc4b0798e2ed2c927d3a270f265"
     },
     {
       "path": "source/terrain.json",
@@ -723,6 +738,66 @@
       "path": "u_cav_cavalier_walkA-0.84dba9c44b.webp",
       "bytes": 163254,
       "sha256": "ef4887d931f7cac7f6bc825fe412ffbc92ec197af0bb3696520c6a22f0a4c20b"
+    },
+    {
+      "path": "u_cav_conquistador_attackA-0-mask.e657508cf0.webp",
+      "bytes": 18862,
+      "sha256": "857a0e08925df4ecba438dc070e19e99784329ef31f0aed35445fcd4dc90c34d"
+    },
+    {
+      "path": "u_cav_conquistador_attackA-0.4ad3d4aef9.webp",
+      "bytes": 40350,
+      "sha256": "4b47d7f38499011d71d4d1b7dac385e9ec511f183e9788020c6d8518f6d014cf"
+    },
+    {
+      "path": "u_cav_conquistador_elite_attackA-0-mask.6c0f81f42f.webp",
+      "bytes": 23248,
+      "sha256": "f498ba3e0674b7eb60815eaca9bad3e50ebc2e5706c566509652be644bed5db2"
+    },
+    {
+      "path": "u_cav_conquistador_elite_attackA-0.5b2b552151.webp",
+      "bytes": 39324,
+      "sha256": "d5eefcd825d823e67fad1aea63238e9bf30998faf0fcb3244eefd400d255e9f9"
+    },
+    {
+      "path": "u_cav_conquistador_elite_idleA-0-mask.a78dbdd947.webp",
+      "bytes": 8400,
+      "sha256": "bdf80e2d1880b88295f08fbe388701530350d324ffde920c572c230d1ce36bd5"
+    },
+    {
+      "path": "u_cav_conquistador_elite_idleA-0.7ba0c1da74.webp",
+      "bytes": 13764,
+      "sha256": "1a77866193b38bc64e2dd878149981b962083271a20c6c8eb5018fade10eb888"
+    },
+    {
+      "path": "u_cav_conquistador_elite_walkA-0-mask.80f47c258a.webp",
+      "bytes": 24682,
+      "sha256": "e6bdd6919b0801d8eb0fe31701b2f1b568e34016c9c29a91ccd32da1581363df"
+    },
+    {
+      "path": "u_cav_conquistador_elite_walkA-0.d830f3a12d.webp",
+      "bytes": 41416,
+      "sha256": "8bb48e9b291654734947b0cc644cdec61c58aa4771e4c449a4868b783d03f154"
+    },
+    {
+      "path": "u_cav_conquistador_idleA-0-mask.aa003722f9.webp",
+      "bytes": 6596,
+      "sha256": "01dcb2934adfc86cbc0edc6d45f66686ac1fabee428f54505a49f7c1127d12f8"
+    },
+    {
+      "path": "u_cav_conquistador_idleA-0.bd89b82ef3.webp",
+      "bytes": 13756,
+      "sha256": "edc9ca07dffb7c32ff465bd2db5800df7ca9f6b918fbd271eacdc69247f1b3f1"
+    },
+    {
+      "path": "u_cav_conquistador_walkA-0-mask.fb8bc13558.webp",
+      "bytes": 19460,
+      "sha256": "cd8477034760b6dcd399673045ad0085e83563264e192b490df6da2017e7c099"
+    },
+    {
+      "path": "u_cav_conquistador_walkA-0.56a5fbeed2.webp",
+      "bytes": 41588,
+      "sha256": "aa8eb947ffac6ea9fcd0a6b24c625766d4b1c194e55f781b5bb5e69571bd9e84"
     },
     {
       "path": "u_cav_crossbowman_attackA-0-mask.cffbc67fad.webp",
@@ -1238,6 +1313,66 @@
       "path": "u_misc_relic-0.3d3029e936.webp",
       "bytes": 1096,
       "sha256": "f294e32d4c7dbf5115fd3fb23db40e6fb046decae89352406f49bddf4baf7f32"
+    },
+    {
+      "path": "u_monk_medi_attackB-0-mask.b42b3b4458.webp",
+      "bytes": 41682,
+      "sha256": "66ea06a81651f677dc25caf364bd73a7eaeea56f2198ac800bd94dc73b8139fc"
+    },
+    {
+      "path": "u_monk_medi_attackB-0.2c8dd7b050.webp",
+      "bytes": 63382,
+      "sha256": "1bb124fb220328a801d6d230b1e7022baa794ada723048b889c60d1af8c9db42"
+    },
+    {
+      "path": "u_monk_medi_idleA-0-mask.14a4970239.webp",
+      "bytes": 8218,
+      "sha256": "0e6154781d4b8f9e29c1d8d15677b9dc863fca1fad53ed9d8e6a13b12af3bc8e"
+    },
+    {
+      "path": "u_monk_medi_idleA-0.110ec0ab05.webp",
+      "bytes": 11372,
+      "sha256": "901c86285870d1592b795e92f9fd3bf3b1b16859359e6381c643a2e4b5820bb6"
+    },
+    {
+      "path": "u_monk_medi_walkA-0-mask.fce7f95e6e.webp",
+      "bytes": 49040,
+      "sha256": "cf3abfc5af886fedbace9e2011986b1a3c5db2b2f1304ba14cc8418785ca9f8d"
+    },
+    {
+      "path": "u_monk_medi_walkA-0.cc8aea86e6.webp",
+      "bytes": 69652,
+      "sha256": "1fb78dfc3e9ae1fdab8cafd05096d9e823414e75fc922aa123cbcc2036c48b9d"
+    },
+    {
+      "path": "u_monk_missionary_attackB-0-mask.b048277ebb.webp",
+      "bytes": 9820,
+      "sha256": "49fa47451b23b2db166a07fd99e1642392fe0e19fd5dde58bd6ef4d62192a763"
+    },
+    {
+      "path": "u_monk_missionary_attackB-0.9d2be7a47c.webp",
+      "bytes": 24068,
+      "sha256": "0a9184cfd9c68797438df961d9ab88536a9cba877e04ccbf0d974643b3b765e8"
+    },
+    {
+      "path": "u_monk_missionary_idleA-0-mask.5366f826dc.webp",
+      "bytes": 5118,
+      "sha256": "328c152585c37b70e3fc3ac5067457d3d7d6ea8b594881c0e589aa6bd005754d"
+    },
+    {
+      "path": "u_monk_missionary_idleA-0.4e549607f9.webp",
+      "bytes": 11872,
+      "sha256": "9bdf4bff553f1d9c0f15685285928f34f07dc818f4677655dd50110ddf0e7e17"
+    },
+    {
+      "path": "u_monk_missionary_walkA-0-mask.06ea1795ad.webp",
+      "bytes": 14964,
+      "sha256": "6fc873c38203a0de989b9c04b6886c9ca3746290ee239b1a66c5381d2af41234"
+    },
+    {
+      "path": "u_monk_missionary_walkA-0.ec635c68b7.webp",
+      "bytes": 34648,
+      "sha256": "45e8b4aa6df097598634d774712932fb0d8cec7eb303dd9e90b83419377fe9c8"
     },
     {
       "path": "u_monk_slav_attackB-0-mask.439b5d797d.webp",

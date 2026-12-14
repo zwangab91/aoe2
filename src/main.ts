@@ -6,7 +6,7 @@ import './ui/hud.css';
 import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
+import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
 import { Renderer } from './render/renderer';
@@ -272,7 +272,7 @@ class App {
     if (key === 'f10') { this.showMenu(); return; }
     if (key === '?' || key === 'f1') { event.preventDefault(); this.showHelp(); return; }
     if (key === '.') { this.idleVillager(); return; }
-    if (key === 'z') { this.select(this.game.units(1).filter(u => u.kind !== 'villager' && (UNITS[u.kind].attack > 0 || u.kind === 'monk') && !u.garrisonedIn).map(u => u.id)); return; }
+    if (key === 'z') { this.select(this.game.units(1).filter(u => u.kind !== 'villager' && (UNITS[u.kind].attack > 0 || isMonk(u.kind)) && !u.garrisonedIn).map(u => u.id)); return; }
     if (key === 'u' && !event.shiftKey && this.selectedUnits().some(u => UNITS[u.kind].cargo)) { this.commandMode = 'unload'; this.updateUI(); return; }
     if (key === 'r' && !event.shiftKey && this.selectedUnits().some(u => UNITS[u.kind].attackGround)) { this.commandMode = 'attackGround'; this.updateUI(); return; }
     if (key === 'g' && this.selectedUnits().length) { this.commandMode = 'garrison'; this.updateUI(); return; }
@@ -316,7 +316,7 @@ class App {
     else if (action === 'speed') { this.speed = this.speed === 1 ? 1.7 : this.speed === 1.7 ? 2 : this.speed === 2 ? 4 : 1; $('#speed-button').textContent = `${this.speed}×`; }
     else if (action === 'town') this.centerTown();
     else if (action === 'idle') this.idleVillager();
-    else if (action === 'army') this.select(this.game.units(1).filter(u => u.kind !== 'villager' && (UNITS[u.kind].attack > 0 || u.kind === 'monk') && !u.garrisonedIn).map(u => u.id));
+    else if (action === 'army') this.select(this.game.units(1).filter(u => u.kind !== 'villager' && (UNITS[u.kind].attack > 0 || isMonk(u.kind)) && !u.garrisonedIn).map(u => u.id));
     else if (action === 'zoom-in') this.renderer.setZoom(this.renderer.zoom * 1.15);
     else if (action === 'zoom-out') this.renderer.setZoom(this.renderer.zoom / 1.15);
     else if (action === 'objectives') {
@@ -533,7 +533,7 @@ class App {
     if (order.type === 'attackGround') return 'Bombarding ground';
     if (order.type === 'pack' || order.type === 'unpack') return `${order.type === 'pack' ? 'Packing' : 'Deploying'} · ${Math.floor(unit.work / 5 * 100)}%`;
     if (unit.kind === 'trebuchet' && order.type === 'idle') return unit.packed ? 'Packed · ready to move' : 'Deployed · ready to fire';
-    if (unit.kind === 'monk') return `${unit.relicId ? 'Carrying relic · ' : ''}${order.type} · ${Math.floor(unit.faith)}% faith`;
+    if (isMonk(unit.kind)) return `${unit.relicId ? 'Carrying relic · ' : ''}${order.type} · ${Math.floor(unit.faith)}% faith`;
     if (order.type === 'idle') return 'Awaiting orders';
     if (order.type === 'gather') return `Gathering ${RESOURCE_NAMES[unit.carryKind].toLowerCase()} · carrying ${Math.floor(unit.carrying)}`;
     if (order.type === 'return') return `Delivering ${Math.floor(unit.carrying)} ${unit.carryKind}`;
@@ -604,7 +604,7 @@ class App {
       grid.innerHTML = this.commandCard('town', '', 'Town Center', 'Return to your settlement.', 'crown', {}, 'H') + this.commandCard('idle', '', 'Idle villagers', 'Find an idle worker.', 'idle', {}, '.') + this.commandCard('army', '', 'Select army', 'Select military units.', 'sword', {}, 'Z') + this.commandCard('help', '', 'Field guide', 'Controls and strategy.', 'scroll', {}, '?'); return;
     }
     if (workers && this.tab === 'build') {
-      grid.innerHTML = (Object.keys(BUILDINGS) as BuildingKind[]).filter(kind => this.selectedUnits().some(u => u.kind === (BUILDINGS[kind].builder ?? 'villager'))).map(kind => { const d = BUILDINGS[kind]; return this.commandCard('build', kind, buildingName(kind,player), `${d.description} Build time: ${d.buildTime}s. Shift+${d.hotkey}.`, buildingIcon[kind], this.game.cost('building', kind), d.hotkey); }).join(''); return;
+      grid.innerHTML = (Object.keys(BUILDINGS) as BuildingKind[]).filter(kind => this.selectedUnits().some(u => u.kind === (BUILDINGS[kind].builder ?? 'villager'))).map(kind => { const d = BUILDINGS[kind]; return this.commandCard('build', kind, buildingName(kind,player), `${d.description} Build time: ${Math.round(d.buildTime / constructionRate(kind, player, d.builder ?? 'villager') * 10) / 10}s with one builder. Shift+${d.hotkey}.`, buildingIcon[kind], this.game.cost('building', kind), d.hotkey); }).join(''); return;
     }
     if (entity.entity === 'building') {
       if (entity.progress < 1) { grid.innerHTML = `<div class="construction-message">${icon('hammer')}<div><strong>Under construction</strong><p>Assign villagers to finish this ${BUILDINGS[entity.kind].name}. Additional builders work with diminishing returns.</p></div></div>` + this.commandCard('delete','','Cancel building','Refund the unfinished portion.','close'); return; }

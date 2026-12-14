@@ -8,6 +8,7 @@ const paths: Record<string, string> = {
   'stance-standGround': '<path d="M12 3v14M8 5l4-3 4 3M7 11h10M3 21h18M7 17v4M17 17v4"/>',
   'stance-noAttack': '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12M7 18 18 7M13 5l6 6"/>',
 
+  cross: '<path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6V2Z"/>',
   crown: '<path d="m3 6 5 4 4-7 4 7 5-4-3 13H6L3 6Z"/><path d="M6 22h12M7 15h10"/>',
   wood: '<path d="m12 2 6 7h-3l5 7h-6v6h-4v-6H4l5-7H6l6-7Z"/>',
   food: '<path d="M12 22V4m0 13c-5 0-7-3-7-6 5 0 7 3 7 6Zm0-5c5 0 7-3 7-6-5 0-7 3-7 6Zm0-5C8 7 7 4 7 2c4 0 5 2 5 5Zm0 14c5 0 7-3 7-6-5 0-7 3-7 6Z"/>',
@@ -47,4 +48,4 @@ const paths: Record<string, string> = {
 };
 export function icon(name: string, className = ''): string { return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] ?? paths.flag}</svg>`; }
 export const buildingIcon: Record<string, string> = { outpost: 'target', bombardTower: 'castle', dock: 'ship', fishTrap: 'food', townCenter: 'crown', house: 'house', barracks: 'sword', archery: 'bow', stable: 'horse', mill: 'food', lumberCamp: 'wood', miningCamp: 'stone', farm: 'food', tower: 'castle', castle: 'castle', blacksmith: 'hammer' };
-export const unitIcon: Record<string, string> = { mountedCrossbowman: 'bow', heavyMountedCrossbowman: 'bow', king: 'crown', commander: 'horse', petard: 'hammer', fishingShip: 'food', transportShip: 'ship', tradeCog: 'gold', tradeCart: 'gold', galley: 'ship', warGalley: 'ship', galleon: 'ship', fireGalley: 'ship', fireShip: 'ship', fastFireShip: 'ship', demolitionRaft: 'ship', demolitionShip: 'ship', heavyDemolitionShip: 'ship', cannonGalleon: 'ship', eliteCannonGalleon: 'ship', villager: 'hammer', spearman: 'sword', archer: 'bow', scout: 'horse', knight: 'shield', ram: 'castle' };
+export const unitIcon: Record<string, string> = { conquistador: 'horse', eliteConquistador: 'horse', missionary: 'cross', mountedCrossbowman: 'bow', heavyMountedCrossbowman: 'bow', king: 'crown', commander: 'horse', petard: 'hammer', fishingShip: 'food', transportShip: 'ship', tradeCog: 'gold', tradeCart: 'gold', galley: 'ship', warGalley: 'ship', galleon: 'ship', fireGalley: 'ship', fireShip: 'ship', fastFireShip: 'ship', demolitionRaft: 'ship', demolitionShip: 'ship', heavyDemolitionShip: 'ship', cannonGalleon: 'ship', eliteCannonGalleon: 'ship', villager: 'hammer', spearman: 'sword', archer: 'bow', scout: 'horse', knight: 'shield', ram: 'castle' };

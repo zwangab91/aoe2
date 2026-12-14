@@ -101,7 +101,7 @@ export class DEAssets {
     if(b.kind==='tower'&&level)id=level===1?234:235;
     if(b.kind==='wall'&&level)id=155;
     if(b.kind==='gate'&&level)id=488;
-    const ages=this.pack.civilizations[civ].buildings[id];
+    const ages=this.pack.civilizations[civ]?.buildings[id];
     const parts=ages?.[age]??ages?.[1];if(!parts)return false;
     const variant=b.kind==='house'?Math.abs(b.id)%3:shape;
     const frame=(part:Part)=>Array.isArray(part[0])?(part[0][variant]??part[0][0]):part[0];
@@ -125,7 +125,7 @@ export class DEAssets {
     let id=unitIds[u.kind];if(id==null)return false;
     if(u.kind==='trebuchet'&&u.packed)id=331;
     if(u.kind==='villager'&&u.id%2)id=293;
-    const set=this.pack.civilizations[game.state.players[u.owner].civilization].units[id];if(!set)return false;
+    const set=this.pack.civilizations[game.state.players[u.owner].civilization]?.units[id];if(!set)return false;
     const moving=u.path.length>0,color=COLORS[u.owner];
     let result=false;
     if(u.kind==='villager'){
@@ -191,7 +191,7 @@ export class DEAssets {
     let drawn=false;
     if(kind in BUILDINGS)drawn=this.drawBuilding(ctx,{kind:kind as BuildingKind,owner:owner as 1|2,id:0},civ,age,level);
     else {
-      const id=unitIds[kind as UnitKind],set=id==null?null:this.pack.civilizations[civ].units[id];
+      const id=unitIds[kind as UnitKind],set=id==null?null:this.pack.civilizations[civ]?.units[id];
       if(set)drawn=this.blit(ctx,set.idle[Math.round(set.idle.length/8)],COLORS[owner]);
     }
     if(!drawn)return null;

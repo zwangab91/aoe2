@@ -31,6 +31,8 @@ export const UNIT_WEAPONS: Partial<Record<UnitKind, RangedWeapon>> = {
   galleon: {"accuracy":100,"delay":0,"minRange":0,"speed":6,"dispersion":0,"radius":0.1,"arc":0.05,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
   cannonGalleon: {"accuracy":100,"delay":0,"minRange":3,"speed":3.5,"dispersion":0.1,"radius":0.1,"arc":0.4,"ballistics":false,"piercing":false,"blastScale":1,"visual":"cannon"},
   eliteCannonGalleon: {"accuracy":100,"delay":0,"minRange":3,"speed":3.5,"dispersion":0.1,"radius":0.1,"arc":0.4,"ballistics":false,"piercing":false,"blastScale":1,"visual":"cannon"},
+  conquistador: {"accuracy":65,"delay":0.404444,"minRange":0,"speed":7.5,"dispersion":0.75,"radius":0.1,"arc":0.1,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bullet"},
+  eliteConquistador: {"accuracy":70,"delay":0.404444,"minRange":0,"speed":7.5,"dispersion":0.75,"radius":0.1,"arc":0.1,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bullet"},
 };
 
 export const BUILDING_WEAPONS: Partial<Record<BuildingKind, RangedWeapon>> = {
@@ -101,4 +103,7 @@ export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number>
   heavyDemolitionShip: 0.5,
   cannonGalleon: 0.5,
   eliteCannonGalleon: 0.5,
+  conquistador: 0.25,
+  eliteConquistador: 0.25,
+  missionary: 0.2,
 };

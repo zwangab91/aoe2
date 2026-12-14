@@ -5,7 +5,8 @@
   "references": [
     "data/trees/BRITONS.json",
     "data/trees/FRANKS.json",
-    "data/trees/BYZANTINES.json"
+    "data/trees/BYZANTINES.json",
+    "data/trees/SPANISH.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -212,7 +213,13 @@
     "tech:cranequins": "img/Tech/56.png",
     "tech:ordonnanceCompanies": "img/Tech/33.png",
     "tech:chivalry": "img/Tech/107.png",
-    "tech:heavyMountedCrossbowman": "img/Unit/901.png"
+    "tech:heavyMountedCrossbowman": "img/Unit/901.png",
+    "unit:conquistador": "img/Unit/106.png",
+    "unit:eliteConquistador": "img/Unit/489.png",
+    "unit:missionary": "img/Unit/107.png",
+    "tech:inquisition": "img/Tech/33.png",
+    "tech:supremacy": "img/Tech/107.png",
+    "tech:eliteConquistador": "img/Unit/489.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1121,6 +1128,34 @@
     },
     "tech:heavyMountedCrossbowman": {
       "upgradeTo": "heavyMountedCrossbowman"
+    },
+    "unit:conquistador": {
+      "node_id": 771,
+      "picture_index": 106,
+      "name": "Conquistador"
+    },
+    "unit:eliteConquistador": {
+      "node_id": 773,
+      "picture_index": 489,
+      "name": "Elite Conquistador"
+    },
+    "unit:missionary": {
+      "node_id": 775,
+      "picture_index": 107,
+      "name": "Missionary"
+    },
+    "tech:inquisition": {
+      "node_id": 492,
+      "picture_index": 33,
+      "name": "Inquisition"
+    },
+    "tech:supremacy": {
+      "node_id": 440,
+      "picture_index": 107,
+      "name": "Supremacy"
+    },
+    "tech:eliteConquistador": {
+      "upgradeTo": "eliteConquistador"
     }
   },
   "missing": [
@@ -1130,5 +1165,5 @@
     "original command/stance icons",
     "original game fonts"
   ],
-  "rights": "Age of Empires II artwork \u00a9 Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
+  "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
 }

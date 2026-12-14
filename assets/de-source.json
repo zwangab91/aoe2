@@ -6,7 +6,8 @@
   "civilizations": {
     "britons": 1,
     "franks": 2,
-    "byzantines": 7
+    "byzantines": 7,
+    "spanish": 14
   },
   "units": {
     "villager": 83,
@@ -68,7 +69,10 @@
     "fireGalley": 1103,
     "demolitionRaft": 1104,
     "mountedCrossbowman": 2700,
-    "heavyMountedCrossbowman": 2701
+    "heavyMountedCrossbowman": 2701,
+    "conquistador": 771,
+    "eliteConquistador": 773,
+    "missionary": 775
   },
   "extraUnits": [
     293,

@@ -51,7 +51,7 @@ With the development server running, `node scripts/benchmark.mjs` measures a cro
 
 ## Known limitations
 
-- Functional parity is unfinished. The current build supports three civilizations and common land/naval systems. Unique naval units, the full civilization roster, diplomacy, multiplayer, the original DE campaigns, and an editor remain absent.
+- Functional parity is unfinished. The current build supports four partial civilizations and common land/naval systems. Unique naval units, the full civilization roster, diplomacy, multiplayer, the original DE campaigns, and an editor remain absent.
 - No original-game binary/save/network compatibility. Active land/naval/base-building fixtures use the secondary DE update 188329 snapshot; inherited HD 5.8 fixtures are historical regression evidence. A complete DE build comparison is pending.
 - AI uses independent exploration and building observations, but its strategy is a heuristic rather than the native DE AI. Explored-resource visibility has older DE data support; current-DE ownership and update behavior remain unvalidated. Pathfinding, placement and landing reachability still consult the global collision map. Counter selection, coordinated siege, retreat and difficulty matching remain incomplete.
 - Terrain elevation, projectile travel/collision, exact accuracy/conversion distributions, formation cohesion, and original pathfinding behavior remain incomplete.
@@ -81,3 +81,9 @@ The global queue derives one active-job card from each living, completed player-
 Multi-selection renders all selected unit portraits in a scrollable grid, replacing the former ten-portrait cutoff and first-unit-only statistics. Each health bar updates in place. Selection signatures include every member's kind and owner so upgrades/conversions refresh portraits, while dead members disappear with normal selection cleanup. Portrait layouts retain the grid alongside the group heading. Both features use the existing optional icon catalog and local SVG fallbacks.
 
 Responsive resizing preserves the minimap's fixed 480×272 bitmap instead of clearing it by reassigning unchanged canvas dimensions. A dirty flag redraws the viewport outline on the next frame; ordinary minimap updates retain their five-frame cadence. The browser regression samples painted pixels in a real ResizeObserver callback, catching blank frames before the next scheduled paint.
+
+## Spanish civilization and mounted monks
+
+`isMonk` identifies both foot Monks and Missionaries; `isMounted` also admits Missionaries for Bloodlines, Husbandry and cavalry armor. Conquistadors retain archer armor and mounted upgrades while the gunpowder predicate excludes arrow/Chemistry/Thumb Ring changes. Raw attack/armor categories continue to determine counters. `constructionRate` supplies both simulation work and the one-builder UI estimate, including the Spanish Wonder exception.
+
+Only a newly completed queued technology grants the Spanish gold reward. Direct setup/free technology grants and age advancement do not; the existing researched list prevents a duplicate award on reload. Queues still store the actual paid cost for cancellation. The added units, civilization, technologies and modifiers need no new save fields, so schema 12 remains valid. Inquisition adjusts the existing simplified conversion window; it does not implement native conversion-attempt probability. Spanish trade adds its multiplier to the existing provisional distance formula; allied sharing remains outside the two-opponent model.

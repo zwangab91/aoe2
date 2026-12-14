@@ -9,7 +9,9 @@ import type { Building, BuildingKind, Cost, Entity, GameState, Owner, Player, Re
 
 const has = (p: Player, t: Tech) => p.techs.includes(t);
 const count = (p: Player, ...techs: Tech[]) => techs.reduce((n, t) => n + Number(has(p, t)), 0);
-export const isMounted = (kind: UnitKind) => ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
+export const isMonk = (kind: UnitKind) => UNITS[kind].class === 'monk';
+export const isMounted = (kind: UnitKind) => kind === 'missionary' || ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
+export const isGunpowder = (kind: UnitKind) => ['handCannoneer', 'bombardCannon', 'cannonGalleon', 'conquistador'].includes(UNITS[kind].base ?? kind);
 export const isInfantry = (kind: UnitKind) => ['infantry', 'spearman'].includes(UNITS[kind].class);
 export const isShip = (kind: UnitKind) => UNITS[kind].domain === 'water';
 export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
@@ -19,7 +21,7 @@ export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== car
 export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean {
   const unitClass = UNITS[unit].class;
   return !!BUILDINGS[building].garrison && !['siege', 'ship', 'trade'].includes(unitClass)
-    && (!isMounted(unit) || building === 'castle') && (building !== 'monastery' || unit === 'monk');
+    && (!isMounted(unit) || building === 'castle' || isMonk(unit) && building === 'monastery') && (building !== 'monastery' || isMonk(unit));
 }
 export function garrisonProfile(kind: BuildingKind, p: Player): GarrisonProfile | undefined {
   const key = kind === 'tower' ? has(p, 'keep') ? 'keep' : has(p, 'guardTower') ? 'guardTower' : 'tower' : kind;
@@ -63,7 +65,7 @@ export const resolvedUnit = (kind: UnitKind, p: Player) => upgradedUnit(UNITS[ki
 export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' | 'packed'>) {
   const d = UNITS[kind], s = { ...d, ...(unit?.packed ? d.packedStats : {}), accuracy: UNIT_WEAPONS[kind]?.accuracy ?? 100, minRange: UNIT_WEAPONS[kind]?.minRange ?? d.minRange };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class);
-  const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && kind !== 'handCannoneer' || (d.base ?? kind) === 'galley';
+  const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && !isGunpowder(kind) || (d.base ?? kind) === 'galley';
   if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
   if (arrows) {
     const n = count(p, 'fletching', 'bodkinArrow', 'bracer');
@@ -76,6 +78,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   s.armor += count(p, ...armor); s.pierceArmor += count(p, ...armor) + Number(armor.length > 0 && has(p, armor[2]));
   if (kind === 'villager') {
     if (has(p, 'loom')) { s.hp += 15; s.armor++; s.pierceArmor += 2; }
+    if (has(p, 'supremacy')) { s.hp += 40; s.attack += 6; s.armor += 2; s.pierceArmor += 2; }
     s.speed *= 1 + .1 * count(p, 'wheelbarrow', 'handCart');
   }
   if (isMounted(kind)) {
@@ -87,7 +90,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
   if ((d.base ?? kind) === 'scout') s.vision = (d.vision ?? 4) + 2 * (p.age - 1);
   if (p.civilization === 'franks') {
-    if (isMounted(kind) && p.age >= 2) s.hp = Math.round(s.hp * 1.2);
+    if (isMounted(kind) && !isMonk(kind) && p.age >= 2) s.hp = Math.round(s.hp * 1.2);
     if ((d.base ?? kind) === 'knight') s.vision = (d.vision ?? 6) + 2;
   }
   if (p.civilization === 'britons' && d.class === 'archer' && kind !== 'handCannoneer') s.range += Number(p.age >= 3) + Number(p.age >= 4);
@@ -99,9 +102,12 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   }
   if (isShip(kind)) { s.pierceArmor += count(p, 'careening', 'dryDock'); s.speed *= 1.1 ** count(p, 'clinkerConstruction', 'carvelHull'); }
   if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireGalley') s.cooldown /= 1.25;
+  // The older Spanish effect targets Hand Cannoneers/cannons, not Conquistadors.
+  if (p.civilization === 'spanish' && ['handCannoneer', 'bombardCannon', 'cannonGalleon'].includes(d.base ?? kind)) s.cooldown *= .85;
   if (['tradeCog', 'tradeCart'].includes(kind) && has(p, 'caravan')) s.speed *= 1.5;
   if (has(p, 'siegeEngineers') && d.class === 'siege' && d.range > 2) s.range++;
-  if (kind === 'monk') { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
+  if (isMonk(kind)) { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
+  if (kind === 'missionary' && has(p, 'inquisition')) { s.range++; s.vision = (s.vision ?? 9) + 1; }
   if (isRam(kind)) s.speed += (unit?.cargo.length ?? 0) * .05;
   return s;
 }
@@ -146,6 +152,7 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
   for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
   if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * (p.age >= 4 ? .75 : .85));
   if (type === 'building' && p.civilization === 'britons' && p.age >= 3 && kind === 'townCenter') cost.wood = Math.floor(cost.wood! * .5);
+  if (type === 'tech' && p.civilization === 'spanish' && TECHS[kind as Tech].building === 'blacksmith' && cost.gold !== undefined) cost.gold = 0;
   if (type === 'unit' && isShip(kind as UnitKind) && has(p, 'shipwright') && cost.wood) cost.wood = Math.floor(cost.wood * .8);
   if (type === 'unit' && (UNITS[kind as UnitKind].base ?? kind) === 'mountedCrossbowman' && has(p, 'ordonnanceCompanies') && cost.gold) cost.gold = Math.floor(cost.gold * .6);
   return cost;
@@ -158,6 +165,11 @@ export function productionRate(building: BuildingKind, p: Player, type: 'unit' |
     if (kind && isShip(kind) && has(p, 'shipwright')) rate *= 1.5;
   }
   return rate;
+}
+export function constructionRate(kind: BuildingKind, p: Player, builder: UnitKind = 'villager') {
+  if (builder !== 'villager') return 1;
+  // Existing starting Town Centers are already complete. Nomad is unsupported.
+  return (p.civilization === 'spanish' ? kind === 'wonder' ? 1.2 : 1.3 : 1) * (has(p, 'treadmillCrane') ? 1.2 : 1);
 }
 export function grantFreeTechnologies(p: Player) {
   const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : [];
