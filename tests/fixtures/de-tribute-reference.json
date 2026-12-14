@@ -259,6 +259,25 @@
         "picture_index": 7,
         "row": 5,
         "use_type": "Tech"
+      },
+      "mongols": {
+        "age_id": 3,
+        "building_id": 84,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107023,
+        "id": "Tech_23_84",
+        "link_id": 48,
+        "link_node_type": "BuildingTech",
+        "name": "Coinage",
+        "name_string_id": 17023,
+        "node_id": 23,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 7,
+        "row": 5,
+        "use_type": "Tech"
       }
     },
     "banking": {
@@ -453,6 +472,25 @@
         "use_type": "Tech"
       },
       "vikings": {
+        "age_id": 4,
+        "building_id": 84,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107017,
+        "id": "Tech_17_84",
+        "link_id": 23,
+        "link_node_type": "Research",
+        "name": "Banking",
+        "name_string_id": 17017,
+        "node_id": 17,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 3,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "mongols": {
         "age_id": 4,
         "building_id": 84,
         "building_in_new_column": null,

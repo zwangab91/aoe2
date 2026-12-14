@@ -1525,7 +1525,11 @@
       "berserk": true,
       "eliteBerserk": true,
       "longship": true,
-      "eliteLongship": true
+      "eliteLongship": true,
+      "mangudai": false,
+      "eliteMangudai": false,
+      "steppeLancer": false,
+      "eliteSteppeLancer": false
     },
     "techs": {
       "spies": true,
@@ -1672,7 +1676,11 @@
       "eliteBerserk": true,
       "eliteLongship": true,
       "chieftains": true,
-      "bogsveigar": true
+      "bogsveigar": true,
+      "eliteMangudai": false,
+      "eliteSteppeLancer": false,
+      "nomads": false,
+      "drill": false
     }
   }
 }

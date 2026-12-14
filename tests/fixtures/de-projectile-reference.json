@@ -354,6 +354,194 @@
       "Trait": 2,
       "TraitPiece": 0,
       "internal_name": "ULNGB"
+    },
+    "mangudai": {
+      "AccuracyPercent": 95,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 6,
+      "AttackDelaySeconds": 0.498333,
+      "Attacks": [
+        {
+          "Amount": 1,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 17
+        },
+        {
+          "Amount": 3,
+          "Class": 20
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 65,
+        "Wood": 55
+      },
+      "FrameDelay": 23,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 11,
+      "LanguageNameId": 5108,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 4,
+      "RechargeRate": 0,
+      "ReloadTime": 2.1,
+      "Speed": 1.4,
+      "TrainTime": 26,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "MOSUN"
+    },
+    "eliteMangudai": {
+      "AccuracyPercent": 95,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 8,
+      "AttackDelaySeconds": 0.498333,
+      "Attacks": [
+        {
+          "Amount": 1,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 17
+        },
+        {
+          "Amount": 5,
+          "Class": 20
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 65,
+        "Wood": 55
+      },
+      "FrameDelay": 23,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 561,
+      "LanguageNameId": 5458,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 4,
+      "RechargeRate": 0,
+      "ReloadTime": 2.1,
+      "Speed": 1.4,
+      "TrainTime": 26,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UMOSU"
     }
   },
   "buildingAccuracy": {
@@ -568,6 +756,18 @@
       "ProjectileUnitID": 512,
       "SecondaryProjectileUnit": 512,
       "AccuracyDispersion": 0
+    },
+    "mangudai": {
+      "ID": 11,
+      "ProjectileUnitID": 477,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
+    },
+    "eliteMangudai": {
+      "ID": 561,
+      "ProjectileUnitID": 477,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
     }
   },
   "projectiles": {
@@ -2264,6 +2464,26 @@
     "eliteLongship": {
       "ID": 533,
       "radius": 0.5,
+      "source": "DE 147949 full extraction"
+    },
+    "mangudai": {
+      "ID": 11,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteMangudai": {
+      "ID": 561,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "steppeLancer": {
+      "ID": 1370,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteSteppeLancer": {
+      "ID": 1372,
+      "radius": 0.25,
       "source": "DE 147949 full extraction"
     }
   },

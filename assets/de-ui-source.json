@@ -13,7 +13,8 @@
     "data/trees/JAPANESE.json",
     "data/trees/TEUTONS.json",
     "data/trees/HUNS.json",
-    "data/trees/VIKINGS.json"
+    "data/trees/VIKINGS.json",
+    "data/trees/MONGOLS.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -290,7 +291,15 @@
     "tech:eliteBerserk": "img/Unit/485.png",
     "tech:eliteLongship": "img/Unit/474.png",
     "tech:chieftains": "img/Tech/33.png",
-    "tech:bogsveigar": "img/Tech/107.png"
+    "tech:bogsveigar": "img/Tech/107.png",
+    "unit:mangudai": "img/Unit/42.png",
+    "unit:eliteMangudai": "img/Unit/484.png",
+    "unit:steppeLancer": "img/Unit/273.png",
+    "unit:eliteSteppeLancer": "img/Unit/274.png",
+    "tech:eliteMangudai": "img/Unit/484.png",
+    "tech:eliteSteppeLancer": "img/Unit/274.png",
+    "tech:nomads": "img/Tech/33.png",
+    "tech:drill": "img/Tech/107.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1522,6 +1531,42 @@
       "node_id": 49,
       "picture_index": 107,
       "name": "Bogsveigar"
+    },
+    "unit:mangudai": {
+      "node_id": 11,
+      "picture_index": 42,
+      "name": "Mangudai"
+    },
+    "unit:eliteMangudai": {
+      "node_id": 561,
+      "picture_index": 484,
+      "name": "Elite Mangudai"
+    },
+    "unit:steppeLancer": {
+      "node_id": 1370,
+      "picture_index": 273,
+      "name": "Steppe Lancer"
+    },
+    "unit:eliteSteppeLancer": {
+      "node_id": 1372,
+      "picture_index": 274,
+      "name": "Elite Steppe Lancer"
+    },
+    "tech:eliteMangudai": {
+      "upgradeTo": "eliteMangudai"
+    },
+    "tech:eliteSteppeLancer": {
+      "upgradeTo": "eliteSteppeLancer"
+    },
+    "tech:nomads": {
+      "node_id": 487,
+      "picture_index": 33,
+      "name": "Nomads"
+    },
+    "tech:drill": {
+      "node_id": 6,
+      "picture_index": 107,
+      "name": "Drill"
     }
   },
   "missing": [

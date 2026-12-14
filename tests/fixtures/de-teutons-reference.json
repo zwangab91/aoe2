@@ -1646,7 +1646,11 @@
       "berserk": 692,
       "eliteBerserk": 694,
       "longship": 250,
-      "eliteLongship": 533
+      "eliteLongship": 533,
+      "mangudai": 11,
+      "eliteMangudai": 561,
+      "steppeLancer": 1370,
+      "eliteSteppeLancer": 1372
     },
     "techIds": {
       "spies": 408,
@@ -1798,7 +1802,11 @@
       "eliteBerserk": 398,
       "eliteLongship": 372,
       "chieftains": 463,
-      "bogsveigar": 49
+      "bogsveigar": 49,
+      "eliteMangudai": 371,
+      "eliteSteppeLancer": 715,
+      "nomads": 487,
+      "drill": 6
     },
     "units": {
       "varangianGuard": false,
@@ -1891,7 +1899,11 @@
       "berserk": false,
       "eliteBerserk": false,
       "longship": false,
-      "eliteLongship": false
+      "eliteLongship": false,
+      "mangudai": false,
+      "eliteMangudai": false,
+      "steppeLancer": false,
+      "eliteSteppeLancer": false
     },
     "techs": {
       "spies": true,
@@ -1994,6 +2006,8 @@
       "dryDock": false,
       "clinkerConstruction": true,
       "carvelHull": true,
+      "siphons": true,
+      "incendiaries": false,
       "shipwright": false,
       "caravan": true,
       "fortifiedWall": true,
@@ -2030,15 +2044,17 @@
       "eliteTeutonicKnight": true,
       "ironclad": true,
       "crenellations": true,
-      "siphons": true,
-      "incendiaries": false,
       "eliteTarkan": false,
       "marauders": false,
       "atheism": false,
       "eliteBerserk": false,
       "eliteLongship": false,
       "chieftains": false,
-      "bogsveigar": false
+      "bogsveigar": false,
+      "eliteMangudai": false,
+      "eliteSteppeLancer": false,
+      "nomads": false,
+      "drill": false
     }
   },
   "olderMechanicsSource": {

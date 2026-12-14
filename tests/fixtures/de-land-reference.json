@@ -4672,428 +4672,428 @@
       "TraitPiece": 0,
       "internal_name": "UGBRS"
     },
-  "eagleScout": {
-    "AccuracyPercent": 100,
-    "Armours": [
-      {
-        "Amount": 0,
-        "Class": 29
+    "eagleScout": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 29
+        },
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 8,
+          "Class": 25
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 3,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 20,
+        "Gold": 50
       },
-      {
-        "Amount": 0,
-        "Class": 1
-      },
-      {
-        "Amount": 0,
-        "Class": 4
-      },
-      {
-        "Amount": 2,
-        "Class": 3
-      },
-      {
-        "Amount": 0,
-        "Class": 31
-      }
-    ],
-    "Attack": 4,
-    "AttackDelaySeconds": 0,
-    "Attacks": [
-      {
-        "Amount": 8,
-        "Class": 25
-      },
-      {
-        "Amount": 4,
-        "Class": 4
-      },
-      {
-        "Amount": 0,
-        "Class": 8
-      },
-      {
-        "Amount": 3,
-        "Class": 20
-      },
-      {
-        "Amount": 0,
-        "Class": 21
-      },
-      {
-        "Amount": 0,
-        "Class": 16
-      },
-      {
-        "Amount": 0,
-        "Class": 30
-      },
-      {
-        "Amount": 0,
-        "Class": 15
-      }
-    ],
-    "BlastWidth": 0,
-    "ChargeEvent": 0,
-    "ChargeType": 0,
-    "Cost": {
-      "Food": 20,
-      "Gold": 50
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 50,
+      "ID": 751,
+      "LanguageNameId": 5672,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.1,
+      "TrainTime": 46,
+      "Trait": 16,
+      "TraitPiece": 0,
+      "internal_name": "EAGLE"
     },
-    "FrameDelay": 0,
-    "GarrisonCapacity": 0,
-    "HP": 50,
-    "ID": 751,
-    "LanguageNameId": 5672,
-    "LineOfSight": 5,
-    "MaxCharge": 0,
-    "MeleeArmor": 0,
-    "MinRange": 0,
-    "PierceArmor": 2,
-    "Range": 0,
-    "RechargeRate": 0,
-    "ReloadTime": 2,
-    "Speed": 1.1,
-    "TrainTime": 46,
-    "Trait": 16,
-    "TraitPiece": 0,
-    "internal_name": "EAGLE"
-  },
-  "eagleWarrior": {
-    "AccuracyPercent": 100,
-    "Armours": [
-      {
-        "Amount": 0,
-        "Class": 29
+    "eagleWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 29
+        },
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 7,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 8,
+          "Class": 25
+        },
+        {
+          "Amount": 7,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 8
+        },
+        {
+          "Amount": 3,
+          "Class": 20
+        },
+        {
+          "Amount": 1,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 2,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 20,
+        "Gold": 50
       },
-      {
-        "Amount": 0,
-        "Class": 1
-      },
-      {
-        "Amount": 0,
-        "Class": 4
-      },
-      {
-        "Amount": 3,
-        "Class": 3
-      },
-      {
-        "Amount": 0,
-        "Class": 31
-      }
-    ],
-    "Attack": 7,
-    "AttackDelaySeconds": 0,
-    "Attacks": [
-      {
-        "Amount": 8,
-        "Class": 25
-      },
-      {
-        "Amount": 7,
-        "Class": 4
-      },
-      {
-        "Amount": 3,
-        "Class": 8
-      },
-      {
-        "Amount": 3,
-        "Class": 20
-      },
-      {
-        "Amount": 1,
-        "Class": 16
-      },
-      {
-        "Amount": 0,
-        "Class": 21
-      },
-      {
-        "Amount": 2,
-        "Class": 30
-      },
-      {
-        "Amount": 0,
-        "Class": 15
-      }
-    ],
-    "BlastWidth": 0,
-    "ChargeEvent": 0,
-    "ChargeType": 0,
-    "Cost": {
-      "Food": 20,
-      "Gold": 50
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 55,
+      "ID": 753,
+      "LanguageNameId": 5671,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.15,
+      "TrainTime": 35,
+      "Trait": 16,
+      "TraitPiece": 0,
+      "internal_name": "EAGLEH"
     },
-    "FrameDelay": 0,
-    "GarrisonCapacity": 0,
-    "HP": 55,
-    "ID": 753,
-    "LanguageNameId": 5671,
-    "LineOfSight": 6,
-    "MaxCharge": 0,
-    "MeleeArmor": 0,
-    "MinRange": 0,
-    "PierceArmor": 3,
-    "Range": 0,
-    "RechargeRate": 0,
-    "ReloadTime": 2,
-    "Speed": 1.15,
-    "TrainTime": 35,
-    "Trait": 16,
-    "TraitPiece": 0,
-    "internal_name": "EAGLEH"
-  },
-  "eliteEagleWarrior": {
-    "AccuracyPercent": 100,
-    "Armours": [
-      {
-        "Amount": 0,
-        "Class": 29
+    "eliteEagleWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 29
+        },
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 9,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 10,
+          "Class": 25
+        },
+        {
+          "Amount": 9,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 8
+        },
+        {
+          "Amount": 2,
+          "Class": 16
+        },
+        {
+          "Amount": 5,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 3,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 20,
+        "Gold": 50
       },
-      {
-        "Amount": 0,
-        "Class": 1
-      },
-      {
-        "Amount": 0,
-        "Class": 4
-      },
-      {
-        "Amount": 4,
-        "Class": 3
-      },
-      {
-        "Amount": 0,
-        "Class": 31
-      }
-    ],
-    "Attack": 9,
-    "AttackDelaySeconds": 0,
-    "Attacks": [
-      {
-        "Amount": 10,
-        "Class": 25
-      },
-      {
-        "Amount": 9,
-        "Class": 4
-      },
-      {
-        "Amount": 4,
-        "Class": 8
-      },
-      {
-        "Amount": 2,
-        "Class": 16
-      },
-      {
-        "Amount": 5,
-        "Class": 20
-      },
-      {
-        "Amount": 0,
-        "Class": 21
-      },
-      {
-        "Amount": 3,
-        "Class": 30
-      },
-      {
-        "Amount": 0,
-        "Class": 15
-      }
-    ],
-    "BlastWidth": 0,
-    "ChargeEvent": 0,
-    "ChargeType": 0,
-    "Cost": {
-      "Food": 20,
-      "Gold": 50
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 752,
+      "LanguageNameId": 5673,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.3,
+      "TrainTime": 20,
+      "Trait": 16,
+      "TraitPiece": 0,
+      "internal_name": "EAGLEX"
     },
-    "FrameDelay": 0,
-    "GarrisonCapacity": 0,
-    "HP": 60,
-    "ID": 752,
-    "LanguageNameId": 5673,
-    "LineOfSight": 6,
-    "MaxCharge": 0,
-    "MeleeArmor": 0,
-    "MinRange": 0,
-    "PierceArmor": 4,
-    "Range": 0,
-    "RechargeRate": 0,
-    "ReloadTime": 2,
-    "Speed": 1.3,
-    "TrainTime": 20,
-    "Trait": 16,
-    "TraitPiece": 0,
-    "internal_name": "EAGLEX"
-  },
-  "jaguarWarrior": {
-    "AccuracyPercent": 100,
-    "Armours": [
-      {
-        "Amount": 0,
-        "Class": 1
+    "jaguarWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 15,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 5,
+          "Class": 1
+        },
+        {
+          "Amount": 15,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 30
       },
-      {
-        "Amount": 1,
-        "Class": 4
-      },
-      {
-        "Amount": 2,
-        "Class": 3
-      },
-      {
-        "Amount": 0,
-        "Class": 19
-      },
-      {
-        "Amount": 0,
-        "Class": 31
-      }
-    ],
-    "Attack": 15,
-    "AttackDelaySeconds": 0,
-    "Attacks": [
-      {
-        "Amount": 2,
-        "Class": 29
-      },
-      {
-        "Amount": 2,
-        "Class": 21
-      },
-      {
-        "Amount": 5,
-        "Class": 1
-      },
-      {
-        "Amount": 15,
-        "Class": 4
-      },
-      {
-        "Amount": 0,
-        "Class": 8
-      },
-      {
-        "Amount": 0,
-        "Class": 30
-      },
-      {
-        "Amount": 0,
-        "Class": 15
-      }
-    ],
-    "BlastWidth": 0,
-    "ChargeEvent": 0,
-    "ChargeType": 0,
-    "Cost": {
-      "Food": 60,
-      "Gold": 30
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 65,
+      "ID": 725,
+      "LanguageNameId": 5667,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "JAGUAR"
     },
-    "FrameDelay": 0,
-    "GarrisonCapacity": 0,
-    "HP": 65,
-    "ID": 725,
-    "LanguageNameId": 5667,
-    "LineOfSight": 3,
-    "MaxCharge": 0,
-    "MeleeArmor": 1,
-    "MinRange": 0,
-    "PierceArmor": 2,
-    "Range": 0,
-    "RechargeRate": 0,
-    "ReloadTime": 2,
-    "Speed": 1,
-    "TrainTime": 12,
-    "Trait": 0,
-    "TraitPiece": 0,
-    "internal_name": "JAGUAR"
-  },
-  "eliteJaguarWarrior": {
-    "AccuracyPercent": 100,
-    "Armours": [
-      {
-        "Amount": 0,
-        "Class": 1
+    "eliteJaguarWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 19,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 6,
+          "Class": 1
+        },
+        {
+          "Amount": 19,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 30
       },
-      {
-        "Amount": 2,
-        "Class": 4
-      },
-      {
-        "Amount": 2,
-        "Class": 3
-      },
-      {
-        "Amount": 0,
-        "Class": 19
-      },
-      {
-        "Amount": 0,
-        "Class": 31
-      }
-    ],
-    "Attack": 19,
-    "AttackDelaySeconds": 0,
-    "Attacks": [
-      {
-        "Amount": 2,
-        "Class": 29
-      },
-      {
-        "Amount": 2,
-        "Class": 21
-      },
-      {
-        "Amount": 6,
-        "Class": 1
-      },
-      {
-        "Amount": 19,
-        "Class": 4
-      },
-      {
-        "Amount": 0,
-        "Class": 8
-      },
-      {
-        "Amount": 0,
-        "Class": 30
-      },
-      {
-        "Amount": 0,
-        "Class": 15
-      }
-    ],
-    "BlastWidth": 0,
-    "ChargeEvent": 0,
-    "ChargeType": 0,
-    "Cost": {
-      "Food": 60,
-      "Gold": 30
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 75,
+      "ID": 726,
+      "LanguageNameId": 5669,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "JAGUARX"
     },
-    "FrameDelay": 0,
-    "GarrisonCapacity": 0,
-    "HP": 75,
-    "ID": 726,
-    "LanguageNameId": 5669,
-    "LineOfSight": 5,
-    "MaxCharge": 0,
-    "MeleeArmor": 2,
-    "MinRange": 0,
-    "PierceArmor": 2,
-    "Range": 0,
-    "RechargeRate": 0,
-    "ReloadTime": 2,
-    "Speed": 1,
-    "TrainTime": 12,
-    "Trait": 0,
-    "TraitPiece": 0,
-    "internal_name": "JAGUARX"
-  },
     "berserk": {
       "AccuracyPercent": 100,
       "Armours": [
@@ -5249,6 +5249,358 @@
       "Trait": 0,
       "TraitPiece": 0,
       "internal_name": "UVBRK"
+    },
+    "mangudai": {
+      "AccuracyPercent": 95,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 6,
+      "AttackDelaySeconds": 0.498333,
+      "Attacks": [
+        {
+          "Amount": 1,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 17
+        },
+        {
+          "Amount": 3,
+          "Class": 20
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 65,
+        "Wood": 55
+      },
+      "FrameDelay": 23,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 11,
+      "LanguageNameId": 5108,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 4,
+      "RechargeRate": 0,
+      "ReloadTime": 2.1,
+      "Speed": 1.4,
+      "TrainTime": 26,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "MOSUN"
+    },
+    "eliteMangudai": {
+      "AccuracyPercent": 95,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 8,
+      "AttackDelaySeconds": 0.498333,
+      "Attacks": [
+        {
+          "Amount": 1,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 17
+        },
+        {
+          "Amount": 5,
+          "Class": 20
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 65,
+        "Wood": 55
+      },
+      "FrameDelay": 23,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 561,
+      "LanguageNameId": 5458,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 4,
+      "RechargeRate": 0,
+      "ReloadTime": 2.1,
+      "Speed": 1.4,
+      "TrainTime": 26,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UMOSU"
+    },
+    "steppeLancer": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 9,
+      "AttackDelaySeconds": 0.65,
+      "Attacks": [
+        {
+          "Amount": 9,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 70,
+        "Gold": 40
+      },
+      "FrameDelay": 13,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 1370,
+      "LanguageNameId": 5009,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.45,
+      "TrainTime": 24,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "SLANCER"
+    },
+    "eliteSteppeLancer": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 11,
+      "AttackDelaySeconds": 0.325,
+      "Attacks": [
+        {
+          "Amount": 11,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 70,
+        "Gold": 40
+      },
+      "FrameDelay": 13,
+      "GarrisonCapacity": 0,
+      "HP": 80,
+      "ID": 1372,
+      "LanguageNameId": 5010,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.45,
+      "TrainTime": 20,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "ESLANCER"
     }
   },
   "packedTrebuchet": {
@@ -6493,77 +6845,77 @@
       "ResearchTime": 40,
       "internal_name": "Gothic Perfusion"
     },
-  "eagleWarrior": {
-    "Cost": {
-      "Food": 200,
-      "Gold": 200
+    "eagleWarrior": {
+      "Cost": {
+        "Food": 200,
+        "Gold": 200
+      },
+      "ID": 384,
+      "ResearchTime": 50,
+      "internal_name": "Heavy Eagle Warrior"
     },
-    "ID": 384,
-    "ResearchTime": 50,
-    "internal_name": "Heavy Eagle Warrior"
-  },
-  "eliteEagleWarrior": {
-    "Cost": {
-      "Food": 800,
-      "Gold": 500
+    "eliteEagleWarrior": {
+      "Cost": {
+        "Food": 800,
+        "Gold": 500
+      },
+      "ID": 434,
+      "ResearchTime": 50,
+      "internal_name": "Elite Eagle Warrior"
     },
-    "ID": 434,
-    "ResearchTime": 50,
-    "internal_name": "Elite Eagle Warrior"
-  },
-  "eliteJaguarWarrior": {
-    "Cost": {
-      "Food": 1000,
-      "Gold": 500
+    "eliteJaguarWarrior": {
+      "Cost": {
+        "Food": 1000,
+        "Gold": 500
+      },
+      "ID": 432,
+      "ResearchTime": 45,
+      "internal_name": "Elite Jaguar Man"
     },
-    "ID": 432,
-    "ResearchTime": 45,
-    "internal_name": "Elite Jaguar Man"
-  },
-  "atlatl": {
-    "Cost": {
-      "Food": 400,
-      "Gold": 350
+    "atlatl": {
+      "Cost": {
+        "Food": 400,
+        "Gold": 350
+      },
+      "ID": 460,
+      "LanguageNameId": 7326,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Aztec Sacrifice"
     },
-    "ID": 460,
-    "LanguageNameId": 7326,
-    "Repeatable": true,
-    "ResearchTime": 40,
-    "internal_name": "Aztec Sacrifice"
-  },
-  "garlandWars": {
-    "Cost": {
-      "Food": 450,
-      "Gold": 750
+    "garlandWars": {
+      "Cost": {
+        "Food": 450,
+        "Gold": 750
+      },
+      "ID": 24,
+      "LanguageNameId": 7429,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Aztec Garland Wars"
     },
-    "ID": 24,
-    "LanguageNameId": 7429,
-    "Repeatable": true,
-    "ResearchTime": 60,
-    "internal_name": "Aztec Garland Wars"
-  },
-  "devotion": {
-    "Cost": {
-      "Food": 100,
-      "Gold": 200
+    "devotion": {
+      "Cost": {
+        "Food": 100,
+        "Gold": 200
+      },
+      "ID": 46,
+      "LanguageNameId": 7462,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Devotion"
     },
-    "ID": 46,
-    "LanguageNameId": 7462,
-    "Repeatable": true,
-    "ResearchTime": 40,
-    "internal_name": "Devotion"
-  },
-  "heresy": {
-    "Cost": {
-      "Food": 0,
-      "Gold": 1000
+    "heresy": {
+      "Cost": {
+        "Food": 0,
+        "Gold": 1000
+      },
+      "ID": 439,
+      "LanguageNameId": 7412,
+      "Repeatable": false,
+      "ResearchTime": 60,
+      "internal_name": "Heresy"
     },
-    "ID": 439,
-    "LanguageNameId": 7412,
-    "Repeatable": false,
-    "ResearchTime": 60,
-    "internal_name": "Heresy"
-  },
     "eliteBerserk": {
       "Cost": {
         "Food": 1075,
@@ -6594,6 +6946,46 @@
       "Repeatable": true,
       "ResearchTime": 40,
       "internal_name": "Bogsveigar"
+    },
+    "eliteMangudai": {
+      "Cost": {
+        "Food": 1100,
+        "Gold": 675
+      },
+      "ID": 371,
+      "ResearchTime": 50,
+      "internal_name": "Elite Mangudai"
+    },
+    "eliteSteppeLancer": {
+      "Cost": {
+        "Food": 600,
+        "Gold": 550
+      },
+      "ID": 715,
+      "ResearchTime": 55,
+      "internal_name": "Elite Steppe Lancer"
+    },
+    "nomads": {
+      "Cost": {
+        "Gold": 150,
+        "Wood": 300
+      },
+      "ID": 487,
+      "LanguageNameId": 7280,
+      "Repeatable": false,
+      "ResearchTime": 40,
+      "internal_name": "Mongols UT"
+    },
+    "drill": {
+      "Cost": {
+        "Gold": 450,
+        "Wood": 500
+      },
+      "ID": 6,
+      "LanguageNameId": 7422,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Mongol Siege Drill"
     }
   },
   "civilizations": {
@@ -7965,155 +8357,155 @@
       "meta": {},
       "name_string_id": 10273
     },
-  "aztecs": {
-    "Building": [
-      12,
-      45,
-      49,
-      50,
-      68,
-      70,
-      72,
-      79,
-      82,
-      84,
-      87,
-      103,
-      104,
-      109,
-      117,
-      155,
-      199,
-      209,
-      234,
-      276,
-      487,
-      562,
-      584,
-      598,
-      621,
-      792
-    ],
-    "Tech": [
-      8,
-      12,
-      13,
-      14,
-      17,
-      22,
-      23,
-      24,
-      34,
-      35,
-      45,
-      46,
-      47,
-      48,
-      54,
-      55,
-      65,
-      67,
-      68,
-      74,
-      75,
-      76,
-      77,
-      93,
-      101,
-      102,
-      103,
-      140,
-      182,
-      194,
-      199,
-      200,
-      201,
-      202,
-      203,
-      211,
-      212,
-      213,
-      215,
-      230,
-      231,
-      233,
-      249,
-      252,
-      278,
-      279,
-      280,
-      315,
-      316,
-      319,
-      321,
-      322,
-      373,
-      374,
-      377,
-      380,
-      408,
-      438,
-      439,
-      441,
-      460,
-      602,
-      608,
-      875,
-      906,
-      908
-    ],
-    "Unit": [
-      4,
-      6,
-      7,
-      13,
-      17,
-      21,
-      24,
-      74,
-      75,
-      77,
-      83,
-      93,
-      125,
-      128,
-      279,
-      280,
-      331,
-      358,
-      422,
-      440,
-      473,
-      492,
-      527,
-      529,
-      532,
-      539,
-      545,
-      548,
-      550,
-      567,
-      588,
-      725,
-      726,
-      751,
-      752,
-      753,
-      1103,
-      1104,
-      1105,
-      1258,
-      2626,
-      2627,
-      2628,
-      2633
-    ],
-    "era": "base",
-    "help_string_id": 120164,
-    "internal_name": "Aztecs",
-    "meta": {},
-    "name_string_id": 10285
-  },
+    "aztecs": {
+      "Building": [
+        12,
+        45,
+        49,
+        50,
+        68,
+        70,
+        72,
+        79,
+        82,
+        84,
+        87,
+        103,
+        104,
+        109,
+        117,
+        155,
+        199,
+        209,
+        234,
+        276,
+        487,
+        562,
+        584,
+        598,
+        621,
+        792
+      ],
+      "Tech": [
+        8,
+        12,
+        13,
+        14,
+        17,
+        22,
+        23,
+        24,
+        34,
+        35,
+        45,
+        46,
+        47,
+        48,
+        54,
+        55,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        77,
+        93,
+        101,
+        102,
+        103,
+        140,
+        182,
+        194,
+        199,
+        200,
+        201,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        230,
+        231,
+        233,
+        249,
+        252,
+        278,
+        279,
+        280,
+        315,
+        316,
+        319,
+        321,
+        322,
+        373,
+        374,
+        377,
+        380,
+        408,
+        438,
+        439,
+        441,
+        460,
+        602,
+        608,
+        875,
+        906,
+        908
+      ],
+      "Unit": [
+        4,
+        6,
+        7,
+        13,
+        17,
+        21,
+        24,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        279,
+        280,
+        331,
+        358,
+        422,
+        440,
+        473,
+        492,
+        527,
+        529,
+        532,
+        539,
+        545,
+        548,
+        550,
+        567,
+        588,
+        725,
+        726,
+        751,
+        752,
+        753,
+        1103,
+        1104,
+        1105,
+        1258,
+        2626,
+        2627,
+        2628,
+        2633
+      ],
+      "era": "base",
+      "help_string_id": 120164,
+      "internal_name": "Aztecs",
+      "meta": {},
+      "name_string_id": 10285
+    },
     "vikings": {
       "Building": [
         12,
@@ -8269,6 +8661,166 @@
       "internal_name": "Vikings",
       "meta": {},
       "name_string_id": 10281
+    },
+    "mongols": {
+      "Building": [
+        12,
+        45,
+        49,
+        50,
+        68,
+        70,
+        72,
+        79,
+        82,
+        84,
+        87,
+        101,
+        103,
+        104,
+        109,
+        117,
+        155,
+        199,
+        209,
+        234,
+        276,
+        487,
+        562,
+        584,
+        598,
+        621,
+        792
+      ],
+      "Tech": [
+        6,
+        8,
+        13,
+        14,
+        17,
+        22,
+        23,
+        34,
+        35,
+        39,
+        45,
+        46,
+        47,
+        48,
+        50,
+        55,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        77,
+        81,
+        82,
+        93,
+        101,
+        102,
+        103,
+        140,
+        182,
+        194,
+        199,
+        200,
+        201,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        249,
+        252,
+        278,
+        279,
+        280,
+        315,
+        319,
+        321,
+        322,
+        373,
+        374,
+        377,
+        379,
+        408,
+        435,
+        436,
+        437,
+        439,
+        441,
+        487,
+        602,
+        906,
+        907,
+        908,
+        909
+      ],
+      "Unit": [
+        4,
+        6,
+        7,
+        11,
+        13,
+        17,
+        21,
+        24,
+        38,
+        39,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        279,
+        280,
+        283,
+        329,
+        330,
+        331,
+        358,
+        420,
+        422,
+        440,
+        441,
+        442,
+        448,
+        473,
+        474,
+        492,
+        527,
+        528,
+        529,
+        532,
+        539,
+        542,
+        545,
+        546,
+        548,
+        550,
+        561,
+        567,
+        588,
+        1103,
+        1104,
+        1105,
+        1258,
+        1370,
+        1372,
+        2626,
+        2627
+      ],
+      "era": "base",
+      "help_string_id": 120161,
+      "internal_name": "Mongols",
+      "meta": {},
+      "name_string_id": 10282
     }
   },
   "trees": {
@@ -16507,141 +17059,141 @@
         "use_type": "Tech"
       }
     ],
-  "aztecs": [
-    {
-      "age_id": 2,
-      "building_id": 12,
-      "building_in_new_column": null,
-      "building_upgraded_from_id": null,
-      "grid": null,
-      "help_string_id": 105672,
-      "id": "Unit_751_12",
-      "link_id": null,
-      "link_node_type": "BuildingTech",
-      "name": "Eagle Scout",
-      "name_string_id": 14672,
-      "node_id": 751,
-      "node_status": "ResearchedCompleted",
-      "node_type": "RegionalUnit",
-      "picture_index": 109,
-      "row": 2,
-      "use_type": "Unit"
-    },
-    {
-      "age_id": 3,
-      "building_id": 12,
-      "building_in_new_column": null,
-      "building_upgraded_from_id": null,
-      "grid": null,
-      "help_string_id": 105671,
-      "id": "Unit_753_12",
-      "link_id": 751,
-      "link_node_type": "RegionalUnit",
-      "name": "Eagle Warrior",
-      "name_string_id": 14671,
-      "node_id": 753,
-      "node_status": "ResearchedCompleted",
-      "node_type": "RegionalUnit",
-      "picture_index": 148,
-      "row": 4,
-      "use_type": "Unit"
-    },
-    {
-      "age_id": 4,
-      "building_id": 12,
-      "building_in_new_column": null,
-      "building_upgraded_from_id": null,
-      "grid": null,
-      "help_string_id": 105673,
-      "id": "Unit_752_12",
-      "link_id": 753,
-      "link_node_type": "RegionalUnit",
-      "name": "Elite Eagle Warrior",
-      "name_string_id": 14673,
-      "node_id": 752,
-      "node_status": "ResearchedCompleted",
-      "node_type": "RegionalUnit",
-      "picture_index": 149,
-      "row": 6,
-      "use_type": "Unit"
-    },
-    {
-      "age_id": 3,
-      "building_id": 82,
-      "building_in_new_column": null,
-      "building_upgraded_from_id": null,
-      "grid": null,
-      "help_string_id": 105667,
-      "id": "Unit_725_82",
-      "link_id": null,
-      "link_node_type": "BuildingTech",
-      "name": "Jaguar Warrior",
-      "name_string_id": 14667,
-      "node_id": 725,
-      "node_status": "ResearchedCompleted",
-      "node_type": "UniqueUnit",
-      "picture_index": 110,
-      "row": 5,
-      "use_type": "Unit"
-    },
-    {
-      "age_id": 4,
-      "building_id": 82,
-      "building_in_new_column": null,
-      "building_upgraded_from_id": null,
-      "grid": null,
-      "help_string_id": 105669,
-      "id": "Unit_726_82",
-      "link_id": 725,
-      "link_node_type": "UniqueUnit",
-      "name": "Elite Jaguar Warrior",
-      "name_string_id": 14669,
-      "node_id": 726,
-      "node_status": "ResearchedCompleted",
-      "node_type": "UniqueUnit",
-      "picture_index": 486,
-      "row": 6,
-      "use_type": "Unit"
-    },
-    {
-      "age_id": 3,
-      "building_id": 82,
-      "building_in_new_column": null,
-      "building_upgraded_from_id": null,
-      "grid": null,
-      "help_string_id": 107326,
-      "id": "Tech_460_82",
-      "link_id": null,
-      "link_node_type": "BuildingTech",
-      "name": "Atlatl",
-      "name_string_id": 17326,
-      "node_id": 460,
-      "node_status": "ResearchedCompleted",
-      "node_type": "UniqueTech",
-      "picture_index": 33,
-      "row": 5,
-      "use_type": "Tech"
-    },
-    {
-      "age_id": 4,
-      "building_id": 82,
-      "building_in_new_column": null,
-      "building_upgraded_from_id": null,
-      "grid": null,
-      "help_string_id": 107429,
-      "id": "Tech_24_82",
-      "link_id": null,
-      "link_node_type": "BuildingTech",
-      "name": "Garland Wars",
-      "name_string_id": 17429,
-      "node_id": 24,
-      "node_status": "ResearchedCompleted",
-      "node_type": "UniqueTech",
-      "picture_index": 107,
-      "row": 6,
-      "use_type": "Tech"
-    }
-  ],
+    "aztecs": [
+      {
+        "age_id": 2,
+        "building_id": 12,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105672,
+        "id": "Unit_751_12",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Eagle Scout",
+        "name_string_id": 14672,
+        "node_id": 751,
+        "node_status": "ResearchedCompleted",
+        "node_type": "RegionalUnit",
+        "picture_index": 109,
+        "row": 2,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 3,
+        "building_id": 12,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105671,
+        "id": "Unit_753_12",
+        "link_id": 751,
+        "link_node_type": "RegionalUnit",
+        "name": "Eagle Warrior",
+        "name_string_id": 14671,
+        "node_id": 753,
+        "node_status": "ResearchedCompleted",
+        "node_type": "RegionalUnit",
+        "picture_index": 148,
+        "row": 4,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 4,
+        "building_id": 12,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105673,
+        "id": "Unit_752_12",
+        "link_id": 753,
+        "link_node_type": "RegionalUnit",
+        "name": "Elite Eagle Warrior",
+        "name_string_id": 14673,
+        "node_id": 752,
+        "node_status": "ResearchedCompleted",
+        "node_type": "RegionalUnit",
+        "picture_index": 149,
+        "row": 6,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 3,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105667,
+        "id": "Unit_725_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Jaguar Warrior",
+        "name_string_id": 14667,
+        "node_id": 725,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueUnit",
+        "picture_index": 110,
+        "row": 5,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 4,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105669,
+        "id": "Unit_726_82",
+        "link_id": 725,
+        "link_node_type": "UniqueUnit",
+        "name": "Elite Jaguar Warrior",
+        "name_string_id": 14669,
+        "node_id": 726,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueUnit",
+        "picture_index": 486,
+        "row": 6,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 3,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107326,
+        "id": "Tech_460_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Atlatl",
+        "name_string_id": 17326,
+        "node_id": 460,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueTech",
+        "picture_index": 33,
+        "row": 5,
+        "use_type": "Tech"
+      },
+      {
+        "age_id": 4,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107429,
+        "id": "Tech_24_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Garland Wars",
+        "name_string_id": 17429,
+        "node_id": 24,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueTech",
+        "picture_index": 107,
+        "row": 6,
+        "use_type": "Tech"
+      }
+    ],
     "vikings": {
       "buildings": [
         {
@@ -16837,6 +17389,202 @@
           "use_type": "Tech"
         }
       ]
+    },
+    "mongols": {
+      "buildings": [
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": -1,
+          "grid": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "Unit_11_82",
+              "Unit_440_82",
+              "Tech_487_82",
+              null,
+              null
+            ],
+            [
+              "Unit_561_82",
+              "Unit_331_82",
+              "Tech_6_82",
+              "Tech_379_82",
+              "Tech_315_82"
+            ],
+            [
+              null,
+              null,
+              null,
+              "Tech_321_82",
+              "Tech_408_82"
+            ]
+          ],
+          "help_string_id": 105142,
+          "id": "Building_82_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Castle",
+          "name_string_id": 14142,
+          "node_id": 82,
+          "node_status": "ResearchedCompleted",
+          "node_type": "BuildingTech",
+          "picture_index": 7,
+          "row": 4,
+          "use_type": "Building"
+        }
+      ],
+      "units_techs": [
+        {
+          "age_id": 3,
+          "building_id": 101,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105009,
+          "id": "Unit_1370_101",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Steppe Lancer",
+          "name_string_id": 14009,
+          "node_id": 1370,
+          "node_status": "ResearchedCompleted",
+          "node_type": "RegionalUnit",
+          "picture_index": 273,
+          "row": 4,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 4,
+          "building_id": 101,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105010,
+          "id": "Unit_1372_101",
+          "link_id": 1370,
+          "link_node_type": "RegionalUnit",
+          "name": "Elite Steppe Lancer",
+          "name_string_id": 14010,
+          "node_id": 1372,
+          "node_status": "ResearchedCompleted",
+          "node_type": "RegionalUnit",
+          "picture_index": 274,
+          "row": 6,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105108,
+          "id": "Unit_11_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Mangudai",
+          "name_string_id": 14108,
+          "node_id": 11,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 42,
+          "row": 5,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105458,
+          "id": "Unit_561_82",
+          "link_id": 11,
+          "link_node_type": "UniqueUnit",
+          "name": "Elite Mangudai",
+          "name_string_id": 14458,
+          "node_id": 561,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 484,
+          "row": 6,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107280,
+          "id": "Tech_487_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Nomads",
+          "name_string_id": 17280,
+          "node_id": 487,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 33,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107422,
+          "id": "Tech_6_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Drill",
+          "name_string_id": 17422,
+          "node_id": 6,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 107,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
     }
   },
   "help": {
@@ -16849,5 +17597,13 @@
     "528024": "Research <b>Cranequins</b> (‹cost›)<br>\nMounted Crossbowmen +1 range; +2 attack vs. Infantry.",
     "528025": "Research <b>Ordonnance Companies</b> (‹cost›)<br>\nMounted Crossbowmen cost -40% gold."
   },
-  "specialAvailability": {"xolotlWarrior":{"civilizations":["aztecs"],"reference":"de-xolotl-reference.json","reason":"Hidden captured-Stable unit absent from the ordinary current tree; older DE availability effect enables it from Feudal Age."}}
+  "specialAvailability": {
+    "xolotlWarrior": {
+      "civilizations": [
+        "aztecs"
+      ],
+      "reference": "de-xolotl-reference.json",
+      "reason": "Hidden captured-Stable unit absent from the ordinary current tree; older DE availability effect enables it from Feudal Age."
+    }
+  }
 }

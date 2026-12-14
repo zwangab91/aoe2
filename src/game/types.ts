@@ -4,7 +4,7 @@ export type Resource = 'food' | 'wood' | 'gold' | 'stone';
 export type Stockpile = Record<Resource, number>;
 export type Cost = Partial<Stockpile>;
 export type Owner = 1 | 2;
-export type UnitKind = 'berserk' | 'eliteBerserk' | 'longship' | 'eliteLongship' | 'horse' | 'tarkan' | 'eliteTarkan' | 'teutonicKnight' | 'eliteTeutonicKnight' | 'samurai' | 'eliteSamurai' | 'catapultGalleon' | 'xolotlWarrior' | 'eagleScout' | 'eagleWarrior' | 'eliteEagleWarrior' | 'jaguarWarrior' | 'eliteJaguarWarrior' | 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
+export type UnitKind = 'mangudai' | 'eliteMangudai' | 'steppeLancer' | 'eliteSteppeLancer' | 'berserk' | 'eliteBerserk' | 'longship' | 'eliteLongship' | 'horse' | 'tarkan' | 'eliteTarkan' | 'teutonicKnight' | 'eliteTeutonicKnight' | 'samurai' | 'eliteSamurai' | 'catapultGalleon' | 'xolotlWarrior' | 'eagleScout' | 'eagleWarrior' | 'eliteEagleWarrior' | 'jaguarWarrior' | 'eliteJaguarWarrior' | 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
   | 'spearman' | 'pikeman' | 'halberdier' | 'archer' | 'crossbowman' | 'arbalester' | 'skirmisher' | 'eliteSkirmisher'
   | 'scout' | 'lightCavalry' | 'hussar' | 'knight' | 'cavalier' | 'paladin' | 'camel' | 'heavyCamel'
   | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'siegeTower' | 'mangonel' | 'onager' | 'siegeOnager'
@@ -17,7 +17,7 @@ export type UnitKind = 'berserk' | 'eliteBerserk' | 'longship' | 'eliteLongship'
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
   | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'palisadeGate' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
 export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic' | 'shoreFish' | 'deepFish';
-export type Tech = 'eliteBerserk' | 'eliteLongship' | 'chieftains' | 'bogsveigar' | 'eliteTarkan' | 'marauders' | 'atheism' | 'eliteTeutonicKnight' | 'ironclad' | 'crenellations' | 'eliteSamurai' | 'yasama' | 'kataparuto' | 'devotion' | 'heresy' | 'eagleWarrior' | 'eliteEagleWarrior' | 'eliteJaguarWarrior' | 'atlatl' | 'garlandWars' | 'eliteHuskarl' | 'anarchy' | 'perfusion' | 'eliteWoadRaider' | 'stronghold' | 'furorCeltica' | 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
+export type Tech = 'eliteMangudai' | 'eliteSteppeLancer' | 'nomads' | 'drill' | 'eliteBerserk' | 'eliteLongship' | 'chieftains' | 'bogsveigar' | 'eliteTarkan' | 'marauders' | 'atheism' | 'eliteTeutonicKnight' | 'ironclad' | 'crenellations' | 'eliteSamurai' | 'yasama' | 'kataparuto' | 'devotion' | 'heresy' | 'eagleWarrior' | 'eliteEagleWarrior' | 'eliteJaguarWarrior' | 'atlatl' | 'garlandWars' | 'eliteHuskarl' | 'anarchy' | 'perfusion' | 'eliteWoadRaider' | 'stronghold' | 'furorCeltica' | 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
   | 'doubleBitAxe' | 'bowSaw' | 'twoManSaw' | 'horseCollar' | 'heavyPlow' | 'cropRotation'
   | 'goldMining' | 'goldShaftMining' | 'stoneMining' | 'stoneShaftMining'
   | 'forging' | 'ironCasting' | 'blastFurnace' | 'fletching' | 'bodkinArrow' | 'bracer'
@@ -39,7 +39,7 @@ export type Difficulty = 'relaxed' | 'standard' | 'veteran';
 export type UnitClass = 'animal' | 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade' | 'king';
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
-export type Civilization = 'vikings' | 'huns' | 'teutons' | 'japanese' | 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths' | 'aztecs';
+export type Civilization = 'mongols' | 'vikings' | 'huns' | 'teutons' | 'japanese' | 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths' | 'aztecs';
 export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal' | 'nomad';
 export type ScenarioId = 'orleansRoad' | 'orleansSiege' | 'orleansRelief';
 export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'campaign';
@@ -142,6 +142,8 @@ export interface Player {
   treasonUntil?: number;
   /** One-time opening progress, retained after a town is destroyed or converted. */
   nomadOpening?: { settled: boolean; horsePending: Point | null };
+  /** Population retained from completed Houses lost after researching Nomads. */
+  nomadsHousing?: number;
 }
 export interface GameEvent { owner?: Owner; id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }

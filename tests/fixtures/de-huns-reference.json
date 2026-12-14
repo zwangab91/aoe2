@@ -1416,7 +1416,11 @@
       "berserk": 692,
       "eliteBerserk": 694,
       "longship": 250,
-      "eliteLongship": 533
+      "eliteLongship": 533,
+      "mangudai": 11,
+      "eliteMangudai": 561,
+      "steppeLancer": 1370,
+      "eliteSteppeLancer": 1372
     },
     "techIds": {
       "spies": 408,
@@ -1563,9 +1567,16 @@
       "eliteBerserk": 398,
       "eliteLongship": 372,
       "chieftains": 463,
-      "bogsveigar": 49
+      "bogsveigar": 49,
+      "eliteMangudai": 371,
+      "eliteSteppeLancer": 715,
+      "nomads": 487,
+      "drill": 6
     },
     "units": {
+      "varangianGuard": false,
+      "eliteVarangianGuard": false,
+      "siegeTower": true,
       "villager": true,
       "militia": true,
       "manAtArms": true,
@@ -1599,6 +1610,7 @@
       "scorpion": true,
       "heavyScorpion": false,
       "trebuchet": true,
+      "dromon": true,
       "bombardCannon": false,
       "handCannoneer": false,
       "monk": true,
@@ -1611,16 +1623,19 @@
       "fishingShip": true,
       "transportShip": true,
       "tradeCog": true,
-      "tradeCart": true,
       "galley": true,
       "warGalley": true,
       "galleon": true,
+      "hulk": true,
+      "warHulk": true,
+      "carrack": false,
       "fireShip": true,
       "fastFireShip": false,
       "demolitionShip": true,
       "heavyDemolitionShip": true,
       "cannonGalleon": false,
       "eliteCannonGalleon": false,
+      "tradeCart": true,
       "petard": true,
       "fireGalley": true,
       "demolitionRaft": true,
@@ -1629,10 +1644,6 @@
       "conquistador": false,
       "eliteConquistador": false,
       "missionary": false,
-      "dromon": true,
-      "hulk": true,
-      "warHulk": true,
-      "carrack": false,
       "woadRaider": false,
       "eliteWoadRaider": false,
       "huskarl": false,
@@ -1646,9 +1657,6 @@
       "catapultGalleon": false,
       "samurai": false,
       "eliteSamurai": false,
-      "siegeTower": true,
-      "varangianGuard": false,
-      "eliteVarangianGuard": false,
       "teutonicKnight": false,
       "eliteTeutonicKnight": false,
       "tarkan": true,
@@ -1656,7 +1664,11 @@
       "berserk": false,
       "eliteBerserk": false,
       "longship": false,
-      "eliteLongship": false
+      "eliteLongship": false,
+      "mangudai": false,
+      "eliteMangudai": false,
+      "steppeLancer": false,
+      "eliteSteppeLancer": false
     },
     "techs": {
       "spies": true,
@@ -1803,7 +1815,11 @@
       "eliteBerserk": false,
       "eliteLongship": false,
       "chieftains": false,
-      "bogsveigar": false
+      "bogsveigar": false,
+      "eliteMangudai": false,
+      "eliteSteppeLancer": false,
+      "nomads": false,
+      "drill": false
     }
   }
 }

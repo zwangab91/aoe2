@@ -153,4 +153,8 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteLongship: {"name":"Elite Longship","description":"Upgrades existing and newly trained Longships.","cost":{"food":750,"gold":475},"time":60,"age":4,"building":"dock","upgradeFrom":"longship","upgradeTo":"eliteLongship"},
   chieftains: {"name":"Chieftains","description":"Infantry gain +5 attack against cavalry and +4 against camels.","cost":{"food":600,"gold":450},"time":40,"age":3,"building":"castle","civilization":"vikings"},
   bogsveigar: {"name":"Bogsveigar","description":"The Archer line and Longships gain +1 attack.","cost":{"food":650,"gold":500},"time":40,"age":4,"building":"castle","civilization":"vikings"},
+  eliteMangudai: {"name":"Elite Mangudai","description":"Upgrades existing and newly trained Mangudai.","cost":{"food":1100,"gold":675},"time":50,"age":4,"building":"castle","civilization":"mongols","upgradeFrom":"mangudai","upgradeTo":"eliteMangudai"},
+  eliteSteppeLancer: {"name":"Elite Steppe Lancer","description":"Upgrades existing and newly trained Steppe Lancers.","cost":{"food":600,"gold":550},"time":55,"age":4,"building":"stable","upgradeFrom":"steppeLancer","upgradeTo":"eliteSteppeLancer"},
+  nomads: {"name":"Nomads","description":"Lost completed Houses retain their population space.","cost":{"gold":150,"wood":300},"time":40,"age":3,"building":"castle","civilization":"mongols"},
+  drill: {"name":"Drill","description":"Siege Workshop units move 50% faster.","cost":{"gold":450,"wood":500},"time":60,"age":4,"building":"castle","civilization":"mongols"},
 };

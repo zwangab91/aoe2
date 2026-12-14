@@ -19,8 +19,8 @@ function field(civilization: Civilization = 'britons') {
   return g;
 }
 
-test('67 ordinary land units match the pinned DE base statistics and 124 technologies match prices and times', () => {
-  assert.equal(Object.keys(ref.units).length, 67); assert.equal(Object.keys(ref.techs).length, 124);
+test('71 ordinary land units match the pinned DE base statistics and 128 technologies match prices and times', () => {
+  assert.equal(Object.keys(ref.units).length, 71); assert.equal(Object.keys(ref.techs).length, 128);
   for (const [kind, r] of Object.entries(ref.units) as [UnitKind, any][]) {
     const u = UNITS[kind];
     for (const [key, source] of Object.entries({ hp: 'HP', attack: 'Attack', armor: 'MeleeArmor', pierceArmor: 'PierceArmor', speed: 'Speed', trainTime: 'TrainTime', cooldown: 'ReloadTime', vision: 'LineOfSight' })) assert.equal((u as any)[key], r[source], `${kind}.${key}`);

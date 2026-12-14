@@ -117,7 +117,19 @@ export class Game {
   units(owner: Owner): Unit[] { return this.state.units.filter(u => u.owner === owner && u.hp > 0); }
   buildings(owner: Owner): Building[] { return this.state.buildings.filter(b => b.owner === owner && b.hp > 0); }
   population(owner: Owner): number { return this.units(owner).reduce((n,u)=>n+(UNITS[u.kind].population ?? 1),0); }
-  capacity(owner: Owner): number { return this.state.players[owner].civilization === 'huns' ? this.state.options.populationLimit : populationBonus(this.state.players[owner]) + Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
+  capacity(owner: Owner): number {
+    const p = this.state.players[owner];
+    if (p.civilization === 'huns') return this.state.options.populationLimit;
+    const buildings = this.buildings(owner);
+    return populationBonus(p) + Math.min(this.state.options.populationLimit, (p.nomadsHousing ?? 0) + buildings.reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0));
+  }
+  private retainHousing(b: Building) {
+    const p = this.state.players[b.owner];
+    // Record at the actual loss, before a later research completion can make
+    // a dead, not-yet-cleaned-up House appear eligible retroactively.
+    if (b.kind !== 'house' || b.progress !== 1 || !p.techs.includes('nomads')) return;
+    p.nomadsHousing = Math.min(this.state.options.populationLimit, (p.nomadsHousing ?? 0) + (BUILDINGS.house.population ?? 0));
+  }
   reservedPopulation(owner: Owner): number { return this.population(owner) + this.buildings(owner).reduce((sum, b) => sum + b.queue.filter(q => q.type === 'unit').length, 0); }
   cost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, owner: Owner = 1): Cost { return type === 'tech' && kind === 'spies' ? { gold: spiesGold(this.state, owner) } : adjustedCost(type, kind, this.state.players[owner]); }
   canAfford(cost: Cost, owner: Owner = 1): boolean { return Object.entries(cost).every(([key, value]) => this.state.players[owner].resources[key as Resource] + 1e-8 >= value); }
@@ -534,6 +546,7 @@ export class Game {
   deleteEntity(id: number, owner: Owner = 1) {
     const e = this.get(id); if (!e || e.entity === 'resource' || e.owner !== owner || e.hp <= 0) return;
     if (e.entity === 'building' && e.hp > 0 && e.progress < 1) for (const [r, amount] of Object.entries(e.paidCost ?? this.cost('building', e.kind, owner))) this.state.players[owner].resources[r as Resource] += amount * (1 - e.progress);
+    if (e.entity === 'building') this.retainHousing(e);
     e.hp = 0;
     if (e.entity === 'unit') this.sinkingBlast(e);
   }
@@ -799,6 +812,7 @@ export class Game {
       return;
     }
     if (target.entity === 'building') {
+      this.retainHousing(target);
       this.ungarrison(target.id, true);
       for (const q of target.queue) if (q.type === 'tech') enemy.research = enemy.research.filter(t => t !== q.kind);
       target.queue = []; target.rally = null; target.rallyTarget = null; target.attackTarget = null;
@@ -966,6 +980,7 @@ export class Game {
     if (this.state.time - target.lastHit > 15 && !this.state.events.some(e => (e.owner ?? 1) === target.owner && e.type === 'battle' && this.state.time - e.time < 12)) this.notify('Your forces are under attack!', 'battle', target, target.owner);
     target.lastHit = this.state.time;
     if (target.hp <= 0) {
+      if (target.entity === 'building') this.retainHousing(target);
       if (attacker.owner !== target.owner) this.state.players[attacker.owner].kills++; this.state.players[target.owner].lost++;
       // Only the Jaguar landing the lethal hit earns a stack. Economic units
       // and buildings do not qualify; Monks, transports and Kings do.

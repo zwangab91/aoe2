@@ -117,6 +117,8 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
     s.speed *= 1.1 ** count(p, 'wheelbarrow', 'handCart');
   }
   if (isMounted(kind)) {
+    // The pinned Mongol effects multiply base HP, then add Bloodlines.
+    if (p.civilization === 'mongols' && p.age >= 3 && ['scout', 'steppeLancer'].includes(d.base ?? kind)) s.hp = Math.round(s.hp * (p.age === 3 ? 1.2 : 1.3));
     if (has(p, 'bloodlines')) s.hp += 20;
     if (has(p, 'husbandry')) s.speed *= 1.1;
   }
@@ -126,6 +128,8 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   // The older extracted effects target Workshop siege and unpacked Trebuchets.
   if (p.civilization === 'celts' && (d.building === 'siegeWorkshop' || kind === 'trebuchet' && !unit?.packed)) s.cooldown *= .8;
   if (p.civilization === 'japanese' && isInfantry(kind) && p.age >= 2) s.cooldown *= .75;
+  if (p.civilization === 'mongols' && isMountedArcher(kind)) s.cooldown *= .8;
+  if (has(p, 'drill') && d.building === 'siegeWorkshop') s.speed *= 1.5;
   if (kind === 'trebuchet' && has(p, 'kataparuto')) s.cooldown *= .75;
   if (p.civilization === 'japanese') {
     if (kind === 'fishingShip') s.hp *= 2;
@@ -136,7 +140,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   // DE 185872 researched blast fields; native contact geometry remains provisional.
   if (['cataphract', 'varangianGuard'].includes(d.base ?? kind) && has(p, 'logistica')) s.splash = .5;
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
-  if ((d.base ?? kind) === 'scout') s.vision = (d.vision ?? 4) + 2 * (p.age - 1);
+  if ((d.base ?? kind) === 'scout') s.vision = (d.vision ?? 4) + 2 * (p.age - 1) + (p.civilization === 'mongols' ? 2 : 0);
   // Older extracted age effects; current native modifiers remain an audit item.
   if (kind === 'eagleScout') {
     if (p.age >= 2) s.vision = (d.vision ?? 5) + 1;
@@ -152,7 +156,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   if (has(p, 'cranequins') && (d.base ?? kind) === 'mountedCrossbowman') s.range++;
   if (has(p, 'thumbRing') && arrows && !isShip(kind)) {
     s.accuracy = 100;
-    if (d.class !== 'skirmisher') s.cooldown *= d.class === 'cavalryArcher' ? .9 : .85;
+    if (d.class !== 'skirmisher') s.cooldown *= d.class === 'cavalryArcher' && (d.base ?? kind) !== 'mangudai' ? .9 : .85;
   }
   if (isShip(kind)) { s.pierceArmor += count(p, 'careening', 'dryDock'); s.speed *= 1.1 ** count(p, 'clinkerConstruction', 'carvelHull'); }
   if (kind === 'trebuchet' && p.civilization === 'huns') s.accuracy = Math.min(100, s.accuracy + 35);
@@ -304,7 +308,7 @@ export function gatherRate(p: Player, source: ResourceNode | Building, kind: Uni
     case 'stone': return .36 * 1.15 ** count(p, 'stoneMining', 'stoneShaftMining');
     case 'berries': return .31 * (p.civilization === 'franks' ? 1.15 : 1);
     case 'sheep': return .33 * (p.civilization === 'britons' ? 1.25 : 1);
-    case 'boar': case 'deer': return .408;
+    case 'boar': case 'deer': return .408 * (p.civilization === 'mongols' ? 1.4 : 1);
     case 'shoreFish': return .426;
     default: return .319;
   }

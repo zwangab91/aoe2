@@ -14,7 +14,8 @@
     "japanese": 5,
     "teutons": 4,
     "huns": 17,
-    "vikings": 11
+    "vikings": 11,
+    "mongols": 12
   },
   "units": {
     "villager": 83,
@@ -107,7 +108,11 @@
     "berserk": 692,
     "eliteBerserk": 694,
     "longship": 250,
-    "eliteLongship": 533
+    "eliteLongship": 533,
+    "mangudai": 11,
+    "eliteMangudai": 561,
+    "steppeLancer": 1370,
+    "eliteSteppeLancer": 1372
   },
   "extraUnits": [
     293,
