@@ -86,6 +86,8 @@ export const UNIT_COMBAT: Record<Exclude<UnitKind, 'king' | 'commander'>, Combat
   warHulk: {"attacks":{"4":4,"11":0,"16":0,"21":-3,"41":1},"armors":{"3":1,"4":4,"16":0}},
   carrack: {"attacks":{"4":4,"11":0,"16":0,"21":-3,"41":1},"armors":{"3":1,"4":6,"16":0}},
   siegeTower: {"attacks":{},"armors":{"3":100,"4":-2,"17":0,"20":0,"31":0}},
+  varangianGuard: {"attacks":{"4":13,"5":0,"8":0,"15":0,"21":0,"30":0},"armors":{"1":0,"3":1,"4":2,"29":0,"31":0}},
+  eliteVarangianGuard: {"attacks":{"4":17,"5":0,"8":0,"15":0,"21":0,"30":0},"armors":{"1":0,"3":2,"4":2,"29":0,"31":0}},
 };
 
 export const PACKED_TREBUCHET: CombatProfile = {"attacks":{"3":200,"11":250},"armors":{"3":8,"4":2,"20":0,"31":0}};

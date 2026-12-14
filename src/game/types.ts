@@ -12,7 +12,7 @@ export type UnitKind = 'samurai' | 'eliteSamurai' | 'catapultGalleon' | 'xolotlW
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
   | 'conquistador' | 'eliteConquistador' | 'missionary' | 'woadRaider' | 'eliteWoadRaider' | 'huskarl' | 'eliteHuskarl'
   | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon' | 'dromon' | 'hulk' | 'warHulk' | 'carrack'
-  | 'mountedCrossbowman' | 'heavyMountedCrossbowman'
+  | 'mountedCrossbowman' | 'heavyMountedCrossbowman' | 'varangianGuard' | 'eliteVarangianGuard'
   | 'fireGalley' | 'fireShip' | 'fastFireShip' | 'demolitionRaft' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard' | 'king' | 'commander';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
   | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'palisadeGate' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
@@ -31,7 +31,7 @@ export type Tech = 'eliteSamurai' | 'yasama' | 'kataparuto' | 'devotion' | 'here
   | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
   | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull'
-  | 'heavyMountedCrossbowman' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'
+  | 'heavyMountedCrossbowman' | 'eliteVarangianGuard' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'
   | 'eliteConquistador' | 'inquisition' | 'supremacy' | 'warwolf' | 'greekFire'
   | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
 export type Point = { x: number; y: number };

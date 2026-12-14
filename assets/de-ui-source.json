@@ -259,7 +259,10 @@
     "tech:kataparuto": "img/Tech/107.png",
     "tech:eliteSamurai": "img/Unit/483.png",
     "building:palisadeGate": "img/Building/44.png",
-    "unit:siegeTower": "img/Unit/212.png"
+    "unit:siegeTower": "img/Unit/212.png",
+    "unit:varangianGuard": "img/Unit/902.png",
+    "unit:eliteVarangianGuard": "img/Unit/903.png",
+    "tech:eliteVarangianGuard": "img/Unit/903.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1371,6 +1374,19 @@
       "node_id": 1105,
       "picture_index": 212,
       "name": "Siege Tower"
+    },
+    "unit:varangianGuard": {
+      "node_id": 2703,
+      "picture_index": 902,
+      "name": "Varangian Guard"
+    },
+    "unit:eliteVarangianGuard": {
+      "node_id": 2704,
+      "picture_index": 903,
+      "name": "Elite Varangian Guard"
+    },
+    "tech:eliteVarangianGuard": {
+      "upgradeTo": "eliteVarangianGuard"
     }
   },
   "missing": [

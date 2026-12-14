@@ -17,8 +17,8 @@ function field() {
 }
 
 test('combat profiles retain every attack and armor class in the pinned DE roster, including zero and negative amounts', () => {
-  assert.equal(Object.keys(UNIT_COMBAT).length, 81); assert.equal(Object.keys(BUILDING_COMBAT).length, 25);
-  for (const [table, source] of [[UNIT_COMBAT, { ...land.units, ...naval.units, siegeTower: fixture('de-siege-tower-reference').unit }], [BUILDING_COMBAT, buildings.buildings]] as const) {
+  assert.equal(Object.keys(UNIT_COMBAT).length, 83); assert.equal(Object.keys(BUILDING_COMBAT).length, 25);
+  for (const [table, source] of [[UNIT_COMBAT, { ...land.units, ...naval.units, siegeTower: fixture('de-siege-tower-reference').unit, ...fixture('de-varangian-reference').units }], [BUILDING_COMBAT, buildings.buildings]] as const) {
     for (const [kind, raw] of Object.entries(source) as [string, any][]) {
       const actual = (table as any)[kind];
       assert.deepEqual(actual.attacks, rawClasses(raw.Attacks), `${kind} attacks`);
@@ -42,7 +42,8 @@ test('scoped technology evidence identifies separate building, wall, Castle, inf
   for (const cls of [13, 54, 55, 51]) assert.deepEqual(fx('siegeEngineers', 5, -1, cls, 9), [[11, 120]]);
   assert.deepEqual(fx('siegeEngineers', 5, 440, -1, 9), [[11, 140], [22, 140], [26, 140]]);
   for (const id of [1104, 527, 528]) assert.deepEqual(fx('siegeEngineers', 5, id, -1, 9), [[11, 140]]);
-  for (const id of [40, 553]) assert.ok(effects.logistica.EffectCommands.some((c: any) => c.Type === 4 && c.A === id && c.C === 9 && c.D === 262));
+  // The 147949 Logistica attack commands are obsolete in the current pin.
+  assert.match(fixture('de-varangian-reference').techHelp.logistica, /Cataphracts and Varangian Guards deal trample damage/);
 });
 
 test('overlapping archer, cavalry-archer, infantry and spearman classes all contribute to a hit', () => {
@@ -127,13 +128,13 @@ test('Siege Engineers scales the specified bonus classes, not physical attack or
 test('class-specific research, unit upgrades and packed states survive a save and reload', () => {
   const g = field(), mounted = g.addUnit('mountedCrossbowman', 1, 40, 40), cat = g.addUnit('cataphract', 1, 40, 42), spear = g.addUnit('spearman', 2, 50, 40);
   g.completeResearch(1, 'cranequins'); g.completeResearch(1, 'heavyMountedCrossbowman'); g.completeResearch(1, 'logistica'); g.completeResearch(1, 'eliteCataphract');
-  assert.equal(attackDamage(mounted, spear, g.state), 11); assert.equal(attackDamage(cat, spear, g.state), 36);
+  assert.equal(attackDamage(mounted, spear, g.state), 11); assert.equal(attackDamage(cat, spear, g.state), 30);
   const cannon = g.addUnit('handCannoneer', 2, 50, 44), treb = g.addUnit('trebuchet', 1, 40, 44);
   assert.equal(attackDamage(cannon, treb, g.state), 9); treb.packed = false;
   assert.equal(attackDamage(cannon, treb, g.state), 2);
   const loaded = Game.deserialize(g.serialize());
   assert.equal(attackDamage(loaded.get(mounted.id) as Unit, loaded.get(spear.id) as Unit, loaded.state), 11);
-  assert.equal(attackDamage(loaded.get(cat.id) as Unit, loaded.get(spear.id) as Unit, loaded.state), 36);
+  assert.equal(attackDamage(loaded.get(cat.id) as Unit, loaded.get(spear.id) as Unit, loaded.state), 30);
   assert.equal(attackDamage(loaded.get(cannon.id) as Unit, loaded.get(treb.id) as Unit, loaded.state), 2);
 });
 

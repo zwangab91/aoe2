@@ -18,6 +18,22 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a Byzantine guest trains and upgrades Guards once, earns combat income, and reconnects with the same private stockpile',()=>{
+  const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'byzantines'}),null);
+  const g=f.start(),p=g.state.players[2];p.age=4;p.resources={food:10000,wood:10000,gold:10000,stone:10000};g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);
+  const b=g.addBuilding('barracks',2,30.5,30.5),u=g.addUnit('varangianGuard',2,40,40),e=g.addUnit('knight',1,40.7,40);u.stance=e.stance='noAttack';g.rebuildGrid();g.updateFog();
+  const train={type:'command',id:'guard-train',command:{type:'train',id:b.id,kind:'varangianGuard'}};
+  assert.equal(f.action(f.guest,train),null);assert.equal(f.action(f.guest,train),null);assert.equal(b.queue.length,1);assert.equal(p.resources.gold,9955);
+  assert.match(f.action(f.host,{...train,id:'foreign-guard'})!,/own living/);
+  const elite={type:'command',id:'guard-elite',command:{type:'research',id:b.id,kind:'eliteVarangianGuard'}};
+  assert.equal(f.action(f.guest,elite),null);assert.equal(f.action(f.guest,elite),null);assert.equal(p.resources.gold,9480);f.advance(48);assert.equal(u.kind,'eliteVarangianGuard');
+  const attack={type:'command',id:'guard-attack',command:{type:'command',ids:[u.id],point:{x:e.x,y:e.y},target:e.id}};
+  assert.equal(f.action(f.guest,attack),null);assert.equal(f.action(f.guest,attack),null);f.advance(.5);assert.ok(p.resources.gold>9480);assert.ok(e.hp<e.maxHp);
+  const before=p.resources.gold;f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});
+  assert.equal(f.action(f.guest,attack),null);assert.equal(p.resources.gold,before);f.advance(.2);
+  const latest=packets.filter(m=>m.type==='state').at(-1)!;assert.equal(latest.type,'state');if(latest.type==='state'){assert.equal(latest.state.players[1].resources.gold,p.resources.gold);assert.equal(latest.state.units.find(v=>v.id===u.id)!.kind,'eliteVarangianGuard');}
+});
+
 test('a guest trains, boards and crosses a wall with a Siege Tower; retries and reconnects preserve private cargo',()=>{
   const f=setup(),g=f.start(),p=g.state.players[2];g.state.nodes=[];g.state.units=[];g.state.terrain.fill(0);p.age=3;p.resources={food:10000,wood:10000,gold:10000,stone:10000};
   const workshop=g.addBuilding('siegeWorkshop',2,30,34),tower=g.addUnit('siegeTower',2,36.5,40.5),passenger=g.addUnit('archer',2,35.5,40.5),wall=g.addBuilding('wall',1,40.5,40.5);

@@ -94,7 +94,9 @@
     "catapultGalleon": 2633,
     "samurai": 291,
     "eliteSamurai": 560,
-    "siegeTower": 1105
+    "siegeTower": 1105,
+    "varangianGuard": 2703,
+    "eliteVarangianGuard": 2704
   },
   "extraUnits": [
     293,

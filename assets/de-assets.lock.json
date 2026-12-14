@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 15624,
-  "pages": 321,
-  "packSha256": "df268efc7c3e9a25da11eb5a3745e51e9e0570d3a93c962d218041369e189082",
+  "frames": 15720,
+  "pages": 327,
+  "packSha256": "c13d3e597195db53ecd5cbed89c4227a405d138b06769916f867f1d2634d3b40",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -1828,6 +1828,66 @@
       "path": "u_inf_twohandedswordsman_walkA-0.e8b670259c.webp",
       "bytes": 79222,
       "sha256": "43033a0c0ddc165fe26eb909762e159da993b21cb9e2753201e651e4a9edd0a2"
+    },
+    {
+      "path": "u_inf_varangian_guard_attackA-0-mask.0705fdf665.webp",
+      "bytes": 13216,
+      "sha256": "8b6b71cd514ee167ac1ba7bfce9d31f6b632876cf7bc23a28fd8776a45eda16e"
+    },
+    {
+      "path": "u_inf_varangian_guard_attackA-0.ee29c9a7ea.webp",
+      "bytes": 22252,
+      "sha256": "6239b5fe856023ee85ee677f7edfcce9994ae1d1e6b62f7deb7c35468ede511b"
+    },
+    {
+      "path": "u_inf_varangian_guard_elite_attackA-0-mask.c3fdac3483.webp",
+      "bytes": 12694,
+      "sha256": "b979cdb8386d6a242accf76ec3831bac25382050f88619abab0a3f2914bcdebf"
+    },
+    {
+      "path": "u_inf_varangian_guard_elite_attackA-0.adff90538f.webp",
+      "bytes": 23494,
+      "sha256": "1ec2f332da7ed110580538e955bdec4011426ea43a532165a649151011f2820d"
+    },
+    {
+      "path": "u_inf_varangian_guard_elite_idleA-0-mask.58901f345c.webp",
+      "bytes": 4206,
+      "sha256": "bdc2e5d383e91c23cbbc69c8323086182894bd0fe405f8f59b3c94150ed2f114"
+    },
+    {
+      "path": "u_inf_varangian_guard_elite_idleA-0.82bcdc44ce.webp",
+      "bytes": 7316,
+      "sha256": "2b43f787949bcbfd6ec249d7fc73f19a1e38f0aa6cd39c9af7d9a4e74067a2a5"
+    },
+    {
+      "path": "u_inf_varangian_guard_elite_walkA-0-mask.548bc32c49.webp",
+      "bytes": 12052,
+      "sha256": "4d08bbc075ead876d5da6a4c4553c7c0b35cd979367a91b1cc10558b6d17d261"
+    },
+    {
+      "path": "u_inf_varangian_guard_elite_walkA-0.f5cabb92b4.webp",
+      "bytes": 20734,
+      "sha256": "9ed9f52b948b514cc68bd7fc7c514304556b990b0ea1228a431841d2346da56a"
+    },
+    {
+      "path": "u_inf_varangian_guard_idleA-0-mask.49992dd89a.webp",
+      "bytes": 4394,
+      "sha256": "bf0ac17c2a6bcc5592691527fceb040a0bfda286e83340166ee50677b45e8496"
+    },
+    {
+      "path": "u_inf_varangian_guard_idleA-0.905d390664.webp",
+      "bytes": 7056,
+      "sha256": "22f412a5ad07d7b161e285d45e5b2a544806c839ec4a9999c54541a2c59a3eb5"
+    },
+    {
+      "path": "u_inf_varangian_guard_walkA-0-mask.d39b272531.webp",
+      "bytes": 12488,
+      "sha256": "94aa1553dd47d507f6f78cf6a2e4d8eb59da2c30f5be5f39975d4ea6a9725db1"
+    },
+    {
+      "path": "u_inf_varangian_guard_walkA-0.1a628bb532.webp",
+      "bytes": 19996,
+      "sha256": "4d2468fb2b1c2728b890c77151530e7de1b6662dc7e9fd9371d7f987bef87f44"
     },
     {
       "path": "u_inf_woadraider_attackA-0-mask.cc5a1f3470.webp",

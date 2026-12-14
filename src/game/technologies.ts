@@ -87,7 +87,8 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteCataphract: { ...upgrade('Elite Cataphract', 'castle', 4, 50, { food: 1200, gold: 800 }, 'cataphract', 'eliteCataphract'), civilization: 'byzantines' },
   yeomen: { ...t('Yeomen', 'Foot archers and skirmishers gain 1 range. Watch Towers gain 2 attack.', 'castle', 3, 60, { gold: 450, wood: 750 }), civilization: 'britons' },
   beardedAxe: { legacy: true, ...t('Bearded Axe (legacy)', 'Retained for older saves; current Throwing Axemen include their updated range.', 'castle', 3, 60, { food: 400, gold: 400 }), civilization: 'franks' },
-  logistica: { ...t('Logistica', 'Cataphracts deal trample damage and gain 6 bonus attack against infantry.', 'castle', 4, 50, { food: 800, gold: 600 }), civilization: 'byzantines' },
+  logistica: { ...t('Logistica', 'Cataphracts and Varangian Guards deal trample damage.', 'castle', 4, 50, { food: 800, gold: 600 }), civilization: 'byzantines' },
+  eliteVarangianGuard: { ...upgrade('Elite Varangian Guard', 'barracks', 4, 50, { food: 750, gold: 475 }, 'varangianGuard', 'eliteVarangianGuard'), civilization: 'byzantines' },
   warGalley: { ...upgrade('Warships', 'dock', 3, 50, { wood: 150, gold: 100 }, 'galley', 'warGalley'), upgrades: [{ from: 'fireGalley', to: 'fireShip' }, { from: 'hulk', to: 'warHulk' }], description: 'Upgrades Galleys to War Galleys, Fire Galleys to Fire Ships, and Hulks to War Hulks.' },
   galleon: { ...upgrade('Heavy Warships', 'dock', 4, 65, { wood: 400, gold: 315 }, 'warGalley', 'galleon', ['warGalley']), upgrades: [{ from: 'fireShip', to: 'fastFireShip' }, { from: 'warHulk', to: 'carrack' }], description: 'Upgrades War Galleys to Galleons, Fire Ships to Fast Fire Ships, and War Hulks to Carracks where available.' },
   // Retained only so old completed research and queues can be loaded.
@@ -112,7 +113,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   treadmillCrane: t('Treadmill Crane', 'Villagers construct buildings 20% faster.', 'university', 3, 20, { stone: 50, wood: 200 }),
   heavyMountedCrossbowman: upgrade('Heavy Mounted Crossbowman', 'archery', 4, 50, { food: 1000, gold: 650 }, 'mountedCrossbowman', 'heavyMountedCrossbowman'),
   arson: t('Arson', 'Infantry gain 2 bonus attack against buildings.', 'barracks', 2, 25, { food: 75, gold: 25 }),
-  gambesons: t('Gambesons', 'Militia-line units gain 1 pierce armor.', 'barracks', 3, 25, { food: 50, gold: 100 }),
+  gambesons: t('Gambesons', 'Militia-line units and Varangian Guards gain 1 pierce armor.', 'barracks', 3, 25, { food: 50, gold: 100 }),
   cranequins: t('Cranequins', 'Mounted Crossbowmen gain 1 range and 2 bonus attack against infantry.', 'archery', 4, 70, { food: 300, gold: 200 }),
   ordonnanceCompanies: { ...t('Ordonnance Companies', 'Mounted Crossbowmen cost 40% less gold.', 'castle', 3, 40, { food: 400, gold: 250 }), civilization: 'franks' },
   chivalry: { ...t('Chivalry', 'Stables train units and research technologies 40% faster.', 'castle', 4, 40, { wood: 600, gold: 500 }), civilization: 'franks' },

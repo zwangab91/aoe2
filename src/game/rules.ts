@@ -112,7 +112,9 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
     if ((d.base ?? kind) === 'galley') s.vision = (d.vision ?? 7) + 4;
   }
   if (has(p, 'furorCeltica') && d.building === 'siegeWorkshop') s.hp = Math.round(s.hp * 1.4);
-  if ((d.base ?? kind) === 'militia' && has(p, 'gambesons')) s.pierceArmor++;
+  if (['militia', 'varangianGuard'].includes(d.base ?? kind) && has(p, 'gambesons')) s.pierceArmor++;
+  // DE 185872 researched blast fields; native contact geometry remains provisional.
+  if (['cataphract', 'varangianGuard'].includes(d.base ?? kind) && has(p, 'logistica')) s.splash = .5;
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
   if ((d.base ?? kind) === 'scout') s.vision = (d.vision ?? 4) + 2 * (p.age - 1);
   // Older extracted age effects; current native modifiers remain an audit item.
@@ -308,7 +310,8 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   if (kind === 'eagleScout' && p.age >= 3) { add(8, 2); add(16, 1); add(30, 1); add(34, 1); }
   if (base === 'mountedCrossbowman' && has(p, 'cranequins')) add(1, 2);
   if (p.civilization === 'japanese' && def.class === 'cavalryArcher' && !isGunpowder(kind)) { add(15, 2); add(38, -2); }
-  if (base === 'cataphract' && has(p, 'logistica')) add(1, 6);
+  // Current Cataphract base profiles already include 13/18 vs. infantry.
+  // Logistica no longer adds the obsolete 147949 +6 bonus.
   if (isRam(kind)) add(11, entity.cargo.length * 10);
   if (has(p, 'siegeEngineers')) {
     if (kind === 'petard') { multiply(11, 140); multiply(22, 140); multiply(26, 140); }

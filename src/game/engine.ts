@@ -5,6 +5,7 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isInfantry, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats, trebuchetSetupTime, isGate } from './rules';
 import { updateAI } from './opponent';
 import { conversionTime } from './conversion';
+import { combatGoldRate } from './combat-income';
 import { DEER, updateDeer, animalLineClear } from './deer';
 import { commandHerd, moveAnimal, stopHerd } from './animal-movement';
 import { isLandCarrier } from './rules';
@@ -779,10 +780,12 @@ export class Game {
     if (u.kind === 'trebuchet' && u.packed) { u.work += dt; if (u.work < trebuchetSetupTime(p)) return; u.packed = false; u.work = 0; }
     const weapon = UNIT_WEAPONS[u.kind];
     if (weapon) { if (this.readyRangedShot(u, target.id, target, weapon, attackDt)) this.launchUnitVolley(u, target, target, weapon); return; }
+    const gold = combatGoldRate(u, target) * dt;
+    if (gold) { p.resources.gold += gold; p.gathered.gold += gold; }
     if (u.cooldown > 0) return;
     this.damage(target, attackDamage(u, target, this.state), u);
     if (d.charge && (u.charge ?? d.charge.maximum) >= d.charge.maximum) u.charge = 0;
-    const splash = d.splash ?? ((d.base ?? u.kind) === 'cataphract' && p.techs.includes('logistica') ? .7 : 0);
+    const splash = d.splash ?? 0;
     if (splash) for (const other of [...this.state.units, ...this.state.buildings]) if (other.id !== target.id && other.id !== u.id && other.hp > 0 && !(other.entity === 'unit' && other.garrisonedIn) && entityDistance(target, other) < splash && (d.splashAllies || other.owner !== u.owner)) this.damage(other, d.suicide ? attackDamage(u,other,this.state) : d.class === 'siege' ? attackDamage(u, other, this.state) * .5 : 5, u);
     if (d.suicide) { u.hp = 0; this.state.players[u.owner].lost++; }
     u.cooldown = d.cooldown;

@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const read = name => JSON.parse(readFileSync(new URL(`../tests/fixtures/${name}.json`, import.meta.url), 'utf8'));
 const land = read('de-land-reference'), naval = read('de-naval-reference');
-const tower = read('de-siege-tower-reference');
+const tower = read('de-siege-tower-reference'), varangian = read('de-varangian-reference');
 const buildings = read('de-building-reference'), defenses = read('de-defense-effects'), effects = read('de-combat-effects');
 const classes = values => {
   const result = {};
@@ -22,7 +22,7 @@ import type { BuildingKind, UnitKind } from './types';
 export type CombatClasses = Readonly<Partial<Record<number, number>>>;
 export interface CombatProfile { attacks: CombatClasses; armors: CombatClasses; }
 
-${table('UNIT_COMBAT', "Record<Exclude<UnitKind, 'king' | 'commander'>, CombatProfile>", { ...land.units, ...naval.units, siegeTower: tower.unit })}
+${table('UNIT_COMBAT', "Record<Exclude<UnitKind, 'king' | 'commander'>, CombatProfile>", { ...land.units, ...naval.units, siegeTower: tower.unit, ...varangian.units })}
 export const PACKED_TREBUCHET: CombatProfile = ${JSON.stringify(profile(land.packedTrebuchet))};
 
 ${table('BUILDING_COMBAT', 'Record<BuildingKind, CombatProfile>', buildings.buildings)}

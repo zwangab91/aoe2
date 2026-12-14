@@ -467,7 +467,11 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
   } else {
     polygon(ctx, [[-5, -27], [-4, -33], [2, -35], [5, -30], [4, -26]], '#9eaa9c', '#46564c', 1);
     line(ctx, [0, -33], [1, -26], '#d2d1b9', 1);
-    if (kind === 'spearman' || kind === 'knight' || kind === 'skirmisher') {
+    if (base === 'varangianGuard') {
+      line(ctx,[7,-9-swing],[12,-39-swing],'#795936',2.5);
+      polygon(ctx,[[10,-38-swing],[19,-42-swing],[21,-33-swing],[10,-31-swing]],'#b9bdb4','#485049',1);
+      polygon(ctx,[[-7,-25],[-2,-22],[-3,-10],[-9,-13]],colors.dark,'#c6b77d',1);
+    } else if (kind === 'spearman' || kind === 'knight' || kind === 'skirmisher') {
       line(ctx, [8, -1], [10, -45 - swing / 3], '#92744a', 1.8);
       polygon(ctx, [[8, -43 - swing / 3], [10, -51 - swing / 3], [12, -43 - swing / 3]], '#d0d4be', '#586b5c', .7);
     } else { line(ctx, [8, -13], [15, -30], '#bfc8b2', 3); if (kind === 'throwingAxeman') polygon(ctx,[[12,-32],[21,-30],[20,-23],[13,-24]],'#bdc3ad','#46554a'); }

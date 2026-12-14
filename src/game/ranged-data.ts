@@ -130,6 +130,8 @@ export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number>
   jaguarWarrior: 0.2,
   eliteJaguarWarrior: 0.2,
   siegeTower: 0.45,
+  varangianGuard: 0.2,
+  eliteVarangianGuard: 0.2,
 };
 
 // Dromon: DE 147949 count/spawn. Hulk: corroborated count, chosen spawn area. Native release geometry is unverified.
