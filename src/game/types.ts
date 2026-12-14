@@ -102,6 +102,8 @@ export interface Unit extends Point {
   /** Intrinsic rechargeable attack ability. Absent on ordinary units. */
   charge?: number;
   attackWindup: { target: number | null; point: Point; elapsed: number } | null;
+  /** Town Bell work bookmark; absent on older saves and unrelated garrisons. */
+  shelter?: { bell: number; target: number; order: Order; orders: Order[]; anchor: Point; returning: boolean };
 }
 export interface Production { kind: UnitKind | Tech; type: 'unit' | 'tech'; elapsed: number; duration: number; paidCost?: Cost }
 export interface Building extends Point {
@@ -110,6 +112,7 @@ export interface Building extends Point {
   progress: number; queue: Production[]; rally: Point | null; cooldown: number; lastHit: number;
   amount: number; paidCost?: Cost;
   garrison: number[]; relics: number[]; gateOpen: boolean; gateLocked: boolean; autoReseed: boolean; rallyTarget: number | null; attackTarget: number | null;
+  bellRinging?: boolean;
 }
 // Only the observed appearance survives lost sight. No live HP, queues,
 // occupants, rally points or player research are stored in a fog silhouette.

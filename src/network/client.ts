@@ -100,6 +100,9 @@ export class RoomClient {
     state.units = state.units.map(next => {
       const unit = old.get(next.id); if (!unit || first) return next;
       const from = { x: unit.x, y: unit.y }, to = { x: next.x, y: next.y };
+      // Snapshots replace state: omitted optional fields have been cleared by
+      // the authority (for example a completed Town Bell work bookmark).
+      for (const key of Object.keys(unit)) if (!Object.hasOwn(next, key)) Reflect.deleteProperty(unit, key);
       Object.assign(unit, next);
       if (!this.room?.paused && !unit.garrisonedIn && Math.hypot(from.x - to.x, from.y - to.y) < 3) { Object.assign(unit, from); this.motion.set(unit.id, { from, to }); }
       return unit;

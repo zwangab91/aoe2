@@ -18,6 +18,33 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a guest Town Bell preserves private work bookmarks across reconnects and deduplicates both recall and return commands', () => {
+  const f = setup(), g = f.start(), p = g.state.players[2]; g.aiEnabled = false;
+  g.state.ai.nextThink = g.state.ai.nextRaid = g.state.fogTimer = 1e9;
+  g.state.units = []; g.state.buildings = []; g.state.nodes = []; g.state.terrain.fill(0); g.state.fog.fill(2); g.state.opponentView.fog.fill(2);
+  const town = g.addBuilding('townCenter', 2, 40, 40); g.addBuilding('townCenter', 1, 85, 80);
+  const tree = { entity: 'resource' as const, id: g.state.nextId++, kind: 'tree' as const, resource: 'wood' as const, x: 48.5, y: 40.5, amount: 1000, variant: 0 };
+  g.state.nodes.push(tree); const u = g.addUnit('villager', 2, 47.5, 40.5); u.carrying = 3; u.carryKind = 'wood'; u.stance = 'noAttack'; p.resources.wood = 1000;
+  g.rebuildGrid(); g.setOrder(u, { type: 'gather', target: tree.id }); g.setOrder(u, { type: 'move', x: 65, y: 55 }, true);
+  const original = structuredClone(u.order), queued = structuredClone(u.orders);
+  const ring = { type: 'command', id: 'bell-recall-once', command: { type: 'townBell', id: town.id } };
+  assert.match(f.action(f.host, ring)!, /own living/); assert.equal(f.action(f.guest, ring), null); assert.equal(f.action(f.guest, ring), null); assert.equal(town.bellRinging, true); f.advance(.2);
+  const hostView = f.streams[0].received.state!; assert.equal(hostView.units.find(v => v.id === u.id)!.shelter, undefined); assert.equal(hostView.buildings.find(b => b.id === town.id)!.bellRinging, undefined);
+  f.streams[1].disconnect(); const packets: ServerMessage[] = []; f.service.connect(f.guest.code, f.guest.token, { send(m) { packets.push(m); }, close() {} });
+  assert.equal(f.action(f.guest, ring), null); assert.equal(town.bellRinging, true);
+  for (let i = 0; i < 600 && !u.garrisonedIn; i++) f.advance(.1);
+  assert.equal(u.garrisonedIn, town.id); assert.equal(p.resources.wood, 1003); assert.deepEqual(u.shelter!.order, original); assert.deepEqual(u.shelter!.orders, queued);
+  const back = { type: 'command', id: 'bell-return-once', command: { type: 'townBell', id: town.id } };
+  assert.equal(f.action(f.host, { type: 'pause', paused: true }), null); assert.throws(() => f.action(f.guest, back), /paused/i); assert.equal(town.bellRinging, true);
+  assert.equal(f.action(f.guest, { type: 'pause', paused: false }), null);
+  assert.equal(f.action(f.guest, back), null); assert.equal(f.action(f.guest, back), null); assert.equal(town.bellRinging, false); assert.equal(u.garrisonedIn, null); assert.equal(u.shelter, undefined);
+  assert.deepEqual(u.order, original); assert.deepEqual(u.orders, queued);
+  for (let i = 0; i < 1200 && p.resources.wood < 1013; i++) f.advance(.1);
+  assert.equal(p.resources.wood, 1013); assert.deepEqual(u.order, queued[0]); assert.deepEqual(u.orders, []);
+  const last = packets.filter(m => m.type === 'state').at(-1)!;
+  if (last.type === 'state') { assert.equal(last.state.players[1].resources.wood, 1013); assert.equal(last.state.buildings.find(b => b.id === town.id)!.bellRinging, false); }
+});
+
 test('guest trade recovery retains cargo through endpoint deletion and reconnects without duplicate gold or private-route leaks', () => {
   for (const kind of ['tradeCart', 'tradeCog'] as const) {
     const f = setup(), g = f.start(), p = g.state.players[2], water = kind === 'tradeCog', building = water ? 'dock' : 'market', offset = water ? .5 : 0;

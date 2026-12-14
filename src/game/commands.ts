@@ -17,7 +17,7 @@ export type GameCommand =
   | { type: 'stop' | 'pack' | 'unpack' | 'delete'; ids: number[] }
   | { type: 'ungarrison'; id: number; unitId?: number }
   | { type: 'unloadUnit'; id: number; unitId: number; point: Point; queued?: boolean }
-  | { type: 'gate' | 'reseed' | 'treason'; id: number }
+  | { type: 'gate' | 'reseed' | 'treason' | 'townBell'; id: number }
   | { type: 'trade'; resource: 'food' | 'wood' | 'stone'; buy: boolean }
   | { type: 'tribute'; resource: Resource; amount: 100 | 500 }
   | { type: 'resign' };
@@ -41,7 +41,7 @@ export function validCommand(value: unknown, size: number): value is GameCommand
     case 'stop': case 'pack': case 'unpack': case 'delete': return ids(c.ids);
     case 'ungarrison': return id(c.id) && (c.unitId === undefined || id(c.unitId));
     case 'unloadUnit': return id(c.id) && id(c.unitId) && point(c.point) && optionalBoolean(c.queued);
-    case 'gate': case 'reseed': case 'treason': return id(c.id);
+    case 'gate': case 'reseed': case 'treason': case 'townBell': return id(c.id);
     case 'trade': return ['food', 'wood', 'stone'].includes(c.resource) && typeof c.buy === 'boolean';
     case 'tribute': return ['food', 'wood', 'gold', 'stone'].includes(c.resource) && [100,500].includes(c.amount);
     case 'resign': return true;
@@ -57,12 +57,13 @@ export function applyCommand(game: Game, actor: Owner, value: unknown): string |
   // Select the ownership fields by command type, never by extra caller-supplied keys.
   switch (c.type) {
     case 'command': case 'place': case 'wall': case 'stance': case 'formation': case 'stop': case 'pack': case 'unpack': case 'delete': ids = c.ids; break;
-    case 'train': case 'research': case 'cancel': case 'ungarrison': case 'unloadUnit': case 'gate': case 'reseed': case 'treason': ids = [c.id]; break;
+    case 'train': case 'research': case 'cancel': case 'ungarrison': case 'unloadUnit': case 'gate': case 'reseed': case 'treason': case 'townBell': ids = [c.id]; break;
     default: ids = [];
   }
   // Reject the whole command before any mutation, including refunds or grouped orders.
   if (ids.some(id => { const e = game.get(id); return !e || e.owner !== actor || (e.entity === 'resource' ? e.kind !== 'sheep' || !(e.hp! > 0) || e.amount <= 0 : e.hp <= 0); })) return 'You can only command your own living units and buildings.';
   switch (c.type) {
+    case 'townBell': return game.townBell(c.id, actor);
     case 'command': game.command(c.ids, c.point, c.target, c.attackMove, c.queued, c.mode, actor); return null;
     case 'place': { const result = game.place(c.kind, c.point.x, c.point.y, c.ids, actor, c.queued); return typeof result === 'string' ? result : null; }
     case 'wall': return game.placeWall(c.kind, c.from, c.to, c.ids, c.queued, actor);

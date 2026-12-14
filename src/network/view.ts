@@ -24,6 +24,7 @@ export function playerView(state: GameState, viewer: Owner): GameState {
     const shown = { ...u, owner: owner(u.owner), cargo: local ? u.cargo : [], observedCombat: local ? undefined : display(unitStats(u.kind, state.players[u.owner], u)) };
     if (!local) {
       delete shown.charge;
+      delete shown.shelter;
       const next = u.path[0], length = next ? Math.hypot(next.x - u.x, next.y - u.y) : 0;
       // Retain only the visible movement heading, not the enemy's route or destination.
       shown.path = length ? [{ x: u.x + (next.x - u.x) / length * Math.min(length, .1), y: u.y + (next.y - u.y) / length * Math.min(length, .1) }] : [];
@@ -33,7 +34,7 @@ export function playerView(state: GameState, viewer: Owner): GameState {
     return shown;
   });
   const buildings = visibleBuildings.map(b => ({ ...b, owner: owner(b.owner),
-    ...(b.owner === viewer ? {} : { queue: [], paidCost: undefined, rally: null, rallyTarget: null, attackTarget: null, garrison: [], relics: [], observedCombat: display(buildingStats(b.kind, state.players[b.owner])) }),
+    ...(b.owner === viewer ? {} : { queue: [], paidCost: undefined, bellRinging: undefined, rally: null, rallyTarget: null, attackTarget: null, garrison: [], relics: [], observedCombat: display(buildingStats(b.kind, state.players[b.owner])) }),
   }));
   const view: GameState = { ...state, units, buildings,
     observedIntelligence: intelligenceView(state, viewer),

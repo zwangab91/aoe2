@@ -103,6 +103,7 @@ export function readSave(json: string): GameState {
       if (![1,2].includes(e.owner) || !finite(e.hp) || !finite(e.maxHp) || e.maxHp <= 0 || !finite(e.cooldown) || !finite(e.lastHit)) fail();
       if (e.entity === 'building') {
         if (!paidCost(e.paidCost)) fail();
+        if (e.bellRinging !== undefined && (e.kind !== 'townCenter' || typeof e.bellRinging !== 'boolean')) fail();
         if (!own(BUILDINGS, e.kind) || !finite(e.progress) || e.progress < 0 || e.progress > 1 || !finite(e.amount) || e.amount < 0 || !Array.isArray(e.queue) || e.queue.length > 15 || e.rally !== null && !point(e.rally) || !Array.isArray(e.garrison) || !e.garrison.every(integer) || !Array.isArray(e.relics) || !e.relics.every(integer) || typeof e.gateOpen !== 'boolean' || typeof e.gateLocked !== 'boolean' || typeof e.autoReseed !== 'boolean' || e.rallyTarget !== null && !integer(e.rallyTarget) || e.attackTarget !== null && !integer(e.attackTarget)) fail();
         for (const q of e.queue) if (!q || !(q.type === 'unit' ? own(UNITS,q.kind) : q.type === 'tech' && own(TECHS,q.kind)) || !finite(q.elapsed) || !finite(q.duration) || q.duration <= 0 || q.elapsed < 0 || !paidCost(q.paidCost)) fail();
       } else if (e.entity === 'unit') {
@@ -113,6 +114,8 @@ export function readSave(json: string): GameState {
         if (e.charge !== undefined && (!charge || !finite(e.charge) || e.charge < 0 || e.charge > charge.maximum)) fail();
         if (!Number.isInteger(e.militaryKills) || e.militaryKills < 0 || e.militaryKills > 4 || e.militaryKills > 0 && !['jaguarWarrior', 'eliteJaguarWarrior'].includes(e.kind)) fail();
         if (!own(UNITS, e.kind) || !order(e.order) || !Array.isArray(e.orders) || e.orders.length > 100 || !e.orders.every(order) || !Array.isArray(e.path) || e.path.length > size * size || !e.path.every(point) || !finite(e.pathTimer) || !finite(e.carrying) || e.carrying < 0 || !['food','wood','gold','stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing) || !['aggressive','defensive','standGround','noAttack'].includes(e.stance) || !['line','box','spread','flank'].includes(e.formation) || !point(e.anchor) || e.garrisonedIn !== null && !integer(e.garrisonedIn) || !finite(e.faith) || e.faith < 0 || e.faith > 100 || e.relicId !== null && !integer(e.relicId) || typeof e.packed !== 'boolean' || !Array.isArray(e.cargo) || e.cargo.length > 20 || !e.cargo.every(integer)) fail();
+        const shelter = e.shelter;
+        if (shelter !== undefined && (!shelter || e.kind !== 'villager' || !integer(shelter.bell) || !integer(shelter.target) || shelter.bell <= 0 || shelter.target <= 0 || shelter.bell >= state.nextId || shelter.target >= state.nextId || typeof shelter.returning !== 'boolean' || !point(shelter.anchor) || !order(shelter.order) || !Array.isArray(shelter.orders) || shelter.orders.length > 100 || !shelter.orders.every(order) || (e.garrisonedIn !== null ? e.garrisonedIn !== shelter.target : e.order.type !== 'garrison' || e.order.target !== shelter.target))) fail();
         const windup = e.attackWindup;
         if (windup !== null && (!windup || !point(windup.point) || !finite(windup.elapsed) || windup.elapsed < 0 || windup.elapsed > 60 || windup.target !== null && (!integer(windup.target) || windup.target >= state.nextId))) fail();
       } else fail();

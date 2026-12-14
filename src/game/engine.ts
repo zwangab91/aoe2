@@ -215,6 +215,8 @@ export class Game {
     return true;
   }
   setOrder(unit: Unit, order: Order, queued = false) {
+    // An explicit command takes control away from a Town Bell recall.
+    delete unit.shelter;
     if (queued && unit.order.type !== 'idle') { if (unit.orders.length < 100) unit.orders.push(structuredClone(this.observeOrder(unit, order))); return; }
     if (!queued) unit.orders = [];
     this.transition(unit, order); unit.anchor = { x: unit.x, y: unit.y };
@@ -441,6 +443,48 @@ export class Game {
     this.state.players[owner].resources[buy ? resource : 'gold'] += buy ? 100 : price;
     this.state.market[resource] = Math.max(20, Math.min(999, this.state.market[resource] + (buy ? 3 : -3))); return null;
   }
+  townBell(id: number, owner: Owner = 1): string | null {
+    const bell = this.get(id);
+    if (this.state.status !== 'playing') return 'The battle has ended.';
+    if (bell?.entity !== 'building' || bell.kind !== 'townCenter' || bell.owner !== owner || bell.hp <= 0 || bell.progress !== 1) return 'Select your completed Town Center.';
+    bell.bellRinging = !bell.bellRinging;
+    if (!bell.bellRinging) {
+      for (const u of this.units(owner)) if (u.shelter?.bell === id) { u.shelter.returning = true; this.updateShelter(u); }
+      this.notify('Town Bell stopped. Recalled villagers are returning to work.', 'info', bell, owner); return null;
+    }
+    // A second recall can keep workers whose requested exit is still blocked.
+    for (const u of this.units(owner)) if (u.shelter?.bell === id) u.shelter.returning = false;
+    const shelters = this.buildings(owner).filter(b => b.progress === 1 && ['townCenter', 'castle', 'tower', 'bombardTower'].includes(b.kind) && distance(b, bell) <= 25);
+    const vacancies = new Map(shelters.map(b => [b.id, garrisonCapacity(b.kind, this.state.players[owner]) - b.garrison.length - this.units(owner).filter(u => !u.garrisonedIn && u.shelter?.target === b.id && !u.shelter.returning).length]));
+    const workers = this.units(owner).filter(u => u.kind === 'villager' && !u.garrisonedIn && !u.shelter && u.order.type !== 'garrison' && distance(u, bell) <= 25);
+    const pairs = workers.flatMap(u => shelters.filter(b => (vacancies.get(b.id) ?? 0) > 0 && distance(u, b) <= 25 && this.canReach(u, b, .9, BUILDINGS[b.kind].size / 2)).map(b => ({ u, b, distance: distance(u, b) })));
+    pairs.sort((a, b) => a.distance - b.distance || a.u.id - b.u.id || a.b.id - b.b.id);
+    let recalled = 0;
+    for (const { u, b } of pairs) {
+      const free = vacancies.get(b.id) ?? 0; if (u.shelter || free <= 0) continue;
+      const bookmark = { bell: id, target: b.id, order: structuredClone(u.order), orders: structuredClone(u.orders), anchor: { ...u.anchor }, returning: false };
+      this.setOrder(u, { type: 'garrison', target: b.id }); u.shelter = bookmark;
+      vacancies.set(b.id, free - 1); recalled++;
+    }
+    this.notify(recalled ? `Town Bell: ${recalled} villagers seeking shelter.` : 'Town Bell: no free shelter for nearby villagers.', 'warning', bell, owner);
+    return null;
+  }
+  private restoreWork(u: Unit) {
+    const bookmark = u.shelter; if (!bookmark) return;
+    delete u.shelter; this.transition(u, bookmark.order); u.orders = structuredClone(bookmark.orders); u.anchor = { ...bookmark.anchor };
+  }
+  private updateShelter(u: Unit) {
+    const bookmark = u.shelter; if (!bookmark) return;
+    const bell = this.get(bookmark.bell), target = this.get(bookmark.target);
+    if (bell?.entity !== 'building' || bell.kind !== 'townCenter' || bell.owner !== u.owner || bell.hp <= 0) {
+      // Losing the bell cancels pending recalls; already sheltered workers stay safe.
+      delete u.shelter; if (!u.garrisonedIn) this.finish(u); return;
+    }
+    if (!bell.bellRinging) bookmark.returning = true;
+    if (!u.garrisonedIn && (target?.entity !== 'building' || target.owner !== u.owner || target.hp <= 0 || target.progress < 1 || target.garrison.length >= garrisonCapacity(target.kind, this.state.players[u.owner]))) bookmark.returning = true;
+    if (!bookmark.returning) return;
+    if (u.garrisonedIn) this.ungarrison(u.garrisonedIn, false, u.id); else this.restoreWork(u);
+  }
   private followRally(u: Unit, b: Building) {
     if (!b.rally || b.rallyTarget === b.id) { this.setOrder(u, { type: 'idle' }); return; }
     const target = b.rallyTarget ? this.get(b.rallyTarget) : undefined;
@@ -461,7 +505,7 @@ export class Game {
       const point = this.spawnPoint(b, u.kind) ?? (forced ? this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, u.owner, isShip(u.kind) ? 'water' : 'land') : null);
       if (!point) { remaining.push(uid); continue; }
       u.garrisonedIn = null; Object.assign(u, point); released++;
-      if (forced) this.setOrder(u, { type: 'idle' }); else this.followRally(u, b);
+      if (forced) this.setOrder(u, { type: 'idle' }); else if (u.shelter?.returning) this.restoreWork(u); else this.followRally(u, b);
     }
     b.garrison = remaining; return released;
   }
@@ -540,6 +584,7 @@ export class Game {
       if (charge.maximum - u.charge < 1e-9) u.charge = charge.maximum;
     }
     if (isMonk(u.kind)) u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
+    this.updateShelter(u);
     if (u.garrisonedIn) { u.attackWindup = null; const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * garrisonHealRate(host.kind, this.state.players[host.owner])); } return; }
     const order = u.order;
     if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {

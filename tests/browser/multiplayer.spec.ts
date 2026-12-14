@@ -32,6 +32,36 @@ async function worldClick(page: Page, point: { x: number; y: number }, button: '
   await page.mouse.click(box.x + p.x, box.y + p.y, { button });
 }
 
+test('a human guest rings the Town Bell, rejoins with sheltered work bookmarks, and resumes harvesting through the authority', async ({ browser }) => {
+  test.setTimeout(90000); const f = await battle(browser);
+  try {
+    const target = await f.guest.evaluate(() => {
+      const d = (window as any).__rts, g = d.game, u = g.units(1).find((u: any) => u.kind === 'villager');
+      const node = g.state.nodes.filter((n: any) => n.kind === 'berries' && n.amount > 0 && g.isVisible(n)).sort((a: any, b: any) => Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).find((n: any) => g.canReach(u,n,1.15));
+      if (!node) throw Error('No reachable visible forage bush'); d.select([u.id]); d.renderer.center(node); return { id: node.id, unit: u.id, x: node.x, y: node.y };
+    });
+    await worldClick(f.guest, target, 'right');
+    await expect.poll(async () => (await state(f.guest)).units.find((u: any) => u.id === target.unit).order.type).toBe('gather');
+    await f.guest.keyboard.press('h'); const town = (await state(f.guest)).buildings.find((b: any) => b.owner === 1 && b.kind === 'townCenter');
+    await f.guest.getByRole('button', { name: 'Ring Town Bell', exact: true }).click();
+    await expect.poll(async () => (await state(f.guest)).buildings.find((b: any) => b.id === town.id).garrison.length, { timeout: 20000 }).toBe(3);
+    await expect(f.guest.getByRole('button', { name: 'Return villagers to work', exact: true })).toBeVisible();
+    await f.host.keyboard.press('Space'); await expect(f.guest.locator('#paused-banner')).toBeVisible(); const before = await state(f.guest);
+    const bookmark = before.units.find((u: any) => u.id === target.unit).shelter; expect(bookmark.order.type).toBe('gather'); expect(bookmark.order.target).toBe(target.id);
+    expect((await state(f.host)).players[2].resources.wood).toBe(0);
+    await f.guest.reload(); await f.guest.getByRole('button', { name: /^Multiplayer/ }).click(); await f.guest.getByRole('button', { name: `Rejoin room ${f.code}`, exact: true }).click();
+    await expect(f.guest.locator('#dialog')).not.toBeVisible(); const after = await state(f.guest);
+    expect(after.units.find((u: any) => u.id === target.unit).shelter).toEqual(bookmark); expect(after.players[1].resources).toEqual(before.players[1].resources);
+    await f.host.keyboard.press('Space'); await expect(f.guest.locator('#paused-banner')).not.toBeVisible(); await f.guest.keyboard.press('h');
+    await f.guest.getByRole('button', { name: 'Return villagers to work', exact: true }).click();
+    await expect.poll(async () => (await state(f.guest)).buildings.find((b: any) => b.id === town.id).garrison.length).toBe(0);
+    await expect.poll(async () => (await state(f.guest)).units.find((u: any) => u.id === target.unit).order.type).toBe('gather');
+    expect((await state(f.guest)).units.find((u: any) => u.id === target.unit).shelter).toBeUndefined();
+    await expect.poll(async () => (await state(f.guest)).players[1].resources.food, { timeout: 45000 }).toBeGreaterThan(before.players[1].resources.food);
+    expect(f.errors).toEqual([]);
+  } finally { await f.close(); }
+});
+
 test('two browsers share human production and construction while keeping resources, fog and saves separate', async ({ browser }) => {
   test.setTimeout(80000); const f = await battle(browser);
   try {

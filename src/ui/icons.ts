@@ -30,6 +30,7 @@ const paths: Record<string, string> = {
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v.1"/>',
   sound: '<path d="M3 9h4l5-5v16l-5-5H3V9Zm12-2a7 7 0 0 1 0 10m3-13a11 11 0 0 1 0 16"/>',
+  bell: '<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3ZM10 21h4M12 2v2"/>',
   muted: '<path d="M3 9h4l5-5v16l-5-5H3V9Zm13 0 6 6m-6 0 6-6"/>',
   save: '<path d="M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8"/>',
   load: '<path d="M3 20V5h7l3 3h8v12H3Zm9-2V10m-3 4 3-4 3 4"/>',
