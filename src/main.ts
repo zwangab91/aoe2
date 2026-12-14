@@ -28,6 +28,7 @@ const campaignProgress = (): ScenarioId[] => { try { const data=JSON.parse(local
 const SAVE_KEY = 'crown-and-conquest:save:v1';
 const costHTML = (cost: Cost) => Object.entries(cost).map(([r, n]) => `<span class="cost cost-${r}">${deUI.image('resource:'+r,icon(r))}${n}</span>`).join('');
 const timeText = (time: number) => `${Math.floor(time / 60).toString().padStart(2, '0')}:${Math.floor(time % 60).toString().padStart(2, '0')}`;
+const compactResource = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const portraitCache = new Map<string, string>();
 const portrait = (kind: UnitKind | BuildingKind, owner = 1, level = 0, civ:Civilization='britons',age=3) => { const key = `${kind}:${owner}:${level}:${civ}:${age}:${deAssets.revision}`; if(portraitCache.size>400)portraitCache.clear(); if (!portraitCache.has(key)) portraitCache.set(key, createPortrait(kind, owner,level,civ,age)); return portraitCache.get(key)!; };
 
@@ -536,7 +537,9 @@ class App {
   updateUI() {
     const { state } = this.game, player = state.players[1];
     for (const resource of ['food', 'wood', 'gold', 'stone'] as Resource[]) {
-      $(`#resource-${resource}`).textContent = Math.floor(player.resources[resource]).toLocaleString();
+      const amount = Math.floor(player.resources[resource]), label = `${RESOURCE_NAMES[resource]}: ${amount.toLocaleString()}`, el = $(`#resource-${resource}`);
+      el.textContent = window.innerWidth <= 560 && amount >= 10000 ? compactResource.format(amount) : amount.toLocaleString();
+      el.closest<HTMLElement>('.resource')!.title = label; el.setAttribute('aria-label', label);
       const workers = this.game.units(1).filter(u => {
         if (!['villager','fishingShip'].includes(u.kind)) return false;
         if (u.order.type === 'return') return u.carryKind === resource;

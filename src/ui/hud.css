@@ -5,6 +5,7 @@
   --hud-edge: #9c8c69;
   --deck-height: 184px;
   grid-template-rows: 36px minmax(0, 1fr) var(--deck-height) 20px;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 320px;
   background: #0a0907;
 }

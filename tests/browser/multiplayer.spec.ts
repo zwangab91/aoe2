@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
-async function battle(browser: Browser) {
+async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'randomMap') {
   const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
   // LAN HTTP does not provide the secure-context-only randomUUID helper.
   await contexts[1].addInitScript(() => { Object.defineProperty(crypto, 'randomUUID', { value: undefined }); });
@@ -17,6 +17,7 @@ async function battle(browser: Browser) {
   await expect(guest.locator('#room-mode')).toBeDisabled();
   await expect(host.getByRole('button', { name: 'Start match', exact: true })).toBeDisabled();
   await host.locator('#room-population').selectOption('75'); await expect(guest.locator('#room-population')).toHaveValue('75');
+  if (mode !== 'randomMap') { await host.locator('#room-mode').selectOption(mode); await expect(guest.locator('#room-mode')).toHaveValue(mode); }
   await host.getByRole('button', { name: 'Mark ready', exact: true }).click();
   await guest.getByRole('button', { name: 'Mark ready', exact: true }).click();
   await expect(host.getByRole('button', { name: 'Start match', exact: true })).toBeEnabled();
@@ -98,10 +99,13 @@ test('both players pause, a reload rejoins the same paid queue, and resigning de
 });
 
 test('portrait lobbies keep both seats and controls usable and leaving a live match concedes', async ({ browser }) => {
-  test.setTimeout(45000); const f = await battle(browser);
+  test.setTimeout(45000); const f = await battle(browser, 'deathMatch');
   try {
     await f.guest.setViewportSize({ width: 390, height: 844 });
     await expect(f.guest.locator('#minimap')).toBeVisible();
+    await expect(f.guest.locator('#resource-food')).toHaveText('20K');
+    await expect(f.guest.locator('#resource-food')).toHaveAttribute('aria-label', 'Food: 20,000');
+    for (const selector of ['#minimap', '.menu-button', '#battlefield']) expect(await f.guest.locator(selector).evaluate(e => e.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
     expect(await f.guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await f.guest.getByRole('button', { name: 'Open game menu', exact: true }).click(); await f.guest.getByRole('button', { name: 'Leave room', exact: true }).click();
     await expect(f.guest.locator('#dialog-title')).toHaveText('Leave this multiplayer match?');
