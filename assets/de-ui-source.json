@@ -248,7 +248,9 @@
     "tech:eliteEagleWarrior": "img/Unit/149.png",
     "tech:eliteJaguarWarrior": "img/Unit/486.png",
     "tech:atlatl": "img/Tech/33.png",
-    "tech:garlandWars": "img/Tech/107.png"
+    "tech:garlandWars": "img/Tech/107.png",
+    "tech:devotion": "img/Tech/131.png",
+    "tech:heresy": "img/Tech/108.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1305,6 +1307,16 @@
       "node_id": 24,
       "picture_index": 107,
       "name": "garlandWars"
+    },
+    "tech:devotion": {
+      "node_id": 46,
+      "picture_index": 131,
+      "name": "Devotion"
+    },
+    "tech:heresy": {
+      "node_id": 439,
+      "picture_index": 108,
+      "name": "Heresy"
     }
   },
   "missing": [

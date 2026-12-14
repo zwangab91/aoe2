@@ -4,6 +4,7 @@ import { generateMap, generateRandomMap, terrainAt } from './map';
 import { findPath } from './pathfinding';
 import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isInfantry, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
+import { conversionTime } from './conversion';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
@@ -594,14 +595,18 @@ export class Game {
     if (u.faith < 99.999) return;
     if (!this.move(u, target, dt, target.entity === 'building' ? .9 : unitStats(u.kind, p).range, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0)) { u.work = 0; return; }
     u.work += dt;
-    // Inquisition adjusts the existing simplified conversion window. Native
-    // attempt probabilities and building modifiers still need DE comparison.
-    const base = (4 + ((u.id * 13 + target.id * 7 + this.state.seed) >>> 0) % 61 / 10) * (target.entity === 'building' ? 2 : 1);
-    const threshold = Math.max(1, base - (techs.includes('inquisition') ? target.entity === 'building' ? 5 : 1 : 0)) * (enemy.techs.includes('faith') ? 2 : 1);
-    if (u.work < threshold) return;
+    if (u.work + 1e-8 < conversionTime(u, target, this.state)) return;
     const oldOwner = target.owner;
     if (!techs.includes('theocracy')) for (const monk of this.units(u.owner)) if (isMonk(monk.kind) && monk.order.type === 'convert' && monk.order.target === target.id && distance(monk, target) <= unitStats(monk.kind, p).range) monk.faith = 0;
     u.faith = 0;
+    if (target.entity === 'unit' && enemy.techs.includes('heresy')) {
+      // Keep ownership and use normal death cleanup for relics and passengers.
+      // The converter spends faith even though it gains no surviving unit.
+      this.damage(target, target.hp, { owner: u.owner }); this.finish(u);
+      this.notify(UNITS[target.kind].name + ' died rather than changing sides.', 'battle', target, u.owner);
+      this.notify('Heresy prevented an enemy conversion.', 'info', target, oldOwner);
+      return;
+    }
     if (target.entity === 'building') {
       this.ungarrison(target.id);
       for (const q of target.queue) if (q.type === 'tech') enemy.research = enemy.research.filter(t => t !== q.kind);

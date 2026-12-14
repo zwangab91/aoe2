@@ -1,0 +1,327 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/AZTECS.json",
+    "treeSha256": "c1c01aa2164baee44ae38c439811f730dcaa0604c8ea680bf695fd21f5f72466",
+    "treeBlob": "f9048708275919fb021ef3ddea880635f69b303b"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Resource modifiers 176\u2013182, Heresy resource 192, and the six Scout/Eagle Creatable conversion modifiers."
+  },
+  "techs": {
+    "devotion": {
+      "Cost": {
+        "Food": 100,
+        "Gold": 200
+      },
+      "ID": 46,
+      "LanguageNameId": 7462,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Devotion"
+    },
+    "heresy": {
+      "Cost": {
+        "Food": 0,
+        "Gold": 1000
+      },
+      "ID": 439,
+      "LanguageNameId": 7412,
+      "Repeatable": false,
+      "ResearchTime": 60,
+      "internal_name": "Heresy"
+    },
+    "faith": {
+      "Cost": {
+        "Food": 550,
+        "Gold": 750
+      },
+      "ID": 45,
+      "LanguageNameId": 7045,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Faith"
+    }
+  },
+  "help": {
+    "devotion": "Research <b>Devotion</b> (\u2039cost\u203a)<br>\nUnits are 15% harder for enemy Monks to convert.",
+    "heresy": "Research <b>Heresy</b> (\u2039cost\u203a)<br>\nUnits converted by an enemy Monk die instead of changing to the enemy's color.",
+    "faith": "Research <b>Faith</b> (\u2039cost\u203a)<br>\nUnits are 50% harder for enemy Monks to convert."
+  },
+  "tree": [
+    {
+      "age_id": 3,
+      "building_id": 104,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107462,
+      "id": "Tech_46_104",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Devotion",
+      "name_string_id": 17462,
+      "node_id": 46,
+      "node_status": "ResearchedCompleted",
+      "node_type": "Research",
+      "picture_index": 131,
+      "row": 5,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 4,
+      "building_id": 104,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107045,
+      "id": "Tech_45_104",
+      "link_id": 46,
+      "link_node_type": "Research",
+      "name": "Faith",
+      "name_string_id": 17045,
+      "node_id": 45,
+      "node_status": "ResearchedCompleted",
+      "node_type": "Research",
+      "picture_index": 11,
+      "row": 6,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 3,
+      "building_id": 104,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107412,
+      "id": "Tech_439_104",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Heresy",
+      "name_string_id": 17412,
+      "node_id": 439,
+      "node_status": "ResearchedCompleted",
+      "node_type": "Research",
+      "picture_index": 108,
+      "row": 5,
+      "use_type": "Tech"
+    }
+  ],
+  "availability": {
+    "britons": {
+      "devotion": true,
+      "heresy": false,
+      "faith": true
+    },
+    "franks": {
+      "devotion": true,
+      "heresy": true,
+      "faith": true
+    },
+    "byzantines": {
+      "devotion": true,
+      "heresy": true,
+      "faith": true
+    },
+    "spanish": {
+      "devotion": true,
+      "heresy": true,
+      "faith": true
+    },
+    "celts": {
+      "devotion": true,
+      "heresy": true,
+      "faith": true
+    },
+    "goths": {
+      "devotion": true,
+      "heresy": false,
+      "faith": true
+    },
+    "aztecs": {
+      "devotion": true,
+      "heresy": true,
+      "faith": true
+    }
+  },
+  "effects": {
+    "45": {
+      "Name": "Faith",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 178,
+          "B": 1,
+          "C": -1,
+          "D": 4
+        },
+        {
+          "Type": 1,
+          "A": 179,
+          "B": 1,
+          "C": -1,
+          "D": 4
+        }
+      ]
+    },
+    "46": {
+      "Name": "Devotion",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 178,
+          "B": 1,
+          "C": -1,
+          "D": 1
+        },
+        {
+          "Type": 1,
+          "A": 179,
+          "B": 1,
+          "C": -1,
+          "D": 1
+        }
+      ]
+    },
+    "188": {
+      "Name": "Heresy",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 192,
+          "B": 0,
+          "C": -1,
+          "D": 1
+        }
+      ]
+    },
+    "547": {
+      "Name": "Inquisition",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 176,
+          "B": 1,
+          "C": -1,
+          "D": -1
+        },
+        {
+          "Type": 1,
+          "A": 177,
+          "B": 1,
+          "C": -1,
+          "D": -1
+        },
+        {
+          "Type": 1,
+          "A": 180,
+          "B": 1,
+          "C": -1,
+          "D": -5
+        },
+        {
+          "Type": 1,
+          "A": 181,
+          "B": 1,
+          "C": -1,
+          "D": -5
+        },
+        {
+          "Type": 1,
+          "A": 182,
+          "B": 1,
+          "C": -1,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": 775,
+          "B": -1,
+          "C": 12,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 775,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 775,
+          "B": -1,
+          "C": 23,
+          "D": 1
+        }
+      ]
+    }
+  },
+  "unitModifiers": {
+    "scout": {
+      "ID": 448,
+      "MinConversionTimeMod": 3,
+      "MaxConversionTimeMod": 1,
+      "ConversionChanceMod": 2
+    },
+    "lightCavalry": {
+      "ID": 546,
+      "MinConversionTimeMod": 3,
+      "MaxConversionTimeMod": 1,
+      "ConversionChanceMod": 2
+    },
+    "hussar": {
+      "ID": 441,
+      "MinConversionTimeMod": 3,
+      "MaxConversionTimeMod": 1,
+      "ConversionChanceMod": 2
+    },
+    "eagleScout": {
+      "ID": 751,
+      "MinConversionTimeMod": 3,
+      "MaxConversionTimeMod": 1,
+      "ConversionChanceMod": 2
+    },
+    "eagleWarrior": {
+      "ID": 753,
+      "MinConversionTimeMod": 3,
+      "MaxConversionTimeMod": 1,
+      "ConversionChanceMod": 2
+    },
+    "eliteEagleWarrior": {
+      "ID": 752,
+      "MinConversionTimeMod": 3,
+      "MaxConversionTimeMod": 1,
+      "ConversionChanceMod": 2
+    }
+  },
+  "model": {
+    "unitWindow": [
+      4,
+      10
+    ],
+    "buildingWindow": [
+      8,
+      20
+    ],
+    "timing": "The existing deterministic hash chooses a point between these approximate game-second bounds. Source resistance and Inquisition changes adjust bounds additively. This is not a native probability model.",
+    "sourceChanceModifiersApplied": false
+  },
+  "limitations": [
+    "Native interval duration, attempts/probabilities and conversion charge transfer remain unvalidated. The extracted ConversionChanceMod is retained but not applied to the deterministic timing model.",
+    "Faith changes from the previous approximate x2 timer to the extracted +4 minimum/maximum operator. Devotion adds +1. Exact current DE timing is not claimed.",
+    "Heresy affects unit conversion, using the existing death/cargo/relic cleanup and kill-credit policy; native cargo/credit edge cases remain unvalidated.",
+    "Non-Heresy captured stats still adopt recipient research, and mobile cargo currently changes owner; these differ from older reverse-engineering reports and remain open parity work."
+  ]
+}

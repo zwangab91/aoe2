@@ -190,3 +190,19 @@ test('an Aztec guest receives its opening, trains Eagles once per command and pu
   assert.equal(host.units.find(u => u.id === jag.id)?.observedCombat?.attack, 16);
   assert.equal(host.players[2].resources.gold, 0);
 });
+
+test('a guest buys Heresy once and authoritative conversion kills its unit without granting it to the host', () => {
+  const f = setup(), g = f.start(), p = g.state.players[2]; p.age = 3;
+  p.resources = { food: 10000, wood: 10000, gold: 10000, stone: 10000 };
+  g.state.nodes = []; g.state.terrain.fill(0); g.state.fog.fill(2); g.state.opponentView.fog.fill(2); g.state.fogTimer = 1e9;
+  const monastery = g.addBuilding('monastery', 2, 52, 50); g.rebuildGrid();
+  const research = { type: 'command', id: 'guest-heresy', command: { type: 'research', id: monastery.id, kind: 'heresy' } };
+  assert.equal(f.action(f.guest, research), null); assert.equal(f.action(f.guest, research), null);
+  assert.equal(p.resources.gold, 9000); assert.equal(monastery.queue.length, 1); f.advance(36); assert.ok(p.techs.includes('heresy'));
+  const monk = g.addUnit('monk', 1, 44, 44), target = g.addUnit('militia', 2, 48, 44); target.stance = 'noAttack';
+  const cast = { type: 'command', id: 'host-convert-heresy', command: { type: 'command', ids: [monk.id], point: { x: target.x, y: target.y }, target: target.id } };
+  assert.equal(f.action(f.host, cast), null); f.advance(7);
+  assert.equal(target.owner, 2); assert.equal(g.get(target.id), undefined); assert.equal(p.lost, 1); assert.equal(g.state.players[1].kills, 1);
+  assert.ok(monk.faith < 50); assert.ok(f.streams[1].received.state!.players[1].techs.includes('heresy'));
+  for (const stream of f.streams) assert.ok(!stream.received.state!.units.some(u => u.id === target.id));
+});

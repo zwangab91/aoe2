@@ -5692,6 +5692,28 @@
     "Repeatable": true,
     "ResearchTime": 60,
     "internal_name": "Aztec Garland Wars"
+  },
+  "devotion": {
+    "Cost": {
+      "Food": 100,
+      "Gold": 200
+    },
+    "ID": 46,
+    "LanguageNameId": 7462,
+    "Repeatable": true,
+    "ResearchTime": 40,
+    "internal_name": "Devotion"
+  },
+  "heresy": {
+    "Cost": {
+      "Food": 0,
+      "Gold": 1000
+    },
+    "ID": 439,
+    "LanguageNameId": 7412,
+    "Repeatable": false,
+    "ResearchTime": 60,
+    "internal_name": "Heresy"
   }
   },
   "civilizations": {
