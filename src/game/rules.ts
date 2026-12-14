@@ -12,6 +12,8 @@ const count = (p: Player, ...techs: Tech[]) => techs.reduce((n, t) => n + Number
 export const isMonk = (kind: UnitKind) => UNITS[kind].class === 'monk';
 export const isMounted = (kind: UnitKind) => kind === 'missionary' || ['cavalry', 'camel', 'cavalryArcher'].includes(UNITS[kind].class);
 export const isGunpowder = (kind: UnitKind) => ['handCannoneer', 'bombardCannon', 'cannonGalleon', 'conquistador'].includes(UNITS[kind].base ?? kind);
+/** Native class 36; mounted gunpowder belongs to class 23. */
+export const isMountedArcher = (kind: UnitKind) => UNITS[kind].class === 'cavalryArcher' && !isGunpowder(kind);
 export const isInfantry = (kind: UnitKind) => ['infantry', 'spearman'].includes(UNITS[kind].class);
 export const isShip = (kind: UnitKind) => UNITS[kind].domain === 'water';
 export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
@@ -91,6 +93,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   else if (['archer', 'skirmisher', 'cavalryArcher'].includes(d.class)) armor = ['paddedArcherArmor', 'leatherArcherArmor', 'ringArcherArmor'];
   else if (isMounted(kind)) armor = ['scaleBardingArmor', 'chainBardingArmor', 'plateBardingArmor'];
   s.armor += count(p, ...armor); s.pierceArmor += count(p, ...armor) + Number(armor.length > 0 && has(p, armor[2]));
+  if (isMountedArcher(kind) && has(p, 'parthianTactics')) { s.armor++; s.pierceArmor += 2; }
   if (kind === 'villager') {
     if (has(p, 'loom')) { s.hp += 15; s.armor++; s.pierceArmor += 2; }
     if (has(p, 'supremacy')) { s.hp += 40; s.attack += 6; s.armor += 2; s.pierceArmor += 2; }
@@ -160,6 +163,7 @@ export function buildingStats(kind: BuildingKind, p: Player) {
   const age = BUILDING_AGES[kind]?.[p.age - 1];
   if (age) [hp, armor, pierceArmor] = age;
   if (kind === 'tower') { if (has(p, 'keep')) { hp = 2250; attack = 8; armor = 3; pierceArmor = 9; } else if (has(p, 'guardTower')) { hp = 1500; attack = 7; armor = 2; pierceArmor = 8; } if (has(p, 'yeomen')) attack += 2; }
+  if (kind === 'tower' && has(p, 'arrowslits')) attack += has(p, 'keep') ? 3 : has(p, 'guardTower') ? 2 : 1;
   if (kind === 'tower') bonuses.ship = has(p, 'keep') ? 8 : has(p, 'guardTower') ? 7 : 5;
   // Heated Shot changes the ship attack class, before target armor. It does
   // not multiply total damage or create a ship attack class on Town Centers.
@@ -309,6 +313,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   if (isInfantry(kind) && p.civilization === 'goths') add(21, p.age - 1);
   if (kind === 'eagleScout' && p.age >= 3) { add(8, 2); add(16, 1); add(30, 1); add(34, 1); }
   if (base === 'mountedCrossbowman' && has(p, 'cranequins')) add(1, 2);
+  if (isMountedArcher(kind) && has(p, 'parthianTactics')) add(27, 2);
   if (p.civilization === 'japanese' && def.class === 'cavalryArcher' && !isGunpowder(kind)) { add(15, 2); add(38, -2); }
   // Current Cataphract base profiles already include 13/18 vs. infantry.
   // Logistica no longer adds the obsolete 147949 +6 bonus.

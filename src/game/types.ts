@@ -26,7 +26,7 @@ export type Tech = 'eliteSamurai' | 'yasama' | 'kataparuto' | 'devotion' | 'here
   | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion' | 'pikeman' | 'halberdier'
   | 'crossbowman' | 'arbalester' | 'eliteSkirmisher' | 'lightCavalry' | 'hussar' | 'cavalier' | 'paladin' | 'heavyCamel' | 'heavyCavalryArcher'
   | 'cappedRam' | 'siegeRam' | 'onager' | 'siegeOnager' | 'heavyScorpion'
-  | 'ballistics' | 'chemistry' | 'siegeEngineers' | 'masonry' | 'architecture' | 'guardTower' | 'keep' | 'murderHoles'
+  | 'ballistics' | 'chemistry' | 'siegeEngineers' | 'masonry' | 'architecture' | 'guardTower' | 'keep' | 'murderHoles' | 'arrowslits' | 'parthianTactics'
   | 'sanctity' | 'fervor' | 'redemption' | 'atonement' | 'blockPrinting' | 'illumination' | 'theocracy' | 'faith' | 'herbalMedicine'
   | 'guilds' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'

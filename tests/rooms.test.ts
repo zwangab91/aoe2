@@ -18,6 +18,15 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a Japanese guest researches Imperial attack technologies once and retains them across reconnects',()=>{
+  const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'japanese'}),null);const g=f.start(),p=g.state.players[2];p.age=4;p.resources={food:10000,wood:10000,gold:10000,stone:10000};g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);
+  const range=g.addBuilding('archery',2,30.5,30.5),university=g.addBuilding('university',2,36.5,30.5);g.addUnit('cavalryArcher',2,40,40);g.addBuilding('tower',2,40.5,30.5);g.rebuildGrid();g.updateFog();
+  for(const [id,kind] of [[range.id,'parthianTactics'],[university.id,'arrowslits']] as const){const command={type:'command',id:'imperial-'+kind,command:{type:'research',id,kind}};assert.equal(f.action(f.guest,command),null);assert.equal(f.action(f.guest,command),null);assert.match(f.action(f.host,{...command,id:'foreign-'+kind})!,/own living/);}
+  assert.deepEqual(p.resources,{food:9550,wood:9750,gold:9750,stone:10000});f.advance(15);assert.ok(p.techs.includes('arrowslits'));assert.ok(!p.techs.includes('parthianTactics'));
+  f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});f.advance(24);
+  assert.equal(p.techs.filter(t=>t==='arrowslits').length,1);assert.equal(p.techs.filter(t=>t==='parthianTactics').length,1);const latest=packets.filter(m=>m.type==='state').at(-1)!;assert.equal(latest.type,'state');if(latest.type==='state'){assert.ok(latest.state.players[1].techs.includes('parthianTactics'));assert.deepEqual(latest.state.players[1].resources,p.resources);}
+});
+
 test('a Byzantine guest trains and upgrades Guards once, earns combat income, and reconnects with the same private stockpile',()=>{
   const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'byzantines'}),null);
   const g=f.start(),p=g.state.players[2];p.age=4;p.resources={food:10000,wood:10000,gold:10000,stone:10000};g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);

@@ -1,0 +1,676 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "scope": "Arrowslits and Parthian Tactics current prices, times, help, age/producer links and eight-civilization availability."
+  },
+  "technologies": {
+    "arrowslits": {
+      "Cost": {
+        "Food": 250,
+        "Wood": 250
+      },
+      "ID": 608,
+      "LanguageNameId": 7278,
+      "Repeatable": true,
+      "ResearchTime": 25,
+      "internal_name": "Arrowslits"
+    },
+    "parthianTactics": {
+      "Cost": {
+        "Food": 200,
+        "Gold": 250
+      },
+      "ID": 436,
+      "LanguageNameId": 7415,
+      "Repeatable": true,
+      "ResearchTime": 65,
+      "internal_name": "Parthian Tactics"
+    }
+  },
+  "help": {
+    "arrowslits": "Research <b>Arrowslits</b> (‹cost›)<br>\nWatch Towers +1, Guard Towers +2, Keeps and Donjons +3 attack.",
+    "parthianTactics": "Research <b>Parthian Tactics</b> (‹cost›)<br>\nMounted Archers +1 melee/+2 pierce armor; +2 attack vs. Spearman-line."
+  },
+  "trees": {
+    "arrowslits": {
+      "britons": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "franks": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "byzantines": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "spanish": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "celts": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "goths": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "aztecs": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "japanese": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
+      }
+    },
+    "parthianTactics": {
+      "britons": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "franks": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "byzantines": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "spanish": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "celts": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "goths": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "aztecs": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "japanese": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      }
+    }
+  },
+  "supplementarySource": {
+    "repository": "sk8erlucas/aoe2-replays",
+    "commit": "88bcd1de957e319d152c08e5caa9065c77d9aa23",
+    "path": "apps/web/public/sprites/game-data.json",
+    "blob": "5d508a874bbb2feeb755dd66f8506fc1a10061d2",
+    "gameUpdate": "unrecorded",
+    "scope": "Unit native class IDs and encoded Parthian Tactics attack/armor effects only. Current primary help determines final numeric effects."
+  },
+  "extractedTechnologies": {
+    "arrowslits": {
+      "at": [
+        [
+          209,
+          25
+        ]
+      ],
+      "cost": [
+        250,
+        250,
+        0,
+        0
+      ],
+      "fx": [
+        [
+          4,
+          79,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          234,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          235,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          785,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          1665,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          505,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          518,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          1867,
+          -1,
+          9,
+          769.0
+        ],
+        [
+          4,
+          1868,
+          -1,
+          9,
+          769.0
+        ]
+      ]
+    },
+    "parthianTactics": {
+      "at": [
+        [
+          87,
+          65
+        ]
+      ],
+      "cost": [
+        200,
+        0,
+        250,
+        0
+      ],
+      "fx": [
+        [
+          4,
+          -1,
+          36,
+          8,
+          1025.0
+        ],
+        [
+          4,
+          -1,
+          36,
+          8,
+          770.0
+        ],
+        [
+          4,
+          -1,
+          36,
+          9,
+          6914.0
+        ],
+        [
+          4,
+          1010,
+          -1,
+          8,
+          -1025.0
+        ],
+        [
+          4,
+          1010,
+          -1,
+          8,
+          -770.0
+        ],
+        [
+          4,
+          1010,
+          -1,
+          9,
+          -6914.0
+        ],
+        [
+          4,
+          1012,
+          -1,
+          8,
+          -1025.0
+        ],
+        [
+          4,
+          1012,
+          -1,
+          8,
+          -770.0
+        ],
+        [
+          4,
+          1012,
+          -1,
+          9,
+          -6914.0
+        ],
+        [
+          4,
+          1036,
+          -1,
+          8,
+          -1025.0
+        ],
+        [
+          4,
+          1036,
+          -1,
+          8,
+          -770.0
+        ],
+        [
+          4,
+          1036,
+          -1,
+          9,
+          -6914.0
+        ],
+        [
+          4,
+          1738,
+          -1,
+          8,
+          1025.0
+        ],
+        [
+          4,
+          1738,
+          -1,
+          8,
+          770.0
+        ],
+        [
+          4,
+          1738,
+          -1,
+          9,
+          6914.0
+        ],
+        [
+          4,
+          1740,
+          -1,
+          8,
+          1025.0
+        ],
+        [
+          4,
+          1740,
+          -1,
+          8,
+          770.0
+        ],
+        [
+          4,
+          1740,
+          -1,
+          9,
+          6914.0
+        ],
+        [
+          4,
+          1126,
+          -1,
+          8,
+          1025.0
+        ],
+        [
+          4,
+          1126,
+          -1,
+          8,
+          770.0
+        ],
+        [
+          4,
+          1126,
+          -1,
+          9,
+          6914.0
+        ],
+        [
+          4,
+          1128,
+          -1,
+          8,
+          1025.0
+        ],
+        [
+          4,
+          1128,
+          -1,
+          8,
+          770.0
+        ],
+        [
+          4,
+          1128,
+          -1,
+          9,
+          6914.0
+        ],
+        [
+          4,
+          1982,
+          -1,
+          9,
+          6914.0
+        ],
+        [
+          4,
+          1983,
+          -1,
+          9,
+          6914.0
+        ]
+      ]
+    }
+  },
+  "unitClasses": {
+    "cavalryArcher": {
+      "ID": 39,
+      "class": 36
+    },
+    "heavyCavalryArcher": {
+      "ID": 474,
+      "class": 36
+    },
+    "mountedCrossbowman": {
+      "ID": 2700,
+      "class": 36
+    },
+    "heavyMountedCrossbowman": {
+      "ID": 2701,
+      "class": 36
+    },
+    "conquistador": {
+      "ID": 771,
+      "class": 23
+    },
+    "eliteConquistador": {
+      "ID": 773,
+      "class": 23
+    },
+    "missionary": {
+      "ID": 775,
+      "class": 18
+    },
+    "knight": {
+      "ID": 38,
+      "class": 12
+    }
+  },
+  "runtimePolicy": {
+    "arrowslits": "Use current help final attack bonuses +1/+2/+3 on Watch/Guard/Keep; no effect on ship bonus classes or other implemented defenses. Donjons are not implemented. The compact export has +1 commands for each tower lineage record; do not misread those as final +1 for every level.",
+    "parthianTactics": "Apply +1 melee armor, +2 pierce armor and +2 attack in spearman armor class 27 to native-class-36 bow cavalry. Mounted gunpowder is class 23 and excluded. Current supported eligible units are Cavalry Archer, Heavy Cavalry Archer, Mounted Crossbowman and Heavy Mounted Crossbowman; only Japanese may research it in the current eight-civilization roster.",
+    "scope": "Existing snapshot projectile and captured-unit research policies still apply; these checks do not establish native projectile or conversion equivalence."
+  }
+}

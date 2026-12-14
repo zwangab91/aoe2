@@ -262,7 +262,9 @@
     "unit:siegeTower": "img/Unit/212.png",
     "unit:varangianGuard": "img/Unit/902.png",
     "unit:eliteVarangianGuard": "img/Unit/903.png",
-    "tech:eliteVarangianGuard": "img/Unit/903.png"
+    "tech:eliteVarangianGuard": "img/Unit/903.png",
+    "tech:arrowslits": "img/Tech/119.png",
+    "tech:parthianTactics": "img/Tech/111.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1387,6 +1389,16 @@
     },
     "tech:eliteVarangianGuard": {
       "upgradeTo": "eliteVarangianGuard"
+    },
+    "tech:arrowslits": {
+      "node_id": 608,
+      "picture_index": 119,
+      "name": "Arrowslits"
+    },
+    "tech:parthianTactics": {
+      "node_id": 436,
+      "picture_index": 111,
+      "name": "Parthian Tactics"
     }
   },
   "missing": [
