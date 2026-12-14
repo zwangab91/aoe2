@@ -79,3 +79,44 @@ test('University Ballistics research changes projectile aim and moving-target da
   const after = await shoot(); expect(after.hp).toBe(996); expect(after.aimY).toBeGreaterThan(before.aimY);
   await expect(page.locator('#selected-hp')).toHaveText('996 / 1000');
 });
+
+test('a Scorpion command pierces a line and preserves prior hits when continued from a save', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  const initial = await begin(page);
+  const ids = await page.evaluate(initial => {
+    const d = (window as any).__rts, g = d.game;
+    g.state.units = g.state.units.filter((u: any) => u.id !== initial.archer);
+    const source = g.addUnit('scorpion', 1, 39.5, 40.5); source.stance = 'noAttack';
+    const front = g.addUnit('villager', 2, 42.5, 40.5), rear = g.addUnit('villager', 2, 45.5, 40.5);
+    for (const u of [front, rear]) { u.stance = 'noAttack'; u.hp = u.maxHp = 1000; }
+    d.select([source.id]); return { archer: source.id, target: initial.target, front: front.id, rear: rear.id };
+  }, initial);
+  await attack(page, ids);
+  const shotId = await page.evaluate(ids => {
+    const d = (window as any).__rts, g = d.game;
+    g.tick(.1); g.tick(.1); g.setOrder(g.get(ids.archer), { type: 'idle' });
+    for (let i = 0; i < 5; i++) g.tick(.1); d.select([ids.front]);
+    return g.state.projectiles[0].id;
+  }, ids);
+  await expect(page.locator('#selected-hp')).toHaveText('995 / 1000');
+  expect(await page.evaluate(ids => {
+    const g = (window as any).__rts.game;
+    return { hits: g.state.projectiles[0].hitIds, hp: [g.get(ids.front).hp, g.get(ids.target).hp, g.get(ids.rear).hp] };
+  }, ids)).toEqual({ hits: [ids.front], hp: [994.5, 1000, 1000] });
+  await page.keyboard.press('Control+s'); await page.reload();
+  // Pause in the same click event, after the document's load handler. A separate
+  // automation keypress can allow real frames to hit the next unit first.
+  await page.evaluate(() => window.addEventListener('click', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })), { once: true }));
+  await page.getByRole('button', { name: 'Continue saved game' }).click();
+  await expect(page.getByRole('button', { name: 'Resume game', exact: true })).toBeVisible();
+  expect(await page.evaluate(id => {
+    const shot = (window as any).__rts.game.state.projectiles.find((p: any) => p.id === id); return shot.hitIds;
+  }, shotId)).toEqual([ids.front]);
+  const result = await page.evaluate(ids => {
+    const d = (window as any).__rts, g = d.game;
+    for (let i = 0; i < 7; i++) g.tick(.1); d.select([ids.target]);
+    return { hp: [g.get(ids.front).hp, g.get(ids.target).hp, g.get(ids.rear).hp], shots: g.state.projectiles.length, version: g.state.version };
+  }, ids);
+  expect(result).toEqual({ hp: [994.5, 989, 994.5], shots: 0, version: 10 });
+  await expect(page.locator('#selected-hp')).toHaveText('989 / 1000'); expect(errors).toEqual([]);
+});

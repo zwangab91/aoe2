@@ -23,3 +23,26 @@ export function projectilePosition(shot: Projectile): Point {
   const t = Math.min(1, shot.elapsed / shot.duration);
   return { x: shot.x + (shot.tx - shot.x) * t, y: shot.y + (shot.ty - shot.y) * t };
 }
+
+/** Sweep the entire tick segment so a fast bolt cannot skip a small hitbox. */
+export function segmentHitsCircle(from: Point, to: Point, center: Point, radius: number): boolean {
+  const dx = to.x - from.x, dy = to.y - from.y, length2 = dx * dx + dy * dy;
+  const t = length2 ? Math.max(0, Math.min(1, ((center.x - from.x) * dx + (center.y - from.y) * dy) / length2)) : 0;
+  return (from.x + dx * t - center.x) ** 2 + (from.y + dy * t - center.y) ** 2 <= radius ** 2 + 1e-10;
+}
+
+/** A building footprint expanded by a circular projectile, including rounded corners. */
+export function segmentHitsBox(from: Point, to: Point, center: Point, half: number, radius: number): boolean {
+  const rectangle = (hx: number, hy: number) => {
+    let enter = 0, leave = 1;
+    for (const [start, delta, extent] of [[from.x - center.x, to.x - from.x, hx], [from.y - center.y, to.y - from.y, hy]]) {
+      if (Math.abs(delta) < 1e-12) { if (Math.abs(start) > extent) return false; continue; }
+      const a = (-extent - start) / delta, b = (extent - start) / delta;
+      enter = Math.max(enter, Math.min(a, b)); leave = Math.min(leave, Math.max(a, b));
+      if (enter > leave) return false;
+    }
+    return true;
+  };
+  if (rectangle(half + radius, half) || rectangle(half, half + radius)) return true;
+  return [-half, half].some(x => [-half, half].some(y => segmentHitsCircle(from, to, { x: center.x + x, y: center.y + y }, radius)));
+}

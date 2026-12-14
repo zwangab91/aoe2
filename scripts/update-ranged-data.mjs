@@ -6,7 +6,8 @@ const profile = (kind, accuracy, delay) => {
   const visual = /scorpion/i.test(kind) ? 'bolt' : /Axeman/.test(kind) ? 'axe' : kind === 'handCannoneer' ? 'bullet'
     : /[cC]annon|bombardTower/.test(kind) ? 'cannon' : /mangonel|[oO]nager|trebuchet/.test(kind) ? 'stone' : 'arrow';
   return { accuracy, delay, minRange: ref.rangedUnits[kind]?.MinRange ?? 0, speed: Number(p.Speed), dispersion: Number(launcher.AccuracyDispersion), radius: Number(p.CollisionSize.x),
-    arc: Number(p.Projectile.ProjectileArc), ballistics: ref.ballistics.EffectCommands.some(c => c.A === id && c.C === 19 && c.Type === 0 && c.D === 1), visual };
+    arc: Number(p.Projectile.ProjectileArc), ballistics: ref.ballistics.EffectCommands.some(c => c.A === id && c.C === 19 && c.Type === 0 && c.D === 1),
+    piercing: Object.hasOwn(ref.piercingUnits, kind), blastScale: Number(ref.blastUnits[kind]?.BlastDamage ?? 1), visual };
 };
 const table = (name, type, entries) => `export const ${name}: ${type} = {\n${entries.map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n')}\n};\n`;
 writeFileSync(new URL('../src/game/ranged-data.ts', import.meta.url), `// Generated offline by scripts/update-ranged-data.mjs.
@@ -14,7 +15,7 @@ writeFileSync(new URL('../src/game/ranged-data.ts', import.meta.url), `// Genera
 // Mounted crossbowmen provisionally reuse cavalry-archer flight parameters.
 import type { BuildingKind, UnitKind } from './types';
 export type ProjectileVisual = 'arrow' | 'bolt' | 'axe' | 'stone' | 'cannon' | 'bullet';
-export interface RangedWeapon { accuracy: number; delay: number; minRange: number; speed: number; dispersion: number; radius: number; arc: number; ballistics: boolean; visual: ProjectileVisual; }
+export interface RangedWeapon { accuracy: number; delay: number; minRange: number; speed: number; dispersion: number; radius: number; arc: number; ballistics: boolean; piercing: boolean; blastScale: number; visual: ProjectileVisual; }
 ${table('UNIT_WEAPONS', 'Partial<Record<UnitKind, RangedWeapon>>', Object.entries(ref.rangedUnits).map(([k, v]) => [k, profile(k, v.AccuracyPercent, v.AttackDelaySeconds)]))}
 ${table('BUILDING_WEAPONS', 'Partial<Record<BuildingKind, RangedWeapon>>', Object.entries(ref.buildingAccuracy).map(([k, accuracy]) => [k, profile(k, accuracy, 0)]))}
 ${table('UNIT_RADII', "Record<Exclude<UnitKind, 'king' | 'commander'>, number>", Object.entries(ref.unitRadii).map(([k, v]) => [k, v.radius]))}`);

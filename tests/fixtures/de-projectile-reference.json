@@ -5,7 +5,8 @@
     "gameUpdate": 188329,
     "commitMessage": "Implement DE Update 188329",
     "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
-    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d"
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02"
   },
   "rangedUnits": {
     "archer": {
@@ -177,7 +178,7 @@
     "gameUpdate": 147949,
     "path": "data/full.json.xz",
     "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
-    "scope": "Projectile links, speed, radius, arc, dispersion and Ballistics/Thumb Ring effects. Older than the primary accuracy/delay source."
+    "scope": "Projectile links, speed, radius, arc, dispersion and Ballistics/Thumb Ring effects. Older than the primary accuracy/delay source. BlastDamage for four area siege launchers is also from this older extraction."
   },
   "launchers": {
     "archer": {
@@ -1826,5 +1827,56 @@
     "mountedCrossbowman": "cavalryArcher",
     "heavyMountedCrossbowman": "heavyCavalryArcher"
   },
-  "note": "Mounted crossbowmen are newer than the full-data extraction. Their speed/dispersion/Ballistics behavior provisionally follows cavalry archers, not a verified projectile-ID mapping. Fire streams, projectile interception, pierce-through and exact scatter distribution remain separate gaps."
+  "note": "Mounted crossbowmen are newer than the full-data extraction. Their speed/dispersion/Ballistics behavior provisionally follows cavalry archers, not a verified projectile-ID mapping. Fire streams, projectile interception, pierce-through and exact scatter distribution remain separate gaps.",
+  "piercingUnits": {
+    "scorpion": {
+      "ID": 279,
+      "helpId": 26096,
+      "help": "Build <b>Scorpion</b> (\u2039cost\u203a)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs.  Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); to Heavy Scorpion (Siege Workshop); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
+    },
+    "heavyScorpion": {
+      "ID": 542,
+      "helpId": 26439,
+      "help": "Build <b>Heavy Scorpion</b> (\u2039cost\u203a)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs. Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
+    }
+  },
+  "blastUnits": {
+    "mangonel": {
+      "ID": 280,
+      "BlastWidth": 1,
+      "BlastDamage": "1.000000"
+    },
+    "onager": {
+      "ID": 550,
+      "BlastWidth": 1.25,
+      "BlastDamage": "1.000000"
+    },
+    "siegeOnager": {
+      "ID": 588,
+      "BlastWidth": 1.5,
+      "BlastDamage": "1.000000"
+    },
+    "bombardCannon": {
+      "ID": 36,
+      "BlastWidth": 0.5,
+      "BlastDamage": "1.000000"
+    }
+  },
+  "impactSources": {
+    "editor": {
+      "repository": "Tapsa/AGE",
+      "commit": "cc28cba8df925dccb071163482528872871167e0",
+      "path": "AGE_Frame/Units.cpp",
+      "blob": "b15f4a6b3ff63db9d97fe9e1be7138c3f0a642c1",
+      "scope": "BlastDamage is a multiplier when positive. Zero-radius attacks against a different target deal half damage. Editor documentation, not a current-game measurement."
+    },
+    "mechanics": {
+      "repository": "SFTtech/openage",
+      "commit": "1d5fa9e5d47a95a4d114f992b4aa80b0c733b413",
+      "path": "doc/reverse_engineering/game_mechanics/accuracy.md",
+      "documentDate": "2017-07-03",
+      "scope": "Scorpion primary target takes full damage; incidental targets take half even if encountered first. Predates DE; current-build behavior still requires comparison."
+    },
+    "provisionalTravel": "Piercing bolts travel at least to their aim point and otherwise to the launcher attack range. Extra travel beyond that range is not independently verified or implemented."
+  }
 }

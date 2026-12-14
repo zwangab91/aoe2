@@ -135,7 +135,7 @@ test('v5 and v6 land saves retain old paid costs and cavalry, refund obsolete re
     barracks.queue = [{ type: 'unit', kind: 'militia', elapsed: 5, duration: 21 }];
     range.queue = [{ type: 'tech', kind: 'crossbowman', elapsed: 10, duration: 35 }, { type: 'unit', kind: 'cavalryArcher', elapsed: 0, duration: 34, paidCost: { wood: 40, gold: 60 } }];
     const raw = JSON.parse(g.serialize()); raw.version = version; const loaded = Game.deserialize(JSON.stringify(raw)), lp = loaded.state.players[1];
-    assert.equal(loaded.state.version, 9); assert.equal((loaded.get(castle.id) as any).queue.length, 0); assert.equal(lp.resources.food, p.resources.food + 400); assert.equal(lp.resources.gold, p.resources.gold + 400);
+    assert.equal(loaded.state.version, 10); assert.equal((loaded.get(castle.id) as any).queue.length, 0); assert.equal(lp.resources.food, p.resources.food + 400); assert.equal(lp.resources.gold, p.resources.gold + 400);
     const survivor = loaded.get(legacyCavalry.id) as Unit; assert.equal(survivor.kind, 'cavalryArcher'); assert.equal(survivor.maxHp - survivor.hp, 7);
     assert.deepEqual((loaded.get(range.id) as any).queue[1].paidCost, { wood: 40, gold: 60 });
     const before = { ...lp.resources }; loaded.cancelProduction(barracks.id, 0); loaded.cancelProduction(range.id, 0);

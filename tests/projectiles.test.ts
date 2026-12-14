@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Game } from '../src/game/engine';
 import { BUILDING_WEAPONS, UNIT_RADII, UNIT_WEAPONS } from '../src/game/ranged-data';
-import { interceptPoint, projectilePosition } from '../src/game/projectiles';
+import { interceptPoint, projectilePosition, segmentHitsBox, segmentHitsCircle } from '../src/game/projectiles';
 import { unitStats } from '../src/game/rules';
 import type { Unit, UnitKind } from '../src/game/types';
 
@@ -30,6 +30,12 @@ test('ranged accuracy/delays match DE 188329 while flight metadata retains its e
     const launcher = ref.launchers[ref.provisionalFlight[kind] ?? kind], projectile = ref.projectiles[launcher.ProjectileUnitID];
     assert.equal(weapon.speed, Number(projectile.Speed), kind); assert.equal(weapon.dispersion, Number(launcher.AccuracyDispersion), kind);
     assert.equal(weapon.ballistics, ref.ballistics.EffectCommands.some((c: any) => c.Type === 0 && c.A === projectile.ID && c.C === 19 && c.D === 1), kind);
+    assert.equal(weapon.piercing, Object.hasOwn(ref.piercingUnits, kind), kind);
+    if (weapon.piercing) assert.match(ref.piercingUnits[kind].help, /pass through attack/);
+    if (ref.blastUnits[kind]) {
+      assert.equal(unitStats(kind, player).splash, ref.blastUnits[kind].BlastWidth, kind);
+      assert.equal(weapon.blastScale, Number(ref.blastUnits[kind].BlastDamage), kind);
+    }
   }
   assert.equal(BUILDING_WEAPONS.townCenter!.speed, Number(ref.projectiles[ref.launchers.townCenter.SecondaryProjectileUnit].Speed));
   for (const [kind, record] of Object.entries(ref.unitRadii) as [keyof typeof UNIT_RADII, any][]) assert.equal(UNIT_RADII[kind], record.radius);
@@ -121,7 +127,7 @@ test('incoming arrows cannot damage a target that garrisons before impact', () =
   step(g, .6); assert.equal(target.hp, 1000);
 });
 
-test('schema 9 validates projectile snapshots and firing state while older saves migrate without phantom shots', () => {
+test('schema 10 validates projectile snapshots and firing state while older saves migrate without phantom shots', () => {
   const { g } = duel(); step(g, .4); const raw = JSON.parse(g.serialize());
   for (const change of [
     (s: any) => { s.randomState = -1; }, (s: any) => { s.randomState = 1.5; },
@@ -130,8 +136,93 @@ test('schema 9 validates projectile snapshots and firing state while older saves
     (s: any) => { s.projectiles[0].attacks = { bad: 4 }; }, (s: any) => { s.projectiles[0].attacks = []; },
     (s: any) => { s.projectiles[0].tx = 10000; }, (s: any) => { s.projectiles[0].volley = 1000; },
     (s: any) => { s.projectiles[0].visual = 'invalid'; }, (s: any) => { s.units[0].attackWindup = { target: null, point: { x: 1, y: 1 }, elapsed: -1 }; },
+    (s: any) => { delete s.projectiles[0].hitIds; }, (s: any) => { s.projectiles[0].hitIds = {}; },
+    (s: any) => { s.projectiles[0].hitIds = [s.projectiles[0].sourceId]; }, (s: any) => { s.projectiles[0].hitIds = [s.projectiles[0].id]; },
+    (s: any) => { s.projectiles[0].hitIds = [s.units[1].id, s.units[1].id]; }, (s: any) => { s.projectiles[0].hitIds = [s.nextId]; },
+    (s: any) => { s.projectiles[0].hitIds = [-1]; }, (s: any) => { s.projectiles[0].hitIds = [1.5]; },
   ]) { const broken = structuredClone(raw); change(broken); assert.throws(() => Game.deserialize(JSON.stringify(broken)), /incompatible/); }
   const old = structuredClone(raw); old.version = 8; delete old.randomState; delete old.projectiles; old.units.forEach((u: any) => delete u.attackWindup);
-  const migrated = Game.deserialize(JSON.stringify(old)); assert.equal(migrated.state.version, 9); assert.deepEqual(migrated.state.projectiles, []);
+  const migrated = Game.deserialize(JSON.stringify(old)); assert.equal(migrated.state.version, 10); assert.deepEqual(migrated.state.projectiles, []);
   assert.ok(migrated.state.units.every(u => u.attackWindup === null)); assert.equal(migrated.state.randomState, (g.state.seed ^ 0x9e3779b9) >>> 0);
+});
+
+test('swept bolt geometry includes crossed small hitboxes and rounded building edges', () => {
+  assert.equal(segmentHitsCircle({ x: 0, y: 0 }, { x: .6, y: 0 }, { x: .3, y: 0 }, .1), true);
+  assert.equal(segmentHitsCircle({ x: 0, y: 0 }, { x: .6, y: 0 }, { x: .3, y: .11 }, .1), false);
+  assert.equal(segmentHitsCircle({ x: .3, y: 0 }, { x: .3, y: 0 }, { x: .3, y: 0 }, .1), true);
+  const center = { x: 0, y: 0 };
+  assert.equal(segmentHitsBox({ x: -3, y: 0 }, { x: 3, y: 0 }, center, 1, .1), true);
+  assert.equal(segmentHitsBox({ x: -3, y: 1.11 }, { x: 3, y: 1.11 }, center, 1, .1), false);
+  assert.equal(segmentHitsBox({ x: 1.08, y: 1.08 }, { x: 1.09, y: 1.08 }, center, 1, .1), false, 'expanded square corners are outside the round projectile');
+  assert.equal(segmentHitsBox({ x: 1.06, y: 1.06 }, { x: 1.07, y: 1.06 }, center, 1, .1), true);
+});
+
+function boltField(kind: UnitKind = 'scorpion') {
+  const g = field(), source = g.addUnit(kind, 1, 39.5, 40.5);
+  const person = (x: number, y = 40.5, owner: 1 | 2 = 2) => {
+    const unit = g.addUnit('villager', owner, x, y); unit.stance = 'noAttack'; unit.hp = unit.maxHp = 1000; return unit;
+  };
+  const front = person(42.5), target = person(43.5), behind = person(45.5), outside = person(48.5), side = person(43.5, 41.5), friend = person(44.5, 40.5, 1);
+  g.setOrder(source, { type: 'attack', target: target.id }); step(g, .2); stop(g, source);
+  return { g, source, front, target, behind, outside, side, friend };
+}
+
+test('both Scorpion bolts pierce units before and behind their target once, excluding allies and off-path units', () => {
+  for (const [kind, damage] of [['scorpion', 11], ['heavyScorpion', 14]] as const) {
+    const { g, front, target, behind, outside, side, friend } = boltField(kind);
+    assert.equal(g.state.projectiles.length, 1); const shot = g.state.projectiles[0];
+    assert.deepEqual(shot.hitIds, []); assert.equal(shot.tx, 46.5); assert.equal(shot.duration, 7 / 6);
+    step(g, .5); assert.equal(front.hp, 1000 - damage / 2); assert.equal(target.hp, 1000); assert.equal(behind.hp, 1000);
+    step(g, .2); assert.equal(target.hp, 1000 - damage); assert.equal(front.hp, 1000 - damage / 2);
+    step(g, .5); assert.equal(behind.hp, 1000 - damage / 2); assert.equal(g.state.projectiles.length, 0);
+    assert.equal(outside.hp, 1000); assert.equal(side.hp, 1000); assert.equal(friend.hp, 1000);
+  }
+});
+
+test('a partially spent bolt retains hit history across saving, source death and a later upgrade', () => {
+  const { g, source, front, target, behind } = boltField(); step(g, .5);
+  const loaded = Game.deserialize(g.serialize()); assert.deepEqual(loaded.state.projectiles[0].hitIds, [front.id]);
+  for (const game of [g, loaded]) { game.get(source.id)!.hp = 0; game.completeResearch(1, 'heavyScorpion'); step(game, .7); }
+  assert.equal(front.hp, 994.5); assert.equal(target.hp, 989); assert.equal(behind.hp, 994.5);
+  assert.deepEqual(loaded.state.units, g.state.units); assert.deepEqual(loaded.state.projectiles, g.state.projectiles);
+});
+
+test('piercing contacts account for building footprints and do not hit garrisoned units', () => {
+  const { g, front, target, behind } = boltField();
+  const house = g.addBuilding('house', 2, 45.5, 41.4); house.hp = house.maxHp = 1000;
+  target.garrisonedIn = house.id; house.garrison.push(target.id);
+  step(g, 1.2);
+  assert.equal(front.hp, 994.5); assert.equal(behind.hp, 994.5); assert.equal(target.hp, 1000);
+  // House pierce armor 7 plus building-category armor -2: (11-7 + 3-(-2))/2.
+  assert.equal(house.hp, 995.5);
+});
+
+test('area siege impacts use their extracted multiplier equally for targeted and ground attacks', () => {
+  for (const [kind, damage] of [['mangonel', 40], ['onager', 55], ['siegeOnager', 75], ['bombardCannon', 40]] as const) {
+    for (const ground of [false, true]) {
+      const g = field(), source = g.addUnit(kind, 1, 39.5, 40.5);
+      const person = (owner: 1 | 2, x: number, y: number) => {
+        const u = g.addUnit('villager', owner, x, y); u.stance = 'noAttack'; u.hp = u.maxHp = 1000; return u;
+      };
+      const target = person(2, 45.5, 40.5), nearby = person(2, 45.5, 40.95), ally = person(1, 45.05, 40.5), outside = person(2, 45.5, 43.5);
+      g.setOrder(source, ground ? { type: 'attackGround', x: target.x, y: target.y } : { type: 'attack', target: target.id });
+      step(g, .3); stop(g, source); assert.equal(target.hp, 1000); assert.equal(nearby.hp, 1000);
+      step(g, 2); assert.equal(target.hp, 1000 - damage, `${kind}, ground=${ground}`); assert.equal(nearby.hp, target.hp); assert.equal(ally.hp, target.hp); assert.equal(outside.hp, 1000);
+    }
+  }
+});
+
+test('schema 9 keeps already launched bolts and siege splash on their prior impact rules', () => {
+  const { g, target, front, behind } = boltField(), raw = JSON.parse(g.serialize());
+  raw.version = 9; delete raw.projectiles[0].hitIds;
+  raw.projectiles[0].tx = target.x; raw.projectiles[0].duration = 4 / 6;
+  const migrated = Game.deserialize(JSON.stringify(raw)); assert.equal(migrated.state.version, 10); assert.equal(migrated.state.projectiles[0].hitIds, null);
+  step(migrated, .5); assert.equal((migrated.get(front.id) as Unit).hp, 1000);
+  step(migrated, .2); assert.equal((migrated.get(target.id) as Unit).hp, 989); assert.equal((migrated.get(behind.id) as Unit).hp, 1000);
+  const siege = field(), source = siege.addUnit('mangonel', 1, 39.5, 40.5), primary = siege.addUnit('villager', 2, 45.5, 40.5), secondary = siege.addUnit('villager', 2, 45.5, 41.2);
+  for (const u of [primary, secondary]) { u.hp = u.maxHp = 1000; u.stance = 'noAttack'; }
+  siege.setOrder(source, { type: 'attack', target: primary.id }); step(siege, .1); stop(siege, source);
+  const old = JSON.parse(siege.serialize()); old.version = 9; delete old.projectiles[0].hitIds; old.projectiles[0].splashScale = .5;
+  const loaded = Game.deserialize(JSON.stringify(old)); step(loaded, 2);
+  assert.equal((loaded.get(primary.id) as Unit).hp, 960); assert.equal((loaded.get(secondary.id) as Unit).hp, 980);
 });

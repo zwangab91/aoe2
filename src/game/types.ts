@@ -115,10 +115,12 @@ export interface Projectile extends Point {
   tx: number; ty: number; elapsed: number; duration: number; attacks: CombatClasses;
   radius: number; blastRadius: number; splashAllies: boolean; splashScale: number;
   ground: boolean; volley: number; cutsTrees?: 'single' | 'area';
+  // Null denotes an endpoint impact; an array records each piercing contact.
+  hitIds: number[] | null;
   visual: ProjectileVisual; arc: number;
 }
 export interface GameState {
-  version: 9; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 10; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';

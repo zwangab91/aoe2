@@ -8,7 +8,7 @@ import { readSave } from './save';
 import { classDamage, combatStats } from './rules';
 import { BUILDING_WEAPONS, UNIT_WEAPONS } from './ranged-data';
 import type { RangedWeapon } from './ranged-data';
-import { interceptPoint, randomShot, unitRadius } from './projectiles';
+import { interceptPoint, projectilePosition, randomShot, segmentHitsBox, segmentHitsCircle, unitRadius } from './projectiles';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameState, MatchOptions, Order, Owner, Player, Point, Projectile, Resource, ResourceNode, Stance, Tech, Unit, UnitKind } from './types';
 
 const emptyStockpile = () => ({ food: 0, wood: 0, gold: 0, stone: 0 });
@@ -34,7 +34,7 @@ export class Game {
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 9, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      version: 10, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], projectiles: [], randomState: (seed ^ 0x9e3779b9) >>> 0, difficulty, status: 'playing', fogTimer: 0,
       ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
@@ -564,19 +564,48 @@ export class Game {
       aim.x += Math.cos(angle) * radius; aim.y += Math.sin(angle) * radius;
     }
     const def = source.entity === 'unit' ? UNITS[source.kind] : undefined;
+    if (weapon.piercing && source.entity === 'unit') {
+      const length = distance(source, aim), range = Math.max(length, unitStats(source.kind, p, source).range);
+      // Provisional travel cap: native extra reach beyond attack range is unverified.
+      if (length > 1e-8) aim = { x: source.x + (aim.x - source.x) / length * range, y: source.y + (aim.y - source.y) / length * range };
+    }
     this.state.projectiles.push({
       id: this.state.nextId++, sourceId: source.id, owner: source.owner, target: target?.id ?? null,
       x: source.x, y: source.y, tx: aim.x, ty: aim.y, elapsed: 0, duration: Math.max(.05, distance(source, aim) / weapon.speed),
       attacks: { ...combatStats(source, p).attacks }, radius: weapon.radius, blastRadius: def?.splash ?? (ground ? .35 : 0),
-      splashAllies: ground || !!def?.splashAllies, splashScale: def?.class === 'siege' ? .5 : 1, ground,
+      splashAllies: ground || !!def?.splashAllies, splashScale: weapon.blastScale, ground, hitIds: weapon.piercing ? [] : null,
       volley: source.entity === 'building' && source.kind !== 'bombardTower' ? 1 + Math.floor(source.garrison.length / 5) : 1,
       ...(ground && def?.cutsTrees ? { cutsTrees: def.cutsTrees } : {}), visual: weapon.visual, arc: weapon.arc,
     });
   }
+  private projectileHit(shot: Projectile, target: Unit | Building, multiplier: number) {
+    const damage = classDamage(shot.attacks, combatStats(target, this.state.players[target.owner]).armors) * multiplier * shot.volley;
+    this.damage(target, damage, shot);
+    if (target.entity === 'unit' && target.hp > 0 && target.kind === 'villager' && target.stance !== 'noAttack' && target.order.type === 'idle') {
+      const source = this.get(shot.sourceId);
+      if (source && source.entity !== 'resource' && source.hp > 0 && source.owner !== target.owner) this.transition(target, { type: 'attack', target: source.id });
+    }
+  }
   private updateProjectiles(dt: number) {
     const flying: Projectile[] = [];
     for (const shot of this.state.projectiles) {
-      shot.elapsed += dt;
+      const previous = projectilePosition(shot);
+      shot.elapsed = Math.min(shot.duration, shot.elapsed + dt);
+      if (shot.hitIds !== null) {
+        const point = projectilePosition(shot);
+        for (const target of [...this.state.units, ...this.state.buildings]) {
+          if (target.hp <= 0 || target.owner === shot.owner || target.id === shot.sourceId || shot.hitIds.includes(target.id) || target.entity === 'unit' && target.garrisonedIn) continue;
+          const hit = target.entity === 'unit'
+            ? segmentHitsCircle(previous, point, target, shot.radius + unitRadius(target.kind))
+            : segmentHitsBox(previous, point, target, BUILDINGS[target.kind].size / 2, shot.radius);
+          if (!hit) continue;
+          shot.hitIds.push(target.id);
+          this.projectileHit(shot, target, target.id === shot.target ? 1 : .5);
+          this.state.effects.push({ kind: 'hit', x: target.x, y: target.y, life: .2, maxLife: .2, owner: shot.owner });
+        }
+        if (shot.elapsed + 1e-8 < shot.duration) flying.push(shot);
+        continue;
+      }
       if (shot.elapsed + 1e-8 < shot.duration) { flying.push(shot); continue; }
       const point = { x: shot.tx, y: shot.ty };
       const targets = [...this.state.units, ...this.state.buildings].filter(t => t.hp > 0 && t.id !== shot.sourceId && !(t.entity === 'unit' && t.garrisonedIn));
@@ -587,13 +616,8 @@ export class Game {
         if (target.owner === shot.owner && !shot.splashAllies) continue;
         const primary = !shot.ground && target === direct;
         if (!primary && (!shot.blastRadius || !overlaps(target, shot.blastRadius))) continue;
-        const multiplier = shot.ground || primary && target === intended ? 1 : primary ? .5 : shot.splashScale;
-        const damage = classDamage(shot.attacks, combatStats(target, this.state.players[target.owner]).armors) * multiplier * shot.volley;
-        this.damage(target, damage, shot);
-        if (target.entity === 'unit' && target.hp > 0 && target.kind === 'villager' && target.stance !== 'noAttack' && target.order.type === 'idle') {
-          const source = this.get(shot.sourceId);
-          if (source && source.entity !== 'resource' && source.hp > 0 && source.owner !== target.owner) this.transition(target, { type: 'attack', target: source.id });
-        }
+        const multiplier = shot.ground || primary && target === intended ? 1 : primary && !shot.blastRadius ? .5 : shot.splashScale;
+        this.projectileHit(shot, target, multiplier);
       }
       if (shot.cutsTrees) {
         const trees = this.state.nodes.filter(n => n.kind === 'tree' && n.amount > 0 && distance(n, point) <= (shot.cutsTrees === 'area' ? shot.blastRadius : .8)).sort((a, b) => distance(a, point) - distance(b, point));
