@@ -85,7 +85,10 @@ export type Order =
   | { type: 'build' | 'repair' | 'garrison' | 'heal' | 'follow' | 'guard' | 'board'; target: number }
   | { type: 'return'; target: number; resume: number };
 
+export interface CombatDisplay { attack: number; armor: number; pierceArmor: number; range: number; }
 export interface Unit extends Point {
+  /** Display-only observed stats in a multiplayer snapshot, never simulation input. */
+  observedCombat?: CombatDisplay;
   entity: 'unit'; id: number; kind: UnitKind; owner: Owner; hp: number; maxHp: number;
   order: Order; path: Point[]; pathTimer: number; cooldown: number; work: number;
   carrying: number; carryKind: Resource; facing: number; lastHit: number;
@@ -96,6 +99,7 @@ export interface Unit extends Point {
 }
 export interface Production { kind: UnitKind | Tech; type: 'unit' | 'tech'; elapsed: number; duration: number; paidCost?: Cost }
 export interface Building extends Point {
+  observedCombat?: CombatDisplay;
   entity: 'building'; id: number; kind: BuildingKind; owner: Owner; hp: number; maxHp: number;
   progress: number; queue: Production[]; rally: Point | null; cooldown: number; lastHit: number;
   amount: number; paidCost?: Cost;
@@ -118,7 +122,7 @@ export interface Player {
   gathered: Stockpile; kills: number; lost: number;
   civilization: Civilization; resigned: boolean;
 }
-export interface GameEvent { id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
+export interface GameEvent { owner?: Owner; id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
 export interface Projectile extends Point {
   id: number; owner: Owner; sourceId: number; target: number | null;

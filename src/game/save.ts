@@ -91,6 +91,7 @@ export function readSave(json: string): GameState {
     if (e.entity === 'resource') {
       if (!own(NODE_NAMES, e.kind) || !['food','wood','gold','stone'].includes(e.resource) || !finite(e.amount) || e.amount < 0 || !finite(e.variant) || e.hp !== undefined && !finite(e.hp) || e.owner !== undefined && ![0,1,2].includes(e.owner) || e.destination && !point(e.destination) || e.target != null && !integer(e.target) || e.cooldown !== undefined && !finite(e.cooldown)) fail();
     } else {
+      delete e.observedCombat; // Multiplayer display metadata is not an offline saved stat override.
       if (![1,2].includes(e.owner) || !finite(e.hp) || !finite(e.maxHp) || e.maxHp <= 0 || !finite(e.cooldown) || !finite(e.lastHit)) fail();
       if (e.entity === 'building') {
         if (!paidCost(e.paidCost)) fail();
@@ -133,7 +134,7 @@ export function readSave(json: string): GameState {
   }
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || state.ai.scout !== null && (!integer(state.ai.scout) || state.ai.scout >= state.nextId) || !finite(state.fogTimer) || !integer(state.eventId)) fail();
-  if (!Array.isArray(state.events) || state.events.length > 100 || !state.events.every(e => e && typeof e.text === 'string' && finite(e.time) && integer(e.id) && ['info','success','warning','battle'].includes(e.type))) fail();
+  if (!Array.isArray(state.events) || state.events.length > 100 || !state.events.every(e => e && typeof e.text === 'string' && finite(e.time) && integer(e.id) && (e.owner === undefined || [1, 2].includes(e.owner)) && ['info','success','warning','battle'].includes(e.type))) fail();
   if (legacyBuildings) {
     for (const b of state.buildings) if (b.progress < 1 && !b.paidCost) {
       const p = state.players[b.owner]; b.paidCost = adjustedCost('building', b.kind, p);
