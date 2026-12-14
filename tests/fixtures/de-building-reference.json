@@ -1145,6 +1145,52 @@
       "ReloadTime": 0,
       "TrainTime": 15,
       "internal_name": "FARM"
+    },
+    "palisadeGate": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 22
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 0,
+      "Attacks": [],
+      "Cost": {
+        "Wood": 30
+      },
+      "GarrisonCapacity": 0,
+      "HP": 240,
+      "ID": 792,
+      "LanguageNameId": 5186,
+      "LineOfSight": 6,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 0,
+      "ReloadTime": 0,
+      "TrainTime": 30,
+      "internal_name": "PGTAX"
     }
   },
   "upgrades": {
@@ -1336,10 +1382,10 @@
     }
   },
   "technologyHelp": {
-    "50": "Research <b>Masonry</b> (\u2039cost\u203a)<br>\nBuildings +10% HP, +1 melee/+1 pierce armor and +3 building armor.",
-    "51": "Research <b>Architecture</b> (\u2039cost\u203a)<br>\nBuildings +10% HP, +1 melee/+1 pierce armor and +3 building armor.",
-    "194": "Upgrade to <b>Fortified Wall</b> (\u2039cost\u203a)<br>\nUpgrades Stone Walls and Stone Gates to Fortified Walls and Gates, which are stronger.",
-    "379": "Research <b>Hoardings</b> (\u2039cost\u203a)<br>\nCastles, Kreposts and Donjons +1,000 HP."
+    "50": "Research <b>Masonry</b> (‹cost›)<br>\nBuildings +10% HP, +1 melee/+1 pierce armor and +3 building armor.",
+    "51": "Research <b>Architecture</b> (‹cost›)<br>\nBuildings +10% HP, +1 melee/+1 pierce armor and +3 building armor.",
+    "194": "Upgrade to <b>Fortified Wall</b> (‹cost›)<br>\nUpgrades Stone Walls and Stone Gates to Fortified Walls and Gates, which are stronger.",
+    "379": "Research <b>Hoardings</b> (‹cost›)<br>\nCastles, Kreposts and Donjons +1,000 HP."
   },
   "ageSource": {
     "repository": "HSZemi/aoe2dat",
@@ -3468,6 +3514,41 @@
         }
       ],
       "GarrisonType": 0
+    },
+    "792": {
+      "ID": 792,
+      "Name": "PGTAX",
+      "Class": 39,
+      "HitPoints": 240,
+      "LineOfSight": 6,
+      "GarrisonCapacity": 0,
+      "Armours": [
+        {
+          "Class": 21,
+          "Amount": 0
+        },
+        {
+          "Class": 11,
+          "Amount": 0
+        },
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 0
+        },
+        {
+          "Class": 22,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "GarrisonType": 0
     }
   },
   "ageTechnologies": {
@@ -3666,6 +3747,13 @@
         {
           "Type": 5,
           "A": 72,
+          "B": -1,
+          "C": 0,
+          "D": "1.66667"
+        },
+        {
+          "Type": 5,
+          "A": 792,
           "B": -1,
           "C": 0,
           "D": "1.66667"

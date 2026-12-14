@@ -39,6 +39,20 @@ test('a Goth guest unlocks Barracks Huskarls through authoritative paid research
   assert.ok(view.units.some(u => u.kind === 'huskarl' && u.owner === 1));
 });
 
+test('a Goth guest builds a palisade gate and retries never duplicate the price or lock toggle',()=>{
+ const f=setup();f.action(f.guest,{type:'civilization',civilization:'goths'});const g=f.start(),p=g.state.players[2];
+ g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);p.resources={food:1000,wood:1000,gold:1000,stone:1000};
+ const v=g.addUnit('villager',2,38.5,40.5);g.rebuildGrid();g.updateFog();
+ const place={type:'command',id:'wooden-gate',command:{type:'place',kind:'palisadeGate',point:{x:40,y:40},ids:[v.id]}};
+ assert.equal(f.action(f.guest,place),null);assert.equal(f.action(f.guest,place),null);assert.equal(p.resources.wood,970);
+ const gates=g.buildings(2).filter(b=>b.kind==='palisadeGate');assert.equal(gates.length,1);const gate=gates[0];f.advance(18);assert.equal(gate.progress,1);
+ const lock={type:'command',id:'lock-wooden-gate',command:{type:'gate',id:gate.id}};
+ assert.equal(f.action(f.guest,lock),null);assert.equal(f.action(f.guest,lock),null);assert.equal(gate.gateLocked,true);
+ assert.match(f.action(f.host,{...lock,id:'foreign-wooden-gate'})!,/own living/);f.advance(.2);
+ const shown=f.streams[1].received.state!.buildings.find(b=>b.id===gate.id)!;assert.equal(shown.owner,1);assert.equal(shown.kind,'palisadeGate');assert.equal(shown.gateLocked,true);
+ assert.equal(f.action(f.guest,{...lock,id:'unlock-wooden-gate'}),null);assert.equal(gate.gateLocked,false);
+});
+
 test('room codes, secret seats, host settings and readiness guard the same authoritative opening', () => {
   const f = setup(), room = f.service.get(f.host.code);
   assert.match(f.host.code, /^[A-Z2-9]{6}$/); assert.notEqual(f.host.token, f.guest.token); assert.equal(f.host.token.length, 32);

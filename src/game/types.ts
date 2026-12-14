@@ -15,7 +15,7 @@ export type UnitKind = 'samurai' | 'eliteSamurai' | 'catapultGalleon' | 'xolotlW
   | 'mountedCrossbowman' | 'heavyMountedCrossbowman'
   | 'fireGalley' | 'fireShip' | 'fastFireShip' | 'demolitionRaft' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard' | 'king' | 'commander';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
-  | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
+  | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'palisadeGate' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
 export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic' | 'shoreFish' | 'deepFish';
 export type Tech = 'eliteSamurai' | 'yasama' | 'kataparuto' | 'devotion' | 'heresy' | 'eagleWarrior' | 'eliteEagleWarrior' | 'eliteJaguarWarrior' | 'atlatl' | 'garlandWars' | 'eliteHuskarl' | 'anarchy' | 'perfusion' | 'eliteWoadRaider' | 'stronghold' | 'furorCeltica' | 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
   | 'doubleBitAxe' | 'bowSaw' | 'twoManSaw' | 'horseCollar' | 'heavyPlow' | 'cropRotation'

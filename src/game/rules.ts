@@ -18,6 +18,7 @@ export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
 export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].class === 'siege' || kind === 'tradeCart';
 export const cargoCapacity = (kind: UnitKind, _p: Player) => UNITS[kind].cargo ?? 0;
 export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== carrier.id && passenger.owner === carrier.owner && !passenger.garrisonedIn && !carrier.garrisonedIn && !passenger.cargo.length && (carrier.kind === 'transportShip' ? !isShip(passenger.kind) : isRam(carrier.kind) && isInfantry(passenger.kind));
+export const isGate = (kind: BuildingKind) => kind === 'gate' || kind === 'palisadeGate';
 export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean {
   const unitClass = UNITS[unit].class;
   return !!BUILDINGS[building].garrison && !['siege', 'ship', 'trade'].includes(unitClass)
@@ -145,7 +146,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   return s;
 }
 export function buildingStats(kind: BuildingKind, p: Player) {
-  const d = BUILDINGS[kind], n = ['wall','gate','palisade','farm','fishTrap'].includes(kind) ? 0 : count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
+  const d = BUILDINGS[kind], n = ['wall','gate','palisade','palisadeGate','farm','fishTrap'].includes(kind) ? 0 : count(p, 'masonry', 'architecture'), arrows = count(p, 'fletching', 'bodkinArrow', 'bracer');
   const bonuses = { ...d.bonuses };
   let hp = d.hp, attack = d.attack ?? 0, armor = d.meleeArmor ?? 0, pierceArmor = d.pierceArmor ?? 0;
   const age = BUILDING_AGES[kind]?.[p.age - 1];

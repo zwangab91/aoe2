@@ -122,7 +122,8 @@
     "dock": 45,
     "fishTrap": 199,
     "outpost": 598,
-    "bombardTower": 236
+    "bombardTower": 236,
+    "palisadeGate": 792
   },
   "extraBuildings": [
     155,

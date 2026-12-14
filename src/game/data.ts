@@ -25,6 +25,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDefinition> = {
   university: { name: 'University', description: 'Researches building, siege, and missile technologies.', size: 4, hp: 2100, cost: { wood: 200 }, buildTime: 60, age: 3, hotkey: 'U', meleeArmor: 2, pierceArmor: 9, vision: 6 },
   palisade: { name: 'Palisade Wall', description: 'A cheap wooden barrier. Drag to place a connected wall.', size: 1, hp: 150, cost: { wood: 3 }, buildTime: 7, age: 1, hotkey: 'P', meleeArmor: 2, pierceArmor: 5, vision: 2 },
   wall: { name: 'Stone Wall', description: 'A strong barrier. Drag to place a connected wall.', size: 1, hp: 1080, cost: { stone: 5 }, buildTime: 10, age: 2, hotkey: 'D', meleeArmor: 8, pierceArmor: 10, vision: 2 },
+  palisadeGate: { name: 'Palisade Gate', description: 'A wooden gate for friendly passage. Can be locked; cannot be converted.', size: 2, hp: 240, cost: { wood: 30 }, buildTime: 30, age: 1, hotkey: 'Z', meleeArmor: 0, pierceArmor: 0, vision: 6 },
   gate: { name: 'Gate', description: 'Opens for friendly units. Lock it to block all passage.', size: 2, hp: 1650, cost: { stone: 30 }, buildTime: 70, age: 2, hotkey: 'G', meleeArmor: 0, pierceArmor: 0, vision: 6 },
   wonder: { name: 'Wonder', description: 'In Standard victory mode, defend a completed Wonder for 200 years (1,000 game seconds) to win.', size: 5, hp: 4800, cost: { gold: 1000, stone: 1000, wood: 1000 }, buildTime: 3500, age: 4, hotkey: 'R', meleeArmor: 3, pierceArmor: 10, vision: 8 },
 };

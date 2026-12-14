@@ -1,0 +1,577 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "scope": "Base building stats, costs, times and help from the update 188329 secondary reference. Completed Town Center 109 TrainTime is not its foundation construction time; see de-defense-effects.json."
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "gameUpdate": 147949,
+    "scope": "Older supplementary age variants, automatic effects, Masonry/Architecture target classes, Fortified Gate. Never overrides newer base Dock/Fish Trap stats or Hoardings help."
+  },
+  "building": {
+    "AccuracyPercent": 100,
+    "Armours": [
+      {
+        "Amount": 0,
+        "Class": 21
+      },
+      {
+        "Amount": 0,
+        "Class": 11
+      },
+      {
+        "Amount": 0,
+        "Class": 4
+      },
+      {
+        "Amount": 0,
+        "Class": 3
+      },
+      {
+        "Amount": 0,
+        "Class": 22
+      },
+      {
+        "Amount": 0,
+        "Class": 31
+      }
+    ],
+    "Attack": 0,
+    "Attacks": [],
+    "Cost": {
+      "Wood": 30
+    },
+    "GarrisonCapacity": 0,
+    "HP": 240,
+    "ID": 792,
+    "LanguageNameId": 5186,
+    "LineOfSight": 6,
+    "MeleeArmor": 0,
+    "MinRange": 0,
+    "PierceArmor": 0,
+    "Range": 0,
+    "ReloadTime": 0,
+    "TrainTime": 30,
+    "internal_name": "PGTAX"
+  },
+  "help": "Build <b>Palisade Gate</b> (‹cost›)<br>\nFragile wooden gate that can be built into existing walls to allow movement of friendly units. Can be locked and unlocked. Cannot be converted by enemy Monks.‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+  "trees": {
+    "Britons": {
+      "sha256": "f2b4ba0dc2b8b9932a55eb72de17070088f9bf5484308b5d8fa660195342c0b0",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    },
+    "Franks": {
+      "sha256": "6cac478c4429edd704acb6bad6c1bf323b6d8f92cf5fece66dc021358497a915",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    },
+    "Byzantines": {
+      "sha256": "6930e8104346e93fa2ed4e4013f10d16d11b27ffc91ada82b9e02eedddd993ca",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    },
+    "Spanish": {
+      "sha256": "0b0f0d3699a42cf2e456474a153127915896cd0eb88b38207e87cc7d8e3e47c3",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    },
+    "Celts": {
+      "sha256": "2e11cd2bbab99528e285890d2e0c207b61f1795b18f58c31867288936bf5e0e2",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    },
+    "Goths": {
+      "sha256": "c8aa3deaa34438779c4d84cab8e60e5d924881aff2cfffbb1ae84e2879b97f56",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    },
+    "Aztecs": {
+      "sha256": "c1c01aa2164baee44ae38c439811f730dcaa0604c8ea680bf695fd21f5f72466",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    },
+    "Japanese": {
+      "sha256": "6abf5afa0d7945501d8b49f3accf039e2602e36e0039a3209e0d583d7c32e79e",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
+    }
+  },
+  "olderUnit": {
+    "ID": 792,
+    "Class": 39,
+    "HitPoints": 240,
+    "CollisionSize": {
+      "x": 2,
+      "y": "0.5",
+      "z": 4
+    },
+    "Creatable": {
+      "ResourceCosts": [
+        {
+          "Type": 1,
+          "Amount": 30,
+          "Flag": 1
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        }
+      ],
+      "TrainTime": 30,
+      "TrainLocationID": 118,
+      "ButtonID": 12,
+      "RearAttackModifier": 0,
+      "FlankAttackModifier": 1,
+      "CreatableType": 255,
+      "HeroMode": 0,
+      "GarrisonGraphic": -1,
+      "TotalProjectiles": 0,
+      "MaxTotalProjectiles": 0,
+      "ProjectileSpawningArea": [
+        "0.000000",
+        "0.000000",
+        "0.000000"
+      ],
+      "SecondaryProjectileUnit": -1,
+      "SpecialGraphic": -1,
+      "SpecialAbility": 0,
+      "DisplayedPierceArmour": 0,
+      "SpawningGraphic": -1,
+      "UpgradeGraphic": -1,
+      "HeroGlowGraphic": -1,
+      "MaxCharge": 0,
+      "RechargeRate": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "MinConversionTimeMod": 0,
+      "MaxConversionTimeMod": 0,
+      "ConversionChanceMod": 3
+    },
+    "Building": {
+      "ConstructionGraphicID": 8179,
+      "SnowGraphicID": -1,
+      "AdjacentMode": 1,
+      "GraphicsAngle": 0,
+      "DisappearsWhenBuilt": 1,
+      "StackUnitID": 789,
+      "FoundationTerrainID": -1,
+      "OldOverlayID": -1,
+      "TechID": -1,
+      "CanBurn": 0,
+      "Annexes": [
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            "-1.5",
+            0
+          ]
+        },
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            "1.5",
+            0
+          ]
+        },
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            0,
+            0
+          ]
+        },
+        {
+          "UnitID": -1,
+          "Misplacement": [
+            0,
+            0
+          ]
+        }
+      ],
+      "HeadUnit": -1,
+      "TransformUnit": -1,
+      "TransformSound": -1,
+      "ConstructionSound": 412,
+      "GarrisonType": 0,
+      "GarrisonHealRate": 0,
+      "GarrisonRepairRate": 0,
+      "PileUnit": -1
+    }
+  },
+  "feudalEffect": {
+    "id": 293,
+    "commands": [
+      {
+        "Type": 5,
+        "A": 792,
+        "B": -1,
+        "C": 0,
+        "D": "1.66667"
+      }
+    ]
+  },
+  "limitations": [
+    "Current base records and civilization availability use DE 188329. The Feudal HP multiplier and native foundation geometry are separately pinned to DE 147949.",
+    "Both gate types currently share the engine’s two-by-two placement and owner-only passability. Native four-part rectangular/diagonal footprints, rotation, building over an existing wall, allied passage and enemy piggyback passage are not implemented or validated.",
+    "The optional atlas supplies gate posts and a central panel. Open gates omit that panel rather than playing the native opening animation."
+  ]
+}

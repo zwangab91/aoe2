@@ -1,6 +1,6 @@
 import source from '../../assets/de-source.json';
 import { BUILDINGS } from '../game/data';
-import { buildingLevel } from '../game/rules';
+import { buildingLevel, isGate } from '../game/rules';
 import type { Game } from '../game/engine';
 import type { Building, BuildingKind, Civilization, ResourceNode, Unit, UnitKind } from '../game/types';
 
@@ -108,7 +108,7 @@ export class DEAssets {
     // Request all parts before drawing any: a Town Center must never appear split.
     const ready=parts.map(p=>this.frameReady(frame(p)));if(ready.some(x=>!x))return false;
     for(let i=0;i<parts.length;i++){
-      if(b.kind==='gate'&&b.gateOpen&&i===1)continue;
+      if(isGate(b.kind)&&b.gateOpen&&i===1)continue;
       const [,dx,dy,ox=0,oy=0]=parts[i];
       this.blit(ctx,frame(parts[i]),COLORS[b.owner],(dy+dx)*32,(dy-dx)*16,ox,oy);
     }

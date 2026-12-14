@@ -114,6 +114,7 @@ export const BUILDING_COMBAT: Record<BuildingKind, CombatProfile> = {
   outpost: {"attacks":{},"armors":{"3":0,"4":0,"11":0,"21":0,"31":0}},
   bombardTower: {"attacks":{"3":120,"16":40,"30":1},"armors":{"3":9,"4":3,"11":0,"13":0,"21":0,"23":0,"31":3}},
   farm: {"attacks":{},"armors":{"3":0,"4":0,"11":0,"21":0,"31":0}},
+  palisadeGate: {"attacks":{},"armors":{"3":0,"4":0,"11":0,"21":0,"22":0,"31":0}},
 };
 
 export const BUILDING_COMBAT_UPGRADES: Record<'guardTower' | 'keep' | 'fortifiedWall', CombatProfile> = {

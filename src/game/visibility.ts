@@ -25,7 +25,7 @@ export function buildingAppearance(building: Building, state: GameState, viewer:
   const player = state.players[building.owner];
   let shape = 2;
   if (building.kind === 'wall' || building.kind === 'palisade') {
-    const neighbors = state.buildings.filter(b => b.hp > 0 && b.owner === building.owner && b.id !== building.id && ['wall', 'palisade', 'gate'].includes(b.kind) && entityVisible(state, b, viewer));
+    const neighbors = state.buildings.filter(b => b.hp > 0 && b.owner === building.owner && b.id !== building.id && ['wall', 'palisade', 'palisadeGate', 'gate'].includes(b.kind) && entityVisible(state, b, viewer));
     const has = (dx: number, dy: number) => neighbors.some(b => Math.abs(b.x - building.x - dx) < .2 && Math.abs(b.y - building.y - dy) < .2);
     if (has(1, 0) && has(-1, 0)) shape = 1;
     else if (has(0, 1) && has(0, -1)) shape = 0;

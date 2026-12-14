@@ -17,8 +17,8 @@ function field(civilization: Civilization = 'britons') {
   g.rebuildGrid(); return g;
 }
 
-test('24 building definitions match pinned DE HP, costs, build times, armor and sight', () => {
-  assert.equal(Object.keys(ref.buildings).length, 24);
+test('25 building definitions match pinned DE HP, costs, build times, armor and sight', () => {
+  assert.equal(Object.keys(ref.buildings).length, 25);
   for (const [kind, r] of Object.entries(ref.buildings) as [BuildingKind, any][]) {
     const d = BUILDINGS[kind];
     for (const [key, source] of Object.entries({ hp: 'HP', meleeArmor: 'MeleeArmor', pierceArmor: 'PierceArmor', vision: 'LineOfSight' })) assert.equal((d as any)[key], r[source], `${kind}.${key}`);
@@ -43,7 +43,7 @@ test('building age variants agree with the separately pinned DE 147949 extractio
   }
   for (let age = 1; age <= 4; age++) {
     p.age = age;
-    for (const [kind, tech, threshold] of [['palisade', 72, 2], ['wall', 71, 3], ['gate', 71, 3]] as [BuildingKind, number, number][]) {
+    for (const [kind, tech, threshold] of [['palisade', 72, 2], ['palisadeGate', 72, 2], ['wall', 71, 3], ['gate', 71, 3]] as [BuildingKind, number, number][]) {
       const raw = ref.buildings[kind], effect = ref.ageTechnologies[tech].EffectCommands.find((c: any) => c.A === raw.ID && c.C === 0);
       assert.equal(buildingStats(kind, p).hp, Math.round(raw.HP * (age >= threshold ? Number(effect.D) : 1)), `${kind} age ${age}`);
     }

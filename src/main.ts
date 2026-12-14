@@ -12,7 +12,7 @@ import { multiplayerHome, roomLobby } from './ui/multiplayer';
 import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { researchTime, unitHasProducer, trebuchetSetupTime } from './game/rules';
+import { researchTime, unitHasProducer, trebuchetSetupTime, isGate } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
@@ -281,6 +281,10 @@ class App {
     if (key === 'f10') { this.showMenu(); return; }
     if (key === '?' || key === 'f1') { event.preventDefault(); this.showHelp(); return; }
     if (key === '.') { this.idleVillager(); return; }
+    if (event.shiftKey && this.tab === 'build' && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) {
+      const kind = (Object.keys(BUILDINGS) as BuildingKind[]).find(k => BUILDINGS[k].hotkey.toLowerCase() === key && this.selectedUnits().some(u => u.kind === (BUILDINGS[k].builder ?? 'villager')));
+      if (kind) { this.handleAction('build', kind); return; }
+    }
     if (key === 'z') { this.select(this.game.units(1).filter(u => u.kind !== 'villager' && (UNITS[u.kind].attack > 0 || isMonk(u.kind)) && !u.garrisonedIn).map(u => u.id)); return; }
     if (key === 'u' && !event.shiftKey && this.selectedUnits().some(u => UNITS[u.kind].cargo)) { this.commandMode = 'unload'; this.updateUI(); return; }
     if (key === 'r' && !event.shiftKey && this.selectedUnits().some(u => UNITS[u.kind].attackGround)) { this.commandMode = 'attackGround'; this.updateUI(); return; }
@@ -297,10 +301,6 @@ class App {
       const kind = (Object.keys(UNITS) as UnitKind[]).find(k => !UNITS[k].scenarioOnly && !UNITS[k].base && !civ.unavailableUnits.includes(k) && unitHasProducer(k, entity.kind) && (!UNITS[k].civilization || UNITS[k].civilization === civilization) && UNITS[k].hotkey.toLowerCase() === key);
       if (kind) { this.execute({ type: 'train', id: entity.id, kind }); return; }
     }
-    if (event.shiftKey && this.tab === 'build' && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) {
-      const kind = (Object.keys(BUILDINGS) as BuildingKind[]).find(k => BUILDINGS[k].hotkey.toLowerCase() === key && this.selectedUnits().some(u => u.kind === (BUILDINGS[k].builder ?? 'villager')));
-      if (kind) { this.handleAction('build', kind); return; }
-    }
     this.keys.add(key);
   }
 
@@ -311,7 +311,9 @@ class App {
     else if (action === 'menu') this.showMenu();
     else if (action === 'help') this.showHelp();
     else if (action === 'tech-tree') this.showTechTree();
-    else if (action === 'tree-detail') {const [type,id]=kind!.split(':');const d=type==='unit'?UNITS[id as UnitKind]:TECHS[id as Tech],requirements=[...(d.requires??[])];if(type==='unit'&&UNITS[id as UnitKind].upgrade)requirements.push(UNITS[id as UnitKind].upgrade!);$('#tree-info').textContent=d.name+': '+d.description+(type==='unit'?Object.entries(UNITS[id as UnitKind].additionalBuildings??{}).map(([b,t])=>' '+BUILDINGS[b as BuildingKind].name+' production requires '+TECHS[t].name+'.').join(''):'')+(requirements.length?' Requires '+[...new Set(requirements)].map(t=>TECHS[t].name).join(', ')+'.':'');}
+    else if (action === 'tree-detail') {const [type,id]=kind!.split(':');
+      if(type==='building'){const d=BUILDINGS[id as BuildingKind],c=CIVILIZATIONS[$<HTMLSelectElement>('#tree-civilization').value as Civilization],requirements=[...(d.requires??[]).map(k=>BUILDINGS[k].name),...(d.requiresTechs??[]).map(t=>TECHS[t].name)];$('#tree-info').textContent=d.name+': '+d.description+' Available in '+AGE_NAMES[d.age-1]+'.'+(requirements.length?' Requires '+requirements.join(', ')+'.':'')+(c.unavailableBuildings?.includes(id as BuildingKind)?' Unavailable to '+c.name+'.':'');return;}
+      const d=type==='unit'?UNITS[id as UnitKind]:TECHS[id as Tech],requirements=[...(d.requires??[])];if(type==='unit'&&UNITS[id as UnitKind].upgrade)requirements.push(UNITS[id as UnitKind].upgrade!);$('#tree-info').textContent=d.name+': '+d.description+(type==='unit'?Object.entries(UNITS[id as UnitKind].additionalBuildings??{}).map(([b,t])=>' '+BUILDINGS[b as BuildingKind].name+' production requires '+TECHS[t].name+'.').join(''):'')+(requirements.length?' Requires '+[...new Set(requirements)].map(t=>TECHS[t].name).join(', ')+'.':'');}
     else if (action === 'close') {if(this.started)this.dialog.close();else this.showHome();}
     else if (action === 'start') this.startNew();
     else if (action === 'home') this.showHome();
@@ -727,7 +729,7 @@ class App {
           html += this.commandCard('trade-buy',r,`Buy 100 ${r}`,`Spend ${this.game.marketPrice(r,true)} gold. Market prices change after every trade.`,'gold',{gold:this.game.marketPrice(r,true)}) + this.commandCard('trade-sell',r,`Sell 100 ${r}`,`Receive ${this.game.marketPrice(r,false)} gold.`,r,{[r]:100});
         }
         if (BUILDINGS[entity.kind].garrison) html += this.commandCard('ungarrison','',`Ungarrison (${entity.garrison.length})`,'Release garrisoned units.','arrow');
-        if (entity.kind === 'gate') html += this.commandCard('gate','',entity.gateLocked ? 'Unlock gate' : 'Lock gate','Control friendly passage.','shield');
+        if (isGate(entity.kind)) html += this.commandCard('gate','',entity.gateLocked ? 'Unlock gate' : 'Lock gate','Control friendly passage.','shield');
         if (entity.kind === 'farm' || entity.kind === 'fishTrap') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off',`Reseeding costs ${BUILDINGS[entity.kind].cost.wood} wood.`,'food');
         html += this.commandCard('delete','','Delete building','Remove the selected building.','close',{},'Del');
       }

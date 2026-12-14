@@ -1,4 +1,4 @@
-import { buildingLevel } from '../game/rules';
+import { buildingLevel, isGate } from '../game/rules';
 import { BUILDINGS, UNITS } from '../game/data';
 import { Game } from '../game/engine';
 import { buildingAppearance, hiddenBuildings } from '../game/visibility';
@@ -118,7 +118,7 @@ export class Renderer {
   }
   private buildingSprite(building: Building | BuildingMemory, game:Game): HTMLCanvasElement {
     const { civilization, age, level, shape } = building.entity === 'memory' ? building : buildingAppearance(building, game.state);
-    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}:${level}:${civilization}:${age}:${shape}:${building.kind==='house'?building.id%3:0}`;
+    const key = `${building.kind}:${building.owner}:${isGate(building.kind) && building.gateOpen}:${level}:${civilization}:${age}:${shape}:${building.kind==='house'?building.id%3:0}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas'); sprite.width = 512; sprite.height = 512;

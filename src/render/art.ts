@@ -1,4 +1,5 @@
 import { deAssets } from './de-assets';
+import { isGate } from '../game/rules';
 import { BUILDINGS, UNITS } from '../game/data';
 import type { Building, BuildingKind, ResourceNode, Unit, UnitKind, Civilization } from '../game/types';
 
@@ -156,11 +157,12 @@ export function drawBuilding(ctx: Ctx, building: Pick<Building, 'kind' | 'owner'
     for (let i=-.4;i<=.45;i+=.16) { line(ctx,iso(i,-.4),iso(i,.4),'#c1b787',.8); line(ctx,iso(-.4,i),iso(.4,i),'#c1b787',.8); }
     for (const [x,y] of [[-.45,-.45],[.45,-.45],[.45,.45],[-.45,.45]]) line(ctx,iso(x,y,-3),iso(x,y,12),'#b69865',3);
     flag(ctx,-.4,-.4,12,owner,time);
-  } else if (kind === 'wall' || kind === 'palisade' || kind === 'gate') {
-    const wood = kind === 'palisade';
-    if (kind === 'gate') {
-      crenels(ctx, -.95, -.85, .55, .55, 43 + level * 10); crenels(ctx, .4, .4, .55, .55, 43 + level * 10);
-      line(ctx, iso(-.4, -.3, 35 + level * 10), iso(.4, .4, 35 + level * 10), '#b9b699', 7);
+  } else if (kind === 'wall' || kind === 'palisade' || isGate(kind)) {
+    const wood = kind === 'palisade' || kind === 'palisadeGate';
+    if (isGate(kind)) {
+      if (wood) { box(ctx,-.95,-.85,.55,.55,35,'#a08050','#6d5739','#b59460'); box(ctx,.4,.4,.55,.55,35,'#a08050','#6d5739','#b59460'); }
+      else { crenels(ctx, -.95, -.85, .55, .55, 43 + level * 10); crenels(ctx, .4, .4, .55, .55, 43 + level * 10); }
+      line(ctx, iso(-.4, -.3, 35 + level * 10), iso(.4, .4, 35 + level * 10), wood ? '#876943' : '#b9b699', 7);
       if (!building.gateOpen) for (let i = -.3; i <= .4; i += .13) line(ctx, iso(i, i), iso(i, i, 32), '#65533b', 4);
     } else {
       box(ctx, -.45, -.45, .9, .9, wood ? 23 : 35 + level * 10, wood ? '#a08050' : '#b7b49a', wood ? '#6d5739' : '#818b7a', wood ? '#b59460' : '#c9c5a7');

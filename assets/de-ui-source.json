@@ -257,7 +257,8 @@
     "unit:eliteSamurai": "img/Unit/483.png",
     "tech:yasama": "img/Tech/33.png",
     "tech:kataparuto": "img/Tech/107.png",
-    "tech:eliteSamurai": "img/Unit/483.png"
+    "tech:eliteSamurai": "img/Unit/483.png",
+    "building:palisadeGate": "img/Building/44.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1359,6 +1360,11 @@
     },
     "tech:eliteSamurai": {
       "upgradeTo": "eliteSamurai"
+    },
+    "building:palisadeGate": {
+      "node_id": 792,
+      "picture_index": 44,
+      "name": "Palisade Gate"
     }
   },
   "missing": [

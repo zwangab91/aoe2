@@ -8,7 +8,7 @@ Source: [AoE2 Replays](https://github.com/sk8erlucas/aoe2-replays/tree/88bcd1de9
 
 - `assets/de-source.json` records the source pin, entity-ID mapping, selected terrain, and missing categories.
 - `scripts/curate-de-assets.mjs` downloads static JSON/WebP only, checks generation compatibility and WebP signatures, extracts the referenced frame subset, and checks SHA-256 integrity against `assets/de-assets.lock.json`.
-- The current selection has **15,502 frames, 314 atlas pages, and 634 source files** including base/color-mask pages, terrain and manifests: **41,870,628 bytes** before the generated subset manifest.
+- The current selection has **15,504 frames, 314 atlas pages, and 634 source files** including base/color-mask pages, terrain and manifests: **41,870,628 bytes** before the generated subset manifest.
 - `public/de-assets/` is deliberately gitignored. Run `npm run assets:de` to reproduce it, then `npm run build`. No API key, game installation or paid generation service is needed.
 - In this Cloud environment, Node 24 needs `NODE_USE_ENV_PROXY=1 npm run assets:de` to use the configured network proxy. Normal direct internet connections need no extra variable.
 - Re-running verifies cached bytes. An importer/source selection change must deliberately run the affected `node scripts/curate-de-assets.mjs --update-lock` or `node scripts/curate-de-ui.mjs --update-lock` after review; unexpected source file hashes still fail.
@@ -19,7 +19,7 @@ Downloaded artwork is served locally from the same origin as the game. If the pa
 
 | Category | Implemented | Remaining gap |
 | --- | --- | --- |
-| Buildings | The 23 sprite-based building types, plus farm terrain; age and architecture selection for all eight supported civilizations; tower/wall upgrades; Town Center subparts; house variants | Original construction/destruction sequences, gate opening animation, animated windmill/special effects |
+| Buildings | The 24 sprite-based building types, plus farm terrain; age and architecture selection for all eight supported civilizations; tower/wall upgrades; Town Center subparts; house variants | Original construction/destruction sequences, gate opening animation, animated windmill/special effects |
 | Units | All 80 ordinary roster types; packed/unpacked trebuchets; male/female villagers; available directional idle, walk and attack frames; worker task/carry animation | King and campaign commander; full animation timing, missing ship attack/movement sequences, death frames and projectile fidelity |
 | Ships | Hulls and independently anchored, direction-dependent sail layers | Full wake, explosion and fire effects |
 | Terrain/resources | Grass, dirt, beach, water, farm textures; trees/stumps, berries, mines, sheep, boar, deer, relics, fish | Native resolution, elevation, original terrain blending and all biomes |
@@ -29,7 +29,7 @@ The scene composition, UI and Loire campaign map remain independently drawn. The
 
 ## Interface artwork and HUD
 
-The separate UI pack comes from [Siege Engineers’ AoE2 Tech Tree](https://github.com/SiegeEngineers/aoe2techtree/tree/e56728e76b7d08301fba7b18d5f16bc8554c109a), pinned to `e56728e76b7d08301fba7b18d5f16bc8554c109a`. `assets/de-ui-source.json` records 245 role mappings; `assets/de-ui.lock.json` pins 202 files (194 unique images and eight civilization reference trees), totaling 1,462,662 bytes. `npm run assets:ui` imports only this pack; `npm run assets:de` imports both packs. Files remain in gitignored `public/de-ui/` and are served locally.
+The separate UI pack comes from [Siege Engineers’ AoE2 Tech Tree](https://github.com/SiegeEngineers/aoe2techtree/tree/e56728e76b7d08301fba7b18d5f16bc8554c109a), pinned to `e56728e76b7d08301fba7b18d5f16bc8554c109a`. `assets/de-ui-source.json` records 246 role mappings; `assets/de-ui.lock.json` pins 203 files (195 unique images and eight civilization reference trees), totaling 1,465,690 bytes. `npm run assets:ui` imports only this pack; `npm run assets:de` imports both packs. Files remain in gitignored `public/de-ui/` and are served locally.
 
 Image filenames use the source tree's **picture index**, not its game entity ID: Villager 83 uses `img/Unit/15.png`; Town Center 109 uses `img/Building/28.png`; Loom 22 uses `img/Tech/6.png`. The recorded node-to-picture mapping prevents accidentally displaying a different unit or technology. Unit upgrades use their upgraded unit portrait; shared Warships and Heavy Warships research uses its dedicated DE technology icon. Fire Galley, Demolition Raft, Fishing Lines, Gillnets, both hull technologies, Mounted/Heavy Mounted Crossbowmen and the added land research are mapped from the same pinned tree. Battering Ram uses entity 1258 in both the data and world-art source. The legacy Bearded Axe technology is absent from the pinned current DE tree and uses an explicitly documented generic unique-technology crown; Cannon Galleon's legacy unlock uses its unit portrait. King and the original commander retain fallback portraits. The paper texture is the source's `bg_aoe2_hd_paper.jpg`, not an assertion that the original DE HUD texture has been located.
 
@@ -76,3 +76,6 @@ Catapult Galleon curation adds entity 2633 and current portrait 591 from the exi
 
 
 Japanese curation adds architecture civilization 5 and Samurai/Elite Samurai sprites 291/560 from the same pinned atlas generation, with directional idle, walk and attack frames. The pinned Japanese tree maps their portraits to 44/483 and Yasama/Kataparuto to the existing age-specific unique-technology crowns. The elite technology uses the elite portrait. The importer downloaded 35 world files and three UI files (two portraits and the tree), reusing the prior 599 world and 199 UI files. Native charged movement animation, original resolution and HUD/menu frame art remain outside this coverage.
+
+
+Palisade Gate curation adds building 792 and picture-index 44 from the existing pins. Two additional frames provide native posts and a central panel across all eight supported architecture mappings. Existing atlas pages already contain both frames, so all 634 world files were reused; one UI portrait was downloaded. Open gates omit the central panel using the shared gate adapter. Native opening animation, rotation and multipart footprints remain unimplemented.
