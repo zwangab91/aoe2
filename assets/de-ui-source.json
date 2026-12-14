@@ -8,7 +8,8 @@
     "data/trees/BYZANTINES.json",
     "data/trees/SPANISH.json",
     "data/trees/CELTS.json",
-    "data/trees/GOTHS.json"
+    "data/trees/GOTHS.json",
+    "data/trees/AZTECS.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -237,7 +238,17 @@
     "unit:eliteHuskarl": "img/Unit/478.png",
     "tech:anarchy": "img/Tech/33.png",
     "tech:perfusion": "img/Tech/107.png",
-    "tech:eliteHuskarl": "img/Unit/478.png"
+    "tech:eliteHuskarl": "img/Unit/478.png",
+    "unit:eagleScout": "img/Unit/109.png",
+    "unit:eagleWarrior": "img/Unit/148.png",
+    "unit:eliteEagleWarrior": "img/Unit/149.png",
+    "unit:jaguarWarrior": "img/Unit/110.png",
+    "unit:eliteJaguarWarrior": "img/Unit/486.png",
+    "tech:eagleWarrior": "img/Unit/148.png",
+    "tech:eliteEagleWarrior": "img/Unit/149.png",
+    "tech:eliteJaguarWarrior": "img/Unit/486.png",
+    "tech:atlatl": "img/Tech/33.png",
+    "tech:garlandWars": "img/Tech/107.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1250,6 +1261,50 @@
     },
     "tech:eliteHuskarl": {
       "upgradeTo": "eliteHuskarl"
+    },
+    "unit:eagleScout": {
+      "node_id": 751,
+      "picture_index": 109,
+      "name": "Eagle Scout"
+    },
+    "unit:eagleWarrior": {
+      "node_id": 753,
+      "picture_index": 148,
+      "name": "Eagle Warrior"
+    },
+    "unit:eliteEagleWarrior": {
+      "node_id": 752,
+      "picture_index": 149,
+      "name": "Elite Eagle Warrior"
+    },
+    "unit:jaguarWarrior": {
+      "node_id": 725,
+      "picture_index": 110,
+      "name": "Jaguar Warrior"
+    },
+    "unit:eliteJaguarWarrior": {
+      "node_id": 726,
+      "picture_index": 486,
+      "name": "Elite Jaguar Warrior"
+    },
+    "tech:eagleWarrior": {
+      "upgradeTo": "eagleWarrior"
+    },
+    "tech:eliteEagleWarrior": {
+      "upgradeTo": "eliteEagleWarrior"
+    },
+    "tech:eliteJaguarWarrior": {
+      "upgradeTo": "eliteJaguarWarrior"
+    },
+    "tech:atlatl": {
+      "node_id": 460,
+      "picture_index": 33,
+      "name": "atlatl"
+    },
+    "tech:garlandWars": {
+      "node_id": 24,
+      "picture_index": 107,
+      "name": "garlandWars"
     }
   },
   "missing": [
@@ -1259,5 +1314,5 @@
     "original command/stance icons",
     "original game fonts"
   ],
-  "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
+  "rights": "Age of Empires II artwork \u00a9 Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
 }

@@ -9,7 +9,8 @@
     "byzantines": 7,
     "spanish": 14,
     "celts": 13,
-    "goths": 3
+    "goths": 3,
+    "aztecs": 15
   },
   "units": {
     "villager": 83,
@@ -82,7 +83,12 @@
     "woadRaider": 232,
     "eliteWoadRaider": 534,
     "huskarl": 41,
-    "eliteHuskarl": 555
+    "eliteHuskarl": 555,
+    "eagleScout": 751,
+    "eagleWarrior": 753,
+    "eliteEagleWarrior": 752,
+    "jaguarWarrior": 725,
+    "eliteJaguarWarrior": 726
   },
   "extraUnits": [
     293,

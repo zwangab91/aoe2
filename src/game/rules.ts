@@ -63,11 +63,13 @@ export function upgradedUnit(kind: UnitKind, p: Player): UnitKind {
   return current;
 }
 export const resolvedUnit = (kind: UnitKind, p: Player) => upgradedUnit(UNITS[kind].base ?? kind, p);
-export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' | 'packed'>) {
+export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' | 'packed' | 'militaryKills'>) {
   const d = UNITS[kind], s = { ...d, ...(unit?.packed ? d.packedStats : {}), accuracy: UNIT_WEAPONS[kind]?.accuracy ?? 100, minRange: UNIT_WEAPONS[kind]?.minRange ?? d.minRange };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class) || (d.base ?? kind) === 'hulk';
   const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && !isGunpowder(kind) || (d.base ?? kind) === 'galley';
   if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
+  if (isInfantry(kind) && has(p, 'garlandWars')) s.attack += 4;
+  if ((d.base ?? kind) === 'jaguarWarrior') s.attack += unit?.militaryKills ?? 0;
   if (arrows) {
     const n = count(p, 'fletching', 'bodkinArrow', 'bracer');
     s.attack += n + Number(has(p, 'chemistry')); s.range += n;
@@ -95,6 +97,12 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   if ((d.base ?? kind) === 'militia' && has(p, 'gambesons')) s.pierceArmor++;
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
   if ((d.base ?? kind) === 'scout') s.vision = (d.vision ?? 4) + 2 * (p.age - 1);
+  // Older extracted age effects; current native modifiers remain an audit item.
+  if (kind === 'eagleScout') {
+    if (p.age >= 2) s.vision = (d.vision ?? 5) + 1;
+    if (p.age >= 3) s.attack += 3;
+  }
+  if (d.class === 'skirmisher' && has(p, 'atlatl')) { s.attack++; s.range++; s.vision = (s.vision ?? 6) + 1; }
   if (p.civilization === 'franks') {
     if (isMounted(kind) && !isMonk(kind) && p.age >= 2) s.hp = Math.round(s.hp * 1.2);
     if ((d.base ?? kind) === 'knight') s.vision = (d.vision ?? 6) + 2;
@@ -120,6 +128,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   if (has(p, 'siegeEngineers') && (d.class === 'siege' && d.range > 2 || kind === 'dromon')) s.range++;
   if (kind === 'dromon' && has(p, 'siegeEngineers')) s.vision = (s.vision ?? 14) + 1;
   if (isMonk(kind)) { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
+  if (isMonk(kind) && p.civilization === 'aztecs') s.hp += 5 * p.techs.filter(t => TECHS[t].building === 'monastery').length;
   if (kind === 'missionary' && has(p, 'inquisition')) { s.range++; s.vision = (s.vision ?? 9) + 1; }
   if (isRam(kind)) s.speed += (unit?.cargo.length ?? 0) * .05;
   return s;
@@ -181,6 +190,8 @@ export function productionRate(building: BuildingKind, p: Player, type: 'unit' |
   if (p.civilization === 'celts' && building === 'siegeWorkshop') rate *= 1.2;
   if (building === 'stable' && has(p, 'chivalry')) rate *= 1.4;
   if (type === 'unit') {
+    if (p.civilization === 'aztecs' && kind && UNITS[kind].attack > 0 && kind !== 'villager' && !UNITS[kind].scenarioOnly) rate *= 1.15;
+    if (kind === 'eagleScout' && p.age >= 3) rate /= .7;
     if (['barracks', 'archery', 'stable', 'castle'].includes(building) && has(p, 'conscription')) rate *= 1.33;
     if (kind && isShip(kind) && has(p, 'shipwright')) rate *= 1.5;
   }
@@ -228,7 +239,7 @@ export function techRequirement(tech: Tech, owner: Owner, state: GameState): str
 export const farmFood = (p: Player) => 175 + Number(has(p, 'horseCollar')) * 75 + Number(has(p, 'heavyPlow')) * 125 + Number(has(p, 'cropRotation')) * 175;
 export function carryCapacity(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
   if (kind === 'fishingShip') return 15 + 5 * count(p, 'fishingLines', 'gillnets');
-  const base = source.kind === 'boar' || source.kind === 'deer' ? 35 + (p.civilization === 'goths' ? 15 : 0) : 10;
+  const base = (source.kind === 'boar' || source.kind === 'deer' ? 35 + (p.civilization === 'goths' ? 15 : 0) : 10) + (p.civilization === 'aztecs' ? 3 : 0);
   return base * (1 + Number(has(p, 'wheelbarrow')) * .25 + Number(has(p, 'handCart')) * .5) + Number(source.kind === 'farm' && has(p, 'heavyPlow'));
 }
 export function gatherRate(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
@@ -274,6 +285,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   if (kind === 'villager' && has(p, 'sappers')) { add(11, 15); add(13, 15); add(17, 3); }
   if (isInfantry(kind) && has(p, 'arson')) add(21, 2);
   if (isInfantry(kind) && p.civilization === 'goths') add(21, p.age - 1);
+  if (kind === 'eagleScout' && p.age >= 3) { add(8, 2); add(16, 1); add(30, 1); add(34, 1); }
   if (base === 'mountedCrossbowman' && has(p, 'cranequins')) add(1, 2);
   if (base === 'cataphract' && has(p, 'logistica')) add(1, 6);
   if (isRam(kind)) add(11, entity.cargo.length * 10);

@@ -3,8 +3,13 @@
   "repository": "https://github.com/SiegeEngineers/aoe2techtree",
   "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
   "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git.",
-  "packSha256": "d2080b50c46b6c7544dd05ffa01feadd1fc2e3fd389976718096aac3548f50ed",
+  "packSha256": "b5ede3d78e6c8c1a48b0e2c9d4a3842a81b471446577b6c82835e5031b2f0cc1",
   "files": [
+    {
+      "path": "data/trees/AZTECS.json",
+      "bytes": 98320,
+      "sha256": "c1c01aa2164baee44ae38c439811f730dcaa0604c8ea680bf695fd21f5f72466"
+    },
     {
       "path": "data/trees/BRITONS.json",
       "bytes": 102190,
@@ -636,9 +641,19 @@
       "sha256": "765a4c8130c7ab55867845b90af13ab48bb08e3f16a695f1332285f589a40b57"
     },
     {
+      "path": "img/Unit/109.png",
+      "bytes": 2201,
+      "sha256": "ad222580519f28894d34e839c281aa5fefbe21255569b8b1c82a2ac6fa5dc735"
+    },
+    {
       "path": "img/Unit/11.png",
       "bytes": 1999,
       "sha256": "77744b977b066dc33ff27adb91db2a566c008111b93aac90f3dd82f25d49c5e6"
+    },
+    {
+      "path": "img/Unit/110.png",
+      "bytes": 2179,
+      "sha256": "1b97032cd2b9f9ec1aee84e7d079825d21537c028fae52a24ed9a42c0755504d"
     },
     {
       "path": "img/Unit/113.png",
@@ -654,6 +669,16 @@
       "path": "img/Unit/13.png",
       "bytes": 2084,
       "sha256": "9d6b8078f5f9b8c8b26e5ac1b43f62cfeebcf95b48a7a38804518bf8db2a2722"
+    },
+    {
+      "path": "img/Unit/148.png",
+      "bytes": 2198,
+      "sha256": "f5c3a7f8bf4f475c5950acabcc8add87afa1d8a26ef845a11837705b03cbeb07"
+    },
+    {
+      "path": "img/Unit/149.png",
+      "bytes": 2394,
+      "sha256": "00235c683899478aaa5b0f31a29f35594aa908fdba5d4589ad33bda19552f226"
     },
     {
       "path": "img/Unit/15.png",
@@ -804,6 +829,11 @@
       "path": "img/Unit/478.png",
       "bytes": 2127,
       "sha256": "1d29dd231f42dd36e53cd676f98b3a7e0c7164c6c02ab7cd51912d5f7966b556"
+    },
+    {
+      "path": "img/Unit/486.png",
+      "bytes": 2127,
+      "sha256": "d53f27755b093895dcbdd11cb3020f4ab94f7e8f4a09b554a2e6355fc6c24eeb"
     },
     {
       "path": "img/Unit/489.png",

@@ -106,7 +106,7 @@ export function updateScout(game: Game): void {
   let scout = game.units(2).find(u => u.id === game.state.ai.scout && !u.garrisonedIn);
   if (!scout) {
     const candidates = game.units(2).filter(u => !u.garrisonedIn && !isShip(u.kind) && UNITS[u.kind].attack > 0 && !['villager', 'siege'].includes(UNITS[u.kind].class) && u.order.type !== 'board');
-    scout = candidates.find(u => ['scout', 'lightCavalry', 'hussar'].includes(u.kind)) ?? candidates.find(u => u.order.type === 'idle');
+    scout = candidates.find(u => ['scout', 'lightCavalry', 'hussar', 'eagleScout', 'eagleWarrior', 'eliteEagleWarrior'].includes(u.kind)) ?? candidates.find(u => u.order.type === 'idle');
     game.state.ai.scout = scout?.id ?? null;
   }
   if (!scout) return;

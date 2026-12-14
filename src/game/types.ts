@@ -4,7 +4,7 @@ export type Resource = 'food' | 'wood' | 'gold' | 'stone';
 export type Stockpile = Record<Resource, number>;
 export type Cost = Partial<Stockpile>;
 export type Owner = 1 | 2;
-export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
+export type UnitKind = 'eagleScout' | 'eagleWarrior' | 'eliteEagleWarrior' | 'jaguarWarrior' | 'eliteJaguarWarrior' | 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
   | 'spearman' | 'pikeman' | 'halberdier' | 'archer' | 'crossbowman' | 'arbalester' | 'skirmisher' | 'eliteSkirmisher'
   | 'scout' | 'lightCavalry' | 'hussar' | 'knight' | 'cavalier' | 'paladin' | 'camel' | 'heavyCamel'
   | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'mangonel' | 'onager' | 'siegeOnager'
@@ -17,7 +17,7 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
   | 'market' | 'monastery' | 'siegeWorkshop' | 'university' | 'palisade' | 'wall' | 'gate' | 'wonder' | 'dock' | 'fishTrap' | 'outpost' | 'bombardTower';
 export type NodeKind = 'tree' | 'berries' | 'gold' | 'stone' | 'sheep' | 'boar' | 'deer' | 'relic' | 'shoreFish' | 'deepFish';
-export type Tech = 'eliteHuskarl' | 'anarchy' | 'perfusion' | 'eliteWoadRaider' | 'stronghold' | 'furorCeltica' | 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
+export type Tech = 'eagleWarrior' | 'eliteEagleWarrior' | 'eliteJaguarWarrior' | 'atlatl' | 'garlandWars' | 'eliteHuskarl' | 'anarchy' | 'perfusion' | 'eliteWoadRaider' | 'stronghold' | 'furorCeltica' | 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarrow' | 'handCart' | 'townWatch' | 'townPatrol'
   | 'doubleBitAxe' | 'bowSaw' | 'twoManSaw' | 'horseCollar' | 'heavyPlow' | 'cropRotation'
   | 'goldMining' | 'goldShaftMining' | 'stoneMining' | 'stoneShaftMining'
   | 'forging' | 'ironCasting' | 'blastFurnace' | 'fletching' | 'bodkinArrow' | 'bracer'
@@ -39,7 +39,7 @@ export type Difficulty = 'relaxed' | 'standard' | 'veteran';
 export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade' | 'king';
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
-export type Civilization = 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths';
+export type Civilization = 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths' | 'aztecs';
 export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal';
 export type ScenarioId = 'orleansRoad' | 'orleansSiege' | 'orleansRelief';
 export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'campaign';
@@ -96,6 +96,8 @@ export interface Unit extends Point {
   orders: Order[]; stance: Stance; formation: Formation; anchor: Point;
   garrisonedIn: number | null; faith: number; relicId: number | null; packed: boolean;
   cargo: number[];
+  /** Jaguar military-kill attack stacks. Absent in earlier version-12 saves. */
+  militaryKills?: number;
   attackWindup: { target: number | null; point: Point; elapsed: number } | null;
 }
 export interface Production { kind: UnitKind | Tech; type: 'unit' | 'tech'; elapsed: number; duration: number; paidCost?: Cost }

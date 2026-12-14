@@ -1,0 +1,1406 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/AZTECS.json",
+    "treeSha256": "c1c01aa2164baee44ae38c439811f730dcaa0604c8ea680bf695fd21f5f72466",
+    "treeBlob": "f9048708275919fb021ef3ddea880635f69b303b"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Older operators for +3 carrying, military-unit training classes, +50 starting gold, +5 Monk HP per Monastery research, Atlatl, Garland Wars, 1.33 relic income, Eagle Scout age bonuses and collision radii. These are not newly extracted DE 188329 effects."
+  },
+  "civilization": {
+    "Building": [
+      12,
+      45,
+      49,
+      50,
+      68,
+      70,
+      72,
+      79,
+      82,
+      84,
+      87,
+      103,
+      104,
+      109,
+      117,
+      155,
+      199,
+      209,
+      234,
+      276,
+      487,
+      562,
+      584,
+      598,
+      621,
+      792
+    ],
+    "Tech": [
+      8,
+      12,
+      13,
+      14,
+      17,
+      22,
+      23,
+      24,
+      34,
+      35,
+      45,
+      46,
+      47,
+      48,
+      54,
+      55,
+      65,
+      67,
+      68,
+      74,
+      75,
+      76,
+      77,
+      93,
+      101,
+      102,
+      103,
+      140,
+      182,
+      194,
+      199,
+      200,
+      201,
+      202,
+      203,
+      211,
+      212,
+      213,
+      215,
+      230,
+      231,
+      233,
+      249,
+      252,
+      278,
+      279,
+      280,
+      315,
+      316,
+      319,
+      321,
+      322,
+      373,
+      374,
+      377,
+      380,
+      408,
+      438,
+      439,
+      441,
+      460,
+      602,
+      608,
+      875,
+      906,
+      908
+    ],
+    "Unit": [
+      4,
+      6,
+      7,
+      13,
+      17,
+      21,
+      24,
+      74,
+      75,
+      77,
+      83,
+      93,
+      125,
+      128,
+      279,
+      280,
+      331,
+      358,
+      422,
+      440,
+      473,
+      492,
+      527,
+      529,
+      532,
+      539,
+      545,
+      548,
+      550,
+      567,
+      588,
+      725,
+      726,
+      751,
+      752,
+      753,
+      1103,
+      1104,
+      1105,
+      1258,
+      2626,
+      2627,
+      2628,
+      2633
+    ],
+    "era": "base",
+    "help_string_id": 120164,
+    "internal_name": "Aztecs",
+    "meta": {},
+    "name_string_id": 10285
+  },
+  "civilizationHelp": "Infantry and Monk civilization<br>\n<br>\n\u2022 Start with +50 gold<br>\n\u2022 Villagers carry +3<br>\n\u2022 Military Units train +15% faster<br>\n\u2022 Monks gain +5 HP for each researched Monastery technology<br>\n<br>\n<b>Unique Unit:</b> <br>\nJaguar Warrior (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Atlatl (Skirmishers +1 attack, +1 range)<br>\n\u2022 Garland Wars (Infantry +4 attack)<br>\n<br>\n<b>Team Bonus:</b> <br>\nRelics generate +33% gold",
+  "units": {
+    "eagleScout": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 29
+        },
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 8,
+          "Class": 25
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 3,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 20,
+        "Gold": 50
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 50,
+      "ID": 751,
+      "LanguageNameId": 5672,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.1,
+      "TrainTime": 46,
+      "Trait": 16,
+      "TraitPiece": 0,
+      "internal_name": "EAGLE"
+    },
+    "eagleWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 29
+        },
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 7,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 8,
+          "Class": 25
+        },
+        {
+          "Amount": 7,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 8
+        },
+        {
+          "Amount": 3,
+          "Class": 20
+        },
+        {
+          "Amount": 1,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 2,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 20,
+        "Gold": 50
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 55,
+      "ID": 753,
+      "LanguageNameId": 5671,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.15,
+      "TrainTime": 35,
+      "Trait": 16,
+      "TraitPiece": 0,
+      "internal_name": "EAGLEH"
+    },
+    "eliteEagleWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 29
+        },
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 9,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 10,
+          "Class": 25
+        },
+        {
+          "Amount": 9,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 8
+        },
+        {
+          "Amount": 2,
+          "Class": 16
+        },
+        {
+          "Amount": 5,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 3,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 20,
+        "Gold": 50
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 752,
+      "LanguageNameId": 5673,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.3,
+      "TrainTime": 20,
+      "Trait": 16,
+      "TraitPiece": 0,
+      "internal_name": "EAGLEX"
+    },
+    "jaguarWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 15,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 5,
+          "Class": 1
+        },
+        {
+          "Amount": 15,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 65,
+      "ID": 725,
+      "LanguageNameId": 5667,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "JAGUAR"
+    },
+    "eliteJaguarWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 19,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 6,
+          "Class": 1
+        },
+        {
+          "Amount": 19,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 75,
+      "ID": 726,
+      "LanguageNameId": 5669,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "JAGUARX"
+    }
+  },
+  "techs": {
+    "eagleWarrior": {
+      "Cost": {
+        "Food": 200,
+        "Gold": 200
+      },
+      "ID": 384,
+      "ResearchTime": 50,
+      "internal_name": "Heavy Eagle Warrior"
+    },
+    "eliteEagleWarrior": {
+      "Cost": {
+        "Food": 800,
+        "Gold": 500
+      },
+      "ID": 434,
+      "ResearchTime": 50,
+      "internal_name": "Elite Eagle Warrior"
+    },
+    "eliteJaguarWarrior": {
+      "Cost": {
+        "Food": 1000,
+        "Gold": 500
+      },
+      "ID": 432,
+      "ResearchTime": 45,
+      "internal_name": "Elite Jaguar Man"
+    },
+    "atlatl": {
+      "Cost": {
+        "Food": 400,
+        "Gold": 350
+      },
+      "ID": 460,
+      "LanguageNameId": 7326,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Aztec Sacrifice"
+    },
+    "garlandWars": {
+      "Cost": {
+        "Food": 450,
+        "Gold": 750
+      },
+      "ID": 24,
+      "LanguageNameId": 7429,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Aztec Garland Wars"
+    }
+  },
+  "unitHelp": {
+    "eagleScout": "Create <b>Eagle Scout</b> (\u2039cost\u203a)<br>\nFast moving Shock Infantry for scouting and raiding. Resistant to conversion. Strong vs. Monastery Units and Archery Units. Weak vs. Militia-line and Cavalry.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, to Eagle Warrior (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a",
+    "eagleWarrior": "Create <b>Eagle Warrior</b> (\u2039cost\u203a)<br>\nFast moving Shock Infantry for scouting and raiding. Resistant to conversion. Strong vs. Monastery Units and Archery Units. Weak vs. Militia-line and Cavalry.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, to Elite Eagle Warrior (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a",
+    "eliteEagleWarrior": "Create <b>Elite Eagle Warrior</b> (\u2039cost\u203a)<br>\nFast moving Shock Infantry for scouting and raiding. Resistant to conversion. Strong vs. Monastery Units and Archery Units. Weak vs. Militia-line and Cavalry.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a",
+    "jaguarWarrior": "Create <b>Jaguar Warrior</b> (\u2039cost\u203a)<br>\nAztec unique Infantry that gains additional damage when defeating military units. Exceptionally strong vs. Infantry. Weak vs. Cavalry and Archery Units.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed, to Elite Jaguar Warrior (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a",
+    "eliteJaguarWarrior": "Create <b>Elite Jaguar Warrior</b> (\u2039cost\u203a)<br>\nAztec unique Infantry that gains additional damage when defeating military units. Exceptionally strong vs. Infantry. Weak vs. Cavalry and Archery Units.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
+  },
+  "technologyHelp": {
+    "atlatl": "Research <b>Atlatl</b> (\u2039cost\u203a)<br>\nSkirmishers +1 attack, +1 range.",
+    "garlandWars": "Research <b>Garland Wars</b> (\u2039cost\u203a)<br>\nInfantry +4 attack."
+  },
+  "olderEffects": {
+    "16": {
+      "Name": "Auto upgrade Scout Feudal Age",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 448,
+          "B": -1,
+          "C": 1,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 546,
+          "B": -1,
+          "C": 1,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 448,
+          "B": -1,
+          "C": 5,
+          "D": "0.35"
+        },
+        {
+          "Type": 4,
+          "A": 448,
+          "B": -1,
+          "C": 23,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 546,
+          "B": -1,
+          "C": 23,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 441,
+          "B": -1,
+          "C": 23,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 441,
+          "B": -1,
+          "C": 1,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 448,
+          "B": -1,
+          "C": 9,
+          "D": 1026
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 23,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 61,
+          "C": 1,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 61,
+          "C": 5,
+          "D": "0.35"
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 61,
+          "C": 23,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 448,
+          "B": -1,
+          "C": 46,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 1707,
+          "B": -1,
+          "C": 23,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 1707,
+          "B": -1,
+          "C": 1,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 5,
+          "D": "0.25"
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 9,
+          "D": 1026
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 9,
+          "D": 2052
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 9,
+          "D": 4098
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 9,
+          "D": 7682
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 9,
+          "D": 8706
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 46,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 3,
+          "A": 2162,
+          "B": 2164,
+          "C": -1,
+          "D": 1025
+        }
+      ]
+    },
+    "213": {
+      "Name": "C-Bonus, +50g",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 94,
+          "B": 1,
+          "C": -1,
+          "D": 50
+        }
+      ]
+    },
+    "243": {
+      "Name": "Post-TC +50g",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 3,
+          "B": 1,
+          "C": -1,
+          "D": 50
+        }
+      ]
+    },
+    "465": {
+      "Name": "Garland Wars",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 6,
+          "C": 9,
+          "D": 1028
+        }
+      ]
+    },
+    "470": {
+      "Name": "C-Bonus, +5 monk HP",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 18,
+          "C": 0,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 43,
+          "C": 0,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": 1811,
+          "B": -1,
+          "C": 0,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": 1826,
+          "B": -1,
+          "C": 0,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": 1827,
+          "B": -1,
+          "C": 0,
+          "D": 5
+        }
+      ]
+    },
+    "488": {
+      "Name": "Aztecs Team Bonus",
+      "EffectCommands": [
+        {
+          "Type": 6,
+          "A": 191,
+          "B": 0,
+          "C": -1,
+          "D": "1.33"
+        }
+      ]
+    },
+    "511": {
+      "Name": "Upgrade Eagle in Age3",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 9,
+          "D": 1027
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 9,
+          "D": 2050
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 9,
+          "D": 4097
+        },
+        {
+          "Type": 5,
+          "A": 751,
+          "B": -1,
+          "C": 101,
+          "D": "0.7"
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 9,
+          "D": 7681
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 9,
+          "D": 8705
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 46,
+          "D": 3
+        }
+      ]
+    },
+    "514": {
+      "Name": "Atlatl",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 6,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 7,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 6,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 7,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 6,
+          "B": -1,
+          "C": 12,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 7,
+          "B": -1,
+          "C": 12,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 7,
+          "B": -1,
+          "C": 23,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 6,
+          "B": -1,
+          "C": 23,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1010,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 1010,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1010,
+          "B": -1,
+          "C": 12,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1010,
+          "B": -1,
+          "C": 23,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1012,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 1012,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1012,
+          "B": -1,
+          "C": 12,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1012,
+          "B": -1,
+          "C": 23,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1155,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 1155,
+          "B": -1,
+          "C": 1,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1155,
+          "B": -1,
+          "C": 12,
+          "D": 1
+        },
+        {
+          "Type": 4,
+          "A": 1155,
+          "B": -1,
+          "C": 23,
+          "D": 1
+        }
+      ]
+    }
+  },
+  "olderCivilizationCommands": [
+    {
+      "Type": 4,
+      "A": -1,
+      "B": 4,
+      "C": 14,
+      "D": 3
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 0,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 55,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 22,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 35,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 6,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 54,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 13,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 51,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 36,
+      "C": 101,
+      "D": "0.869565"
+    },
+    {
+      "Type": 5,
+      "A": -1,
+      "B": 12,
+      "C": 101,
+      "D": "0.869565"
+    }
+  ],
+  "olderUnits": {
+    "eagleScout": {
+      "ID": 751,
+      "Class": 6,
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      }
+    },
+    "eagleWarrior": {
+      "ID": 753,
+      "Class": 6,
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      }
+    },
+    "eliteEagleWarrior": {
+      "ID": 752,
+      "Class": 6,
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      }
+    },
+    "jaguarWarrior": {
+      "ID": 725,
+      "Class": 6,
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      }
+    },
+    "eliteJaguarWarrior": {
+      "ID": 726,
+      "Class": 6,
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      }
+    }
+  },
+  "tree": [
+    {
+      "age_id": 2,
+      "building_id": 12,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105672,
+      "id": "Unit_751_12",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Eagle Scout",
+      "name_string_id": 14672,
+      "node_id": 751,
+      "node_status": "ResearchedCompleted",
+      "node_type": "RegionalUnit",
+      "picture_index": 109,
+      "row": 2,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 12,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105671,
+      "id": "Unit_753_12",
+      "link_id": 751,
+      "link_node_type": "RegionalUnit",
+      "name": "Eagle Warrior",
+      "name_string_id": 14671,
+      "node_id": 753,
+      "node_status": "ResearchedCompleted",
+      "node_type": "RegionalUnit",
+      "picture_index": 148,
+      "row": 4,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 12,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105673,
+      "id": "Unit_752_12",
+      "link_id": 753,
+      "link_node_type": "RegionalUnit",
+      "name": "Elite Eagle Warrior",
+      "name_string_id": 14673,
+      "node_id": 752,
+      "node_status": "ResearchedCompleted",
+      "node_type": "RegionalUnit",
+      "picture_index": 149,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105667,
+      "id": "Unit_725_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Jaguar Warrior",
+      "name_string_id": 14667,
+      "node_id": 725,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 110,
+      "row": 5,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105669,
+      "id": "Unit_726_82",
+      "link_id": 725,
+      "link_node_type": "UniqueUnit",
+      "name": "Elite Jaguar Warrior",
+      "name_string_id": 14669,
+      "node_id": 726,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 486,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107326,
+      "id": "Tech_460_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Atlatl",
+      "name_string_id": 17326,
+      "node_id": 460,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 33,
+      "row": 5,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107429,
+      "id": "Tech_24_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Garland Wars",
+      "name_string_id": 17429,
+      "node_id": 24,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 107,
+      "row": 6,
+      "use_type": "Tech"
+    }
+  ],
+  "jaguarAbilitySource": {
+    "repository": "ddk220-light/aoe2-unit-analyzer",
+    "commit": "5628d1b9ab38f5f1d8b4835d6060a6c5749495d7",
+    "path": "reference/units/unique/Jaguar_Warrior.md",
+    "blob": "2a38c5bb88f3c0961ba662f073fbe894b2e795d7",
+    "generated": "2026-04-13",
+    "attackPerKill": 1,
+    "maximumAttack": 4,
+    "scope": "Secondary corroboration of numeric stacks and eligible victims; primary DE 188329 help confirms a military-kill damage ability, not these numeric values."
+  },
+  "limitations": [
+    "Partial Aztec tree: Catapult Galleon, converted-Stable Xolotl Warriors, Devotion and Heresy remain absent.",
+    "Eagle conversion resistance and native conversion probabilities remain unimplemented.",
+    "Eagle Scout automatic Feudal sight and Castle attack/training modifiers use older 147949 operators with current base statistics; current native age effects need comparison.",
+    "Jaguar +1-per-military-kill, maximum +4, and eligible victims follow pinned secondary documentation; upgrade/conversion stack persistence is a browser behavior pending native comparison.",
+    "Carrying uses the existing approximate economic model; exact native rounding and operator order are not validated.",
+    "No teams beyond the existing two-opponent mode; team bonuses currently apply to their own civilization only."
+  ]
+}

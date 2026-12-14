@@ -125,4 +125,9 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteHuskarl: {"name":"Elite Huskarl","description":"Upgrades existing and newly trained Huskarls at Castles and Barracks.","cost":{"food":1200,"gold":550},"time":40,"age":4,"building":"castle","civilization":"goths","upgradeFrom":"huskarl","upgradeTo":"eliteHuskarl"},
   anarchy: {"name":"Anarchy","description":"Huskarls can also be trained at Barracks.","cost":{"food":450,"gold":250},"time":40,"age":3,"building":"castle","civilization":"goths"},
   perfusion: {"name":"Perfusion","description":"Barracks work 100% faster, including training and research.","cost":{"gold":600,"wood":400},"time":40,"age":4,"building":"castle","civilization":"goths"},
+  eagleWarrior: {"name":"Eagle Warrior","description":"Upgrades existing and newly trained Eagle Scouts.","cost":{"food":200,"gold":200},"time":50,"age":3,"building":"barracks","upgradeFrom":"eagleScout","upgradeTo":"eagleWarrior"},
+  eliteEagleWarrior: {"name":"Elite Eagle Warrior","description":"Upgrades existing and newly trained Eagle Warriors.","cost":{"food":800,"gold":500},"time":50,"age":4,"building":"barracks","upgradeFrom":"eagleWarrior","upgradeTo":"eliteEagleWarrior","requires":["eagleWarrior"]},
+  eliteJaguarWarrior: {"name":"Elite Jaguar Warrior","description":"Upgrades existing and newly trained Jaguar Warriors.","cost":{"food":1000,"gold":500},"time":45,"age":4,"building":"castle","civilization":"aztecs","upgradeFrom":"jaguarWarrior","upgradeTo":"eliteJaguarWarrior"},
+  atlatl: {"name":"Atlatl","description":"Skirmishers gain +1 attack, range and line of sight.","cost":{"food":400,"gold":350},"time":40,"age":3,"building":"castle","civilization":"aztecs"},
+  garlandWars: {"name":"Garland Wars","description":"Infantry gain +4 melee attack.","cost":{"food":450,"gold":750},"time":60,"age":4,"building":"castle","civilization":"aztecs"},
 };

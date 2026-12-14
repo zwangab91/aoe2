@@ -11,7 +11,7 @@ test('Death Match grants stockpiles and only civilization-eligible technologies 
  for(const civilization of Object.keys(CIVILIZATIONS) as Civilization[]){
   const g=new Game(803,'standard',{mode:'deathMatch',start:'settlement',civilization,enemyCivilization:civilization});
   assert.equal(g.state.size,96);assert.equal(g.state.options.start,'standard');
-  for(const owner of [1,2] as const){const p=g.state.players[owner];assert.equal(p.age,4);assert.deepEqual(p.resources,{food:20000,wood:20000,gold:10000,stone:5000});
+  for(const owner of [1,2] as const){const p=g.state.players[owner];assert.equal(p.age,4);assert.deepEqual(p.resources,{food:20000,wood:20000,gold:civilization==='aztecs'?10050:10000,stone:5000});
    for(const t of p.techs){assert.ok(!CIVILIZATIONS[civilization].unavailable.includes(t));assert.ok(!TECHS[t].civilization||TECHS[t].civilization===civilization);}
    assert.ok(p.techs.includes('loom'));assert.equal(g.units(owner).filter(u=>u.kind==='villager').length,3);
   }

@@ -1981,6 +1981,31 @@
       "ID": 555,
       "radius": 0.2,
       "source": "DE 147949 full extraction"
+    },
+    "eagleScout": {
+      "ID": 751,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eagleWarrior": {
+      "ID": 753,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteEagleWarrior": {
+      "ID": 752,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "jaguarWarrior": {
+      "ID": 725,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteJaguarWarrior": {
+      "ID": 726,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
     }
   },
   "provisionalFlight": {
@@ -1992,12 +2017,12 @@
     "scorpion": {
       "ID": 279,
       "helpId": 26096,
-      "help": "Build <b>Scorpion</b> (‹cost›)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs.  Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); to Heavy Scorpion (Siege Workshop); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+      "help": "Build <b>Scorpion</b> (\u2039cost\u203a)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs.  Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); to Heavy Scorpion (Siege Workshop); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
     },
     "heavyScorpion": {
       "ID": 542,
       "helpId": 26439,
-      "help": "Build <b>Heavy Scorpion</b> (‹cost›)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs. Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+      "help": "Build <b>Heavy Scorpion</b> (\u2039cost\u203a)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs. Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
     }
   },
   "blastUnits": {

@@ -168,3 +168,25 @@ test('room lifecycle, request limits and invalid options are bounded', () => {
   const service = new RoomService(() => 0); for (let i = 0; i < 32; i++) service.create('Player', 'franks');
   assert.throws(() => service.create('Overflow', 'franks'), /room limit/); service.close(); assert.equal(service.rooms.size, 0);
 });
+
+test('an Aztec guest receives its opening, trains Eagles once per command and publishes Jaguar kill damage to both seats', () => {
+  const f = setup(); f.action(f.guest, { type: 'civilization', civilization: 'aztecs' });
+  const g = f.start(), p = g.state.players[2]; assert.equal(p.resources.gold, 150);
+  assert.equal(g.units(2).filter(u => u.kind === 'eagleScout').length, 1);
+  g.state.nodes = []; g.state.terrain.fill(0); g.state.fog.fill(2); g.state.opponentView.fog.fill(2); g.state.fogTimer = 1e9;
+  p.resources = { food: 10000, wood: 10000, gold: 10000, stone: 10000 }; g.completeResearch(2, 'feudal');
+  const b = g.addBuilding('barracks', 2, 50, 50); g.addBuilding('house', 2, 55, 55); g.rebuildGrid();
+  const train = { type: 'command', id: 'aztec-eagle', command: { type: 'train', id: b.id, kind: 'eagleScout' } };
+  assert.equal(f.action(f.guest, train), null); assert.equal(f.action(f.guest, train), null);
+  assert.equal(b.queue.length, 1); assert.equal(b.queue[0].duration, 40); assert.equal(p.resources.gold, 9950); assert.equal(p.resources.food, 9980);
+  assert.match(f.action(f.host, { ...train, id: 'foreign-eagle' })!, /own living/);
+  const jag = g.addUnit('jaguarWarrior', 2, 42, 42), victim = g.addUnit('militia', 1, 42.4, 42); victim.hp = 1; victim.stance = 'noAttack';
+  const attack = { type: 'command', id: 'aztec-jaguar-attack', command: { type: 'command', ids: [jag.id], point: { x: victim.x, y: victim.y }, target: victim.id } };
+  assert.equal(f.action(f.guest, attack), null); f.advance(.3);
+  assert.equal(jag.militaryKills, 1);
+  const guest = f.streams[1].received.state!, host = f.streams[0].received.state!;
+  assert.equal(guest.players[1].civilization, 'aztecs'); assert.equal(guest.units.find(u => u.id === jag.id)?.owner, 1);
+  assert.equal(guest.units.find(u => u.id === jag.id)?.militaryKills, 1);
+  assert.equal(host.units.find(u => u.id === jag.id)?.observedCombat?.attack, 16);
+  assert.equal(host.players[2].resources.gold, 0);
+});

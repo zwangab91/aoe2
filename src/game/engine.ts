@@ -52,7 +52,7 @@ export class Game {
     for (const owner of [1, 2] as Owner[]) {
       const b = bases[owner - 1]; this.addBuilding('townCenter', owner, b.x, b.y);
       for (let i = 0; i < 3; i++) this.addUnit('villager', owner, b.x - 1.5 + i, b.y + 3.5);
-      this.addUnit('scout', owner, b.x + 4.5, b.y + 3.5);
+      this.addUnit(this.state.players[owner].civilization === 'aztecs' ? 'eagleScout' : 'scout', owner, b.x + 4.5, b.y + 3.5);
       if (settings.start === 'settlement') {
         this.state.players[owner].resources = { food: 500, wood: 500, gold: 200, stone: 300 };
         this.addBuilding('house', owner, b.x - 5, b.y + 3);
@@ -65,6 +65,8 @@ export class Game {
       }
     }
     initializeMode(this);
+    // Apply after mode-specific stockpiles, once at creation, never on load.
+    for (const p of Object.values(this.state.players)) if (p.civilization === 'aztecs') p.resources.gold += 50;
     this.state.nodes = this.state.nodes.filter(n => !this.state.buildings.some(b => entityDistance(n, b) < .4));
     this.rebuildGrid();
     for (const unit of this.state.units) { Object.assign(unit, this.openPoint(unit, unit.owner)); unit.anchor = { x: unit.x, y: unit.y }; }
@@ -79,7 +81,7 @@ export class Game {
   addUnit(kind: UnitKind, owner: Owner, x: number, y: number): Unit {
     const hp = unitStats(kind, this.state.players[owner]).hp;
     const unit: Unit = { entity: 'unit', id: this.state.nextId++, kind, owner, x, y, hp, maxHp: hp, order: { type: 'idle' }, path: [], pathTimer: 0, cooldown: 0, work: 0, carrying: 0, carryKind: 'food', facing: 1, lastHit: -100,
-      orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet', cargo: [], attackWindup: null };
+      orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet', cargo: [], attackWindup: null, militaryKills: 0 };
     this.state.units.push(unit); return unit;
   }
   get(id: number): Entity | undefined { return this.state.units.find(e => e.id === id) ?? this.state.buildings.find(e => e.id === id) ?? this.state.nodes.find(e => e.id === id); }
@@ -743,7 +745,7 @@ export class Game {
     this.state.effects.push({ kind: d.range > 2 ? 'arrow' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, life: .32, maxLife: .32, owner: u.owner });
     if (target.entity === 'unit' && target.hp > 0 && target.stance !== 'noAttack' && !isMonk(target.kind) && target.order.type === 'idle') { if (target.kind === 'villager') this.transition(target, { type: 'attack', target: u.id }); }
   }
-  private damage(target: Unit | Building, amount: number, attacker: { owner: Owner }) {
+  private damage(target: Unit | Building, amount: number, attacker: { owner: Owner; entity?: string; id?: number }) {
     // classDamage applies the base-hit minimum before collateral multipliers.
     // Reapplying it here would turn a quarter-strength splash hit into full damage.
     if (target.hp <= 0 || amount <= 0) return; target.hp -= amount;
@@ -751,6 +753,12 @@ export class Game {
     target.lastHit = this.state.time;
     if (target.hp <= 0) {
       if (attacker.owner !== target.owner) this.state.players[attacker.owner].kills++; this.state.players[target.owner].lost++;
+      // Only the Jaguar landing the lethal hit earns a stack. Economic units
+      // and buildings do not qualify; Monks, transports and Kings do.
+      if (attacker.owner !== target.owner && attacker.entity === 'unit' && attacker.id !== undefined && target.entity === 'unit' && !['villager', 'fishingShip', 'tradeCart', 'tradeCog'].includes(target.kind)) {
+        const killer = this.get(attacker.id);
+        if (killer?.entity === 'unit' && (UNITS[killer.kind].base ?? killer.kind) === 'jaguarWarrior') killer.militaryKills = Math.min(4, (killer.militaryKills ?? 0) + 1);
+      }
       this.state.effects.push({ kind: 'death', x: target.x, y: target.y, life: 1.1, maxLife: 1.1 });
       if (target.entity === 'building') for (const viewer of [1, 2] as Owner[]) if (target.owner === viewer || this.isVisible(target, viewer)) this.notify((target.owner !== viewer ? 'Enemy ' : '') + BUILDINGS[target.kind].name + ' destroyed.', target.owner === viewer ? 'battle' : 'success', target, viewer);
     }
@@ -758,7 +766,7 @@ export class Game {
   private updateBuilding(b: Building, dt: number) {
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.kind === 'gate') b.gateOpen = !b.gateLocked && this.units(b.owner).some(u => !u.garrisonedIn && entityDistance(u, b) < 1.5);
-    if (b.relics.length) { const gold = b.relics.length * .5 * dt; this.state.players[b.owner].resources.gold += gold; this.state.players[b.owner].gathered.gold += gold; }
+    if (b.relics.length) { const p = this.state.players[b.owner], gold = b.relics.length * .5 * dt * (p.civilization === 'aztecs' ? 1.33 : 1); p.resources.gold += gold; p.gathered.gold += gold; }
     const stats = buildingStats(b.kind, this.state.players[b.owner]);
     const volley = stats.attack && b.cooldown <= 1e-8 ? buildingVolley(b, this.state) : 0;
     if (volley) {
