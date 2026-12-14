@@ -3,6 +3,8 @@ import { BUILDING_AGES } from './building-ages';
 import { BUILDING_COMBAT, BUILDING_COMBAT_UPGRADES, PACKED_TREBUCHET, UNIT_COMBAT } from './combat-classes';
 import type { CombatProfile } from './combat-classes';
 import { UNIT_WEAPONS } from './ranged-data';
+import { GARRISON_PROFILES, HERBAL_MEDICINE_MULTIPLIER, VILLAGER_GARRISON_DPS } from './garrison-data';
+import type { GarrisonProfile, GarrisonProfileKey } from './garrison-data';
 import type { Building, BuildingKind, Cost, Entity, GameState, Owner, Player, ResourceNode, Tech, Unit, UnitKind } from './types';
 
 const has = (p: Player, t: Tech) => p.techs.includes(t);
@@ -14,6 +16,35 @@ export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
 export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].class === 'siege' || kind === 'tradeCart';
 export const cargoCapacity = (kind: UnitKind, _p: Player) => UNITS[kind].cargo ?? 0;
 export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== carrier.id && passenger.owner === carrier.owner && !passenger.garrisonedIn && !carrier.garrisonedIn && !passenger.cargo.length && (carrier.kind === 'transportShip' ? !isShip(passenger.kind) : isRam(carrier.kind) && isInfantry(passenger.kind));
+export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean {
+  const unitClass = UNITS[unit].class;
+  return !!BUILDINGS[building].garrison && !['siege', 'ship', 'trade'].includes(unitClass)
+    && (!isMounted(unit) || building === 'castle') && (building !== 'monastery' || unit === 'monk');
+}
+export function garrisonProfile(kind: BuildingKind, p: Player): GarrisonProfile | undefined {
+  const key = kind === 'tower' ? has(p, 'keep') ? 'keep' : has(p, 'guardTower') ? 'guardTower' : 'tower' : kind;
+  return GARRISON_PROFILES[key as GarrisonProfileKey];
+}
+export const garrisonHealRate = (kind: BuildingKind, p: Player) => (garrisonProfile(kind, p)?.heal ?? 0) * (has(p, 'herbalMedicine') ? HERBAL_MEDICINE_MULTIPLIER : 1);
+
+/** The DPS formula/caps have older mechanics evidence, not current-DE captures. */
+export function buildingVolley(building: Building, state: GameState): number {
+  const p = state.players[building.owner], profile = garrisonProfile(building.kind, p);
+  if (!profile?.max || building.hp <= 0 || building.progress < 1) return 0;
+  const attack = buildingStats(building.kind, p).attack;
+  if (!attack || !profile.reload) return 0;
+  const ids = new Set(building.garrison);
+  let contribution = 0;
+  for (const u of state.units) {
+    if (!ids.has(u.id) || u.hp <= 0 || u.owner !== building.owner || u.garrisonedIn !== building.id || !canGarrisonKind(u.kind, building.kind)) continue;
+    if (building.kind === 'bombardTower' && u.kind !== 'handCannoneer') continue;
+    const stats = unitStats(u.kind, state.players[u.owner], u);
+    contribution += u.kind === 'villager' ? VILLAGER_GARRISON_DPS : stats.damageType === 'pierce' ? stats.attack / stats.cooldown : 0;
+  }
+  const ratio = contribution / (attack / profile.reload);
+  const extra = Math.floor(Math.max(0, ratio - (building.kind === 'bombardTower' ? 1 : 0)) + 1e-9);
+  return Math.min(profile.max, profile.base + extra);
+}
 export function technologyUpgrades(tech: Tech) {
   const d = TECHS[tech];
   return [...(d.upgradeFrom && d.upgradeTo ? [{ from: d.upgradeFrom, to: d.upgradeTo }] : []), ...(d.upgrades ?? [])];

@@ -5,6 +5,7 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
+import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
 import { classDamage, combatStats } from './rules';
 import { BUILDING_WEAPONS, UNIT_WEAPONS } from './ranged-data';
 import type { RangedWeapon } from './ranged-data';
@@ -385,7 +386,7 @@ export class Game {
     u.cooldown = Math.max(0, u.cooldown - dt);
     const p = this.state.players[u.owner];
     if (u.kind === 'monk') u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
-    if (u.garrisonedIn) { u.attackWindup = null; const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * (p.techs.includes('herbalMedicine') ? .6 : .1)); } return; }
+    if (u.garrisonedIn) { u.attackWindup = null; const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * garrisonHealRate(host.kind, this.state.players[host.owner])); } return; }
     const order = u.order;
     if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {
       if (u.kind === 'monk') {
@@ -440,8 +441,7 @@ export class Game {
     }
     if (order.type === 'garrison' && target.entity === 'building') {
       const cap = BUILDINGS[target.kind].garrison ?? 0;
-      const unitClass=UNITS[u.kind].class;
-      if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || ['siege','ship','trade'].includes(unitClass) || ['cavalry','camel','cavalryArcher'].includes(unitClass) && target.kind!=='castle' || target.kind === 'monastery' && u.kind !== 'monk') { this.finish(u); return; }
+      if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || !canGarrisonKind(u.kind, target.kind)) { this.finish(u); return; }
       if (this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) { this.deposit(u); u.garrisonedIn = target.id; target.garrison.push(u.id); u.x = target.x; u.y = target.y; this.finish(u); } return;
     }
     if (order.type === 'heal' && u.kind === 'monk' && target.entity === 'unit') { if (target.owner !== u.owner || target.hp >= target.maxHp || isMechanical(target.kind)) this.finish(u); else this.heal(u, target, dt); return; }
@@ -549,18 +549,18 @@ export class Game {
     u.cooldown = Math.max(0, unitStats(u.kind, this.state.players[u.owner], u).cooldown - u.attackWindup.elapsed);
     u.attackWindup = null; return true;
   }
-  private launchProjectile(source: Unit | Building, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false) {
+  private launchProjectile(source: Unit | Building, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false, origin: Point = source) {
     const p = this.state.players[source.owner];
     let aim = { x: point.x, y: point.y };
     if (target?.entity === 'unit' && weapon.ballistics && p.techs.includes('ballistics') && target.path.length) {
       const next = target.path[0], length = distance(next, target), speed = unitStats(target.kind, this.state.players[target.owner], target).speed;
-      if (length > .001) aim = interceptPoint(source, aim, { x: (next.x - target.x) / length * speed, y: (next.y - target.y) / length * speed }, weapon.speed);
+      if (length > .001) aim = interceptPoint(origin, aim, { x: (next.x - target.x) / length * speed, y: (next.y - target.y) / length * speed }, weapon.speed);
     }
     const accuracy = source.entity === 'unit' ? unitStats(source.kind, p, source).accuracy : weapon.accuracy;
     if (!ground && accuracy < 100 && randomShot(this.state) * 100 >= accuracy) {
       // Circular scatter is provisional; the primary data supplies hit percentage,
       // while dispersion and speed come from the separately pinned full extraction.
-      const angle = randomShot(this.state) * Math.PI * 2, radius = Math.sqrt(randomShot(this.state)) * weapon.dispersion * distance(source, aim);
+      const angle = randomShot(this.state) * Math.PI * 2, radius = Math.sqrt(randomShot(this.state)) * weapon.dispersion * distance(origin, aim);
       aim.x += Math.cos(angle) * radius; aim.y += Math.sin(angle) * radius;
     }
     const def = source.entity === 'unit' ? UNITS[source.kind] : undefined;
@@ -571,10 +571,10 @@ export class Game {
     }
     this.state.projectiles.push({
       id: this.state.nextId++, sourceId: source.id, owner: source.owner, target: target?.id ?? null,
-      x: source.x, y: source.y, tx: aim.x, ty: aim.y, elapsed: 0, duration: Math.max(.05, distance(source, aim) / weapon.speed),
+      x: origin.x, y: origin.y, tx: aim.x, ty: aim.y, elapsed: 0, duration: Math.max(.05, distance(origin, aim) / weapon.speed),
       attacks: { ...combatStats(source, p).attacks }, radius: weapon.radius, blastRadius: def?.splash ?? (ground ? .35 : 0),
       splashAllies: ground || !!def?.splashAllies, splashScale: weapon.blastScale, ground, hitIds: weapon.piercing ? [] : null,
-      volley: source.entity === 'building' && source.kind !== 'bombardTower' ? 1 + Math.floor(source.garrison.length / 5) : 1,
+      volley: 1,
       ...(ground && def?.cutsTrees ? { cutsTrees: def.cutsTrees } : {}), visual: weapon.visual, arc: weapon.arc,
     });
   }
@@ -671,14 +671,25 @@ export class Game {
     if (b.kind === 'gate') b.gateOpen = !b.gateLocked && this.units(b.owner).some(u => !u.garrisonedIn && entityDistance(u, b) < 1.5);
     if (b.relics.length) { const gold = b.relics.length * .5 * dt; this.state.players[b.owner].resources.gold += gold; this.state.players[b.owner].gathered.gold += gold; }
     const stats = buildingStats(b.kind, this.state.players[b.owner]);
-    if (stats.attack && b.cooldown <= 0 && (b.kind !== 'townCenter' || b.garrison.length > 0)) {
-      const min = b.kind !== 'townCenter' && !this.state.players[b.owner].techs.includes('murderHoles') ? 1 : 0;
+    const volley = stats.attack && b.cooldown <= 1e-8 ? buildingVolley(b, this.state) : 0;
+    if (volley) {
+      const profile = garrisonProfile(b.kind, this.state.players[b.owner])!;
+      const min = this.state.players[b.owner].techs.includes('murderHoles') ? 0 : profile.minRange;
       const focus = b.attackTarget ? this.get(b.attackTarget) : undefined;
       const valid = focus && focus.entity !== 'resource' && focus.owner !== b.owner && focus.hp > 0 && !(focus.entity === 'unit' && focus.garrisonedIn);
       if (!valid) b.attackTarget = null;
       const target = valid && entityDistance(b,focus) <= stats.range && entityDistance(b,focus) >= min ? focus : this.enemyInRange(b, stats.range, min);
       const weapon = BUILDING_WEAPONS[b.kind];
-      if (target && weapon) { this.launchProjectile(b, target, target, weapon); b.cooldown = BUILDINGS[b.kind].cooldown ?? 2; }
+      if (target && weapon) {
+        for (let i = 0; i < volley; i++) {
+          // A deterministic spread inside the extracted spawn area. Exact native
+          // placement, secondary damage profiles and release spacing are unverified.
+          const angle = 2 * Math.PI * (i - 1) / Math.max(1, volley - 1);
+          const origin = i ? { x: Math.max(0, Math.min(this.state.size - .001, b.x + Math.cos(angle) * profile.spawn[0] / 2)), y: Math.max(0, Math.min(this.state.size - .001, b.y + Math.sin(angle) * profile.spawn[1] / 2)) } : b;
+          this.launchProjectile(b, target, target, weapon, false, origin);
+        }
+        b.cooldown = profile.reload;
+      }
     }
     const job = b.queue[0]; if (!job || job.type === 'unit' && this.population(b.owner) >= this.capacity(b.owner)) return;
     job.elapsed += dt; if (job.elapsed + 1e-8 < job.duration) return;
