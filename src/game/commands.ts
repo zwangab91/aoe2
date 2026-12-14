@@ -1,4 +1,5 @@
 import { BUILDINGS, TECHS, UNITS } from './data';
+import { stopHerd } from './animal-movement';
 import type { Game } from './engine';
 import type { BuildingKind, Formation, Owner, Point, Stance, Tech, UnitKind } from './types';
 
@@ -46,7 +47,7 @@ export function applyCommand(game: Game, actor: Owner, value: unknown): string |
   if (game.state.status !== 'playing') return 'The battle has ended.';
   const c = value, ids = 'ids' in c ? c.ids : 'id' in c ? [c.id] : [];
   // Reject the whole command before any mutation, including refunds or grouped orders.
-  if (ids.some(id => { const e = game.get(id); return !e || e.owner !== actor || (e.entity === 'resource' ? e.kind !== 'sheep' || !(e.hp! > 0) : e.hp <= 0); })) return 'You can only command your own living units and buildings.';
+  if (ids.some(id => { const e = game.get(id); return !e || e.owner !== actor || (e.entity === 'resource' ? e.kind !== 'sheep' || !(e.hp! > 0) || e.amount <= 0 : e.hp <= 0); })) return 'You can only command your own living units and buildings.';
   switch (c.type) {
     case 'command': game.command(c.ids, c.point, c.target, c.attackMove, c.queued, c.mode, actor); return null;
     case 'place': { const result = game.place(c.kind, c.point.x, c.point.y, c.ids, actor, c.queued); return typeof result === 'string' ? result : null; }
@@ -61,7 +62,7 @@ export function applyCommand(game: Game, actor: Owner, value: unknown): string |
         const e = game.get(id)!;
         if (e.entity === 'unit' && (c.type === 'stop' || e.kind === 'trebuchet')) game.setOrder(e, { type: c.type === 'stop' ? 'idle' : c.type });
         else if (c.type === 'stop' && e.entity === 'building') e.attackTarget = null;
-        else if (c.type === 'stop' && e.entity === 'resource') e.destination = null;
+        else if (c.type === 'stop' && e.entity === 'resource') stopHerd(e);
       }
       return null;
     case 'delete': c.ids.forEach(id => game.deleteEntity(id, actor)); return null;

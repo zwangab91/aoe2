@@ -123,6 +123,9 @@ export interface ResourceNode extends Point {
   hp?: number; owner?: Owner | 0; destination?: Point | null; target?: number | null; cooldown?: number;
   /** Neutral wildlife state; older saves initialize home at the current position. */
   deer?: { home: Point; mode: 'idle' | 'flee' | 'return'; rest: number; path: Point[]; retry: number };
+  /** Cached sheep/boar route, omitted from multiplayer projections. */
+  animalRoute?: { goal: Point; path: Point[]; retry: number };
+  herdQueue?: Point[];
 }
 export type Entity = Unit | Building | ResourceNode;
 export interface Player {

@@ -5,7 +5,8 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isInfantry, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats, trebuchetSetupTime, isGate } from './rules';
 import { updateAI } from './opponent';
 import { conversionTime } from './conversion';
-import { DEER, updateDeer } from './deer';
+import { DEER, updateDeer, animalLineClear } from './deer';
+import { commandHerd, moveAnimal, stopHerd } from './animal-movement';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
@@ -259,7 +260,7 @@ export class Game {
         if (target && target.entity !== 'resource' && target.owner !== e.owner && this.isVisible(target, owner) && buildingStats(e.kind,this.state.players[e.owner]).attack) e.attackTarget = target.id;
         else { e.attackTarget = null; e.rally = { x: point.x, y: point.y }; e.rallyTarget = target?.id ?? null; }
       }
-      if (e?.entity === 'resource' && e.kind === 'sheep' && e.owner === owner && e.hp! > 0) e.destination = this.openPoint(point, owner);
+      if (e?.entity === 'resource' && e.kind === 'sheep' && e.owner === owner && e.hp! > 0 && e.amount > 0) commandHerd(e, this.openPoint(point, owner), queued);
     }
   }
   openPoint(point: Point, owner?: Owner, domain: 'land' | 'water' = 'land'): Point {
@@ -783,7 +784,7 @@ export class Game {
   }
   private updateBuilding(b: Building, dt: number) {
     b.cooldown = Math.max(0, b.cooldown - dt);
-    if (isGate(b.kind)) b.gateOpen = !b.gateLocked && this.units(b.owner).some(u => !u.garrisonedIn && entityDistance(u, b) < 1.5);
+    if (isGate(b.kind)) b.gateOpen = !b.gateLocked && (this.units(b.owner).some(u => !u.garrisonedIn && entityDistance(u, b) < 1.5) || this.state.nodes.some(n => n.kind === 'sheep' && n.owner === b.owner && n.hp! > 0 && n.amount > 0 && entityDistance(n, b) < 1.5));
     if (b.relics.length) { const p = this.state.players[b.owner], gold = b.relics.length * .5 * dt * (p.civilization === 'aztecs' ? 1.33 : 1); p.resources.gold += gold; p.gathered.gold += gold; }
     const stats = buildingStats(b.kind, this.state.players[b.owner]);
     const volley = stats.attack && b.cooldown <= 1e-8 ? buildingVolley(b, this.state) : 0;
@@ -831,27 +832,27 @@ export class Game {
   }
   private updateAnimals(dt: number) {
     for (const n of this.state.nodes) {
-      if (!['sheep', 'boar', 'deer'].includes(n.kind) || n.amount <= 0) continue;
-      if ((n.hp ?? 0) <= 0) { n.amount = Math.max(0, n.amount - dt * (n.kind === 'deer' ? DEER.decay : n.kind === 'sheep' ? .25 : .4)); n.destination = null; delete n.deer; continue; }
+      if (!['sheep', 'boar', 'deer'].includes(n.kind)) continue;
+      if (n.amount <= 0 || (n.hp ?? 0) <= 0) { n.amount = Math.max(0, n.amount - dt * (n.kind === 'deer' ? DEER.decay : n.kind === 'sheep' ? .25 : .4)); stopHerd(n); n.target = null; delete n.deer; continue; }
       if (n.kind === 'deer') { updateDeer(n, this.state.units, this.state.size, this.blocked, dt); continue; }
-      let destination = n.destination;
       if (n.kind === 'sheep') {
         const protectedByCelt = n.owner && this.state.players[n.owner].civilization === 'celts' && this.state.units.some(u => u.owner === n.owner && !u.garrisonedIn && u.hp > 0 && distance(u, n) < (unitStats(u.kind, this.state.players[u.owner]).vision ?? (u.kind === 'villager' ? 4 : 6)));
         if (!protectedByCelt) {
           const near = this.state.units.filter(u => !u.garrisonedIn && u.hp > 0 && distance(u, n) < 3).sort((a, b) => distance(a, n) - distance(b, n))[0];
-          if (near) n.owner = near.owner;
+          if (near && near.owner !== n.owner) { n.owner = near.owner; stopHerd(n); }
         }
+        if (n.destination && moveAnimal(n, n.destination, .7, dt, this.state.size, n.owner ? this.grids[n.owner] : this.blocked)) {
+          n.destination = n.herdQueue?.shift() ?? null;
+          if (!n.herdQueue?.length) delete n.herdQueue;
+        }
+        continue;
       }
       const target = n.target ? this.get(n.target) : undefined;
-      if (n.kind === 'boar' && target?.entity === 'unit' && target.hp > 0 && !target.garrisonedIn && distance(n, target) < 15) {
-        destination = target;
+      if (target?.entity === 'unit' && target.hp > 0 && !target.garrisonedIn && !isShip(target.kind) && distance(n, target) < 15) {
         n.cooldown = Math.max(0, (n.cooldown ?? 0) - dt);
-        if (distance(n, target) < .9 && !n.cooldown) { target.hp -= Math.max(1, 7 - unitStats(target.kind, this.state.players[target.owner]).armor); n.cooldown = 2; }
-      }
-      if (!destination) continue;
-      const d = distance(n, destination); if (d < .5) { n.destination = null; continue; }
-      const speed = n.kind === 'boar' ? .96 : .7, x = n.x + (destination.x - n.x) / d * speed * dt, y = n.y + (destination.y - n.y) / d * speed * dt;
-      if (!this.blocked[Math.floor(y) * this.state.size + Math.floor(x)]) { n.x = x; n.y = y; }
+        if (distance(n, target) < .9 && animalLineClear(this.state.size, this.blocked, n, target) && !n.cooldown) { target.hp -= Math.max(1, 7 - unitStats(target.kind, this.state.players[target.owner]).armor); n.cooldown = 2; }
+        moveAnimal(n, target, .96, dt, this.state.size, this.blocked, .7);
+      } else { n.target = null; stopHerd(n); }
     }
   }
   private separateUnits() {

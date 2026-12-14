@@ -92,6 +92,24 @@ test('a guest scout pushes neutral deer through authoritative commands without e
   assert.ok(g.state.nodes.some(r => r.id === n.id && r.hp === 5));
 });
 
+test('a guest queues sheep routes once, reconnects, and keeps private waypoints out of the rival view', () => {
+  const f = setup(), g = f.start(); g.state.units = []; g.state.nodes = []; g.state.terrain.fill(0);
+  g.addBuilding('house', 2, 44, 41); g.addBuilding('outpost', 1, 41.5, 37.5);
+  const n = { entity: 'resource' as const, id: g.state.nextId++, kind: 'sheep' as const, resource: 'food' as const, amount: 100, hp: 7, x: 40.5, y: 40.5, variant: 0, owner: 2 as const };
+  g.state.nodes.push(n); g.rebuildGrid(); g.updateFog();
+  const move = { type: 'command', id: 'herd-sheep', command: { type: 'command', ids: [n.id], point: { x: 47.5, y: 40.5 } } };
+  const queue = { type: 'command', id: 'queue-sheep', command: { type: 'command', ids: [n.id], point: { x: 47.5, y: 44.5 }, queued: true } };
+  assert.equal(f.action(f.guest, move), null); assert.equal(f.action(f.guest, queue), null); assert.equal(f.action(f.guest, queue), null);
+  assert.match(f.action(f.host, { ...move, id: 'foreign-sheep' })!, /own living/); f.advance(2);
+  const own = f.streams[1].received.state!.nodes.find(e => e.id === n.id)!, rival = f.streams[0].received.state!.nodes.find(e => e.id === n.id)!;
+  assert.equal(own.owner, 1); assert.equal(own.herdQueue?.length, 1); assert.equal(own.animalRoute, undefined);
+  assert.equal(rival.herdQueue, undefined); assert.equal(rival.animalRoute, undefined); assert.equal(rival.destination, null);
+  let resumed: GameState | undefined;
+  f.service.connect(f.guest.code, f.guest.token, { send(m) { if (m.type === 'state') resumed = m.state; }, close() {} }); f.advance(20);
+  const shown = resumed!.nodes.find(e => e.id === n.id)!;
+  assert.ok(Math.hypot(shown.x - 47.5, shown.y - 44.5) <= .151); assert.equal(shown.destination, null); assert.equal(shown.herdQueue, undefined); assert.equal(shown.amount, 100);
+});
+
 test('either human can pay for training, cancel, and issue orders; retries never charge twice', () => {
   const f = setup(), game = f.start(), a = game.buildings(1).find(b => b.kind === 'townCenter')!, b = game.buildings(2).find(b => b.kind === 'townCenter')!;
   const before = game.state.players[2].resources.food;
