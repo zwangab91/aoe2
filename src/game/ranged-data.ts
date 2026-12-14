@@ -48,7 +48,7 @@ export const BUILDING_WEAPONS: Partial<Record<BuildingKind, RangedWeapon>> = {
   bombardTower: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0.3,"ballistics":true,"piercing":false,"blastScale":0.25,"visual":"cannon"},
 };
 
-export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number> = {
+export const UNIT_RADII: Record<Exclude<UnitKind, 'horse' | 'king' | 'commander'>, number> = {
   tarkan: 0.25,
   eliteTarkan: 0.25,
   teutonicKnight: 0.2,

@@ -21,6 +21,6 @@ export type ProjectileVisual = 'arrow' | 'bolt' | 'axe' | 'stone' | 'cannon' | '
 export interface RangedWeapon { accuracy: number; delay: number; minRange: number; speed: number; dispersion: number; radius: number; arc: number; ballistics: boolean; piercing: boolean; blastScale: number; visual: ProjectileVisual; }
 ${table('UNIT_WEAPONS', 'Partial<Record<UnitKind, RangedWeapon>>', Object.entries(ref.rangedUnits).map(([k, v]) => [k, profile(k, v.AccuracyPercent, v.AttackDelaySeconds)]))}
 ${table('BUILDING_WEAPONS', 'Partial<Record<BuildingKind, RangedWeapon>>', Object.entries(ref.buildingAccuracy).map(([k, accuracy]) => [k, profile(k, accuracy, 0)]))}
-${table('UNIT_RADII', "Record<Exclude<UnitKind, 'king' | 'commander'>, number>", Object.entries(ref.unitRadii).map(([k, v]) => [k, v.radius]))}
+${table('UNIT_RADII', "Record<Exclude<UnitKind, 'horse' | 'king' | 'commander'>, number>", Object.entries(ref.unitRadii).map(([k, v]) => [k, v.radius]))}
 // Dromon: DE 147949 count/spawn. Hulk: corroborated count, chosen spawn area. Native release geometry is unverified.
 ${table('UNIT_VOLLEYS', 'Partial<Record<UnitKind, { count: number; spawn: [number, number] }>>', [...Object.entries(ref.unitVolleys).map(([k, v]) => [k, { count: v.TotalProjectiles, spawn: v.ProjectileSpawningArea.slice(0, 2).map(Number) }]), ...Object.entries(ref.provisionalVolleys ?? {})])}`);

@@ -25,6 +25,7 @@ const COLORS:Record<number,string> = {0:'#d9d4c7',1:'#2f54e8',2:'#de3030'};
 const resourceIds:Record<string,number> = source.resources;
 const deadResourceIds:Partial<Record<NodeKind,number>> = source.deadResources;
 const unitIds:Partial<Record<UnitKind,number>> = source.units;
+const gaiaUnitIds:Partial<Record<UnitKind,number>> = source.gaiaUnits;
 const buildingIds:Partial<Record<BuildingKind,number>> = source.buildings;
 const cycle=(frames:number[],time:number,period=.11)=>frames[Math.floor(time/period)%frames.length];
 const canvas=(w:number,h:number)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -141,6 +142,13 @@ export class DEAssets {
   }
   drawUnit(ctx:Ctx,u:Unit,game:Game,time:number):boolean {
     if(!this.pack)return false;
+    const staticId = gaiaUnitIds[u.kind], poses = staticId === undefined ? undefined : this.pack.gaia[staticId];
+    if (poses?.length) {
+      // The public Gaia export contains static poses, not a walking sequence.
+      const result = this.blit(ctx, poses[this.angle(u, game, poses.length)], COLORS[u.owner]);
+      if (result) this.stats.unitDraws++;
+      return result;
+    }
     let id=unitIds[u.kind];if(id==null)return false;
     if(u.kind==='trebuchet'&&u.packed)id=331;
     if(u.kind==='villager'&&u.id%2)id=293;
@@ -245,6 +253,8 @@ export class DEAssets {
     else {
       const id=unitIds[kind as UnitKind],set=id==null?null:this.pack.civilizations[civ]?.units[id];
       if(set)drawn=this.blit(ctx,set.idle[Math.round(set.idle.length/8)],COLORS[owner]);
+      const staticId = gaiaUnitIds[kind as UnitKind], poses = staticId === undefined ? undefined : this.pack.gaia[staticId];
+      if (poses?.length) drawn = this.blit(ctx, poses[0], COLORS[owner]);
     }
     if(!drawn)return null;
     const pixels=ctx.getImageData(0,0,512,512).data;let minX=512,minY=512,maxX=0,maxY=0;

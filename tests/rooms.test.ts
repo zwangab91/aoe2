@@ -18,6 +18,23 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a Hunnic Nomad reward is private, survives a reconnect and cannot be duplicated by retried construction or rebuilding', () => {
+  const f = setup(); f.action(f.guest, { type: 'civilization', civilization: 'huns' });
+  f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, map: 'nomad' } }); const g = f.start();
+  g.state.nodes = []; g.state.terrain.fill(0); g.state.fog.fill(2); g.state.opponentView.fog.fill(2); g.state.fogTimer = 1e9;
+  g.units(2).forEach((u, i) => { u.x = 42.5 + i; u.y = 46.5; }); g.rebuildGrid();
+  const command = { type: 'command', id: 'nomad-first-town', command: { type: 'place', kind: 'townCenter', point: { x: 44, y: 44 }, ids: g.units(2).map(u => u.id) } };
+  assert.match(f.action(f.host, command)!, /own living/); assert.equal(f.action(f.guest, command), null); assert.equal(f.action(f.guest, command), null);
+  f.advance(5); f.streams[1].disconnect(); const packets: ServerMessage[] = []; f.service.connect(f.guest.code, f.guest.token, { send(m) { packets.push(m); }, close() {} });
+  assert.equal(f.action(f.guest, command), null); f.advance(110); const horse = g.units(2).find(u => u.kind === 'horse')!; assert.ok(horse); assert.equal(g.population(2), 3);
+  assert.deepEqual(g.state.players[2].resources, { food: 200, wood: 100, gold: 100, stone: 200 }); assert.equal(f.action(f.guest, command), null);
+  assert.equal(g.units(2).filter(u => u.kind === 'horse').length, 1); assert.equal(f.streams[0].received.state!.players[2].nomadOpening, undefined);
+  const last = packets.filter(m => m.type === 'state').at(-1)!; if (last.type === 'state') assert.deepEqual(last.state.players[1].nomadOpening, { settled: true, horsePending: null });
+  const town = g.buildings(2)[0]; assert.equal(f.action(f.guest, { type: 'command', id: 'nomad-delete-town', command: { type: 'delete', ids: [town.id] } }), null); f.advance(.2);
+  g.state.players[2].resources.wood += 275;
+  assert.equal(f.action(f.guest, { ...command, id: 'nomad-rebuild-town' }), null); f.advance(110); assert.equal(g.buildings(2)[0].progress, 1); assert.equal(g.units(2).filter(u => u.kind === 'horse').length, 1);
+});
+
 test('a Huns guest retains house-free capacity, paid Stable Tarkans and Elite research across authenticated retries and reconnects', () => {
   const f = setup(); assert.equal(f.action(f.guest, { type: 'civilization', civilization: 'huns' }), null);
   f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, populationLimit: 50 } }); const g = f.start(), p = g.state.players[2];

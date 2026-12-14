@@ -91,6 +91,11 @@ export function readSave(json: string): GameState {
     if (!p || !stock(p.resources) || !stock(p.gathered) || ![1,2,3,4].includes(p.age) || !own(CIVILIZATIONS, p.civilization) || typeof p.resigned !== 'boolean' || !finite(p.kills) || !finite(p.lost) || !Array.isArray(p.techs) || !p.techs.every(t => own(TECHS, t)) || new Set(p.techs).size !== p.techs.length || !Array.isArray(p.research) || !p.research.every(t => own(TECHS, t))) fail();
     if (!timer || !finite(timer.wonder) || timer.wonder < 0 || !finite(timer.relic) || timer.relic < 0) fail();
     if (p.treasonUntil !== undefined && (!finite(p.treasonUntil) || p.treasonUntil < 0 || p.treasonUntil > state.time + TREASON_SECONDS + .001)) fail();
+    // Earlier saves did not record first-town history. Preserve their old behavior
+    // without awarding a retrospective Horse or guessing whether a town was lost.
+    if (options.map === 'nomad' && p.nomadOpening === undefined) p.nomadOpening = { settled: true, horsePending: null };
+    const opening = p.nomadOpening;
+    if (opening !== undefined && (options.map !== 'nomad' || !opening || Array.isArray(opening) || typeof opening.settled !== 'boolean' || opening.horsePending !== null && (!opening.settled || p.civilization !== 'huns' || !point(opening.horsePending)))) fail();
   }
   const ids = new Set<number>();
   for (const e of [...state.units, ...state.buildings, ...state.nodes]) {

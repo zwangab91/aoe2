@@ -175,7 +175,9 @@
     "building destruction",
     "unit death animations",
     "original menu art",
-    "original technology icons"
+    "original technology icons",
+    "Horse walking animation",
+    "Horse portrait"
   ],
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
@@ -187,5 +189,8 @@
   "animalUnits": {
     "sheep": 594
   },
-  "animalCivilization": "britons"
+  "animalCivilization": "britons",
+  "gaiaUnits": {
+    "horse": 1869
+  }
 }

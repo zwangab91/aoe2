@@ -362,7 +362,7 @@ class App {
       else { this.placement = kind as BuildingKind; this.attackMove = false; this.forceMove = false; this.audio.play('select'); }
     } else if (action === 'pack' || action === 'unpack') { const ids = this.selectedUnits().filter(u => u.kind === 'trebuchet').map(u => u.id); if (ids.length) this.execute({ type: action, ids }); this.signature = ''; }
     else if (action === 'stop') { if (this.selected.size) this.execute({ type: 'stop', ids: [...this.selected] }); this.placement = null; this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.audio.play('order'); }
-    else if (action === 'attack-move') { this.attackMove = true; this.forceMove = false; this.placement = null; this.commandMode = undefined; }
+    else if (action === 'attack-move') { this.attackMove = this.selectedUnits().some(u => UNITS[u.kind].attack > 0); this.forceMove = false; this.placement = null; this.commandMode = undefined; }
     else if (action === 'move') { this.forceMove = true; this.attackMove = false; this.placement = null; this.commandMode = undefined; }
     else if (action === 'cancel-queue') { const e = this.firstSelected(); if (e) this.execute({ type: 'cancel', id: e.id, index: Number(index) }); }
     else if (action === 'production-building') {
@@ -851,6 +851,7 @@ class App {
       if (action === 'trade-sell' && !this.game.canAfford({[kind]:100})) error = 'Need resources';
       if (action === 'treason') error = this.game.treasonRequirement(entity?.id??0) ?? '';
       if (action === 'tribute') error = this.game.tributeRequirement(kind as Resource,this.tributeAmount) ?? '';
+      if (action === 'attack-move' && !this.selectedUnits().some(u => UNITS[u.kind].attack > 0)) error = 'Selected units cannot attack.';
       button.disabled = !!error;
       button.dataset.queueWait = !error && action === 'train' && this.game.population(1) >= this.game.capacity(1) ? 'Queued units wait for population space.' : '';
       button.setAttribute('aria-description', [button.dataset.description, error, button.dataset.queueWait].filter(Boolean).join(' '));

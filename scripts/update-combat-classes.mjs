@@ -22,7 +22,7 @@ import type { BuildingKind, UnitKind } from './types';
 export type CombatClasses = Readonly<Partial<Record<number, number>>>;
 export interface CombatProfile { attacks: CombatClasses; armors: CombatClasses; }
 
-${table('UNIT_COMBAT', "Record<Exclude<UnitKind, 'king' | 'commander'>, CombatProfile>", { ...land.units, ...naval.units, siegeTower: tower.unit, ...varangian.units })}
+${table('UNIT_COMBAT', "Record<Exclude<UnitKind, 'horse' | 'king' | 'commander'>, CombatProfile>", { ...land.units, ...naval.units, siegeTower: tower.unit, ...varangian.units })}
 export const PACKED_TREBUCHET: CombatProfile = ${JSON.stringify(profile(land.packedTrebuchet))};
 
 ${table('BUILDING_COMBAT', 'Record<BuildingKind, CombatProfile>', buildings.buildings)}

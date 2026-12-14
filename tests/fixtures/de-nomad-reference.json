@@ -39,7 +39,7 @@
   ],
   "limitations": [
     "The RMS guide and tournament script do not identify a current DE build; their opening conventions are separate from the pinned DE 188329 unit/building reference.",
-    "The Huns first-Town-Center scouting Horse bonus, Spanish initial-Town-Center construction exception, native Nomad treaty/defaults, native map-generation distributions and other nomadic maps remain incomplete.",
+    "The Huns scouting Horse and Spanish initial-Town-Center exception are implemented with separately recorded older data and event policies. Exact native sequencing, treaty/defaults, map-generation distributions and other nomadic maps remain incomplete.",
     "AI assembles scattered workers and builds a first Town Center. This is a local bootstrap strategy, not native DE AI parity."
   ]
 }

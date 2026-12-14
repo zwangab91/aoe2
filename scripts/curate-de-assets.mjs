@@ -66,7 +66,7 @@ for (const [name, id] of Object.entries(source.civilizations)) {
 }
 if (Object.keys(animals).length !== Object.keys(source.animalUnits ?? {}).length) throw Error('Animal animation source civilization is missing.');
 const gaia = {}, fish = {}, textures = {};
-for (const id of [...Object.values(source.resources), ...Object.values(source.deadResources ?? {}), ...source.extraResources]) {
+for (const id of [...Object.values(source.resources), ...Object.values(source.deadResources ?? {}), ...Object.values(source.gaiaUnits ?? {}), ...source.extraResources]) {
   if (!manifest.gaia[id]?.length) throw Error(`Missing Gaia resource ${id}`);
   gaia[id] = manifest.gaia[id]; add(gaia[id]);
 }

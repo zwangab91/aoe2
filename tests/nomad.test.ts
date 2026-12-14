@@ -82,6 +82,6 @@ test('AI explores and assembles scattered workers, finishes a paid Nomad town an
   for (const [seed, civilization] of [[1, 'britons'], [53, 'huns'], [803, 'franks'], [999999, 'aztecs']] as const) {
     const g = new Game(seed, 'standard', { map: 'nomad', enemyCivilization: civilization });
     for (let i = 0; i < 2500 && !g.buildings(2).some(b => b.kind === 'townCenter' && b.progress === 1); i++) g.tick(.1);
-    assert.ok(g.buildings(2).some(b => b.kind === 'townCenter' && b.progress === 1), `${seed} ${civilization}`); assert.equal(g.state.players[2].age, 1); step(g, 80); assert.ok(g.units(2).length > 3, `${seed} population grows`); assert.equal(g.state.status, 'playing');
+    assert.ok(g.buildings(2).some(b => b.kind === 'townCenter' && b.progress === 1), `${seed} ${civilization}`); assert.equal(g.state.players[2].age, 1); step(g, 80); assert.ok(g.units(2).filter(u => u.kind === 'villager').length > 3, `${seed} population grows`); assert.equal(g.state.status, 'playing');
   }
 });

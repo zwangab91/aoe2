@@ -18,7 +18,7 @@ export function playerView(state: GameState, viewer: Owner): GameState {
   // Visible tower/wall appearances disclose their actual tier; unrelated research is withheld.
   const enemyBuildings = visibleBuildings.filter(b => b.owner !== viewer);
   const visibleTechs = state.players[opponent].techs.filter(t => ['guardTower', 'keep'].includes(t) ? enemyBuildings.some(b => b.kind === 'tower') : t === 'fortifiedWall' && enemyBuildings.some(b => ['wall', 'gate'].includes(b.kind)));
-  const enemy: Player = { ...state.players[opponent], resources: stock(), gathered: stock(), research: [], techs: visibleTechs, kills: 0, lost: 0, treasonUntil:0 };
+  const enemy: Player = { ...state.players[opponent], resources: stock(), gathered: stock(), research: [], techs: visibleTechs, kills: 0, lost: 0, treasonUntil:0, nomadOpening:undefined };
   const units = visibleUnits.map(u => {
     const local = u.owner === viewer;
     const shown = { ...u, owner: owner(u.owner), cargo: local ? u.cargo : [], observedCombat: local ? undefined : display(unitStats(u.kind, state.players[u.owner], u)) };

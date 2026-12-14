@@ -18,7 +18,7 @@ export function interceptPoint(origin: Point, target: Point, velocity: Point, sp
   const time = Math.min(...roots.filter(t => Number.isFinite(t) && t >= 0));
   return Number.isFinite(time) ? { x: target.x + velocity.x * time, y: target.y + velocity.y * time } : { ...target };
 }
-export const unitRadius = (kind: UnitKind) => kind === 'king' || kind === 'commander' ? .25 : UNIT_RADII[kind];
+export const unitRadius = (kind: UnitKind) => kind === 'horse' ? .3 : kind === 'king' || kind === 'commander' ? .25 : UNIT_RADII[kind];
 export function projectilePosition(shot: Projectile): Point {
   const t = Math.min(1, shot.elapsed / shot.duration);
   return { x: shot.x + (shot.tx - shot.x) * t, y: shot.y + (shot.ty - shot.y) * t };

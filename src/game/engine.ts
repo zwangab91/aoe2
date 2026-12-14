@@ -1,5 +1,5 @@
 import { hasSinkingBlast, isFireShip, SIPHON_BURST, SINKING_BLAST, unitCharge } from './naval-fire';
-import { NOMAD_RESOURCES, nomadVillagers } from './nomad';
+import { NOMAD_RESOURCES, nomadVillagers, completeNomadTown, updateNomadBonus } from './nomad';
 import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './scenarios';
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
@@ -66,6 +66,7 @@ export class Game {
     for (const owner of [1, 2] as Owner[]) {
       const b = bases[owner - 1];
       if (settings.map === 'nomad') {
+        this.state.players[owner].nomadOpening = { settled: false, horsePending: null };
         for (const point of nomadVillagers(b)) this.addUnit('villager', owner, point.x, point.y);
         this.state.players[owner].resources.wood += NOMAD_RESOURCES.wood;
         this.state.players[owner].resources.stone += NOMAD_RESOURCES.stone;
@@ -305,7 +306,7 @@ export class Game {
     if (Math.hypot(Math.max(0,Math.abs(center.x-point.x)-footprint),Math.max(0,Math.abs(center.y-point.y)-footprint)) <= range) return true;
     return findPath(this.state.size,this.gridFor(u),u,point,range,footprint).length > 0;
   }
-  spawnPoint(b: Building, kind: UnitKind): Point | null {
+  spawnPoint(b: Pick<Building, 'kind' | 'owner' | 'x' | 'y' | 'rally'>, kind: UnitKind): Point | null {
     const grid = this.gridFor({kind,owner:b.owner}), half = BUILDINGS[b.kind].size/2, candidates: Point[] = [];
     for (let y = Math.floor(b.y-half)-1; y <= b.y+half; y++) for (let x = Math.floor(b.x-half)-1; x <= b.x+half; x++) {
       if (x < 1 || y < 1 || x >= this.state.size-1 || y >= this.state.size-1 || grid[y*this.state.size+x]) continue;
@@ -543,7 +544,7 @@ export class Game {
     this.updateProjectiles(dt);
     for (const b of this.state.buildings) if (b.hp > 0 && b.progress === 1) this.updateBuilding(b, dt);
     for (const u of this.state.units) if (u.hp > 0) this.updateUnit(u, dt);
-    this.updateCastleHealing(dt); this.updateAnimals(dt); this.separateUnits(); this.cleanup();
+    this.updateCastleHealing(dt); this.updateAnimals(dt); this.separateUnits(); this.cleanup(); updateNomadBonus(this);
     this.state.fogTimer -= dt;
     if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
     else { rememberBuildings(this.state); rememberBuildings(this.state, 2); }
@@ -702,7 +703,7 @@ export class Game {
         const builders = this.units(u.owner).filter(v => v.order.type === 'build' && v.order.target === target.id && entityDistance(v, target) <= .9).length;
         const added = Math.min(1 - target.progress, dt / BUILDINGS[target.kind].buildTime * constructionRate(target.kind, p, u.kind) * (1 + Math.max(0, builders - 1) / 3) / Math.max(1, builders));
         target.progress += added; target.hp = Math.min(target.maxHp, target.hp + added * target.maxHp);
-        if (target.progress >= 1 - 1e-8) { target.progress = 1; this.rebuildGrid(); this.notify(BUILDINGS[target.kind].name + ' completed.', 'success', target, target.owner); this.state.effects.push({ kind: 'complete', x: target.x, y: target.y, life: 1.4, maxLife: 1.4 }); }
+        if (target.progress >= 1 - 1e-8) { target.progress = 1; completeNomadTown(this, target); this.rebuildGrid(); this.notify(BUILDINGS[target.kind].name + ' completed.', 'success', target, target.owner); this.state.effects.push({ kind: 'complete', x: target.x, y: target.y, life: 1.4, maxLife: 1.4 }); }
       } else {
         const hp = Math.min(target.maxHp - target.hp, dt * target.maxHp / (BUILDINGS[target.kind].buildTime * .5)), cost: Cost = {};
         for (const [r, amount] of Object.entries(this.cost('building', target.kind, u.owner))) cost[r as Resource] = amount * .5 * hp / target.maxHp;

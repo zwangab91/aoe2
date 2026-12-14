@@ -4,7 +4,7 @@ export type Resource = 'food' | 'wood' | 'gold' | 'stone';
 export type Stockpile = Record<Resource, number>;
 export type Cost = Partial<Stockpile>;
 export type Owner = 1 | 2;
-export type UnitKind = 'tarkan' | 'eliteTarkan' | 'teutonicKnight' | 'eliteTeutonicKnight' | 'samurai' | 'eliteSamurai' | 'catapultGalleon' | 'xolotlWarrior' | 'eagleScout' | 'eagleWarrior' | 'eliteEagleWarrior' | 'jaguarWarrior' | 'eliteJaguarWarrior' | 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
+export type UnitKind = 'horse' | 'tarkan' | 'eliteTarkan' | 'teutonicKnight' | 'eliteTeutonicKnight' | 'samurai' | 'eliteSamurai' | 'catapultGalleon' | 'xolotlWarrior' | 'eagleScout' | 'eagleWarrior' | 'eliteEagleWarrior' | 'jaguarWarrior' | 'eliteJaguarWarrior' | 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 'twoHandedSwordsman' | 'champion'
   | 'spearman' | 'pikeman' | 'halberdier' | 'archer' | 'crossbowman' | 'arbalester' | 'skirmisher' | 'eliteSkirmisher'
   | 'scout' | 'lightCavalry' | 'hussar' | 'knight' | 'cavalier' | 'paladin' | 'camel' | 'heavyCamel'
   | 'cavalryArcher' | 'heavyCavalryArcher' | 'ram' | 'cappedRam' | 'siegeRam' | 'siegeTower' | 'mangonel' | 'onager' | 'siegeOnager'
@@ -36,7 +36,7 @@ export type Tech = 'eliteTarkan' | 'marauders' | 'atheism' | 'eliteTeutonicKnigh
   | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';
-export type UnitClass = 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade' | 'king';
+export type UnitClass = 'animal' | 'villager' | 'infantry' | 'spearman' | 'archer' | 'skirmisher' | 'cavalry' | 'camel' | 'cavalryArcher' | 'siege' | 'monk' | 'building' | 'ship' | 'trade' | 'king';
 export type Stance = 'aggressive' | 'defensive' | 'standGround' | 'noAttack';
 export type Formation = 'line' | 'box' | 'spread' | 'flank';
 export type Civilization = 'huns' | 'teutons' | 'japanese' | 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths' | 'aztecs';
@@ -138,6 +138,8 @@ export interface Player {
   gathered: Stockpile; kills: number; lost: number;
   civilization: Civilization; resigned: boolean;
   treasonUntil?: number;
+  /** One-time opening progress, retained after a town is destroyed or converted. */
+  nomadOpening?: { settled: boolean; horsePending: Point | null };
 }
 export interface GameEvent { owner?: Owner; id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }

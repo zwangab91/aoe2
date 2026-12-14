@@ -380,6 +380,7 @@ export function drawUnit(ctx: Ctx, unit: Pick<Unit, 'kind' | 'owner' | 'facing' 
     polygon(ctx,[[-29,-16],[-6,-21],[-3,-34],[-24,-31]],colors.mid,colors.dark,1);
     ctx.restore(); return;
   }
+  if (kind === 'horse') { drawHorse(ctx, 0, -1, 1, '#9b8f7b', phase); ctx.restore(); return; }
   const mounted = base === 'missionary' || ['cavalry','camel','cavalryArcher'].includes(definition.class);
   if (definition.class === 'siege' && kind !== 'ram') {
     ctx.scale(.75,.75);

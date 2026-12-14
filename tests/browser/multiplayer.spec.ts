@@ -249,18 +249,19 @@ test('a guest rejoins with two paid villagers, releases one portrait and keeps t
 
 
 test('a Nomad guest settles a generated coast, reconnects during paid construction and recruits while the host retains a private scattered start', async ({ browser }) => {
-  test.setTimeout(150000); const f = await battle(browser, 'randomMap', false, 'franks', 'nomad');
+  test.setTimeout(150000); const f = await battle(browser, 'randomMap', false, 'huns', 'nomad');
   try {
-    const initial = await state(f.guest); expect(initial.buildings).toHaveLength(0); expect(initial.units).toHaveLength(3); expect(initial.players[1].resources.wood).toBe(475);
+    const initial = await state(f.guest); expect(initial.buildings).toHaveLength(0); expect(initial.units).toHaveLength(3); expect(initial.players[1].resources.wood).toBe(375);
     const rally = await f.guest.evaluate(() => { const d = (window as any).__rts, units = d.game.units(1), point = { x: units.reduce((sum: number, u: any) => sum + u.x, 0) / units.length, y: units.reduce((sum: number, u: any) => sum + u.y, 0) / units.length }; d.select(units.map((u: any) => u.id)); d.renderer.center(point); return point; });
     await worldClick(f.guest, rally, 'right'); await expect.poll(async () => (await state(f.guest)).units.every((u: any) => u.order.type === 'idle'), { timeout: 25000 }).toBe(true);
     const site = await f.guest.evaluate(() => { const d = (window as any).__rts, g = d.game, worker = g.units(1)[0]; d.select(g.units(1).map((u: any) => u.id)); for (let r = 3; r < 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const p = { x: Math.floor(worker.x) + dx, y: Math.floor(worker.y) + dy }; if (!g.canPlace('townCenter', p.x, p.y)) { d.renderer.center(p); return p; } } throw Error('No explored Nomad foundation site'); });
     await f.guest.getByRole('button', { name: 'Town Center', exact: true }).click(); await worldClick(f.guest, site);
     await expect.poll(async () => (await state(f.guest)).buildings.find((b: any) => b.owner === 1 && b.kind === 'townCenter')?.progress ?? 0, { timeout: 30000 }).toBeGreaterThan(.15);
-    await f.host.keyboard.press('Space'); await expect(f.guest.locator('#paused-banner')).toBeVisible(); const before = await state(f.guest), town = before.buildings.find((b: any) => b.owner === 1 && b.kind === 'townCenter'); expect(town.progress).toBeLessThan(1); expect(before.players[1].resources).toEqual({ food: 200, wood: 200, gold: 100, stone: 200 });
+    await f.host.keyboard.press('Space'); await expect(f.guest.locator('#paused-banner')).toBeVisible(); const before = await state(f.guest), town = before.buildings.find((b: any) => b.owner === 1 && b.kind === 'townCenter'); expect(town.progress).toBeLessThan(1); expect(before.players[1].resources).toEqual({ food: 200, wood: 100, gold: 100, stone: 200 });
     await f.guest.reload(); await f.guest.getByRole('button', { name: /^Multiplayer/ }).click(); await f.guest.getByRole('button', { name: `Rejoin room ${f.code}`, exact: true }).click(); await expect(f.guest.locator('#dialog')).not.toBeVisible(); expect((await state(f.guest)).buildings.find((b: any) => b.id === town.id).progress).toBe(town.progress);
     await f.host.keyboard.press('Space'); await expect.poll(async () => (await state(f.guest)).buildings.find((b: any) => b.id === town.id).progress, { timeout: 90000 }).toBe(1);
-    await f.guest.keyboard.press('h'); await f.guest.getByRole('button', { name: 'Train villager', exact: true }).click(); await expect.poll(async () => (await state(f.guest)).units.filter((u: any) => u.owner === 1).length, { timeout: 25000 }).toBe(4);
-    const host = await state(f.host), guest = await state(f.guest); expect(host.players[1].resources.wood).toBe(475); expect(host.players[2].resources.wood).toBe(0); expect(guest.players[1].resources).toEqual({ food: 150, wood: 200, gold: 100, stone: 200 }); expect(f.errors).toEqual([]);
+    expect((await state(f.guest)).units.filter((u: any) => u.kind === 'horse' && u.owner === 1)).toHaveLength(1); expect((await state(f.guest)).players[1].nomadOpening).toEqual({ settled: true, horsePending: null });
+    await f.guest.keyboard.press('h'); await f.guest.getByRole('button', { name: 'Train villager', exact: true }).click(); await expect.poll(async () => (await state(f.guest)).units.filter((u: any) => u.owner === 1 && u.kind === 'villager').length, { timeout: 25000 }).toBe(4);
+    const host = await state(f.host), guest = await state(f.guest); expect(host.players[1].resources.wood).toBe(475); expect(host.players[2].resources.wood).toBe(0); expect(guest.players[1].resources).toEqual({ food: 150, wood: 100, gold: 100, stone: 200 }); expect(host.players[2].nomadOpening).toBeUndefined(); expect(guest.units.filter((u: any) => u.kind === 'horse' && u.owner === 1)).toHaveLength(1); expect(f.errors).toEqual([]);
   } finally { await f.close(); }
 });

@@ -10,7 +10,7 @@ const hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
 
 test('curated asset coverage is explicit and the receipt is pinned to one generation',()=>{
  assert.equal(source.commit,lock.commit);assert.match(lock.commit,/^[a-f0-9]{40}$/);assert.equal(source.generation,lock.generation);
- assert.deepEqual(Object.keys(UNITS).filter(k=>!(k in source.units)),['king','commander']);
+ assert.deepEqual(Object.keys(UNITS).filter(k=>!(k in source.units)&&!(k in source.gaiaUnits)),['king','commander']);
  assert.deepEqual(Object.keys(BUILDINGS).filter(k=>!(k in source.buildings)),['farm']); // Farm uses the actual terrain texture.
  assert.ok(source.terrain.includes('g_fm1'));assert.equal(Object.keys(source.units).length,87);
  assert.equal(new Set(lock.files.map((f:any)=>f.path)).size,lock.files.length);
@@ -60,7 +60,7 @@ test('installed DE pack matches every locked byte and has no dangling frame refe
  for(const f of lock.files){const b=readFileSync(join(root,f.path));assert.equal(b.length,f.bytes,f.path);assert.equal(hash(b),f.sha256,f.path);}
  const frames=(a:any)=>{if(Array.isArray(a))for(const v of a)frames(v);else if(a!==undefined&&a!==null)assert.ok(p.frames[a],`Missing frame ${a}`);};
  for(const c of Object.values(p.civilizations) as any[]){for(const ages of Object.values(c.buildings) as any[])for(const parts of Object.values(ages) as any[])for(const part of parts)frames(part[0]);for(const u of Object.values(c.units) as any[])for(const key of ['idle','walk','attack','sails'])frames(u[key]);}
- for(const id of [...Object.values(source.resources),...Object.values(source.deadResources),...source.extraResources] as number[]){assert.ok(p.gaia[id]?.length,`Missing Gaia ${id}`);frames(p.gaia[id]);}
+ for(const id of [...Object.values(source.resources),...Object.values(source.deadResources),...Object.values(source.gaiaUnits),...source.extraResources] as number[]){assert.ok(p.gaia[id]?.length,`Missing Gaia ${id}`);frames(p.gaia[id]);}
  const animalRef=JSON.parse(readFileSync(new URL('./fixtures/de-sheep-animation-reference.json',import.meta.url),'utf8'));
  assert.deepEqual(p.animals.sheep,{idle:animalRef.idle,walk:animalRef.walk});
  for(const a of Object.values(p.animals) as any[]){frames(a.idle);frames(a.walk);}

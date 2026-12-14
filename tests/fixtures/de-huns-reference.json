@@ -167,7 +167,7 @@
     "meta": {},
     "name_string_id": 10287
   },
-  "civilizationHelp": "Cavalry civilization<br>\n<br>\n• Do not need houses, but start with -100 wood<br>\n• Cavalry Archers cost -10/20% in Castle/Imperial Age<br>\n• Trebuchets fire more accurately at units and small targets<br>\n• On Nomadic maps, the first Town Center spawns a scouting Horse<br>\n<br>\n<b>Unique Unit:</b> <br>\nTarkan (Cavalry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Marauders (Tarkans can be trained at Stables)<br>\n• Atheism (Enemy Relics generate -50% resources; Wonder and Relic victory takes +100 years)<br>\n<br>\n<b>Team Bonus:</b> <br>\nStables work +20% faster",
+  "civilizationHelp": "Cavalry civilization<br>\n<br>\n\u2022 Do not need houses, but start with -100 wood<br>\n\u2022 Cavalry Archers cost -10/20% in Castle/Imperial Age<br>\n\u2022 Trebuchets fire more accurately at units and small targets<br>\n\u2022 On Nomadic maps, the first Town Center spawns a scouting Horse<br>\n<br>\n<b>Unique Unit:</b> <br>\nTarkan (Cavalry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Marauders (Tarkans can be trained at Stables)<br>\n\u2022 Atheism (Enemy Relics generate -50% resources; Wonder and Relic victory takes +100 years)<br>\n<br>\n<b>Team Bonus:</b> <br>\nStables work +20% faster",
   "units": {
     "tarkan": {
       "AccuracyPercent": 100,
@@ -598,12 +598,12 @@
     }
   },
   "unitHelp": {
-    "tarkan": "Create <b>Tarkan</b> (‹cost›)<br>\nHunnic unique Heavy Cavalry. Exceptionally strong vs. buildings. Weak vs. Spearman-line and Camel Riders.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed, to Elite Tarkan (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
-    "eliteTarkan": "Create <b>Elite Tarkan</b> (‹cost›)<br>\nHunnic unique Heavy Cavalry. Exceptionally strong vs. buildings. Weak vs. Spearman-line and Camel Riders.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+    "tarkan": "Create <b>Tarkan</b> (\u2039cost\u203a)<br>\nHunnic unique Heavy Cavalry. Exceptionally strong vs. buildings. Weak vs. Spearman-line and Camel Riders.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed, to Elite Tarkan (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a",
+    "eliteTarkan": "Create <b>Elite Tarkan</b> (\u2039cost\u203a)<br>\nHunnic unique Heavy Cavalry. Exceptionally strong vs. buildings. Weak vs. Spearman-line and Camel Riders.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
   },
   "technologyHelp": {
-    "marauders": "Research <b>Marauders</b> (‹cost›)<br>\nTarkans can be trained at Stables.",
-    "atheism": "Research <b>Atheism</b> (‹cost›)<br>\nEnemy Relics generate -50% resources; Wonder and Relic victory takes +100 years."
+    "marauders": "Research <b>Marauders</b> (\u2039cost\u203a)<br>\nTarkans can be trained at Stables.",
+    "atheism": "Research <b>Atheism</b> (\u2039cost\u203a)<br>\nEnemy Relics generate -50% resources; Wonder and Relic victory takes +100 years."
   },
   "olderEffects": {
     "214": {
@@ -1322,7 +1322,7 @@
     "Trebuchet accuracy adds the older 35 percentage points to the current 15-percent base. Native scatter, footprint and small-target hit behavior still require comparison.",
     "Atheism halves enemy relic gold income. Other relic resources are not implemented. Its victory-delay policy adds 100 years (500 simulation seconds) to both players while at least one player has researched it, without stacking a second research from the opposing player. Native audience, stacking and mid-countdown handling remain unvalidated.",
     "The current Repeatable export metadata is not used to permit repeating the unique technologies. Both are one-time research.",
-    "An original Nomad map family is implemented; the first-Town-Center scouting Horse bonus and other nomadic maps remain absent. Native AI, campaigns, team modes, exact animation/sound and full behavioral/pixel parity remain incomplete."
+    "An original Nomad map family now grants a scouting Horse after the first completed Town Center; its separately scoped older data and event policies are recorded in de-nomad-bonuses-reference.json. Other nomadic maps, native AI/campaigns, team modes, exact animation/sound and full behavioral/pixel parity remain incomplete."
   ],
   "availability": {
     "unitIds": {

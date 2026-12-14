@@ -105,8 +105,8 @@ export function explorationLanding(game: Game, ship: Unit, home: Point): Point |
 export function updateScout(game: Game): void {
   let scout = game.units(2).find(u => u.id === game.state.ai.scout && !u.garrisonedIn);
   if (!scout) {
-    const candidates = game.units(2).filter(u => !u.garrisonedIn && !isShip(u.kind) && UNITS[u.kind].attack > 0 && !['villager', 'siege'].includes(UNITS[u.kind].class) && u.order.type !== 'board');
-    scout = candidates.find(u => ['scout', 'lightCavalry', 'hussar', 'eagleScout', 'eagleWarrior', 'eliteEagleWarrior'].includes(u.kind)) ?? candidates.find(u => u.order.type === 'idle');
+    const candidates = game.units(2).filter(u => !u.garrisonedIn && !isShip(u.kind) && (UNITS[u.kind].attack > 0 || u.kind === 'horse') && !['villager', 'siege'].includes(UNITS[u.kind].class) && u.order.type !== 'board');
+    scout = candidates.find(u => ['horse', 'scout', 'lightCavalry', 'hussar', 'eagleScout', 'eagleWarrior', 'eliteEagleWarrior'].includes(u.kind)) ?? candidates.find(u => u.order.type === 'idle');
     game.state.ai.scout = scout?.id ?? null;
   }
   if (!scout) return;
@@ -115,7 +115,14 @@ export function updateScout(game: Game): void {
   // scout. This does not select distant workers or an undiscovered base.
   if (game.state.time - scout.lastHit < 3 && scout.order.type !== 'attack') {
     const threat = game.units(1).filter(u => game.isVisible(u, 2) && !u.garrisonedIn && UNITS[u.kind].attack > 0 && Math.hypot(u.x-scout!.x, u.y-scout!.y) < 5).sort((a, b) => Math.hypot(a.x-scout!.x, a.y-scout!.y) - Math.hypot(b.x-scout!.x, b.y-scout!.y))[0];
-    if (threat) { game.setOrder(scout, { type: 'attack', target: threat.id }); return; }
+    if (threat) {
+      if (scout.kind === 'horse') {
+        const length = Math.hypot(scout.x - threat.x, scout.y - threat.y) || 1;
+        const point = game.openPoint({ x: Math.max(1, Math.min(game.state.size - 2, scout.x + (scout.x - threat.x) / length * 5)), y: Math.max(1, Math.min(game.state.size - 2, scout.y + (scout.y - threat.y) / length * 5)) }, scout.owner);
+        if (game.canReach(scout, point)) game.setOrder(scout, { type: 'move', ...point });
+      } else game.setOrder(scout, { type: 'attack', target: threat.id });
+      return;
+    }
   }
   const stuck = scout.order.type === 'move' && !scout.path.length && scout.pathTimer > 0;
   if (scout.order.type === 'idle' || stuck) explore(game, scout);

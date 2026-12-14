@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 16109,
-  "pages": 344,
-  "packSha256": "1d466571e0f5d2b689a21e21919be7706b361b8205f200e349ab7f904b57353b",
+  "frames": 16125,
+  "pages": 345,
+  "packSha256": "9aee050b7a70c026c7eca022d8fe4889e9ffee4f27515ee614610d64a403eb16",
   "supplements": {
     "construction": {
       "repository": "https://github.com/robfulcher321-cloud/Extra-sprites-for-aoe2-companion",
@@ -59,6 +59,11 @@
       "path": "a_herd_sheep_walkA-0.a1a8fce630.webp",
       "bytes": 13656,
       "sha256": "5b19db9363a06656c981bc12ec7856f2406ad3841a633d1aad17cfc77fec0675"
+    },
+    {
+      "path": "a_hors_horse_idleA-0.265f7871dd.webp",
+      "bytes": 23758,
+      "sha256": "158193072702498d8071b2649ebd7dc23be0fa9bcbfe036157fb9a3f6f925d4f"
     },
     {
       "path": "a_hunt_boar_decayA-0.bcbe436ed3.webp",

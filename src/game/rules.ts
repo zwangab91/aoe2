@@ -1,5 +1,6 @@
 import { unitCharge } from './naval-fire';
 import { AGE_BUILDINGS, AGE_NAMES, BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
+import { HORSE_COMBAT } from './nomad';
 import { BUILDING_AGES } from './building-ages';
 import { BUILDING_COMBAT, BUILDING_COMBAT_UPGRADES, PACKED_TREBUCHET, UNIT_COMBAT } from './combat-classes';
 import type { CombatProfile } from './combat-classes';
@@ -36,7 +37,7 @@ export const isGate = (kind: BuildingKind) => kind === 'gate' || kind === 'palis
 export const isAnimalCarcass = (node: Pick<ResourceNode, 'kind' | 'hp'>) => ['sheep', 'boar', 'deer'].includes(node.kind) && (node.hp ?? 1) <= 0;
 export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean {
   const unitClass = UNITS[unit].class;
-  return ['townCenter', 'tower', 'bombardTower', 'castle', 'monastery'].includes(building) && !['siege', 'ship', 'trade'].includes(unitClass)
+  return ['townCenter', 'tower', 'bombardTower', 'castle', 'monastery'].includes(building) && !['animal', 'siege', 'ship', 'trade'].includes(unitClass)
     && (!isMounted(unit) || building === 'castle' || isMonk(unit) && building === 'monastery') && (building !== 'monastery' || isMonk(unit));
 }
 export function garrisonProfile(kind: BuildingKind, p: Player): GarrisonProfile | undefined {
@@ -248,8 +249,8 @@ export const unitHasProducer = (kind: UnitKind, building: BuildingKind) => UNITS
 export const canHoldProduction = (building: BuildingKind) => !!BUILDINGS[building].garrison && Object.values(UNITS).some(d => !d.scenarioOnly && (d.building === building || d.additionalBuildings?.[building]));
 export function constructionRate(kind: BuildingKind, p: Player, builder: UnitKind = 'villager') {
   if (builder !== 'villager') return 1;
-  // The initial Nomad Town Center exception is still pending; see PARITY.md.
-  return (p.civilization === 'spanish' ? kind === 'wonder' ? 1.2 : 1.3 : 1) * (has(p, 'treadmillCrane') ? 1.2 : 1);
+  const spanish = p.civilization === 'spanish' && !(kind === 'townCenter' && p.nomadOpening?.settled === false);
+  return (spanish ? kind === 'wonder' ? 1.2 : 1.3 : 1) * (has(p, 'treadmillCrane') ? 1.2 : 1);
 }
 export function grantFreeTechnologies(p: Player) {
   const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : p.civilization === 'teutons' ? ['murderHoles', 'herbalMedicine'] : [];
@@ -321,7 +322,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
     return { attacks, armors: { ...profile.armors, 3: s.pierceArmor, 4: s.armor, 11: (profile.armors[11] ?? 0) + s.bonusArmor } };
   }
   const kind = entity.kind, def = UNITS[kind], base = def.base ?? kind;
-  const profile = kind === 'king' || kind === 'commander' ? SCENARIO_COMBAT[kind]
+  const profile = kind === 'horse' ? HORSE_COMBAT : kind === 'king' || kind === 'commander' ? SCENARIO_COMBAT[kind]
     : kind === 'trebuchet' && entity.packed ? PACKED_TREBUCHET : UNIT_COMBAT[kind];
   const s = unitStats(kind, p, entity), attacks = { ...profile.attacks };
   if (s.attack) attacks[def.damageType === 'pierce' ? 3 : 4] = s.attack;
