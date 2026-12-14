@@ -19,8 +19,8 @@ function field(civilization: Civilization = 'britons') {
   return g;
 }
 
-test('58 ordinary land units match the pinned DE base statistics and 112 technologies match prices and times', () => {
-  assert.equal(Object.keys(ref.units).length, 58); assert.equal(Object.keys(ref.techs).length, 112);
+test('59 ordinary land units match the pinned DE base statistics and 112 technologies match prices and times', () => {
+  assert.equal(Object.keys(ref.units).length, 59); assert.equal(Object.keys(ref.techs).length, 112);
   for (const [kind, r] of Object.entries(ref.units) as [UnitKind, any][]) {
     const u = UNITS[kind];
     for (const [key, source] of Object.entries({ hp: 'HP', attack: 'Attack', armor: 'MeleeArmor', pierceArmor: 'PierceArmor', speed: 'Speed', trainTime: 'TrainTime', cooldown: 'ReloadTime', vision: 'LineOfSight' })) assert.equal((u as any)[key], r[source], `${kind}.${key}`);
@@ -34,11 +34,11 @@ test('58 ordinary land units match the pinned DE base statistics and 112 technol
   assert.deepEqual(UNITS.trebuchet.packedStats, { speed: ref.packedTrebuchet.Speed, armor: ref.packedTrebuchet.MeleeArmor, pierceArmor: ref.packedTrebuchet.PierceArmor });
 });
 
-test('implemented land-unit and technology availability agrees with all seven pinned civilization trees', () => {
+test('implemented land availability matches seven pinned trees and the separately sourced captured-Stable exception', () => {
   for (const civilization of ['britons', 'franks', 'byzantines', 'spanish', 'celts', 'goths', 'aztecs'] as Civilization[]) {
     const g = field(civilization), p = g.state.players[1], c = ref.civilizations[civilization]; p.age = 4;
     p.techs = Object.keys(TECHS) as Tech[];
-    for (const [kind, r] of Object.entries(ref.units) as [UnitKind, any][]) assert.equal(unitRequirement(kind, p) === null, c.Unit.includes(kind === 'trebuchet' ? ref.packedTrebuchet.ID : r.ID), `${civilization} ${kind}`);
+    for (const [kind, r] of Object.entries(ref.units) as [UnitKind, any][]) assert.equal(unitRequirement(kind, p) === null, (ref.specialAvailability?.[kind]?.civilizations.includes(civilization) ?? false) || c.Unit.includes(kind === 'trebuchet' ? ref.packedTrebuchet.ID : r.ID), `${civilization} ${kind}`);
     for (const [kind, r] of Object.entries(ref.techs) as [Tech, any][]) {
       const upgrade = TECHS[kind].upgradeTo;
       const available = upgrade ? c.Unit.includes(ref.units[upgrade].ID) : c.Tech.includes(r.ID);

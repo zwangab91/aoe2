@@ -22,7 +22,7 @@ function duel(kind: UnitKind = 'archer', accurate = true) {
 function stop(g: Game, archer: Unit) { archer.stance = 'noAttack'; g.setOrder(archer, { type: 'idle' }); }
 
 test('ranged accuracy/delays match DE 188329 while flight metadata retains its explicitly older source', () => {
-  assert.equal(Object.keys(UNIT_WEAPONS).length, 32); assert.equal(Object.keys(UNIT_RADII).length, 76); const player = field().state.players[1];
+  assert.equal(Object.keys(UNIT_WEAPONS).length, 32); assert.equal(Object.keys(UNIT_RADII).length, 77); const player = field().state.players[1];
   for (const [kind, raw] of Object.entries(ref.rangedUnits) as [UnitKind, any][]) {
     const weapon = UNIT_WEAPONS[kind]!;
     assert.equal(weapon.accuracy, raw.AccuracyPercent, kind); assert.equal(weapon.delay, raw.AttackDelaySeconds, kind);

@@ -206,3 +206,18 @@ test('a guest buys Heresy once and authoritative conversion kills its unit witho
   assert.ok(monk.faith < 50); assert.ok(f.streams[1].received.state!.players[1].techs.includes('heresy'));
   for (const stream of f.streams) assert.ok(!stream.received.state!.units.some(u => u.id === target.id));
 });
+
+test('an Aztec guest captures a host Stable and trains one Xolotl despite a retried paid command', () => {
+  const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'aztecs'}),null);
+  const g=f.start(),p=g.state.players[2];p.age=3;p.resources={food:10000,wood:10000,gold:10000,stone:10000};
+  g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.opponentView.fog.fill(2);g.state.fogTimer=1e9;
+  const stable=g.addBuilding('stable',1,44.5,40.5),monk=g.addUnit('monk',2,40,40.5);g.addBuilding('house',2,36,35);g.rebuildGrid();g.completeResearch(2,'redemption');
+  const train={type:'command',id:'guest-xolotl',command:{type:'train',id:stable.id,kind:'xolotlWarrior'}};
+  assert.match(f.action(f.guest,{...train,id:'uncaptured-stable'})!,/own living/);
+  assert.equal(f.action(f.guest,{type:'command',id:'capture-stable',command:{type:'command',ids:[monk.id],point:{x:stable.x,y:stable.y},target:stable.id}}),null);
+  f.advance(15);assert.equal(stable.owner,2);
+  assert.equal(f.action(f.guest,train),null);assert.equal(f.action(f.guest,train),null);assert.equal(stable.queue.length,1);
+  assert.equal(p.resources.food,9940);assert.equal(p.resources.gold,9925);assert.match(f.action(f.host,{...train,id:'former-owner-train'})!,/own living/);
+  f.advance(16);assert.equal(g.units(2).filter(u=>u.kind==='xolotlWarrior').length,1);
+  assert.ok(f.streams[1].received.state!.units.some(u=>u.kind==='xolotlWarrior'&&u.owner===1));
+});

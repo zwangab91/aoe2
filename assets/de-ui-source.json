@@ -1317,6 +1317,13 @@
       "node_id": 439,
       "picture_index": 108,
       "name": "Heresy"
+    },
+    "unit:xolotlWarrior": {
+      "node_id": 1570,
+      "picture_index": 351,
+      "name": "Xolotl Warrior",
+      "source": "DE 147949 unit IconID; unit is absent from the current exported ordinary tree.",
+      "note": "The pinned UI repository omits picture 351. Use the ordinary native world-sprite portrait fallback; do not substitute another unit icon."
     }
   },
   "missing": [
@@ -1324,7 +1331,8 @@
     "unit:commander",
     "original HUD frame textures",
     "original command/stance icons",
-    "original game fonts"
+    "original game fonts",
+    "unit:xolotlWarrior"
   ],
   "rights": "Age of Empires II artwork \u00a9 Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
 }

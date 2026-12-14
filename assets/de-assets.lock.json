@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 14866,
-  "pages": 293,
-  "packSha256": "abbad6db49ba98cba2ab43f1e3ab42a20184d114c9e47b423a14a663f07e70bc",
+  "frames": 14914,
+  "pages": 296,
+  "packSha256": "ab1192c1f78cf82109d3044c8370435a0d95a259353bbe65583a72595fc9a6fb",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -783,6 +783,36 @@
       "path": "u_cav_archer_walkA-0.3397fcb567.webp",
       "bytes": 171094,
       "sha256": "f339c6eb77c9aaa73eee62955c38c8465de0e527fb03d189892c5ff3cadd64c9"
+    },
+    {
+      "path": "u_cav_aztec_raider_attackA-0-mask.80af6aa878.webp",
+      "bytes": 13482,
+      "sha256": "2a96190974dc8f0a6d9e83d9e731e1a08184d2cf54adf050276c6fdaebecfbc1"
+    },
+    {
+      "path": "u_cav_aztec_raider_attackA-0.f3a8fff09b.webp",
+      "bytes": 30446,
+      "sha256": "7258217d5d7630ae089f62facb26cacdafc7413b2042234175a3117093f59804"
+    },
+    {
+      "path": "u_cav_aztec_raider_idleA-0-mask.0fa2c2f3d7.webp",
+      "bytes": 7000,
+      "sha256": "6df5685286922b1427020f50ff77dd1295a02c968b1e6bb6e31c7dec0f63cd20"
+    },
+    {
+      "path": "u_cav_aztec_raider_idleA-0.71014bb3ab.webp",
+      "bytes": 15368,
+      "sha256": "821fa52192c6ef1ad08c89ab4e38e6529f65794b9bccd6d1c8f030c9ed296e85"
+    },
+    {
+      "path": "u_cav_aztec_raider_walkA-0-mask.87fa6479d8.webp",
+      "bytes": 20894,
+      "sha256": "f25f36968b3f7284efc8574d37fad43b0055b827a00d2425cd995e89ebb52d8d"
+    },
+    {
+      "path": "u_cav_aztec_raider_walkA-0.7d8f1d1bd5.webp",
+      "bytes": 49098,
+      "sha256": "2d0f31a1e4d72debbb8313a697c6ecb8a701fdb8cb4137d6088328308c4053be"
     },
     {
       "path": "u_cav_cataphract_attackA-0-mask.19305113c4.webp",

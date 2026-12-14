@@ -1690,6 +1690,11 @@
     "scope": "Unit collision radii; export build is unrecorded."
   },
   "unitRadii": {
+    "xolotlWarrior": {
+      "ID": 1570,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
     "villager": {
       "ID": 83,
       "radius": 0.2

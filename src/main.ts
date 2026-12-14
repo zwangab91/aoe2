@@ -293,7 +293,8 @@ class App {
     if (key === 'q' && this.selectedUnits().length) { this.attackMove = true; this.updateUI(); return; }
     const entity = this.firstSelected();
     if (entity?.entity === 'building' && entity.owner === 1) {
-      const kind = (Object.keys(UNITS) as UnitKind[]).find(k => !UNITS[k].base && unitHasProducer(k, entity.kind) && (!UNITS[k].civilization || UNITS[k].civilization === this.game.state.players[1].civilization) && UNITS[k].hotkey.toLowerCase() === key);
+      const civilization = this.game.state.players[1].civilization, civ = CIVILIZATIONS[civilization];
+      const kind = (Object.keys(UNITS) as UnitKind[]).find(k => !UNITS[k].scenarioOnly && !UNITS[k].base && !civ.unavailableUnits.includes(k) && unitHasProducer(k, entity.kind) && (!UNITS[k].civilization || UNITS[k].civilization === civilization) && UNITS[k].hotkey.toLowerCase() === key);
       if (kind) { this.execute({ type: 'train', id: entity.id, kind }); return; }
     }
     if (event.shiftKey && this.tab === 'build' && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) {

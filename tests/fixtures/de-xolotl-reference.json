@@ -1,0 +1,234 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "scope": "Current numeric unit record and help text; Xolotl is deliberately exported as an additional unit, outside ordinary civilization tree nodes."
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Unit 1570 producer, icon, collision radius and conversion modifiers; enable effect 346 and Aztec technology 318 requiring Feudal Age 102."
+  },
+  "unit": {
+    "AccuracyPercent": 100,
+    "Armours": [
+      {
+        "Amount": 2,
+        "Class": 4
+      },
+      {
+        "Amount": 0,
+        "Class": 8
+      },
+      {
+        "Amount": 2,
+        "Class": 3
+      },
+      {
+        "Amount": 0,
+        "Class": 31
+      }
+    ],
+    "Attack": 10,
+    "AttackDelaySeconds": 0,
+    "Attacks": [
+      {
+        "Amount": 10,
+        "Class": 4
+      },
+      {
+        "Amount": 0,
+        "Class": 15
+      },
+      {
+        "Amount": 0,
+        "Class": 11
+      },
+      {
+        "Amount": 0,
+        "Class": 21
+      },
+      {
+        "Amount": 0,
+        "Class": 38
+      },
+      {
+        "Amount": -3,
+        "Class": 39
+      },
+      {
+        "Amount": 0,
+        "Class": 20
+      },
+      {
+        "Amount": 0,
+        "Class": 31
+      }
+    ],
+    "BlastWidth": 0,
+    "ChargeEvent": 0,
+    "ChargeType": 0,
+    "Cost": {
+      "Food": 60,
+      "Gold": 75
+    },
+    "FrameDelay": 0,
+    "GarrisonCapacity": 0,
+    "HP": 100,
+    "ID": 1570,
+    "LanguageNameId": 5040,
+    "LineOfSight": 4,
+    "MaxCharge": 0,
+    "MeleeArmor": 2,
+    "MinRange": 0,
+    "PierceArmor": 2,
+    "Range": 0,
+    "RechargeRate": 0,
+    "ReloadTime": 1.8,
+    "Speed": 1.35,
+    "TrainTime": 30,
+    "Trait": 0,
+    "TraitPiece": 0,
+    "internal_name": "AZTRAIDER"
+  },
+  "help": "Create <b>Xolotl Warrior</b> (‹cost›)<br>\nMesoamerican cavalry unit. Strong vs. infantry and siege. Weak vs. Pikemen and Camel Riders.<br>\n<i>Upgrades: attack (Blacksmith); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+  "olderUnit": {
+    "ID": 1570,
+    "IconID": 351,
+    "CollisionSize": {
+      "x": "0.25",
+      "y": "0.25",
+      "z": 2
+    },
+    "Creatable": {
+      "ResourceCosts": [
+        {
+          "Type": 0,
+          "Amount": 60,
+          "Flag": 1
+        },
+        {
+          "Type": 3,
+          "Amount": 75,
+          "Flag": 1
+        },
+        {
+          "Type": 4,
+          "Amount": 1,
+          "Flag": 0
+        }
+      ],
+      "TrainTime": 30,
+      "TrainLocationID": 101,
+      "ButtonID": 1,
+      "RearAttackModifier": 0,
+      "FlankAttackModifier": "1.25",
+      "CreatableType": 1,
+      "HeroMode": 0,
+      "GarrisonGraphic": -1,
+      "TotalProjectiles": 1,
+      "MaxTotalProjectiles": 1,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "1.000000",
+        "1.000000"
+      ],
+      "SecondaryProjectileUnit": -1,
+      "SpecialGraphic": -1,
+      "SpecialAbility": 0,
+      "DisplayedPierceArmour": 2,
+      "SpawningGraphic": 12262,
+      "UpgradeGraphic": 12263,
+      "HeroGlowGraphic": 12219,
+      "MaxCharge": 0,
+      "RechargeRate": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "MinConversionTimeMod": 0,
+      "MaxConversionTimeMod": 0,
+      "ConversionChanceMod": 0
+    }
+  },
+  "enableEffect": {
+    "Name": "Xolotl (make avail)",
+    "EffectCommands": [
+      {
+        "Type": 2,
+        "A": 1570,
+        "B": 1,
+        "C": -1,
+        "D": 0
+      }
+    ]
+  },
+  "enableTech": {
+    "RequiredTechs": [
+      102,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "ResourceCosts": [
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      },
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      },
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      }
+    ],
+    "RequiredTechCount": 1,
+    "Civ": 15,
+    "FullTechMode": 0,
+    "ResearchLocation": -1,
+    "LanguageDLLName": 0,
+    "LanguageDLLDescription": 0,
+    "ResearchTime": 0,
+    "EffectID": 346,
+    "Type": 0,
+    "IconID": 0,
+    "ButtonID": 0,
+    "LanguageDLLHelp": 0,
+    "LanguageDLLTechTree": 0,
+    "HotKey": 0,
+    "Name": "Xolotl (make avail) Azt",
+    "Repeatable": "1"
+  },
+  "ageTech": {
+    "ID": 102,
+    "Name": "Feudal Age"
+  },
+  "implementation": {
+    "civilizations": [
+      "aztecs"
+    ],
+    "age": 2,
+    "producer": "stable",
+    "constructionAllowed": false,
+    "meleeContactRange": 0.85
+  },
+  "limitations": [
+    "Mayans and Incas are outside the implemented civilization roster.",
+    "Exact current-build native enable effects, captured-building statistics and queue policy remain unvalidated.",
+    "The older Feudal enable effect is distinct from the practical Castle-Age Monk/Redemption capture route. No new paid unlock is invented.",
+    "The source radius and portrait index use older DE 147949 extraction; native animation timing and pixel fidelity remain unvalidated."
+  ]
+}

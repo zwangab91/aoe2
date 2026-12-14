@@ -15,7 +15,7 @@ test('UI curation distinguishes artwork picture indices from game entity IDs', (
   assert.equal(source.icons['unit:villager'], 'img/Unit/15.png');
   assert.equal(source.icons['building:townCenter'], 'img/Building/28.png');
   assert.equal(source.icons['tech:loom'], 'img/Tech/6.png');
-  assert.deepEqual(Object.keys(UNITS).filter(k => !source.icons[`unit:${k}`]), ['king', 'commander']);
+  assert.deepEqual(Object.keys(UNITS).filter(k => !source.icons[`unit:${k}`]), ['king', 'commander', 'xolotlWarrior']);
   for (const kind of Object.keys(BUILDINGS)) assert.ok(source.icons[`building:${kind}`], kind);
   for (const kind of Object.keys(TECHS)) assert.ok(source.icons[`tech:${kind}`], kind);
   assert.match(source.mapping['tech:beardedAxe'].note, /generic|legacy/i);

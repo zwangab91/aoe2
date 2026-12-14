@@ -17,7 +17,7 @@ function field() {
 }
 
 test('combat profiles retain every attack and armor class in the pinned DE roster, including zero and negative amounts', () => {
-  assert.equal(Object.keys(UNIT_COMBAT).length, 76); assert.equal(Object.keys(BUILDING_COMBAT).length, 24);
+  assert.equal(Object.keys(UNIT_COMBAT).length, 77); assert.equal(Object.keys(BUILDING_COMBAT).length, 24);
   for (const [table, source] of [[UNIT_COMBAT, { ...land.units, ...naval.units }], [BUILDING_COMBAT, buildings.buildings]] as const) {
     for (const [kind, raw] of Object.entries(source) as [string, any][]) {
       const actual = (table as any)[kind];

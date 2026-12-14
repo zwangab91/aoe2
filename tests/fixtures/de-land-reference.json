@@ -9,6 +9,88 @@
   },
   "note": "Pinned secondary DE reference. Base statistics are distinct from age/civilization effects. Zero melee ranges use the engine contact distance. Trebuchet movement/armor depends on packed state. Tree layout links alone do not establish research prerequisites. Projectile, blast and conversion behavior remains approximate.",
   "units": {
+    "xolotlWarrior": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 10,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 10,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 100,
+      "ID": 1570,
+      "LanguageNameId": 5040,
+      "LineOfSight": 4,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 1.8,
+      "Speed": 1.35,
+      "TrainTime": 30,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "AZTRAIDER"
+    },
     "villager": {
       "AccuracyPercent": 100,
       "Armours": [
@@ -14554,5 +14636,6 @@
     "28450": "Research <b>Gambesons</b> (‹cost›)<br>\nMilitia-line, Fire Lancers and Varangian Guards +1 pierce armor.",
     "528024": "Research <b>Cranequins</b> (‹cost›)<br>\nMounted Crossbowmen +1 range; +2 attack vs. Infantry.",
     "528025": "Research <b>Ordonnance Companies</b> (‹cost›)<br>\nMounted Crossbowmen cost -40% gold."
-  }
+  },
+  "specialAvailability": {"xolotlWarrior":{"civilizations":["aztecs"],"reference":"de-xolotl-reference.json","reason":"Hidden captured-Stable unit absent from the ordinary current tree; older DE availability effect enables it from Feudal Age."}}
 }
