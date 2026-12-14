@@ -126,7 +126,7 @@ test('trade carts and cogs pay gold only after a return journey and Caravan spee
     const u=g.addUnit(kind,1,water?42.5:22.5,water?32.5:32.5);g.rebuildGrid();g.state.fog.fill(2);const start=g.state.players[1].resources.gold;
     g.command([u.id],partner,partner.id);assert.equal(u.order.type,'trade');advance(g,5);assert.equal(g.state.players[1].resources.gold,start);
     advance(g,95);assert.ok(g.state.players[1].resources.gold>start,kind);const speed=unitStats(kind,g.state.players[1]).speed;g.completeResearch(1,'caravan');assert.equal(unitStats(kind,g.state.players[1]).speed,speed*1.5);
-    partner.hp=0;advance(g,1);assert.equal(u.order.type,'idle');assert.ok(home.hp>0);
+    partner.hp=0;advance(g,100);assert.equal(u.order.type,'idle');assert.ok(home.hp>0);
   }
 });
 

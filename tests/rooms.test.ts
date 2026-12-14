@@ -18,6 +18,38 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('guest trade recovery retains cargo through endpoint deletion and reconnects without duplicate gold or private-route leaks', () => {
+  for (const kind of ['tradeCart', 'tradeCog'] as const) {
+    const f = setup(), g = f.start(), p = g.state.players[2], water = kind === 'tradeCog', building = water ? 'dock' : 'market', offset = water ? .5 : 0;
+    g.aiEnabled = false; g.state.ai.nextThink = g.state.ai.nextRaid = g.state.fogTimer = 1e9;
+    g.state.units = []; g.state.nodes = []; g.state.terrain.fill(water ? 2 : 0); g.state.fog.fill(2); g.state.opponentView.fog.fill(2);
+    p.resources.gold = 1000; p.gathered.gold = 0;
+    const home = g.addBuilding(building, 2, 12 + offset, 32 + offset), partner = g.addBuilding(building, 1, 72 + offset, 32 + offset), u = g.addUnit(kind, 2, 16.5, 32.5);
+    u.stance = 'noAttack'; g.rebuildGrid();
+    const route = { type: 'command', id: 'trade-route-once', command: { type: 'command', ids: [u.id], point: { x: partner.x, y: partner.y }, target: partner.id } };
+    assert.match(f.action(f.host, route)!, /own living/); assert.equal(f.action(f.guest, route), null); assert.equal(f.action(f.guest, route), null);
+    for (let i = 0; i < 1800 && !(u.order.type === 'trade' && u.order.loaded > 0); i++) f.advance(.1);
+    assert.equal(u.order.type, 'trade'); const earned = u.order.type === 'trade' ? u.order.loaded : 0; assert.ok(earned > 0);
+    const remove = { type: 'command', id: 'trade-partner-deleted', command: { type: 'delete', ids: [partner.id] } };
+    assert.match(f.action(f.guest, remove)!, /own living/); assert.equal(f.action(f.host, remove), null); f.advance(.2);
+    assert.equal(p.resources.gold, 1000); assert.equal(u.order.type === 'trade' && u.order.loaded, earned);
+    f.streams[1].disconnect(); const packets: ServerMessage[] = [];
+    f.service.connect(f.guest.code, f.guest.token, { send(m) { packets.push(m); }, close() {} });
+    assert.equal(f.action(f.guest, route), null); // A retried accepted command cannot restart the obsolete route.
+    const returning = packets.filter(m => m.type === 'state').at(-1)!;
+    if (returning.type === 'state') assert.equal(returning.state.units.find(v => v.id === u.id)?.order.type, 'trade');
+    const enemyUnit = f.streams[0].received.state!.units.find(v => v.id === u.id)!;
+    assert.deepEqual(enemyUnit.order, { type: 'idle' }); assert.deepEqual(enemyUnit.orders, []);
+    assert.deepEqual(f.streams[0].received.state!.players[2].resources, { food: 0, wood: 0, gold: 0, stone: 0 });
+    for (let i = 0; i < 1800 && u.order.type !== 'idle'; i++) f.advance(.1);
+    assert.equal(u.order.type, 'idle'); assert.ok(Math.hypot(u.x - home.x, u.y - home.y) < 5);
+    assert.equal(p.resources.gold, 1000 + earned); assert.equal(p.gathered.gold, earned);
+    assert.equal(f.action(f.guest, route), null); f.advance(5); assert.equal(p.resources.gold, 1000 + earned);
+    const final = packets.filter(m => m.type === 'state').at(-1)!;
+    if (final.type === 'state') assert.equal(final.state.players[1].resources.gold, 1000 + earned);
+  }
+});
+
 test('a Teuton guest buys unique research once, reconnects mid-upgrade and retains its native production and private bonuses',()=>{
  const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'teutons'}),null);const g=f.start(),p=g.state.players[2];g.aiEnabled=false;g.state.ai.nextThink=g.state.ai.nextRaid=1e9;g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.opponentView.fog.fill(2);g.state.fogTimer=1e9;
  g.completeResearch(2,'imperialAge');p.resources={food:10000,wood:10000,gold:10000,stone:10000};const castle=g.addBuilding('castle',2,42,42),u=g.addUnit('teutonicKnight',2,45,42);u.hp=70;u.stance='noAttack';g.rebuildGrid();

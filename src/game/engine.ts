@@ -373,23 +373,38 @@ export class Game {
     }
     ram.cargo = remaining; return released;
   }
+  private tradeHome(u: Unit, kind: 'market' | 'dock'): Building | undefined {
+    return this.buildings(u.owner).filter(b => b.kind === kind && b.progress === 1).sort((a,b) => distance(u,a)-distance(u,b) || a.id-b.id).find(b => this.canReach(u,b,.9,BUILDINGS[b.kind].size/2));
+  }
   tradeRoute(u: Unit, partner: Building): Extract<Order,{type:'trade'}> | null {
     const kind = u.kind === 'tradeCog' ? 'dock' : u.kind === 'tradeCart' ? 'market' : null;
     if (!kind || partner.kind !== kind || partner.owner === u.owner || partner.progress < 1 || partner.hp <= 0) return null;
-    const home = this.buildings(u.owner).filter(b => b.kind === kind && b.progress === 1).sort((a,b) => distance(u,a)-distance(u,b)).find(b => this.canReach(u,b,.9,BUILDINGS[b.kind].size/2));
+    const home = this.tradeHome(u, kind);
     return home ? { type:'trade',home:home.id,partner:partner.id,returning:false,loaded:0 } : null;
   }
   private updateTrade(u: Unit, order: Extract<Order,{type:'trade'}>, dt: number) {
-    const home = this.get(order.home), partner = this.get(order.partner), kind = u.kind === 'tradeCog' ? 'dock' : u.kind === 'tradeCart' ? 'market' : null;
-    if (!kind || home?.entity !== 'building' || partner?.entity !== 'building' || home.kind !== kind || partner.kind !== kind || home.owner !== u.owner || partner.owner === u.owner || home.hp <= 0 || partner.hp <= 0 || home.progress < 1 || partner.progress < 1) { this.finish(u); return; }
+    const kind = u.kind === 'tradeCog' ? 'dock' : u.kind === 'tradeCart' ? 'market' : null;
+    if (!kind) { this.finish(u); return; }
+    const original = this.get(order.home), other = this.get(order.partner);
+    const home = original?.entity === 'building' && original.kind === kind && original.owner === u.owner && original.hp > 0 && original.progress === 1 ? original : this.tradeHome(u, kind);
+    // Losing the last usable home abandons the cargo. Otherwise retain the
+    // loaded amount and redirect to the nearest reachable completed producer.
+    if (!home) { this.finish(u); return; }
+    if (home.id !== order.home) { order.home = home.id; u.path = []; u.pathTimer = 0; }
+    const partner = other?.entity === 'building' && other.kind === kind && other.owner !== u.owner && other.hp > 0 && other.progress === 1 ? other : null;
+    // A lost partner ends this route after the home leg, including empty carts
+    // that had not yet collected gold. Never silently choose a new partner.
+    if (!partner && !order.returning) { order.returning = true; u.path = []; u.pathTimer = 0; }
     const destination = order.returning ? home : partner;
-    if (!this.move(u,destination,dt,.9,BUILDINGS[destination.kind].size/2)) return;
-    if (order.returning) { this.state.players[u.owner].resources.gold += order.loaded; this.state.players[u.owner].gathered.gold += order.loaded; order.loaded = 0; }
-    // Distance-based trade economy; exact classic coefficient still needs a
-    // primary-reference fixture (tracked in docs/PARITY.md).
-    else order.loaded = Math.max(1,Math.round(distance(home,partner) ** 2 * .01 * (this.state.players[u.owner].civilization === 'spanish' ? 1.25 : 1)));
+    if (!destination || !this.move(u,destination,dt,.9,BUILDINGS[destination.kind].size/2)) return;
+    if (order.returning) {
+      this.state.players[u.owner].resources.gold += order.loaded; this.state.players[u.owner].gathered.gold += order.loaded; order.loaded = 0;
+      if (!partner || u.orders.length) { this.finish(u); return; }
+    }
+    // The payout formula remains provisional pending native-DE calibration
+    // (tracked in docs/PARITY.md); route recovery does not change its amount.
+    else if (partner) order.loaded = Math.max(1,Math.round(distance(home,partner) ** 2 * .01 * (this.state.players[u.owner].civilization === 'spanish' ? 1.25 : 1)));
     order.returning = !order.returning; u.path = []; u.pathTimer = 0;
-    if (!order.returning && u.orders.length) this.finish(u);
   }
   marketPrice(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): number { const fee = this.state.players[owner].techs.includes('guilds') ? .15 : .3; return buy ? Math.ceil(this.state.market[resource] * (1 + fee)) : Math.floor(this.state.market[resource] * (1 - fee)); }
   treasonRequirement(buildingId: number, owner: Owner = 1): string | null {

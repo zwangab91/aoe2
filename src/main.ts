@@ -657,7 +657,7 @@ class App {
     const order = unit.order;
     if (unit.garrisonedIn) { const host=this.game.get(unit.garrisonedIn); return host?.entity === 'unit' ? 'Aboard carrier' : host?.entity === 'building' && garrisonHealRate(host.kind, this.game.state.players[host.owner]) > 0 ? 'Garrisoned · healing' : 'Garrisoned'; }
     if (UNITS[unit.kind].cargo) return `${unit.cargo.length} / ${cargoCapacity(unit.kind,this.game.state.players[unit.owner])} passengers · ${order.type}`;
-    if (order.type === 'trade') return order.returning ? `Returning with ${order.loaded} gold` : 'Traveling to trading partner';
+    if (order.type === 'trade') return order.returning ? order.loaded > 0 ? `Returning with ${order.loaded} gold` : `Returning to home ${unit.kind === 'tradeCog' ? 'dock' : 'market'}` : 'Traveling to trading partner';
     if (order.type === 'board') return 'Boarding carrier';
     if (order.type === 'attackGround') return 'Bombarding ground';
     if (order.type === 'pack' || order.type === 'unpack') return `${order.type === 'pack' ? 'Packing' : 'Deploying'} · ${Math.min(100,Math.floor(unit.work / trebuchetSetupTime(this.game.state.players[unit.owner]) * 100))}%`;
