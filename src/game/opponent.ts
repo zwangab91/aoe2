@@ -1,4 +1,5 @@
 import { isFireShip } from './naval-fire';
+import { recoverTown } from './ai-recovery';
 import { BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
 import { cargoCapacity, isMonk, isMountedArcher, isShip, populationBonus, resolvedUnit, unitRequirement, unitStats } from './rules';
 import { approachTarget, explore, explorationLanding, explorationTarget, knownTargets, updateScout } from './scouting';
@@ -11,8 +12,9 @@ export function updateAI(game: Game) {
   const town = bs.find(b => b.kind === 'townCenter');
   const available = (kind: BuildingKind) => !CIVILIZATIONS[p.civilization].unavailableBuildings?.includes(kind);
   const has = (kind: BuildingKind) => bs.some(b => b.kind === kind);
-  const build = (kind: BuildingKind, near?: Point) => {
-    const worker = villagers.filter(v => !v.garrisonedIn && v.order.type !== 'build').sort((a, b) => Number(a.order.type !== 'idle') - Number(b.order.type !== 'idle'))[0];
+  const build = (kind: BuildingKind, near?: Point, preferred?: Unit) => {
+    const workers = villagers.filter(v => !v.garrisonedIn && v.order.type !== 'build');
+    const worker = preferred && workers.includes(preferred) ? preferred : workers.sort((a, b) => Number(a.order.type !== 'idle') - Number(b.order.type !== 'idle'))[0];
     if (!worker || !game.canAfford(game.cost('building', kind, 2), 2)) return false;
     const center = near ?? town ?? worker, half = BUILDINGS[kind].size / 2;
     for (let r = 3; r < 22; r += 2) for (let i = 0; i < 16; i++) {
@@ -24,14 +26,7 @@ export function updateAI(game: Game) {
     }
     return false;
   };
-  if (!town) {
-    if (villagers.length && !build('townCenter')) {
-      // Join the scattered workers to explore a contiguous foundation area.
-      const leader = villagers[0];
-      for (const worker of villagers.slice(1)) if (worker.order.type === 'idle' && Math.hypot(worker.x - leader.x, worker.y - leader.y) > 2) game.setOrder(worker, { type: 'move', x: leader.x, y: leader.y });
-    }
-    return;
-  }
+  if (!town) { recoverTown(game, build); return; }
   if (town.progress < 1) {
     for (const worker of villagers) if (!worker.garrisonedIn && (worker.order.type !== 'build' || worker.order.target !== town.id)) game.setOrder(worker, { type: 'build', target: town.id });
     return;
