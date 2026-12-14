@@ -3,6 +3,12 @@ import { GAME_MODES, SCENARIOS, SCENARIO_ORDER, scenarioObjectives } from './gam
 import { menuLandscape, campaignMap } from './ui/chronicle';
 import './style.css';
 import './ui/hud.css';
+import './ui/multiplayer.css';
+import { applyCommand } from './game/commands';
+import type { GameCommand } from './game/commands';
+import { RoomClient, savedRoom } from './network/client';
+import type { RoomAction, RoomSettings } from './network/protocol';
+import { multiplayerHome, roomLobby } from './ui/multiplayer';
 import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
@@ -88,6 +94,8 @@ class App {
   activeModal = '';
   tooltipButton: HTMLButtonElement | null = null;
   tooltipContent = '';
+  roomBusy = false;
+  network = new RoomClient({ room: () => this.roomChanged(), state: (game, first) => { if (first) this.beginGame(game); this.updateOnlineStatus(); }, connection: message => { this.updateOnlineStatus(); if (message) this.toast(message, true); if (this.activeModal === 'room') this.showRoom(); } });
   constructor() {
     this.select([this.game.buildings(1).find(b => b.kind === 'townCenter')!.id]);
     this.bindInput(); this.updateUI(); this.showHome();
@@ -131,7 +139,7 @@ class App {
   }
   issueCommand(point: Point, target?: Entity) {
     if (!this.selected.size || this.game.state.status !== 'playing') return;
-    this.game.command([...this.selected], point, this.forceMove ? undefined : target?.id, this.attackMove, this.keys.has('shift'), this.commandMode);
+    this.execute({ type: 'command', ids: [...this.selected], point, target: this.forceMove ? undefined : target?.id, attackMove: this.attackMove, queued: this.keys.has('shift'), mode: this.commandMode }, error => { if (error) this.toast(error, true); });
     this.marker = { ...point, time: this.realTime, attack: this.attackMove || target?.entity !== 'resource' && target?.owner === 2 };
     this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.audio.play(this.marker.attack ? 'attack' : 'order');
     this.signature = ''; this.updateUI();
@@ -142,7 +150,7 @@ class App {
   }
 
   bindInput() {
-    document.addEventListener('change',event=>{ const target=event.target as HTMLSelectElement;if(target.id==='tree-civilization'||target.id==='tree-building'){this.showTechTree($<HTMLSelectElement>('#tree-civilization').value as Civilization,$<HTMLSelectElement>('#tree-building').value as BuildingKind|'all');} if(target.id==='game-mode'){const mode=target.value as GameMode;$('#mode-description').textContent=GAME_MODES[mode].description;const start=$<HTMLSelectElement>('#start-type');start.disabled=mode!=='randomMap';if(start.disabled)start.value='standard';$<HTMLSelectElement>('#victory-type').disabled=mode==='regicide';} });
+    document.addEventListener('change',event=>{ const target=event.target as HTMLSelectElement; if (target.id.startsWith('room-')) { this.changeRoomSetting(target.id); return; }if(target.id==='tree-civilization'||target.id==='tree-building'){this.showTechTree($<HTMLSelectElement>('#tree-civilization').value as Civilization,$<HTMLSelectElement>('#tree-building').value as BuildingKind|'all');} if(target.id==='game-mode'){const mode=target.value as GameMode;$('#mode-description').textContent=GAME_MODES[mode].description;const start=$<HTMLSelectElement>('#start-type');start.disabled=mode!=='randomMap';if(start.disabled)start.value='standard';$<HTMLSelectElement>('#victory-type').disabled=mode==='regicide';} });
     document.addEventListener('click', event => {
       const target = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (!target || target instanceof HTMLButtonElement && target.disabled) return;
@@ -196,13 +204,12 @@ class App {
       if (pointer.button !== 0 || this.dialog.open) { this.drag = null; return; }
       const world = this.renderer.screenToWorld(this.mouse.x, this.mouse.y);
       if (this.placement && (this.placement === 'wall' || this.placement === 'palisade') && pointer.moved) {
-        this.actionResult(this.game.placeWall(this.placement, this.renderer.screenToWorld(pointer.start.x, pointer.start.y), world, [...this.selected], event.shiftKey));
-        if (!event.shiftKey) this.placement = null;
+        this.execute({ type: 'wall', kind: this.placement, from: this.renderer.screenToWorld(pointer.start.x, pointer.start.y), to: world, ids: [...this.selected], queued: event.shiftKey }, error => { this.actionResult(error); if (!error && !event.shiftKey) this.placement = null; });
       } else if (this.placement && !pointer.moved) {
         const p = this.placementAt(world);
-        const result = this.game.place(this.placement, p.x, p.y, [...this.selected], 1, event.shiftKey);
-        if (typeof result === 'string') this.toast(result, true);
-        else { this.audio.play('build'); if (!event.shiftKey) this.placement = null; this.signature = ''; }
+        this.execute({ type: 'place', kind: this.placement, point: p, ids: [...this.selected], queued: event.shiftKey }, error => {
+          if (error) this.toast(error, true); else { this.audio.play('build'); if (!event.shiftKey) this.placement = null; this.signature = ''; }
+        });
       } else if (pointer.moved && this.drag) {
         const minX = Math.min(this.drag.start.x, this.drag.end.x), maxX = Math.max(this.drag.start.x, this.drag.end.x), minY = Math.min(this.drag.start.y, this.drag.end.y), maxY = Math.max(this.drag.start.y, this.drag.end.y);
         const ids = this.game.units(1).filter(u => { const p = this.renderer.worldToScreen(u.x, u.y, 15); return !u.garrisonedIn && p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY; }).map(u => u.id);
@@ -239,7 +246,7 @@ class App {
     window.addEventListener('keydown', event => this.keydown(event));
     window.addEventListener('keyup', event => this.keys.delete(event.key.toLowerCase()));
     this.dialog.addEventListener('cancel', event => {
-      if (!this.started) { event.preventDefault(); return; }
+      if (!this.started || this.activeModal === 'room') { event.preventDefault(); return; }
       this.activeModal = ''; this.keys.clear();
     });
     this.dialog.addEventListener('close', () => {
@@ -285,7 +292,7 @@ class App {
     const entity = this.firstSelected();
     if (entity?.entity === 'building' && entity.owner === 1) {
       const kind = (Object.keys(UNITS) as UnitKind[]).find(k => !UNITS[k].base && UNITS[k].building === entity.kind && (!UNITS[k].civilization || UNITS[k].civilization === this.game.state.players[1].civilization) && UNITS[k].hotkey.toLowerCase() === key);
-      if (kind) { this.actionResult(this.game.train(entity.id, kind)); return; }
+      if (kind) { this.execute({ type: 'train', id: entity.id, kind }); return; }
     }
     if (event.shiftKey && this.tab === 'build' && this.selectedUnits().some(u => ['villager','fishingShip'].includes(u.kind))) {
       const kind = (Object.keys(BUILDINGS) as BuildingKind[]).find(k => BUILDINGS[k].hotkey.toLowerCase() === key && this.selectedUnits().some(u => u.kind === (BUILDINGS[k].builder ?? 'villager')));
@@ -295,7 +302,10 @@ class App {
   }
 
   handleAction(action: string, kind?: string, index?: string) {
-    if (action === 'menu') this.showMenu();
+    if (action.startsWith('room-')) { void this.roomAction(action); return; }
+    if (this.network.session && ['single-player','campaigns','launch-scenario','start','new','home','load'].includes(action)) { this.leaveRoomPrompt(); return; }
+    if (action === 'multiplayer') this.showMultiplayer();
+    else if (action === 'menu') this.showMenu();
     else if (action === 'help') this.showHelp();
     else if (action === 'tech-tree') this.showTechTree();
     else if (action === 'tree-detail') {const [type,id]=kind!.split(':');const d=type==='unit'?UNITS[id as UnitKind]:TECHS[id as Tech],requirements=[...(d.requires??[])];if(type==='unit'&&UNITS[id as UnitKind].upgrade)requirements.push(UNITS[id as UnitKind].upgrade!);$('#tree-info').textContent=d.name+': '+d.description+(requirements.length?' Requires '+[...new Set(requirements)].map(t=>TECHS[t].name).join(', ')+'.':'');}
@@ -313,6 +323,7 @@ class App {
       this.audio.enabled = !this.audio.enabled; if (this.audio.enabled) this.audio.unlock();
       $('#audio-button').innerHTML = icon(this.audio.enabled ? 'sound' : 'muted'); $('#audio-button').setAttribute('aria-label', this.audio.enabled ? 'Mute sound' : 'Enable sound');
     } else if (action === 'pause') this.togglePause();
+    else if (action === 'speed' && this.network.session) this.toast('Multiplayer uses the shared 1.7× game speed.');
     else if (action === 'speed') { this.speed = this.speed === 1 ? 1.7 : this.speed === 1.7 ? 2 : this.speed === 2 ? 4 : 1; $('#speed-button').textContent = `${this.speed}×`; }
     else if (action === 'town') this.centerTown();
     else if (action === 'idle') this.idleVillager();
@@ -323,44 +334,108 @@ class App {
       $('#objective-body').hidden = !$('#objective-body').hidden;
       const button = $('.objectives-heading'); button.setAttribute('aria-expanded', String(!$('#objective-body').hidden)); button.innerHTML = `<span>${icon('scroll')} Objectives</span>${icon($('#objective-body').hidden ? 'plus' : 'minus')}`;
     } else if (action === 'tab') { this.tab = kind!; this.placement = null; this.signature = ''; }
-    else if (action === 'train') { const e = this.firstSelected(); if (e) this.actionResult(this.game.train(e.id, kind as UnitKind)); }
-    else if (action === 'research') { const e = this.firstSelected(); if (e) this.actionResult(this.game.research(e.id, kind as Tech), 'success'); }
+    else if (action === 'train') { const e = this.firstSelected(); if (e) this.execute({ type: 'train', id: e.id, kind: kind as UnitKind }); }
+    else if (action === 'research') { const e = this.firstSelected(); if (e) this.execute({ type: 'research', id: e.id, kind: kind as Tech }, error => this.actionResult(error, 'success')); }
     else if (action === 'build') {
       if (!this.selectedUnits().some(u => u.kind === (BUILDINGS[kind as BuildingKind].builder ?? 'villager'))) this.toast('Select the correct builder.', true);
       else if (buildingRequirement(kind as BuildingKind,1,this.game.state)) this.toast(buildingRequirement(kind as BuildingKind,1,this.game.state)!,true);
       else if (!this.game.canAfford(this.game.cost('building', kind as BuildingKind))) this.toast('Not enough resources.', true);
       else { this.placement = kind as BuildingKind; this.attackMove = false; this.forceMove = false; this.audio.play('select'); }
-    } else if (action === 'pack' || action === 'unpack') { this.selectedUnits().filter(u => u.kind === 'trebuchet').forEach(u => this.game.setOrder(u,{type:action})); this.signature = ''; }
-    else if (action === 'stop') { for (const id of this.selected) { const b=this.game.get(id); if (b?.entity === 'building') b.attackTarget = null; } this.selectedUnits().forEach(u => this.game.setOrder(u, { type: 'idle' })); this.placement = null; this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.audio.play('order'); }
+    } else if (action === 'pack' || action === 'unpack') { const ids = this.selectedUnits().filter(u => u.kind === 'trebuchet').map(u => u.id); if (ids.length) this.execute({ type: action, ids }); this.signature = ''; }
+    else if (action === 'stop') { if (this.selected.size) this.execute({ type: 'stop', ids: [...this.selected] }); this.placement = null; this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.audio.play('order'); }
     else if (action === 'attack-move') { this.attackMove = true; this.forceMove = false; this.placement = null; }
     else if (action === 'move') { this.forceMove = true; this.attackMove = false; this.placement = null; }
-    else if (action === 'cancel-queue') { const e = this.firstSelected(); if (e) this.game.cancelProduction(e.id, Number(index)); }
+    else if (action === 'cancel-queue') { const e = this.firstSelected(); if (e) this.execute({ type: 'cancel', id: e.id, index: Number(index) }); }
     else if (action === 'production-building') {
       const building = this.game.get(Number(kind));
       if (building?.entity === 'building' && building.owner === 1 && building.hp > 0) { this.select([building.id]); this.renderer.center(building); }
     }
     else if (action === 'select-one') this.select([Number(kind)]);
     else if (action === 'attackGround' || action === 'unload' || action === 'garrison' || action === 'patrol' || action === 'guard' || action === 'follow') { this.commandMode = action; this.placement = null; this.attackMove = false; this.forceMove = false; }
-    else if (action === 'stance') { this.game.setStance([...this.selected], kind as Stance); this.signature = ''; }
-    else if (action === 'formation') { this.game.setFormation([...this.selected], kind as Formation); this.signature = ''; }
-    else if (action === 'ungarrison') { const b = this.firstSelected(); if (b) this.game.ungarrison(b.id); this.signature = ''; }
-    else if (action === 'gate') { const b = this.firstSelected(); if (b) this.game.toggleGate(b.id); this.signature = ''; }
-    else if (action === 'reseed') { const b = this.firstSelected(); if (b?.entity === 'building') b.autoReseed = !b.autoReseed; this.signature = ''; }
-    else if (action === 'trade-buy' || action === 'trade-sell') { this.actionResult(this.game.trade(kind as 'food' | 'wood' | 'stone', action === 'trade-buy')); this.signature = ''; }
+    else if (action === 'stance') { this.execute({ type: 'stance', ids: [...this.selected], stance: kind as Stance }); this.signature = ''; }
+    else if (action === 'formation') { this.execute({ type: 'formation', ids: [...this.selected], formation: kind as Formation }); this.signature = ''; }
+    else if (action === 'ungarrison') { const b = this.firstSelected(); if (b) this.execute({ type: 'ungarrison', id: b.id }); this.signature = ''; }
+    else if (action === 'gate') { const b = this.firstSelected(); if (b) this.execute({ type: 'gate', id: b.id }); this.signature = ''; }
+    else if (action === 'reseed') { const b = this.firstSelected(); if (b?.entity === 'building') this.execute({ type: 'reseed', id: b.id }); this.signature = ''; }
+    else if (action === 'trade-buy' || action === 'trade-sell') { this.execute({ type: 'trade', resource: kind as 'food' | 'wood' | 'stone', buy: action === 'trade-buy' }); this.signature = ''; }
     else if (action === 'delete') {
-      if (this.activeModal === 'delete') { this.selected.forEach(id => this.game.deleteEntity(id)); this.dialog.close(); this.select([]); }
+      if (this.activeModal === 'delete') { this.execute({ type: 'delete', ids: [...this.selected] }, error => { this.actionResult(error); if (!error) { this.dialog.close(); this.select([]); } }); }
       else if ([...this.selected].some(id => { const e=this.game.get(id);return e?.entity !== 'resource' && e?.owner === 1; })) this.openDialog('<div class="menu-body"><h2 id="dialog-title">Delete selected units or buildings?</h2><p>Completed units and buildings are removed without a resource refund. Unfinished construction refunds its unused portion.</p><button class="primary-button" data-action="delete">Delete selection</button><button class="text-button" data-action="close">Keep selection</button></div>','delete');
     }
     else if (action === 'resign') { this.openDialog('<div class="menu-body"><h2 id="dialog-title">Resign this match?</h2><p>Your opponent will win this skirmish.</p><button class="primary-button" data-action="confirm-resign">Resign</button><button class="text-button" data-action="close">Keep playing</button></div>', 'resign'); }
-    else if (action === 'confirm-resign') { this.dialog.close(); this.game.resign(); }
+    else if (action === 'confirm-resign') { this.dialog.close(); this.execute({ type: 'resign' }); }
     this.updateUI();
   }
 
   togglePause() {
     if (!this.started || this.dialog.open || this.game.state.status !== 'playing') return;
+    if (this.network.session) { void this.sendRoomAction({ type: 'pause', paused: !this.network.room?.paused }); return; }
     this.paused = !this.paused;
     $('#pause-button').innerHTML = icon(this.paused ? 'play' : 'pause'); $('#pause-button').setAttribute('aria-label', this.paused ? 'Resume game' : 'Pause game');
     $('#paused-banner').hidden = !this.paused;
+  }
+
+  execute(command: GameCommand, result: (error: string | null) => void = error => this.actionResult(error)) {
+    if (this.network.session) { const session = this.network.session; void this.network.command(command).then(error => { if (this.network.session === session) result(error); }); }
+    else result(applyCommand(this.game, 1, command));
+  }
+  showMultiplayer() {
+    if (this.network.session) { if (this.network.room?.phase === 'lobby' || !this.network.game) this.showRoom(); else this.showMenu(); return; }
+    this.openDialog(multiplayerHome(savedRoom()), 'multiplayer');
+  }
+  showRoom() {
+    if (this.network.session) this.openDialog(roomLobby(this.network.room, this.network.session, this.network.connection), 'room');
+  }
+  roomChanged() {
+    if (this.network.room?.phase === 'lobby') this.showRoom();
+    this.updateOnlineStatus();
+  }
+  updateOnlineStatus() {
+    if (!this.network.session) return;
+    this.paused = this.network.connection !== 'connected' || !!this.network.room?.paused;
+    const waiting = this.network.room?.waitingFor ?? [];
+    $('#paused-banner').hidden = !this.started || !this.paused || this.game.state.status !== 'playing';
+    $('#paused-banner').innerHTML = `${icon('pause')} ${this.network.connection !== 'connected' ? 'CONNECTION INTERRUPTED' : waiting.length ? 'WAITING FOR PLAYER' : 'GAME PAUSED'}<small>${this.network.connection === 'replaced' ? 'This player is connected in another tab. Use the menu to leave this view.' : this.network.connection === 'closed' ? 'This room has closed. Return to the main menu.' : this.network.connection !== 'connected' ? 'Reconnecting… Orders are disabled.' : waiting.length ? escape(waiting.join(', ')) + ' must reconnect to continue.' : 'Press Space to resume for both players'}</small>`;
+    $('#pause-button').innerHTML = icon(this.paused ? 'play' : 'pause'); $('#pause-button').setAttribute('aria-label', this.paused ? 'Resume game' : 'Pause game');
+  }
+  async sendRoomAction(action: RoomAction) {
+    try { const error = await this.network.action(action); if (error) this.toast(error, true); }
+    catch (error) { this.toast(error instanceof Error ? error.message : 'The room request failed.', true); }
+  }
+  changeRoomSetting(id: string) {
+    if (!this.network.session || !this.network.room || this.network.room.phase !== 'lobby') return;
+    if (id === 'room-own-civ') { void this.sendRoomAction({ type: 'civilization', civilization: $<HTMLSelectElement>('#room-own-civ').value as Civilization }); return; }
+    if (!['room-mode','room-map','room-victory','room-population','room-seed'].includes(id)) return;
+    const settings: RoomSettings = { mode: $<HTMLSelectElement>('#room-mode').value as RoomSettings['mode'], map: $<HTMLSelectElement>('#room-map').value as RoomSettings['map'], victory: $<HTMLSelectElement>('#room-victory').value as RoomSettings['victory'], seed: Number($<HTMLInputElement>('#room-seed').value), populationLimit: Number($<HTMLSelectElement>('#room-population').value) as RoomSettings['populationLimit'] };
+    void this.sendRoomAction({ type: 'settings', settings });
+  }
+  leaveRoomPrompt() {
+    if (this.network.game?.state.status === 'playing' && !['closed','replaced'].includes(this.network.connection)) {
+      this.openDialog('<div class="menu-body"><h2 id="dialog-title">Leave this multiplayer match?</h2><p>Leaving concedes the match to your opponent.</p><button class="primary-button" data-action="room-confirm-leave">Leave and concede</button><button class="text-button" data-action="close">Keep playing</button></div>', 'room-leave');
+    } else void this.roomAction('room-confirm-leave');
+  }
+  async roomAction(action: string) {
+    if (this.roomBusy) return;
+    if (action === 'room-leave') { this.leaveRoomPrompt(); return; }
+    this.roomBusy = true;
+    try {
+      if (action === 'room-create' || action === 'room-join') {
+        const name = $<HTMLInputElement>('#room-name').value, civ = $<HTMLSelectElement>('#room-civilization').value as Civilization;
+        if (action === 'room-create') await this.network.create(name, civ);
+        else await this.network.join($<HTMLInputElement>('#room-code').value, name, civ);
+        this.showRoom();
+      } else if (action === 'room-rejoin') {
+        const session = savedRoom(); if (!session) throw Error('No room session is saved in this tab.'); this.network.attach(session); this.showRoom();
+      } else if (action === 'room-ready') await this.sendRoomAction({ type: 'ready', ready: !this.network.room?.seats.find(s => s.owner === this.network.session?.owner)?.ready });
+      else if (action === 'room-start') await this.sendRoomAction({ type: 'start' });
+      else if (action === 'room-copy') { await navigator.clipboard.writeText(this.network.session!.code); this.toast('Room code copied.'); }
+      else if (action === 'room-confirm-leave') {
+        if (['closed','replaced'].includes(this.network.connection)) this.network.detach(true); else await this.network.leave();
+        this.started = false; this.paused = false; this.selected.clear(); this.groups.clear(); this.notifiedEnd = true;
+        $('#paused-banner').hidden = true; this.game = new Game(); this.showHome(); this.updateUI();
+      }
+    } catch (error) { this.toast(error instanceof Error ? error.message : 'The room request failed.', true); }
+    finally { this.roomBusy = false; }
   }
 
   openDialog(html: string, name: string) {
@@ -369,7 +444,7 @@ class App {
   }
   showHome() {
     let saved=false;try{saved=!!localStorage.getItem(SAVE_KEY);}catch{}
-    this.openDialog(`<div class="home-screen" style="background-image:url('${menuLandscape()}')"><div class="home-heading"><span class="eyebrow">A CHRONICLE OF EMPIRES</span><h2 id="dialog-title">Crown <i>&</i><br>Conquest</h2><span class="home-rule"></span><p>Build a kingdom. Write its history.</p></div><nav class="home-choices" aria-label="Main menu"><button data-action="single-player"><span>${icon('castle')}</span><div>Single Player<small>Random Map · Death Match · Regicide</small></div>${icon('chevron')}</button><button data-action="campaigns"><span>${icon('scroll')}</span><div>Historical Campaigns<small>The Loire campaign · France, 1429</small></div>${icon('chevron')}</button><button data-action="help"><span>${icon('shield')}</span><div>Learn to Play<small>Commands, economy, and battlefield tactics</small></div>${icon('chevron')}</button><button data-action="tech-tree"><span>${icon('gear')}</span><div>Technology Tree<small>Explore civilizations and advancement</small></div>${icon('chevron')}</button></nav><div class="home-footer">${this.started?'<button data-action="close">Return to current match</button>':''}${saved?'<button data-action="load">Continue saved game</button>':''}<span>Multiplayer · in development</span><button data-action="credits">Credits</button></div><div class="home-caption"><span>THE KINGDOM AWAITS</span><p>Original browser RTS · Definitive Edition parity work in progress</p></div></div>`,'home');
+    this.openDialog(`<div class="home-screen" style="background-image:url('${menuLandscape()}')"><div class="home-heading"><span class="eyebrow">A CHRONICLE OF EMPIRES</span><h2 id="dialog-title">Crown <i>&</i><br>Conquest</h2><span class="home-rule"></span><p>Build a kingdom. Write its history.</p></div><nav class="home-choices" aria-label="Main menu"><button data-action="single-player"><span>${icon('castle')}</span><div>Single Player<small>Random Map · Death Match · Regicide</small></div>${icon('chevron')}</button><button data-action="multiplayer"><span>${icon('sword')}</span><div>Multiplayer<small>Host or join a two-player match</small></div>${icon('chevron')}</button><button data-action="campaigns"><span>${icon('scroll')}</span><div>Historical Campaigns<small>The Loire campaign · France, 1429</small></div>${icon('chevron')}</button><button data-action="help"><span>${icon('shield')}</span><div>Learn to Play<small>Commands, economy, and battlefield tactics</small></div>${icon('chevron')}</button><button data-action="tech-tree"><span>${icon('gear')}</span><div>Technology Tree<small>Explore civilizations and advancement</small></div>${icon('chevron')}</button></nav><div class="home-footer">${this.started?'<button data-action="close">Return to current match</button>':''}${saved?'<button data-action="load">Continue saved game</button>':''}<span>Two-player rooms available</span><button data-action="credits">Credits</button></div><div class="home-caption"><span>THE KINGDOM AWAITS</span><p>Original browser RTS · Definitive Edition parity work in progress</p></div></div>`,'home');
   }
   showCampaigns(selected:ScenarioId='orleansRoad') {
     if(!SCENARIO_ORDER.includes(selected))selected='orleansRoad';
@@ -401,6 +476,9 @@ class App {
 
   showMenu() {
     if (!this.started) { this.showHome(); return; }
+    if (this.network.session) {
+      this.openDialog(`<div class="modal-heading"><span class="eyebrow">MULTIPLAYER · ROOM ${escape(this.network.session.code)}</span><h2 id="dialog-title">The war council</h2></div><div class="menu-body"><p>The shared match continues while this menu is open. Close the menu and press Space to pause for both players.</p><button class="primary-button" data-action="close">Return to the battlefield</button><div class="menu-grid"><button data-action="tech-tree">Technology tree</button><button data-action="help">Field guide</button><button data-action="resign">Resign</button><button data-action="room-leave">Leave room</button></div><p class="menu-note">If you reload this tab, choose Multiplayer → Rejoin room. The game pauses when a player disconnects. Rooms are kept for ten minutes after both players disconnect and are lost if the server restarts.</p></div>`, 'menu'); return;
+    }
     let saved = false; try { saved = !!localStorage.getItem(SAVE_KEY); } catch { /* optional storage */ }
     this.openDialog(`<div class="modal-heading"><span class="eyebrow">CROWN & CONQUEST</span><h2 id="dialog-title">The war council</h2><button class="icon-button dialog-close" data-action="close" aria-label="Close menu">${icon('close')}</button></div><div class="menu-body"><p>Your battlefield is paused while the council is open.</p><button class="primary-button" data-action="close">${icon('play')} Return to the battlefield</button><div class="menu-grid"><button data-action="save">${icon('save')}<span>Save game<small>Stored in this browser</small></span></button><button data-action="load" ${saved ? '' : 'disabled'}>${icon('load')}<span>Load game<small>Resume your last save</small></span></button><button data-action="new">${icon('flag')}<span>Main menu<small>Choose a mode or campaign</small></span></button><button data-action="help">${icon('scroll')}<span>Field guide<small>Controls & strategy</small></span></button><button data-action="tech-tree">${icon('gear')}<span>Technology tree<small>Your civilization’s upgrades</small></span></button><button data-action="resign">${icon('flag')}<span>Resign<small>Concede this match</small></span></button></div><p class="menu-note">Autosaves every 30 game seconds. One save slot per browser.<br>Battle time ${timeText(this.game.state.time)} · Map seed ${this.game.state.seed}</p></div>`, 'menu');
   }
@@ -418,6 +496,7 @@ class App {
     this.openDialog(`<div class="result-body"><span class="result-crown">${icon(victory ? 'crown' : 'shield')}</span><span class="eyebrow">${victory ? 'THE BORDERLANDS ARE YOURS' : 'THE BANNERS HAVE FALLEN'}</span><h2 id="dialog-title">${victory ? 'A kingdom, forged.' : 'A crown, unclaimed.'}</h2><p>${victory ? 'You have fulfilled this match’s victory condition.' : 'Your opponent has fulfilled this match’s victory condition.'}</p><div class="result-stats"><div><strong>${timeText(this.game.state.time)}</strong><small>Battle duration</small></div><div><strong>${player.kills}</strong><small>Enemies defeated</small></div><div><strong>${Math.floor(Object.values(player.gathered).reduce((a, b) => a + b, 0))}</strong><small>Resources gathered</small></div></div><button class="primary-button" data-action="${scenario?'campaigns':'new'}" data-kind="${victory&&next?next:scenario?.id??''}">${scenario?'Return to campaign map':'Return to main menu'} ${icon('chevron')}</button><button class="text-button" data-action="close">View the battlefield</button></div>`, 'result');
   }
   save(automatic = false) {
+    if (this.network.session) { if (!automatic) this.toast('This shared match stays on the server. Use Multiplayer → Rejoin room after reloading this tab.'); return; }
     if (!this.started || this.game.state.status !== 'playing') return;
     try { localStorage.setItem(SAVE_KEY, this.game.serialize()); if (!automatic) { this.toast('Your chronicle has been saved in this browser.'); this.audio.play('success'); if (this.activeModal === 'menu') this.showMenu(); } }
     catch { if (!automatic) this.toast('This browser could not store the save. Check its storage permissions.', true); }
@@ -434,7 +513,8 @@ class App {
 
   frame(now: number) {
     const elapsed = Math.min(.15, (now - this.lastFrame) / 1000); this.lastFrame = now; this.realTime = now / 1000;
-    if (this.started && !this.dialog.open && !this.paused && !document.hidden && this.game.state.status === 'playing') {
+    if (this.network.session) this.network.frame(now);
+    if (!this.network.session && this.started && !this.dialog.open && !this.paused && !document.hidden && this.game.state.status === 'playing') {
       this.accumulator += elapsed * this.speed;
       while (this.accumulator >= .05) { this.game.tick(.05); this.accumulator -= .05; }
       if (this.game.state.time - this.lastAutosave >= 30) { this.save(true); this.lastAutosave = this.game.state.time; }
@@ -478,7 +558,13 @@ class App {
     $('#enemy-label').textContent = `2: Computer (${CIVILIZATIONS[state.players[2].civilization].name})`;
     $('#clock').textContent = timeText(state.time); $('#difficulty-label').textContent = `${state.difficulty[0].toUpperCase() + state.difficulty.slice(1)} skirmish`;
     $('.campaign-title>span:nth-child(2)').textContent = CIVILIZATIONS[player.civilization].name.toUpperCase();
-    $('.campaign-type').textContent = GAME_MODES[state.options.mode].name;
+    $('.campaign-type').textContent = (this.network.session ? 'Multiplayer · ' : '') + GAME_MODES[state.options.mode].name;
+    if (this.network.session) {
+      const self = this.network.room?.seats.find(s => s.owner === this.network.session!.owner), rival = this.network.room?.seats.find(s => s.owner !== this.network.session!.owner);
+      $('#player-label').textContent = `${self?.name ?? 'You'} (${CIVILIZATIONS[player.civilization].name})`;
+      $('#enemy-label').textContent = `${rival?.name ?? 'Opponent'} (${CIVILIZATIONS[state.players[2].civilization].name})`;
+      $('#difficulty-label').textContent = this.network.connection === 'connected' ? `Room ${this.network.session.code}` : 'Reconnecting…';
+    }
     const scenario = state.scenario ? SCENARIOS[state.scenario.id] : null;
     $('#objective-body>.eyebrow').textContent = scenario ? scenario.year.toUpperCase() : GAME_MODES[state.options.mode].name.toUpperCase();
     $('#objective-body>h1').textContent = scenario ? scenario.title : state.options.mode === 'regicide' ? 'Protect the crown' : state.options.mode === 'deathMatch' ? 'Empires at war' : 'A kingdom begins';
@@ -490,7 +576,7 @@ class App {
     $('#player-score').textContent = `${Math.floor(this.game.population(1) * 10 + this.game.buildings(1).length * 20 + Object.values(player.resources).reduce((a, b) => a + b, 0) / 10)}`;
     const visibleEnemies = this.game.units(2).filter(u => this.game.isVisible(u)).length;
     $('#enemy-score').textContent = visibleEnemies ? `${visibleEnemies} seen` : '—';
-    const objectives = state.scenario ? scenarioObjectives(this.game) : state.options.mode === 'regicide' ? [{text:'Keep your King alive',done:this.game.units(1).some(u=>u.kind==='king')},{text:'Defeat the enemy King',done:!this.game.units(2).some(u=>u.kind==='king')}] : [
+    const objectives = this.network.session ? [{ text: state.options.mode === 'regicide' ? 'Keep your King alive and defeat the enemy King' : state.options.victory === 'standard' ? 'Win by conquest, relics, or Wonder' : 'Eliminate the rival civilization', done: state.status === 'victory' }] : state.scenario ? scenarioObjectives(this.game) : state.options.mode === 'regicide' ? [{text:'Keep your King alive',done:this.game.units(1).some(u=>u.kind==='king')},{text:'Defeat the enemy King',done:!this.game.units(2).some(u=>u.kind==='king')}] : [
       { text: 'Put your villagers to work', done: Object.values(player.gathered).reduce((a, b) => a + b, 0) >= 20 },
       { text: 'Advance to the Feudal Age', done: player.age >= 2 },
       { text: 'Reach the Imperial Age', done: player.age >= 4 },
@@ -556,11 +642,11 @@ class App {
     const units = [...this.selected].map(id => this.game.get(id)).filter((e): e is Unit => e?.entity === 'unit');
     if (units.length > 1) {
       el.classList.add('multi-selection');
-      el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${units.length} units selected</h2></div><div class="group-units" aria-label="Selected units; scroll for all portraits">${units.map(u => `<button data-action="select-one" data-kind="${u.id}" data-unit-id="${u.id}"><span class="group-portrait">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</span><span class="group-health" role="meter" aria-label="Health" aria-valuemin="0"><i></i></span></button>`).join('')}</div>`;
+      el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${this.network.session ? entity.owner === 1 ? 'You' : escape(this.network.room?.seats.find(s => s.owner !== this.network.session!.owner)?.name ?? 'Opponent') : entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${units.length} units selected</h2></div><div class="group-units" aria-label="Selected units; scroll for all portraits">${units.map(u => `<button data-action="select-one" data-kind="${u.id}" data-unit-id="${u.id}"><span class="group-portrait">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</span><span class="group-health" role="meter" aria-label="Health" aria-valuemin="0"><i></i></span></button>`).join('')}</div>`;
       return;
     }
     const stats = { ...(entity.entity === 'unit' ? unitStats(entity.kind, this.game.state.players[entity.owner], entity) : buildingStats(entity.kind, this.game.state.players[entity.owner])), ...entity.observedCombat };
-    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame">${deUI.image(`${entity.entity}:${entity.kind}`, `<img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />`)}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span><div class="combat-stats">${stats.attack ? `<span title="Attack">${icon('sword')} ${stats.attack}</span>` : ''}<span title="Armor">${icon('shield')} ${stats.armor}/${stats.pierceArmor}</span>${stats.range ? `<span title="Range">${icon('target')} ${stats.range}</span>` : ''}${entity.entity === 'building' && entity.owner === 1 && stats.attack ? `<span title="Projectiles per volley" aria-label="Projectiles per volley">${icon('arrow')} <b id="selected-projectiles">${buildingVolley(entity, this.game.state)}</b></span>` : ''}</div></div></div>`;
+    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${this.network.session ? entity.owner === 1 ? 'You' : escape(this.network.room?.seats.find(s => s.owner !== this.network.session!.owner)?.name ?? 'Opponent') : entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame">${deUI.image(`${entity.entity}:${entity.kind}`, `<img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />`)}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span><div class="combat-stats">${stats.attack ? `<span title="Attack">${icon('sword')} ${stats.attack}</span>` : ''}<span title="Armor">${icon('shield')} ${stats.armor}/${stats.pierceArmor}</span>${stats.range ? `<span title="Range">${icon('target')} ${stats.range}</span>` : ''}${entity.entity === 'building' && entity.owner === 1 && stats.attack ? `<span title="Projectiles per volley" aria-label="Projectiles per volley">${icon('arrow')} <b id="selected-projectiles">${buildingVolley(entity, this.game.state)}</b></span>` : ''}</div></div></div>`;
   }
 
   updateGroupHealth() {

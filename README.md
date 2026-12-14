@@ -2,13 +2,13 @@
 
 A browser RTS being developed toward **functional parity with Age of Empires II: Definitive Edition**. The current land-and-sea build with selectable modes and an original campaign is a substantial expansion of the initial prototype; full parity remains unfinished. Track supported systems and specific differences in [PARITY.md](docs/PARITY.md).
 
-The engine and interface use independently written TypeScript. An optional, separately downloaded pack now renders extracted **Definitive Edition buildings, units, terrain, resources, and interface icons**. These public exports are resized, so this is not pixel-identical or byte-identical to DE. The Git repository contains the importer, source pin, checksums, and original fallback art; Microsoft artwork is excluded from Git. See [asset provenance and coverage](docs/ASSETS.md). Audio remains synthesized; original campaigns and multiplayer are not implemented.
+The engine and interface use independently written TypeScript. An optional, separately downloaded pack now renders extracted **Definitive Edition buildings, units, terrain, resources, and interface icons**. These public exports are resized, so this is not pixel-identical or byte-identical to DE. The Git repository contains the importer, source pin, checksums, and original fallback art; Microsoft artwork is excluded from Git. See [asset provenance and coverage](docs/ASSETS.md). Audio remains synthesized; original DE campaigns remain absent. Two-player multiplayer is now available on the included game server.
 
 ![Standard opening with the original fallback artwork](docs/screenshots/standard-opening.png)
 
 ## Play
 
-The main menu provides Single Player, Historical Campaigns, Learn to Play, and a civilization technology tree. Single Player offers Random Map, Death Match (Imperial Age and large stockpiles), and Regicide (protect your King). Historical Campaigns contains three **original** Loire missions: escort, siege, and timed defense, with saved progression. These are not recreations of the DE campaign scripts. Multiplayer is visibly marked as in development.
+The main menu provides Single Player, Multiplayer, Historical Campaigns, Learn to Play, and a civilization technology tree. Single Player offers Random Map, Death Match (Imperial Age and large stockpiles), and Regicide (protect your King). Historical Campaigns contains three **original** Loire missions: escort, siege, and timed defense, with saved progression. These are not recreations of the DE campaign scripts. Multiplayer offers two-player rooms with a shared match, separate fog views, and reconnect support.
 
 Choose **Single Player → Random Map** from the main menu to use the standard opening: a Town Center, three villagers, a scout, 200 food, 200 wood, 100 gold, and 200 stone. Build houses, gather from sheep/boar/deer/berries/trees/mines, and advance through Dark, Feudal, Castle, and Imperial Ages. Economic and military technologies have costs, research times, and prerequisites.
 
@@ -60,9 +60,17 @@ To cross an island map, bring a Transport Ship (20 passengers) to the shore, sel
 
 ![Naval skirmish](docs/screenshots/naval-skirmish.png)
 
-Saves and 30-second autosaves share one browser-local slot. Versions 1–11 migrate to schema 12, retaining units, paid queues, mode, mission, objectives, cargo and previous upgrade state. Scouted enemy buildings retain their last observed appearance under fog and across saves; hidden changes become visible only when revisited. Older saves have no building observation history, so only current sight seeds those memories. The opponent keeps its own explored map and building observations, sends scouts to discover targets, and can land scouting parties on discovered shores. Incoming schema-9 shots retain their original impact rules; new shots use the revised piercing and area damage rules. Older queues keep their former cancellation prices, and legacy research definitions remain loadable. Campaign unlocks are stored separately in this browser. Prototype saves retain the established settlement and Strongholds rules. Start a new match to experience the new standard opening. Touch supports contextual commands, panning, and zoom; mouse and keyboard provide the full control scheme.
+Single-player saves and 30-second autosaves share one browser-local slot. Versions 1–11 migrate to schema 12, retaining units, paid queues, mode, mission, objectives, cargo and previous upgrade state. Scouted enemy buildings retain their last observed appearance under fog and across saves; hidden changes become visible only when revisited. Older saves have no building observation history, so only current sight seeds those memories. The opponent keeps its own explored map and building observations, sends scouts to discover targets, and can land scouting parties on discovered shores. Incoming schema-9 shots retain their original impact rules; new shots use the revised piercing and area damage rules. Older queues keep their former cancellation prices, and legacy research definitions remain loadable. Campaign unlocks are stored separately in this browser. Prototype saves retain the established settlement and Strongholds rules. Start a new match to experience the new standard opening. Touch supports contextual commands, panning, and zoom; mouse and keyboard provide the full control scheme.
 
 Explored resources remain visible under fog. Gatherers and monks remember a resource's last observed position; if it moves into unexplored ground, they check that position instead of tracking its hidden movement. New workers use the saved rally point when the original resource is no longer known.
+
+## Multiplayer
+
+Choose **Multiplayer → Create room**, then share the six-character code with the other player using the **same server address**. The host chooses Random Map, Death Match, or Regicide, one of the five map families, seed, victory rule, and population limit. Each player chooses a civilization and marks ready; the host starts the match. A personal Cloud preview link is local to its owner's computer and is not a public invitation URL.
+
+Both players control their own economy, construction, production and army. The server validates orders and advances one shared simulation at 1.7× speed. **Space pauses or resumes for both players. Menus and background tabs do not pause an online match.** If a connection drops, the match pauses until that player reconnects. Reload the same tab, choose Multiplayer, and use **Rejoin room** to recover the same seat, fog, resources and queues. Opening the same saved seat in another tab replaces its old connection. Leaving a running match concedes to the opponent.
+
+Rooms are held in server memory. They expire after both players disconnect for ten minutes, or ten minutes after the result, and are lost when the server restarts. Rejoin credentials are kept in that tab's session storage; clearing it loses the seat. Multiplayer does not overwrite the single-player save. There are two seats per room and a limit of 32 rooms; there is no ranked matchmaking, spectator mode, teams/diplomacy, replay, durable network save, native DE protocol compatibility, or claim of competitive anti-cheat equivalence.
 
 ## Development
 
@@ -73,7 +81,7 @@ npm install
 npm run dev
 ```
 
-The development server listens on port 3000. For production, run `npm run build` and serve `dist/` with any static HTTP server. The relative asset paths support subdirectory hosting.
+The development server listens on port 3000 and includes the multiplayer API. For production, run `npm run build` followed by `npm start`; the Node server serves the client and rooms together on port 3001. Set `AOE_PORT` to choose a different port. HTTPS is recommended for access beyond localhost. A reverse proxy must preserve the incoming Host header and allow unbuffered streaming requests.
 
 ```sh
 npm test
@@ -85,8 +93,8 @@ Browser tests use a system Chromium when available. Otherwise install Playwright
 
 The fallback build requires no external assets. For the optional DE sprite and interface packs, run `npm run assets:de` before building. The importers download pinned public sources and verify every file against the committed SHA-256 receipt. With Node 24 behind an environment HTTP proxy, use `NODE_USE_ENV_PROXY=1 npm run assets:de`. Downloaded files remain in gitignored `public/de-assets/` and `public/de-ui/` and are copied into `dist/` by Vite. Review [provenance, rights status, and fidelity limits](docs/ASSETS.md) before redistributing a build containing this artwork. No game installation or paid service is used.
 
- `npm run build` emits a self-contained static site in `dist/`; `npm run preview` serves that production build on port 3000. Open the HTTP URL printed by the server when running locally. In a managed Cloud workspace, use its configured HTTP preview or SSH forwarding.
+`npm run build` emits the client in `dist/` and a server using Node built-ins in `dist-server/`. `npm run preview` serves only the static client on port 3000; use `npm start` for multiplayer. Static hosting still supports single-player and relative asset paths, but cannot host rooms. Open the HTTP URL printed by the server when running locally. In a managed Cloud workspace, use its configured HTTP preview or SSH forwarding.
 
-See [architecture and limitations](docs/ARCHITECTURE.md), [incremental progress](docs/PROGRESS.md), and the [functional parity checklist](docs/PARITY.md). The remaining civilizations, unique naval units, multiplayer, the original DE campaigns, and reference-level behavioral verification remain active work.
+See [architecture and limitations](docs/ARCHITECTURE.md), [incremental progress](docs/PROGRESS.md), and the [functional parity checklist](docs/PARITY.md). The remaining civilizations, unique naval units, larger multiplayer matches and teams, the original DE campaigns, and reference-level behavioral verification remain active work.
 
 The implemented ordinary land roster now uses a pinned DE data snapshot: corrected infantry and siege statistics, six-passenger rams, packed/deployed trebuchet armor, and Mounted/Heavy Mounted Crossbowmen for Britons and Franks. Arson, Gambesons, Cranequins, Ordonnance Companies and Chivalry have gameplay effects. Civilization availability, costs and research times are checked against the same snapshot. Older saves retain their units and paid queues. See [the parity ledger](docs/PARITY.md) for the remaining mechanics and content gaps.

@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { RoomService, roomSettings, type RoomStream } from '../server/rooms';
+import { DEFAULT_ROOM_SETTINGS, type RoomSession, type ServerMessage } from '../src/network/protocol';
+import type { GameState } from '../src/game/types';
+
+function setup() {
+  let now = 0;
+  const service = new RoomService(() => now), host = service.create('Host', 'britons'), guest = service.join(host.code, 'Guest', 'franks');
+  const streams = [host, guest].map(session => {
+    const received = { state: null as GameState | null, sequence: 0, messages: [] as string[], closeCount: 0 };
+    const stream: RoomStream = { send(m) { received.messages.push(m.type); if (m.type === 'state') { received.state = m.state; received.sequence = m.sequence; } }, close() { received.closeCount++; } };
+    return { received, stream, disconnect: service.connect(session.code, session.token, stream) };
+  });
+  const action = (seat: RoomSession, value: unknown) => service.action(seat.code, seat.token, value);
+  const start = () => { action(host, { type: 'ready', ready: true }); action(guest, { type: 'ready', ready: true }); action(host, { type: 'start' }); return service.get(host.code).game!; };
+  const advance = (seconds: number) => { for (let i = 0; i < seconds * 20; i++) { now += 50; service.advance(); } };
+  return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
+}
+
+test('room codes, secret seats, host settings and readiness guard the same authoritative opening', () => {
+  const f = setup(), room = f.service.get(f.host.code);
+  assert.match(f.host.code, /^[A-Z2-9]{6}$/); assert.notEqual(f.host.token, f.guest.token); assert.equal(f.host.token.length, 32);
+  assert.throws(() => f.service.join(f.host.code, 'Third', 'britons'), /full/);
+  assert.throws(() => f.service.authenticate(f.host.code, f.guest.token.slice(1)), /valid/);
+  assert.equal(JSON.stringify(f.service.info(room)).includes(f.host.token), false);
+  assert.throws(() => f.action(f.guest, { type: 'settings', settings: DEFAULT_ROOM_SETTINGS }), /host/);
+  assert.throws(() => f.action(f.guest, { type: 'start' }), /host/);
+  assert.throws(() => f.action(f.host, { type: 'start' }), /ready/);
+  f.action(f.host, { type: 'ready', ready: true }); f.action(f.guest, { type: 'ready', ready: true });
+  f.action(f.guest, { type: 'civilization', civilization: 'spanish' }); assert.ok(room.seats.every(s => !s!.ready));
+  f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, map: 'coastal', populationLimit: 75 } });
+  const game = f.start(); assert.equal(game.aiEnabled, false); assert.equal(game.state.options.start, 'standard');
+  assert.equal(game.state.options.map, 'coastal'); assert.equal(game.state.options.populationLimit, 75); assert.equal(game.state.players[2].civilization, 'spanish');
+  assert.throws(() => f.action(f.host, { type: 'settings', settings: DEFAULT_ROOM_SETTINGS }), /locked/);
+  f.advance(2); assert.ok(Math.abs(game.state.time - 3.4) < .001); assert.ok(game.units(2).every(u => u.order.type === 'idle'));
+  const [a, b] = f.streams.map(s => s.received.state!);
+  assert.equal(a.time, b.time); assert.equal(a.players[1].civilization, 'britons'); assert.equal(b.players[1].civilization, 'spanish');
+  assert.deepEqual(a.units.filter(u => u.owner === 2), []); assert.deepEqual(b.units.filter(u => u.owner === 2), []);
+  assert.equal(a.players[2].resources.food, 0); assert.equal(b.players[2].resources.food, 0);
+  assert.deepEqual(b.units.filter(u => u.owner === 1).map(u => u.id), game.units(2).map(u => u.id));
+});
+
+test('either human can pay for training, cancel, and issue orders; retries never charge twice', () => {
+  const f = setup(), game = f.start(), a = game.buildings(1).find(b => b.kind === 'townCenter')!, b = game.buildings(2).find(b => b.kind === 'townCenter')!;
+  const before = game.state.players[2].resources.food;
+  const order = { type: 'command', id: 'guest-train-1', command: { type: 'train', id: b.id, kind: 'villager' } };
+  assert.equal(f.action(f.guest, order), null); assert.equal(f.action(f.guest, order), null);
+  assert.equal(b.queue.length, 1); assert.equal(game.state.players[2].resources.food, before - 50);
+  assert.match(f.action(f.guest, { ...order, id: 'foreign', command: { ...order.command, id: a.id }, owner: 1 })!, /own living/);
+  f.advance(1);
+  assert.equal(f.action(f.guest, { type: 'command', id: 'cancel', command: { type: 'cancel', id: b.id, index: 0 } }), null);
+  assert.equal(game.state.players[2].resources.food, before); assert.equal(b.queue.length, 0);
+  assert.equal(f.action(f.guest, { ...order, id: 'guest-train-2' }), null);
+  f.advance(15); assert.equal(game.units(2).filter(u => u.kind === 'villager').length, 4);
+  assert.equal(game.state.players[2].resources.food, before - 50);
+  const v = game.units(2).find(u => u.kind === 'villager')!, point = { x: v.x + 2, y: v.y + 1 };
+  assert.equal(f.action(f.guest, { type: 'command', id: 'move', command: { type: 'command', ids: [v.id], point } }), null);
+  assert.equal(v.order.type, 'move');
+});
+
+test('shared pause and dropped streams freeze time; reconnect preserves queues, seat and fog', () => {
+  const f = setup(), game = f.start(), town = game.buildings(2).find(b => b.kind === 'townCenter')!;
+  f.action(f.guest, { type: 'command', id: 'train', command: { type: 'train', id: town.id, kind: 'villager' } });
+  f.advance(1); const time = game.state.time, elapsed = town.queue[0].elapsed, fog = [...game.state.opponentView.fog];
+  f.action(f.guest, { type: 'pause', paused: true }); f.advance(2); assert.equal(game.state.time, time);
+  assert.throws(() => f.action(f.host, { type: 'command', id: 'stopped', command: { type: 'train', id: game.buildings(1)[0].id, kind: 'villager' } }), /paused/);
+  f.action(f.host, { type: 'pause', paused: false }); f.streams[1].disconnect();
+  assert.deepEqual(f.service.info(f.service.get(f.host.code)).waitingFor, ['Guest']); f.jump(60);
+  assert.equal(game.state.time, time); assert.equal(town.queue[0].elapsed, elapsed);
+  const packets: ServerMessage[] = [], disconnect = f.service.connect(f.guest.code, f.guest.token, { send(m) { packets.push(m); }, close() {} });
+  const state = packets.find(m => m.type === 'state'); assert.equal(state?.type, 'state'); if (state?.type !== 'state') return;
+  assert.deepEqual(state.state.fog, fog); assert.equal(state.state.buildings.find(b => b.id === town.id)!.queue[0].elapsed, elapsed);
+  f.advance(.1); assert.ok(game.state.time > time && game.state.time < time + .3); disconnect();
+});
+
+test('a replacement stream cannot be disconnected by its old tab closing', () => {
+  const f = setup(); f.start();
+  const closeNew = f.service.connect(f.host.code, f.host.token, { send() {}, close() {} });
+  assert.ok(f.streams[0].received.messages.includes('replaced')); assert.equal(f.streams[0].received.closeCount, 1);
+  f.streams[0].disconnect(); assert.equal(f.service.info(f.service.get(f.host.code)).paused, false);
+  f.advance(.2); assert.ok(f.service.get(f.host.code).game!.state.time > 0);
+  closeNew(); assert.equal(f.service.info(f.service.get(f.host.code)).paused, true);
+});
+
+test('leaving and resigning produce opposite final results; lobby seats can be reopened', () => {
+  const f = setup(); f.action(f.guest, { type: 'leave' }); assert.throws(() => f.service.authenticate(f.guest.code, f.guest.token), /valid/);
+  const replacement = f.service.join(f.host.code, 'New rival', 'byzantines'); f.service.connect(replacement.code, replacement.token, { send() {}, close() {} });
+  f.action(f.host, { type: 'ready', ready: true }); f.action(replacement, { type: 'ready', ready: true }); f.action(f.host, { type: 'start' });
+  f.action(replacement, { type: 'leave' }); assert.equal(f.streams[0].received.state!.status, 'victory'); assert.equal(f.service.info(f.service.get(f.host.code)).winner, 1);
+  const g = setup(); g.start(); g.action(g.host, { type: 'command', id: 'resign', command: { type: 'resign' } });
+  assert.equal(g.streams[0].received.state!.status, 'defeat'); assert.equal(g.streams[1].received.state!.status, 'victory');
+  const h = setup(); h.action(h.host, { type: 'leave' }); assert.equal(h.service.rooms.size, 0); assert.ok(h.streams[1].received.messages.includes('closed'));
+});
+
+test('room lifecycle, request limits and invalid options are bounded', () => {
+  const f = setup();
+  for (const patch of [{ mode: 'campaign' }, { map: 'unknown' }, { seed: NaN }, { populationLimit: 999 }, { victory: 'strongholds' }]) assert.throws(() => roomSettings({ ...DEFAULT_ROOM_SETTINGS, ...patch }), /Invalid/);
+  assert.equal(roomSettings({ ...DEFAULT_ROOM_SETTINGS, mode: 'regicide', victory: 'standard' }).victory, 'conquest');
+  for (const mode of ['deathMatch', 'regicide'] as const) { const r = setup(); r.action(r.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, mode } }); assert.equal(r.start().state.options.mode, mode); }
+  for (let i = 0; i < 30; i++) f.action(f.host, { type: 'ready', ready: true });
+  assert.throws(() => f.action(f.host, { type: 'ready', ready: false }), /Too many/); f.advance(1); f.action(f.host, { type: 'ready', ready: false });
+  f.streams.forEach(s => s.disconnect()); f.jump(599); assert.equal(f.service.rooms.size, 1); f.jump(1); assert.equal(f.service.rooms.size, 0);
+  const service = new RoomService(() => 0); for (let i = 0; i < 32; i++) service.create('Player', 'franks');
+  assert.throws(() => service.create('Overflow', 'franks'), /room limit/); service.close(); assert.equal(service.rooms.size, 0);
+});
