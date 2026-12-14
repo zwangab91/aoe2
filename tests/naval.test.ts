@@ -92,7 +92,7 @@ test('sinking a loaded transport removes passengers; saves reject inconsistent c
   for(const change of [(raw:any)=>raw.units.find((u:any)=>u.id===ship.id).cargo.push(v.id),(raw:any)=>raw.units.find((u:any)=>u.id===v.id).owner=2]){const raw=JSON.parse(g.serialize());change(raw);assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/damaged/);}
   ship.hp=0;advance(g,1);assert.equal(g.get(v.id),undefined);assert.equal(g.get(ship.id),undefined);
   const old=JSON.parse(new Game(803).serialize());old.version=2;for(const u of old.units)delete u.cargo;
-  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,11);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
+  const migrated=Game.deserialize(JSON.stringify(old));assert.equal(migrated.state.version,12);assert.ok(migrated.state.units.every(u=>u.cargo.length===0));
 });
 
 test('naval counters, demolition blast, shore bombardment and technology effects work in simulation',()=>{
@@ -130,8 +130,12 @@ test('trade carts and cogs pay gold only after a return journey and Caravan spee
   }
 });
 
-test('island AI boards an army, crosses the sea and attacks after disembarking',()=>{
+test('island AI boards an army, crosses to a scouted enemy base and attacks after disembarking',()=>{
   const g=new Game(53,'standard',{map:'islands'});g.state.ai.nextThink=1e9;g.state.ai.nextRaid=1e9;g.state.players[2].resources={food:0,wood:0,gold:0,stone:0};
+  // This focused transport test starts after a scout has observed the destination.
+  // The opening-to-invasion test below covers discovery without seeded knowledge.
+  const scout=g.units(2).find(u=>u.kind==='scout')!,home={x:scout.x,y:scout.y},enemy=g.buildings(1)[0];
+  scout.x=enemy.x+3;scout.y=enemy.y;g.updateFog();Object.assign(scout,home);g.updateFog();
   const p=g.openPoint({x:53.5,y:48.5},2,'water'),ship=g.addUnit('transportShip',2,p.x,p.y),landing=g.landingPoint(ship,g.buildings(2)[0])!;Object.assign(ship,landing.water);
   const d=g.addBuilding('dock',2,70.5,65.5);g.rebuildGrid();
   for(let i=0;i<5;i++)g.addUnit('knight',2,landing.land.x,landing.land.y);
@@ -222,7 +226,7 @@ test('v5 naval saves retain paid queues, advanced ships, cargo and completed upg
   const old=coast(),dock=old.addBuilding('dock',1,39.5,40.5),fire=old.addUnit('fireShip',1,44,42);
   old.completeResearch(1,'feudal');old.completeResearch(1,'castleAge');const raw=JSON.parse(old.serialize());raw.version=5;
   raw.buildings.find((b:any)=>b.id===dock.id).queue=[{type:'tech',kind:'warGalley',duration:50,elapsed:10},{type:'unit',kind:'demolitionShip',duration:31,elapsed:0}];
-  const g=Game.deserialize(JSON.stringify(raw));assert.equal(g.state.version,11);const migrated=g.get(dock.id)!;assert.equal(migrated.entity,'building');if(migrated.entity!=='building')return;
+  const g=Game.deserialize(JSON.stringify(raw));assert.equal(g.state.version,12);const migrated=g.get(dock.id)!;assert.equal(migrated.entity,'building');if(migrated.entity!=='building')return;
   assert.deepEqual(migrated.queue[0].paidCost,{food:230,gold:100});assert.deepEqual(migrated.queue[1].paidCost,{wood:70,gold:50});assert.equal((g.get(fire.id) as any).kind,'fireShip');
   const before={...g.state.players[1].resources};g.cancelProduction(dock.id,0);assert.equal(g.state.players[1].resources.food,before.food+230);
   migrated.queue[0].elapsed=migrated.queue[0].duration;g.tick(.1);assert.ok(g.units(1).some(u=>u.kind==='demolitionShip'),'legacy advanced production never downgrades');

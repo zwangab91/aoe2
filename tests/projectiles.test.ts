@@ -142,7 +142,7 @@ test('current schema validates projectile snapshots and firing state while older
     (s: any) => { s.projectiles[0].hitIds = [-1]; }, (s: any) => { s.projectiles[0].hitIds = [1.5]; },
   ]) { const broken = structuredClone(raw); change(broken); assert.throws(() => Game.deserialize(JSON.stringify(broken)), /incompatible/); }
   const old = structuredClone(raw); old.version = 8; delete old.randomState; delete old.projectiles; old.units.forEach((u: any) => delete u.attackWindup);
-  const migrated = Game.deserialize(JSON.stringify(old)); assert.equal(migrated.state.version, 11); assert.deepEqual(migrated.state.projectiles, []);
+  const migrated = Game.deserialize(JSON.stringify(old)); assert.equal(migrated.state.version, 12); assert.deepEqual(migrated.state.projectiles, []);
   assert.ok(migrated.state.units.every(u => u.attackWindup === null)); assert.equal(migrated.state.randomState, (g.state.seed ^ 0x9e3779b9) >>> 0);
 });
 
@@ -216,7 +216,7 @@ test('schema 9 keeps already launched bolts and siege splash on their prior impa
   const { g, target, front, behind } = boltField(), raw = JSON.parse(g.serialize());
   raw.version = 9; delete raw.projectiles[0].hitIds;
   raw.projectiles[0].tx = target.x; raw.projectiles[0].duration = 4 / 6;
-  const migrated = Game.deserialize(JSON.stringify(raw)); assert.equal(migrated.state.version, 11); assert.equal(migrated.state.projectiles[0].hitIds, null);
+  const migrated = Game.deserialize(JSON.stringify(raw)); assert.equal(migrated.state.version, 12); assert.equal(migrated.state.projectiles[0].hitIds, null);
   step(migrated, .5); assert.equal((migrated.get(front.id) as Unit).hp, 1000);
   step(migrated, .2); assert.equal((migrated.get(target.id) as Unit).hp, 989); assert.equal((migrated.get(behind.id) as Unit).hp, 1000);
   const siege = field(), source = siege.addUnit('mangonel', 1, 39.5, 40.5), primary = siege.addUnit('villager', 2, 45.5, 40.5), secondary = siege.addUnit('villager', 2, 45.5, 41.2);

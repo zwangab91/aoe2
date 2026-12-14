@@ -117,6 +117,6 @@ test('a Scorpion command pierces a line and preserves prior hits when continued 
     for (let i = 0; i < 7; i++) g.tick(.1); d.select([ids.target]);
     return { hp: [g.get(ids.front).hp, g.get(ids.target).hp, g.get(ids.rear).hp], shots: g.state.projectiles.length, version: g.state.version };
   }, ids);
-  expect(result).toEqual({ hp: [994.5, 989, 994.5], shots: 0, version: 11 });
+  expect(result).toEqual({ hp: [994.5, 989, 994.5], shots: 0, version: 12 });
   await expect(page.locator('#selected-hp')).toHaveText('989 / 1000'); expect(errors).toEqual([]);
 });

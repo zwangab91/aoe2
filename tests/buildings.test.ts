@@ -117,7 +117,7 @@ test('schema 2–7 building migration preserves damage, foundation payments, que
     Object.assign(raw.buildings.find((b: Building) => b.id === tower.id), { hp: 205, maxHp: 1020, progress: .25 });
     raw.buildings.find((b: Building) => b.id === dead.id).hp = 0;
     const loaded = Game.deserialize(JSON.stringify(raw)), lp = loaded.state.players[1], h = loaded.get(house.id) as Building, t = loaded.get(tower.id) as Building;
-    assert.equal(loaded.state.version, 11); assert.equal(h.hp, 800); assert.equal(h.maxHp, 900); assert.equal(t.hp, 205);
+    assert.equal(loaded.state.version, 12); assert.equal(h.hp, 800); assert.equal(h.maxHp, 900); assert.equal(t.hp, 205);
     assert.deepEqual(t.paidCost, { wood: 50, stone: 125 }); assert.equal(loaded.get(dead.id)?.hp, 0);
     assert.deepEqual((loaded.get(tc.id) as Building).queue, tc.queue);
     const again = Game.deserialize(loaded.serialize()); assert.deepEqual(again.get(house.id), h); assert.deepEqual(again.get(tower.id), t);

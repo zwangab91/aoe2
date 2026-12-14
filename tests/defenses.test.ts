@@ -34,7 +34,7 @@ test('rams carry six infantry, gain speed and building damage, retain cargo on u
 
 test('destroyed rams release infantry; corrupted ram passenger references are rejected',()=>{
  const g=field(),ram=g.addUnit('ram',1,40.5,40.5),u=g.addUnit('spearman',1,40.5,40.5);ram.stance=u.stance='noAttack';g.setOrder(u,{type:'board',target:ram.id});step(g,.1);const raw=JSON.parse(g.serialize());raw.units.find((e:any)=>e.id===u.id).kind='knight';assert.throws(()=>Game.deserialize(JSON.stringify(raw)),/incompatible/);ram.hp=0;step(g,.1);assert.ok(g.get(u.id));assert.equal(u.garrisonedIn,null);
- const legacy=JSON.parse(g.serialize());legacy.version=3;legacy.buildings.forEach((b:any)=>delete b.attackTarget);assert.equal(Game.deserialize(JSON.stringify(legacy)).state.version,11);
+ const legacy=JSON.parse(g.serialize());legacy.version=3;legacy.buildings.forEach((b:any)=>delete b.attackTarget);assert.equal(Game.deserialize(JSON.stringify(legacy)).state.version,12);
 });
 
 test('attack ground hits friendly units, clears siege-onager trees, and trebuchets explicitly pack and deploy',()=>{

@@ -12,7 +12,7 @@ export function readSave(json: string): GameState {
   const fail = (): never => { throw new Error('This saved game is damaged or from an incompatible version.'); };
   const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
   const own = (dictionary: object, key: unknown) => typeof key === 'string' && Object.hasOwn(dictionary, key);
-  if (!raw || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
+  if (!raw || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(raw.version) || ![60, 96].includes(raw.size)) fail();
   const legacyNaval = raw.version <= 5;
   const legacyLand = raw.version <= 6;
   const legacyBuildings = raw.version <= 7;
@@ -43,6 +43,10 @@ export function readSave(json: string): GameState {
   // Old saves contain no observation history. Loading observes only the
   // currently visible sites; explored terrain cannot reveal hidden buildings.
   if (raw.version === 10) { raw.version = 11; raw.rememberedBuildings = []; }
+  if (raw.version === 11) {
+    raw.version = 12; raw.opponentView = { fog: Array<number>(raw.size * raw.size).fill(0), buildings: [] };
+    if (raw.ai && typeof raw.ai === 'object') raw.ai.scout = null;
+  }
   const state = raw as GameState, size = state.size;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
@@ -61,11 +65,15 @@ export function readSave(json: string): GameState {
   };
   if (!finite(state.time) || state.time < 0 || !finite(state.seed) || !integer(state.nextId) || !['relaxed', 'standard', 'veteran'].includes(state.difficulty) || !['playing', 'victory', 'defeat'].includes(state.status)) fail();
   if (!Array.isArray(state.terrain) || state.terrain.length !== size * size || !state.terrain.every(n => [0,1,2,3,4].includes(n)) || !Array.isArray(state.fog) || state.fog.length !== size * size || !state.fog.every(n => [0,1,2].includes(n))) fail();
-  if (!Array.isArray(state.rememberedBuildings) || state.rememberedBuildings.length > 10000) fail();
-  const memoryIds = new Set<number>();
-  for (const m of state.rememberedBuildings) {
-    if (!m || m.entity !== 'memory' || !integer(m.id) || m.id >= state.nextId || memoryIds.has(m.id) || !point(m) || !own(BUILDINGS, m.kind) || m.owner !== 2 || !finite(m.progress) || m.progress < 0 || m.progress > 1 || typeof m.gateOpen !== 'boolean' || !own(CIVILIZATIONS, m.civilization) || ![1,2,3,4].includes(m.age) || ![0,1,2].includes(m.level) || ![0,1,2,3,4].includes(m.shape)) fail();
-    memoryIds.add(m.id);
+  if (!state.opponentView || !Array.isArray(state.opponentView.fog) || state.opponentView.fog.length !== size * size || !state.opponentView.fog.every(n => [0,1,2].includes(n))) fail();
+  for (const owner of [1, 2] as Owner[]) {
+    const memories = owner === 1 ? state.rememberedBuildings : state.opponentView.buildings;
+    if (!Array.isArray(memories) || memories.length > 10000) fail();
+    const memoryIds = new Set<number>();
+    for (const m of memories) {
+      if (!m || m.entity !== 'memory' || !integer(m.id) || m.id >= state.nextId || memoryIds.has(m.id) || !point(m) || !own(BUILDINGS, m.kind) || m.owner !== (owner === 1 ? 2 : 1) || !finite(m.progress) || m.progress < 0 || m.progress > 1 || typeof m.gateOpen !== 'boolean' || !own(CIVILIZATIONS, m.civilization) || ![1,2,3,4].includes(m.age) || ![0,1,2].includes(m.level) || ![0,1,2,3,4].includes(m.shape)) fail();
+      memoryIds.add(m.id);
+    }
   }
   const options = state.options;
   if (!options || !own(GAME_MODES,options.mode) || options.mode === 'campaign' && !own(SCENARIOS,options.scenario) || options.mode !== 'campaign' && options.scenario !== null || !['standard', 'settlement'].includes(options.start) || !['arabia', 'blackForest', 'rivers', 'islands', 'coastal'].includes(options.map) || !own(CIVILIZATIONS, options.civilization) || !own(CIVILIZATIONS, options.enemyCivilization) || ![25, 50, 75, 100, 125, 150, 175, 200].includes(options.populationLimit) || !['conquest', 'standard', 'strongholds'].includes(options.victory)) fail();
@@ -124,7 +132,7 @@ export function readSave(json: string): GameState {
     for (const id of carrier.cargo) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.id !== carrier.id && u.garrisonedIn === carrier.id && u.owner === carrier.owner && UNITS[u.kind].domain !== 'water' && (!ram || ['infantry','spearman'].includes(UNITS[u.kind].class)))) fail(); garrisoned.add(id); }
   }
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
-  if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || !finite(state.fogTimer) || !integer(state.eventId)) fail();
+  if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || state.ai.scout !== null && (!integer(state.ai.scout) || state.ai.scout >= state.nextId) || !finite(state.fogTimer) || !integer(state.eventId)) fail();
   if (!Array.isArray(state.events) || state.events.length > 100 || !state.events.every(e => e && typeof e.text === 'string' && finite(e.time) && integer(e.id) && ['info','success','warning','battle'].includes(e.type))) fail();
   if (legacyBuildings) {
     for (const b of state.buildings) if (b.progress < 1 && !b.paidCost) {

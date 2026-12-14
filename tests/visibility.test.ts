@@ -66,7 +66,7 @@ test('observed conversion removes an obsolete enemy silhouette and walls retain 
 test('old saves do not invent observation history from explored ground or the hidden authoritative state', () => {
   const g = field(), tower = g.addBuilding('tower', 2, 44, 40);
   const old = JSON.parse(g.serialize()); old.version = 10; old.fog.fill(1); delete old.rememberedBuildings;
-  const loaded = Game.deserialize(JSON.stringify(old)); assert.equal(loaded.state.version, 11);
+  const loaded = Game.deserialize(JSON.stringify(old)); assert.equal(loaded.state.version, 12);
   assert.equal(loaded.state.rememberedBuildings.some(b => b.id === tower.id), false);
   loaded.addUnit('villager', 1, 43, 40); loaded.updateFog();
   assert.equal(loaded.state.rememberedBuildings.some(b => b.id === tower.id), true);

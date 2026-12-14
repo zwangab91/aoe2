@@ -243,7 +243,7 @@ test('save round trips deterministically, migrates v1, and rejects invalid order
     const broken=JSON.parse(g.serialize());change(broken);assert.throws(()=>Game.deserialize(JSON.stringify(broken)),/damaged/);
   }
   const old=new Game(803,'standard',{start:'settlement'});const legacy:any=JSON.parse(old.serialize());legacy.version=1;delete legacy.options;delete legacy.market;
-  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,11);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
+  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,12);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
 });
 
 test('every trainable variant and technology has an executable upgrade chain',()=>{
@@ -252,10 +252,12 @@ test('every trainable variant and technology has an executable upgrade chain',()
 });
 
 test('AI grows from the standard economy, reaches Feudal, builds military and raids without granted resources',()=>{
-  const g=new Game(803,'veteran');advance(g,1500);
+  const g=new Game(803,'veteran');let arrived=false;
+  for(let i=0;i<15000;i++){g.tick(.1);arrived ||= g.state.ai.raids>0 && g.units(2).filter(u=>u.kind!=='villager'&&g.isVisible(u)).length>=4;}
   assert.ok(g.state.players[2].gathered.food>1000,JSON.stringify(g.state.players[2]));
   assert.ok(g.state.players[2].gathered.wood>500);
   assert.ok(g.state.players[2].age>=2);
   assert.ok(g.state.ai.raids>0,'AI must produce an army and launch it');
+  assert.ok(arrived,'at least four raiders must actually enter sight of the player base');
   assert.ok(g.buildings(2).some(b=>b.kind==='archery'));
 });

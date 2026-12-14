@@ -102,7 +102,7 @@ export interface Building extends Point {
 // Only the observed appearance survives lost sight. No live HP, queues,
 // occupants, rally points or player research are stored in a fog silhouette.
 export interface BuildingMemory extends Point {
-  entity: 'memory'; id: number; kind: BuildingKind; owner: 2;
+  entity: 'memory'; id: number; kind: BuildingKind; owner: Owner;
   progress: number; gateOpen: boolean;
   civilization: Civilization; age: number; level: number; shape: number;
 }
@@ -128,13 +128,14 @@ export interface Projectile extends Point {
   visual: ProjectileVisual; arc: number;
 }
 export interface GameState {
-  version: 11; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 12; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
   rememberedBuildings: BuildingMemory[];
+  opponentView: { fog: number[]; buildings: BuildingMemory[] };
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';
   projectiles: Projectile[]; randomState: number;
-  ai: { nextThink: number; nextRaid: number; raids: number }; fogTimer: number;
+  ai: { nextThink: number; nextRaid: number; raids: number; scout: number | null }; fogTimer: number;
   scenario: ScenarioProgress | null; options: MatchOptions; market: Record<'food' | 'wood' | 'stone', number>;
   victoryTimers: Record<Owner, { wonder: number; relic: number }>;
 }

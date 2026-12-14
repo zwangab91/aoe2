@@ -5,7 +5,7 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
-import { entityVisible, pointVisible, rememberBuildings } from './visibility';
+import { entityVisible, fogFor, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
 import { classDamage, combatStats } from './rules';
 import { BUILDING_WEAPONS, UNIT_WEAPONS } from './ranged-data';
@@ -36,10 +36,11 @@ export class Game {
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 11, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], rememberedBuildings: [], fog: Array<number>(size * size).fill(0),
+      version: 12, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], rememberedBuildings: [], fog: Array<number>(size * size).fill(0),
+      opponentView: { fog: Array<number>(size * size).fill(0), buildings: [] },
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], projectiles: [], randomState: (seed ^ 0x9e3779b9) >>> 0, difficulty, status: 'playing', fogTimer: 0,
-      ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
+      ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0, scout: null },
       scenario: null, options: settings, market: { food: 100, wood: 100, stone: 130 }, victoryTimers: { 1: { wonder: 0, relic: 0 }, 2: { wonder: 0, relic: 0 } },
     };
     this.blocked = new Uint8Array(size * size);
@@ -102,12 +103,12 @@ export class Game {
       }
     }
   }
-  isVisible(e: Entity): boolean { return entityVisible(this.state, e); }
-  isPointVisible(point: Point): boolean { return pointVisible(this.state, point); }
+  isVisible(e: Entity, viewer: Owner = 1): boolean { return entityVisible(this.state, e, viewer); }
+  isPointVisible(point: Point, viewer: Owner = 1): boolean { return pointVisible(this.state, point, viewer); }
   isSelectable(e: Entity): boolean {
     return e.entity === 'resource' ? e.amount > 0 && this.isExplored(e) : e.hp > 0 && this.isVisible(e) && !(e.entity === 'unit' && e.garrisonedIn !== null);
   }
-  isExplored(p: Point): boolean { return (this.state.fog[Math.floor(p.y) * this.state.size + Math.floor(p.x)] ?? 0) > 0; }
+  isExplored(p: Point, viewer: Owner = 1): boolean { const x = Math.floor(p.x), y = Math.floor(p.y); return x >= 0 && y >= 0 && x < this.state.size && y < this.state.size && fogFor(this.state, viewer)[y * this.state.size + x] > 0; }
   canPlace(kind: BuildingKind, x: number, y: number, owner: Owner = 1): string | null {
     const def = BUILDINGS[kind], half = def.size / 2;
     const requirement = buildingRequirement(kind,owner,this.state); if (requirement) return requirement;
@@ -119,7 +120,7 @@ export class Game {
       if (wet) water++; else land++;
       if (def.placement === 'shore' ? (!wet && this.blocked[tile] || terrainAt(this.state,gx,gy) === 3) : def.placement === 'water' ? !wet || this.waterBlocked[tile] : this.blocked[tile] || terrainAt(this.state,gx,gy) === 3) return 'This site is obstructed.';
       if (this.state.nodes.some(n => n.amount > 0 && Math.floor(n.x) === gx && Math.floor(n.y) === gy && !['sheep','boar','deer'].includes(n.kind))) return 'This site is obstructed.';
-      if (owner === 1 && !this.isExplored({ x: gx, y: gy })) return 'Explore this area first.';
+      if (!this.isExplored({ x: gx, y: gy }, owner)) return 'Explore this area first.';
     }
     if (def.placement === 'shore' && (!land || !water)) return 'Place a dock across a shoreline.';
     if (this.state.buildings.some(b => b.hp > 0 && Math.abs(b.x - x) < (BUILDINGS[b.kind].size + def.size) / 2 && Math.abs(b.y - y) < (BUILDINGS[b.kind].size + def.size) / 2)) return 'This site is occupied.';
@@ -189,6 +190,10 @@ export class Game {
     return true;
   }
   setOrder(unit: Unit, order: Order, queued = false) {
+    if ((order.type === 'attack' || order.type === 'convert') && !order.lastSeen) {
+      const target = this.get(order.target);
+      if (target && this.isVisible(target, unit.owner)) order = { ...order, lastSeen: { x: target.x, y: target.y } };
+    }
     if (queued && unit.order.type !== 'idle') { if (unit.orders.length < 100) unit.orders.push(structuredClone(order)); return; }
     if (!queued) unit.orders = [];
     this.transition(unit, order); unit.anchor = { x: unit.x, y: unit.y };
@@ -349,7 +354,7 @@ export class Game {
     this.updateAnimals(dt); this.separateUnits(); this.cleanup();
     this.state.fogTimer -= dt;
     if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
-    else rememberBuildings(this.state);
+    else { rememberBuildings(this.state); rememberBuildings(this.state, 2); }
     if (this.state.options.mode !== 'campaign' && this.state.time >= this.state.ai.nextThink) { updateAI(this); this.state.ai.nextThink = this.state.time + 3; }
     if (this.state.scenario) updateScenario(this);
     this.checkVictory(dt);
@@ -383,7 +388,7 @@ export class Game {
   private enemyInRange(e: Unit | Building, radius: number, minimum = 0): Unit | Building | undefined {
     let nearest: Unit | Building | undefined, best = radius;
     for (const target of [...this.state.units, ...this.state.buildings]) {
-      if (target.owner === e.owner || target.hp <= 0 || target.entity === 'unit' && target.garrisonedIn || e.owner === 1 && !this.isVisible(target)) continue;
+      if (target.owner === e.owner || target.hp <= 0 || target.entity === 'unit' && target.garrisonedIn || !this.isVisible(target, e.owner)) continue;
       const d = entityDistance(e, target); if (d >= minimum && d <= best) { nearest = target; best = d; }
     }
     return nearest;
@@ -420,10 +425,10 @@ export class Game {
     if (order.type === 'trade') { this.updateTrade(u, order, dt); return; }
     if (!('target' in order)) return;
     const target = this.get(order.target);
-    if (u.owner === 1 && (order.type === 'attack' || order.type === 'convert')) {
-      if (target && target.entity !== 'resource' && target.owner === 1) { this.finish(u); return; }
-      if (target && !isAlive(target) && this.isVisible(target)) { this.finish(u); return; }
-      if (!target || !isAlive(target) || !this.isVisible(target) || target.entity === 'unit' && target.garrisonedIn) {
+    if (order.type === 'attack' || order.type === 'convert') {
+      if (target && target.entity !== 'resource' && target.owner === u.owner) { this.finish(u); return; }
+      if (target && !isAlive(target) && this.isVisible(target, u.owner)) { this.finish(u); return; }
+      if (!target || !isAlive(target) || !this.isVisible(target, u.owner) || target.entity === 'unit' && target.garrisonedIn) {
         if (order.lastSeen) this.transition(u, { type: 'attackMove', x: order.lastSeen.x, y: order.lastSeen.y });
         else this.finish(u);
         return;
@@ -526,7 +531,7 @@ export class Game {
   }
   farmOccupied(id: number, except: number): boolean { return this.state.units.some(u => u.hp > 0 && u.id !== except && (u.order.type === 'gather' && u.order.target === id && u.id < except || u.order.type === 'return' && u.order.resume === id)); }
   nearestResource(u: Unit, kind: Resource): ResourceNode | Building | undefined {
-    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => canGather(u,n) && n.resource === kind && n.amount > 0 && (u.owner === 2 || this.isExplored(n)));
+    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => canGather(u,n) && n.resource === kind && n.amount > 0 && this.isExplored(n, u.owner));
     if (kind === 'food') candidates.push(...this.buildings(u.owner).filter(b => canGather(u,b) && b.progress === 1 && (b.amount > 0 || b.autoReseed && this.canAfford(this.cost('building',b.kind,u.owner),u.owner)) && !this.farmOccupied(b.id, u.id)));
     return candidates.sort((a, b) => entityDistance(u, a) - entityDistance(u, b)).find(e => this.canReach(u,e,1.15,e.entity === 'building' ? BUILDINGS[e.kind].size/2 : 0));
   }
@@ -692,7 +697,7 @@ export class Game {
       const profile = garrisonProfile(b.kind, this.state.players[b.owner])!;
       const min = this.state.players[b.owner].techs.includes('murderHoles') ? 0 : profile.minRange;
       const focus = b.attackTarget ? this.get(b.attackTarget) : undefined;
-      const valid = focus && focus.entity !== 'resource' && focus.owner !== b.owner && focus.hp > 0 && !(focus.entity === 'unit' && focus.garrisonedIn) && (b.owner === 2 || this.isVisible(focus));
+      const valid = focus && focus.entity !== 'resource' && focus.owner !== b.owner && focus.hp > 0 && !(focus.entity === 'unit' && focus.garrisonedIn) && this.isVisible(focus, b.owner);
       if (!valid) b.attackTarget = null;
       const target = valid && entityDistance(b,focus) <= stats.range && entityDistance(b,focus) >= min ? focus : this.enemyInRange(b, stats.range, min);
       const weapon = BUILDING_WEAPONS[b.kind];
@@ -785,13 +790,16 @@ export class Game {
     if (winner) { this.state.status = winner === 1 ? 'victory' : 'defeat'; this.notify(winner === 1 ? 'Victory! Your civilization prevails.' : 'Defeat. Your rival prevails.', winner === 1 ? 'success' : 'battle'); }
   }
   updateFog() {
-    const { fog, size } = this.state; for (let i = 0; i < fog.length; i++) if (fog[i] === 2) fog[i] = 1;
-    const p = this.state.players[1];
-    for (const e of [...this.units(1).filter(u => !u.garrisonedIn), ...this.buildings(1), ...this.state.nodes.filter(n => n.kind === 'sheep' && n.owner === 1 && n.hp! > 0)]) {
-      const radius = e.entity === 'unit' ? unitStats(e.kind, p).vision ?? (e.kind === 'villager' ? 4 : 6) : e.entity === 'building' ? buildingStats(e.kind, p).vision : 3;
-      for (let y = Math.max(0, Math.floor(e.y - radius)); y <= Math.min(size - 1, e.y + radius); y++) for (let x = Math.max(0, Math.floor(e.x - radius)); x <= Math.min(size - 1, e.x + radius); x++) if (Math.hypot(x + .5 - e.x, y + .5 - e.y) < radius) fog[y * size + x] = 2;
+    const { size } = this.state;
+    for (const owner of [1, 2] as Owner[]) {
+      const fog = fogFor(this.state, owner), p = this.state.players[owner];
+      for (let i = 0; i < fog.length; i++) if (fog[i] === 2) fog[i] = 1;
+      for (const e of [...this.units(owner).filter(u => !u.garrisonedIn), ...this.buildings(owner), ...this.state.nodes.filter(n => n.kind === 'sheep' && n.owner === owner && n.hp! > 0)]) {
+        const radius = e.entity === 'unit' ? unitStats(e.kind, p).vision ?? (e.kind === 'villager' ? 4 : 6) : e.entity === 'building' ? buildingStats(e.kind, p).vision : 3;
+        for (let y = Math.max(0, Math.floor(e.y - radius)); y <= Math.min(size - 1, e.y + radius); y++) for (let x = Math.max(0, Math.floor(e.x - radius)); x <= Math.min(size - 1, e.x + radius); x++) if (Math.hypot(x + .5 - e.x, y + .5 - e.y) < radius) fog[y * size + x] = 2;
+      }
+      rememberBuildings(this.state, owner);
     }
-    rememberBuildings(this.state);
   }
   serialize(): string { return JSON.stringify(this.state); }
   static deserialize(json: string): Game {
