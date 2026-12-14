@@ -10,7 +10,8 @@
     "spanish": 14,
     "celts": 13,
     "goths": 3,
-    "aztecs": 15
+    "aztecs": 15,
+    "japanese": 5
   },
   "units": {
     "villager": 83,
@@ -90,7 +91,9 @@
     "jaguarWarrior": 725,
     "eliteJaguarWarrior": 726,
     "xolotlWarrior": 1570,
-    "catapultGalleon": 2633
+    "catapultGalleon": 2633,
+    "samurai": 291,
+    "eliteSamurai": 560
   },
   "extraUnits": [
     293,

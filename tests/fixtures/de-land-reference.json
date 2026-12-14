@@ -9,6 +9,172 @@
   },
   "note": "Pinned secondary DE reference. Base statistics are distinct from age/civilization effects. Zero melee ranges use the engine contact distance. Trebuchet movement/armor depends on packed state. Tree layout links alone do not establish research prerequisites. Projectile, blast and conversion behavior remains approximate.",
   "units": {
+    "samurai": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 10,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 10,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 1,
+      "Cost": {
+        "Food": 45,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 291,
+      "LanguageNameId": 5110,
+      "LineOfSight": 4,
+      "MaxCharge": 1,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeDuration": 30.000028610256777,
+      "RechargeRate": 0.033333,
+      "ReloadTime": 1.9,
+      "Speed": 1,
+      "TrainTime": 9,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "SMURI"
+    },
+    "eliteSamurai": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 12,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 29
+        },
+        {
+          "Amount": 3,
+          "Class": 21
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 12,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 1,
+      "Cost": {
+        "Food": 45,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 80,
+      "ID": 560,
+      "LanguageNameId": 5460,
+      "LineOfSight": 5,
+      "MaxCharge": 1,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeDuration": 30.000028610256777,
+      "RechargeRate": 0.033333,
+      "ReloadTime": 1.9,
+      "Speed": 1,
+      "TrainTime": 9,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "USMUR"
+    },
     "xolotlWarrior": {
       "AccuracyPercent": 100,
       "Armours": [
@@ -4636,6 +4802,37 @@
     "internal_name": "PTREB"
   },
   "techs": {
+    "eliteSamurai": {
+      "Cost": {
+        "Food": 750,
+        "Gold": 650
+      },
+      "ID": 366,
+      "ResearchTime": 60,
+      "internal_name": "Elite Samurai"
+    },
+    "yasama": {
+      "Cost": {
+        "Food": 300,
+        "Wood": 300
+      },
+      "ID": 484,
+      "LanguageNameId": 7371,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Japanese UT"
+    },
+    "kataparuto": {
+      "Cost": {
+        "Gold": 300,
+        "Wood": 550
+      },
+      "ID": 59,
+      "LanguageNameId": 7059,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Japanese Kataparuto"
+    },
     "feudal": {
       "Cost": {
         "Food": 500
@@ -5799,6 +5996,172 @@
   }
   },
   "civilizations": {
+    "japanese": {
+      "Building": [
+        12,
+        45,
+        49,
+        50,
+        68,
+        70,
+        72,
+        79,
+        82,
+        84,
+        87,
+        101,
+        103,
+        104,
+        109,
+        117,
+        155,
+        199,
+        209,
+        234,
+        235,
+        276,
+        487,
+        562,
+        584,
+        598,
+        621,
+        792
+      ],
+      "Tech": [
+        8,
+        13,
+        14,
+        15,
+        17,
+        22,
+        23,
+        34,
+        35,
+        39,
+        45,
+        46,
+        47,
+        48,
+        50,
+        54,
+        55,
+        59,
+        63,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        77,
+        81,
+        82,
+        93,
+        101,
+        102,
+        103,
+        140,
+        182,
+        194,
+        199,
+        200,
+        201,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        219,
+        221,
+        230,
+        231,
+        233,
+        249,
+        252,
+        278,
+        280,
+        315,
+        316,
+        319,
+        322,
+        373,
+        374,
+        375,
+        377,
+        379,
+        408,
+        435,
+        436,
+        437,
+        438,
+        441,
+        484,
+        602,
+        608,
+        875,
+        906,
+        907,
+        908
+      ],
+      "Unit": [
+        4,
+        5,
+        6,
+        7,
+        13,
+        17,
+        21,
+        24,
+        38,
+        39,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        279,
+        280,
+        283,
+        291,
+        331,
+        358,
+        359,
+        420,
+        422,
+        440,
+        442,
+        448,
+        473,
+        474,
+        492,
+        527,
+        529,
+        532,
+        539,
+        542,
+        545,
+        546,
+        550,
+        560,
+        567,
+        691,
+        1103,
+        1104,
+        1105,
+        1258,
+        2626,
+        2627,
+        2628
+      ],
+      "era": "base",
+      "help_string_id": 120154,
+      "internal_name": "Japanese",
+      "meta": {},
+      "name_string_id": 10275
+    },
     "britons": {
       "Unit": [
         4,
@@ -6836,6 +7199,164 @@
   }
   },
   "trees": {
+    "japanese": {
+      "buildings": [
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": -1,
+          "grid": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "Unit_291_82",
+              "Unit_440_82",
+              "Tech_484_82",
+              null,
+              null
+            ],
+            [
+              "Unit_560_82",
+              "Unit_331_82",
+              "Tech_59_82",
+              "Tech_379_82",
+              "Tech_315_82"
+            ],
+            [
+              null,
+              null,
+              null,
+              "Tech_321_82",
+              "Tech_408_82"
+            ]
+          ],
+          "help_string_id": 105142,
+          "id": "Building_82_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Castle",
+          "name_string_id": 14142,
+          "node_id": 82,
+          "node_status": "ResearchedCompleted",
+          "node_type": "BuildingTech",
+          "picture_index": 7,
+          "row": 4,
+          "use_type": "Building"
+        }
+      ],
+      "units_techs": [
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105110,
+          "id": "Unit_291_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Samurai",
+          "name_string_id": 14110,
+          "node_id": 291,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 44,
+          "row": 5,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105460,
+          "id": "Unit_560_82",
+          "link_id": 291,
+          "link_node_type": "UniqueUnit",
+          "name": "Elite Samurai",
+          "name_string_id": 14460,
+          "node_id": 560,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 483,
+          "row": 6,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107371,
+          "id": "Tech_484_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Yasama",
+          "name_string_id": 17371,
+          "node_id": 484,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 33,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107059,
+          "id": "Tech_59_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Kataparuto",
+          "name_string_id": 17059,
+          "node_id": 59,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 107,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
     "britons": [
       {
         "name": "Archer",

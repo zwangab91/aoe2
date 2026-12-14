@@ -242,3 +242,18 @@ test('an Aztec guest buys Heavy Warships and a Catapult once through retries, wi
   const view=f.streams[1].received.state!;assert.equal(view.players[1].civilization,'aztecs');assert.ok(view.players[1].techs.includes('galleon'));
   assert.ok(view.units.some(u=>u.kind==='catapultGalleon'&&u.owner===1));assert.equal(view.players[2].resources.gold,0);
 });
+
+test('a Japanese guest trains a Samurai once and its charged strike synchronizes without exposing enemy charge',()=>{
+ const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'japanese'}),null);
+ const g=f.start(),p=g.state.players[2];p.age=3;p.resources={food:10000,wood:10000,gold:10000,stone:10000};
+ g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.opponentView.fog.fill(2);g.state.fogTimer=1e9;
+ const castle=g.addBuilding('castle',2,52,50);g.addBuilding('house',2,46,50);g.rebuildGrid();
+ const train={type:'command',id:'guest-samurai',command:{type:'train',id:castle.id,kind:'samurai'}};
+ assert.equal(f.action(f.guest,train),null);assert.equal(f.action(f.guest,train),null);assert.equal(castle.queue.length,1);assert.equal(p.resources.food,9955);assert.equal(p.resources.gold,9970);
+ assert.match(f.action(f.host,{...train,id:'foreign-samurai'})!,/own living/);f.advance(6);const u=g.units(2).find(u=>u.kind==='samurai')!;assert.ok(u);Object.assign(u,{x:40.5,y:40.5});
+ const target=g.addUnit('jaguarWarrior',1,41,40.5);target.stance='noAttack';
+ const attack={type:'command',id:'guest-charge',command:{type:'command',ids:[u.id],point:{x:target.x,y:target.y},target:target.id}};
+ assert.equal(f.action(f.guest,attack),null);assert.equal(f.action(f.guest,attack),null);f.advance(.1);assert.equal(target.hp,45);assert.ok(u.charge!<.01);
+ const guest=f.streams[1].received.state!,host=f.streams[0].received.state!;assert.equal(guest.players[1].civilization,'japanese');assert.equal(guest.units.find(x=>x.id===u.id)?.owner,1);
+ assert.ok(guest.units.find(x=>x.id===u.id)!.charge!<.01);assert.equal(host.units.find(x=>x.id===u.id)?.charge,undefined);assert.equal(guest.units.filter(x=>x.kind==='samurai').length,1);
+});

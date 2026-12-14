@@ -1696,6 +1696,16 @@
     "scope": "Unit collision radii; export build is unrecorded."
   },
   "unitRadii": {
+    "samurai": {
+      "ID": 291,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteSamurai": {
+      "ID": 560,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
     "catapultGalleon": {
       "ID": 2633,
       "radius": 0.5,

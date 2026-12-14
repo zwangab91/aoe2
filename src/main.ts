@@ -12,7 +12,7 @@ import { multiplayerHome, roomLobby } from './ui/multiplayer';
 import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { researchTime, unitHasProducer } from './game/rules';
+import { researchTime, unitHasProducer, trebuchetSetupTime } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
@@ -598,6 +598,7 @@ class App {
       const shots = $('#selected-projectiles'); if (shots && selected.entity === 'building') shots.textContent = String(buildingVolley(selected, state));
       const bar = $('#selected-health-fill'); if (bar) bar.style.width = `${Math.max(0, selected.hp / selected.maxHp) * 100}%`;
       const order = $('#selected-status'); if (order) order.textContent = selected.owner === 2 ? selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : 'Enemy building' : 'Enemy unit' : selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
+      if (order && selected.entity === 'unit' && selected.owner === 1 && UNITS[selected.kind].charge) order.textContent += (selected.charge ?? 1) >= 1 ? ' · Charge ready' : ` · Charge ${Math.floor((selected.charge ?? 0) * 100)}%`;
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining`; }
     this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
     if (!$('#command-tooltip').hidden && this.tooltipButton?.isConnected) this.showCommandTooltip(this.tooltipButton);
@@ -622,7 +623,7 @@ class App {
     if (order.type === 'trade') return order.returning ? `Returning with ${order.loaded} gold` : 'Traveling to trading partner';
     if (order.type === 'board') return 'Boarding carrier';
     if (order.type === 'attackGround') return 'Bombarding ground';
-    if (order.type === 'pack' || order.type === 'unpack') return `${order.type === 'pack' ? 'Packing' : 'Deploying'} · ${Math.floor(unit.work / 5 * 100)}%`;
+    if (order.type === 'pack' || order.type === 'unpack') return `${order.type === 'pack' ? 'Packing' : 'Deploying'} · ${Math.min(100,Math.floor(unit.work / trebuchetSetupTime(this.game.state.players[unit.owner]) * 100))}%`;
     if (unit.kind === 'trebuchet' && order.type === 'idle') return unit.packed ? 'Packed · ready to move' : 'Deployed · ready to fire';
     if (isMonk(unit.kind)) return `${unit.relicId ? 'Carrying relic · ' : ''}${order.type} · ${Math.floor(unit.faith)}% faith`;
     if (order.type === 'idle') return 'Awaiting orders';
@@ -733,7 +734,7 @@ class App {
       grid.innerHTML = html || `<div class="construction-message">${icon(buildingIcon[entity.kind])}<div><strong>${BUILDINGS[entity.kind].name}</strong><p>${this.tab === 'research' ? 'No further technologies are available here for this civilization.' : BUILDINGS[entity.kind].description}</p>${entity.relics.length ? `<p>${entity.relics.length} relics · ${(entity.relics.length*.5).toFixed(1)} gold per game second</p>` : ''}</div></div>`;
     } else {
       const card = (action: string, kind: string, name: string, desc: string, glyph: string, key = '') => this.commandCard(action,kind,name,desc,glyph,{},key);
-      grid.innerHTML = (entity.kind === 'trebuchet' ? card(entity.packed ? 'unpack' : 'pack','',entity.packed ? 'Deploy' : 'Pack','Takes 5 seconds.','hammer') : '') + (UNITS[entity.kind].attackGround ? card('attackGround','','Attack ground','Click the impact point. Can damage friendly troops.','target','R') : '') + (UNITS[entity.kind].cargo ? card('unload','',`Unload (${entity.cargo.length})`,'Click a destination to release passengers.','arrow','U') : '') + card('move','','Move','Click a destination.','arrow') + card('attack-move','','Attack-move','Fight along the route.','sword','Q') + card('stop','','Stop','Clear all queued orders.','shield','X') + card('garrison','','Garrison','Click a defensive building, transport, or ram (infantry only).','castle','G') + card('patrol','','Patrol','Click the other end of a patrol route.','flag','P') + card('guard','','Guard','Click a friendly unit or building.','shield') + card('follow','','Follow','Follow a friendly unit.','arrow') +
+      grid.innerHTML = (entity.kind === 'trebuchet' ? card(entity.packed ? 'unpack' : 'pack','',entity.packed ? 'Deploy' : 'Pack',`Takes ${trebuchetSetupTime(this.game.state.players[entity.owner])} seconds.`,'hammer') : '') + (UNITS[entity.kind].attackGround ? card('attackGround','','Attack ground','Click the impact point. Can damage friendly troops.','target','R') : '') + (UNITS[entity.kind].cargo ? card('unload','',`Unload (${entity.cargo.length})`,'Click a destination to release passengers.','arrow','U') : '') + card('move','','Move','Click a destination.','arrow') + card('attack-move','','Attack-move','Fight along the route.','sword','Q') + card('stop','','Stop','Clear all queued orders.','shield','X') + card('garrison','','Garrison','Click a defensive building, transport, or ram (infantry only).','castle','G') + card('patrol','','Patrol','Click the other end of a patrol route.','flag','P') + card('guard','','Guard','Click a friendly unit or building.','shield') + card('follow','','Follow','Follow a friendly unit.','arrow') +
         (['aggressive','defensive','standGround','noAttack'] as Stance[]).map(stance => card('stance',stance,({aggressive:'Aggressive',defensive:'Defensive',standGround:'Stand ground',noAttack:'No attack'})[stance] + (entity.stance === stance ? ' ✓' : ''),'Set automatic engagement behavior.','sword')).join('') +
         (['line','box','spread','flank'] as Formation[]).map(f => card('formation',f,`${f[0].toUpperCase()+f.slice(1)}${entity.formation === f ? ' ✓' : ''}`,'Use this formation on the next move.','population')).join('') + card('delete','','Delete selection','Remove selected units.','close','Del');
     }

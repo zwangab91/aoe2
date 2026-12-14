@@ -100,6 +100,9 @@ export function readSave(json: string): GameState {
       } else if (e.entity === 'unit') {
         // Additive version-12 field: older saves have no Jaguar stacks.
         if (e.militaryKills === undefined) e.militaryKills = 0;
+        const charge = UNITS[e.kind]?.charge;
+        if (charge && e.charge === undefined) e.charge = charge.maximum;
+        if (e.charge !== undefined && (!charge || !finite(e.charge) || e.charge < 0 || e.charge > charge.maximum)) fail();
         if (!Number.isInteger(e.militaryKills) || e.militaryKills < 0 || e.militaryKills > 4 || e.militaryKills > 0 && !['jaguarWarrior', 'eliteJaguarWarrior'].includes(e.kind)) fail();
         if (!own(UNITS, e.kind) || !order(e.order) || !Array.isArray(e.orders) || e.orders.length > 100 || !e.orders.every(order) || !Array.isArray(e.path) || e.path.length > size * size || !e.path.every(point) || !finite(e.pathTimer) || !finite(e.carrying) || e.carrying < 0 || !['food','wood','gold','stone'].includes(e.carryKind) || !finite(e.work) || !finite(e.facing) || !['aggressive','defensive','standGround','noAttack'].includes(e.stance) || !['line','box','spread','flank'].includes(e.formation) || !point(e.anchor) || e.garrisonedIn !== null && !integer(e.garrisonedIn) || !finite(e.faith) || e.faith < 0 || e.faith > 100 || e.relicId !== null && !integer(e.relicId) || typeof e.packed !== 'boolean' || !Array.isArray(e.cargo) || e.cargo.length > 20 || !e.cargo.every(integer)) fail();
         const windup = e.attackWindup;

@@ -5,6 +5,8 @@ export type CombatClasses = Readonly<Partial<Record<number, number>>>;
 export interface CombatProfile { attacks: CombatClasses; armors: CombatClasses; }
 
 export const UNIT_COMBAT: Record<Exclude<UnitKind, 'king' | 'commander'>, CombatProfile> = {
+  samurai: {"attacks":{"4":10,"8":0,"15":0,"19":10,"21":2,"29":2,"30":0},"armors":{"1":0,"3":1,"4":1,"19":0,"31":0}},
+  eliteSamurai: {"attacks":{"4":12,"8":0,"15":0,"19":12,"21":3,"29":3,"30":0},"armors":{"1":0,"3":1,"4":1,"19":0,"31":0}},
   xolotlWarrior: {"attacks":{"4":10,"11":0,"15":0,"20":0,"21":0,"31":0,"38":0,"39":-3},"armors":{"3":2,"4":2,"8":0,"31":0}},
   villager: {"attacks":{"4":3,"11":3,"13":6,"14":0,"17":0,"37":6},"armors":{"3":0,"4":0,"31":0}},
   militia: {"attacks":{"4":4,"8":0,"15":0,"21":0,"29":0,"30":0},"armors":{"1":0,"3":1,"4":0,"31":0}},

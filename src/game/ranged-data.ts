@@ -49,6 +49,8 @@ export const BUILDING_WEAPONS: Partial<Record<BuildingKind, RangedWeapon>> = {
 };
 
 export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number> = {
+  samurai: 0.2,
+  eliteSamurai: 0.2,
   catapultGalleon: 0.5,
   xolotlWarrior: 0.25,
   villager: 0.2,

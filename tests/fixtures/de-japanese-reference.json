@@ -1,0 +1,909 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/JAPANESE.json",
+    "treeSha256": "6abf5afa0d7945501d8b49f3accf039e2602e36e0039a3209e0d583d7c32e79e",
+    "treeBlob": "587c7bac52fc5fc40de92491ccd0d8e9129744cb"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Samurai charge fields/task 133, collision, Japanese cost/infantry/cavalry-archer effect operators, Yasama arrow counts and Kataparuto reload/work multipliers. Current help supersedes the old Fishing Ship armor and Dock sight bonuses; native current-build behavior still needs comparison."
+  },
+  "civilization": {
+    "Building": [
+      12,
+      45,
+      49,
+      50,
+      68,
+      70,
+      72,
+      79,
+      82,
+      84,
+      87,
+      101,
+      103,
+      104,
+      109,
+      117,
+      155,
+      199,
+      209,
+      234,
+      235,
+      276,
+      487,
+      562,
+      584,
+      598,
+      621,
+      792
+    ],
+    "Tech": [
+      8,
+      13,
+      14,
+      15,
+      17,
+      22,
+      23,
+      34,
+      35,
+      39,
+      45,
+      46,
+      47,
+      48,
+      50,
+      54,
+      55,
+      59,
+      63,
+      65,
+      67,
+      68,
+      74,
+      75,
+      76,
+      77,
+      81,
+      82,
+      93,
+      101,
+      102,
+      103,
+      140,
+      182,
+      194,
+      199,
+      200,
+      201,
+      202,
+      203,
+      211,
+      212,
+      213,
+      215,
+      219,
+      221,
+      230,
+      231,
+      233,
+      249,
+      252,
+      278,
+      280,
+      315,
+      316,
+      319,
+      322,
+      373,
+      374,
+      375,
+      377,
+      379,
+      408,
+      435,
+      436,
+      437,
+      438,
+      441,
+      484,
+      602,
+      608,
+      875,
+      906,
+      907,
+      908
+    ],
+    "Unit": [
+      4,
+      5,
+      6,
+      7,
+      13,
+      17,
+      21,
+      24,
+      38,
+      39,
+      74,
+      75,
+      77,
+      83,
+      93,
+      125,
+      128,
+      279,
+      280,
+      283,
+      291,
+      331,
+      358,
+      359,
+      420,
+      422,
+      440,
+      442,
+      448,
+      473,
+      474,
+      492,
+      527,
+      529,
+      532,
+      539,
+      542,
+      545,
+      546,
+      550,
+      560,
+      567,
+      691,
+      1103,
+      1104,
+      1105,
+      1258,
+      2626,
+      2627,
+      2628
+    ],
+    "era": "base",
+    "help_string_id": 120154,
+    "internal_name": "Japanese",
+    "meta": {},
+    "name_string_id": 10275
+  },
+  "civilizationHelp": "Infantry civilization<br>\n<br>\n• Mills, Lumber- and Mining Camps cost -50%<br>\n• Infantry attacks +33% faster starting in Feudal Age<br>\n• Cavalry Archers +2 attack vs. Ranged Soldiers (except Skirmishers)<br>\n• Fishing Ships work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age; +100% HP<br>\n<br>\n<b>Unique Unit:</b> <br>\nSamurai (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Yasama (Watch Tower-line fires additional arrows)<br>\n• Kataparuto (Trebuchets attack and pack/unpack faster)<br>\n<br>\n<b>Team Bonus:</b> <br>\nGalley-line +4 line of sight",
+  "units": {
+    "samurai": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 10,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 10,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 1,
+      "Cost": {
+        "Food": 45,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 291,
+      "LanguageNameId": 5110,
+      "LineOfSight": 4,
+      "MaxCharge": 1,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeDuration": 30.000028610256777,
+      "RechargeRate": 0.033333,
+      "ReloadTime": 1.9,
+      "Speed": 1,
+      "TrainTime": 9,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "SMURI"
+    },
+    "eliteSamurai": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 12,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 29
+        },
+        {
+          "Amount": 3,
+          "Class": 21
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 12,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 1,
+      "Cost": {
+        "Food": 45,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 80,
+      "ID": 560,
+      "LanguageNameId": 5460,
+      "LineOfSight": 5,
+      "MaxCharge": 1,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeDuration": 30.000028610256777,
+      "RechargeRate": 0.033333,
+      "ReloadTime": 1.9,
+      "Speed": 1,
+      "TrainTime": 9,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "USMUR"
+    }
+  },
+  "techs": {
+    "eliteSamurai": {
+      "Cost": {
+        "Food": 750,
+        "Gold": 650
+      },
+      "ID": 366,
+      "ResearchTime": 60,
+      "internal_name": "Elite Samurai"
+    },
+    "yasama": {
+      "Cost": {
+        "Food": 300,
+        "Wood": 300
+      },
+      "ID": 484,
+      "LanguageNameId": 7371,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Japanese UT"
+    },
+    "kataparuto": {
+      "Cost": {
+        "Gold": 300,
+        "Wood": 550
+      },
+      "ID": 59,
+      "LanguageNameId": 7059,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Japanese Kataparuto"
+    }
+  },
+  "unitHelp": {
+    "samurai": "Create <b>Samurai</b> (‹cost›)<br>\nJapanese unique Infantry that quickly charges into battle and has fast attack. Strong vs. Unique Units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed, to Elite Samurai (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "eliteSamurai": "Create <b>Elite Samurai</b> (‹cost›)<br>\nJapanese unique Infantry that quickly charges into battle and has fast attack. Strong vs. Unique Units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+  },
+  "technologyHelp": {
+    "yasama": "Research <b>Yasama</b> (‹cost›)<br>\nWatch Tower-line fires additional arrows.",
+    "kataparuto": "Research <b>Kataparuto</b> (‹cost›)<br>\nTrebuchets attack and pack/unpack faster."
+  },
+  "olderEffects": {
+    "59": {
+      "Name": "Kataparuto",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 42,
+          "B": -1,
+          "C": 13,
+          "D": 4
+        },
+        {
+          "Type": 5,
+          "A": 42,
+          "B": -1,
+          "C": 10,
+          "D": "0.75"
+        },
+        {
+          "Type": 5,
+          "A": 1942,
+          "B": -1,
+          "C": 10,
+          "D": "0.75"
+        },
+        {
+          "Type": 5,
+          "A": 1923,
+          "B": -1,
+          "C": 10,
+          "D": "0.75"
+        }
+      ]
+    },
+    "185": {
+      "Name": "C-Bonus, CA vs Archers",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 36,
+          "C": 9,
+          "D": 3842
+        },
+        {
+          "Type": 4,
+          "A": 1738,
+          "B": -1,
+          "C": 9,
+          "D": 3842
+        },
+        {
+          "Type": 4,
+          "A": 1740,
+          "B": -1,
+          "C": 9,
+          "D": 3842
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 36,
+          "C": 9,
+          "D": -9730
+        }
+      ]
+    },
+    "306": {
+      "Name": "C-Bonus, Better Fishing Ships",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 21,
+          "C": 0,
+          "D": 2
+        },
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 21,
+          "C": 13,
+          "D": "1.05"
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 21,
+          "C": 8,
+          "D": 770
+        }
+      ]
+    },
+    "338": {
+      "Name": "C-Bonus, Gather Price",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 68,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 562,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 584,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 129,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 130,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 131,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 585,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 586,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 587,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 563,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 564,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        },
+        {
+          "Type": 5,
+          "A": 565,
+          "B": -1,
+          "C": 100,
+          "D": "0.5"
+        }
+      ]
+    },
+    "339": {
+      "Name": "C-Bonus, Inf Attack Spd",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 6,
+          "C": 10,
+          "D": "0.75"
+        }
+      ]
+    },
+    "434": {
+      "Name": "C-Bonus",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 21,
+          "C": 13,
+          "D": "1.0476"
+        }
+      ]
+    },
+    "435": {
+      "Name": "C-Bonus",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 21,
+          "C": 13,
+          "D": "1.0454"
+        }
+      ]
+    },
+    "436": {
+      "Name": "C-Bonus",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 21,
+          "C": 13,
+          "D": "1.0434"
+        }
+      ]
+    },
+    "539": {
+      "Name": "Yasama",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 79,
+          "B": -1,
+          "C": 102,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 79,
+          "B": -1,
+          "C": 107,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 234,
+          "B": -1,
+          "C": 102,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 234,
+          "B": -1,
+          "C": 107,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 235,
+          "B": -1,
+          "C": 102,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 235,
+          "B": -1,
+          "C": 107,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 785,
+          "B": -1,
+          "C": 102,
+          "D": 2
+        },
+        {
+          "Type": 4,
+          "A": 785,
+          "B": -1,
+          "C": 107,
+          "D": 2
+        }
+      ]
+    }
+  },
+  "olderUnits": {
+    "42": {
+      "CollisionSize": {
+        "x": "0.5",
+        "y": "0.5",
+        "z": 2
+      },
+      "WorkRate": "4.5",
+      "Charge": {
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0
+      },
+      "ChargeTasks": []
+    },
+    "331": {
+      "CollisionSize": {
+        "x": "0.5",
+        "y": "0.5",
+        "z": 2
+      },
+      "WorkRate": "4.5",
+      "Charge": {
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0
+      },
+      "ChargeTasks": []
+    },
+    "291": {
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "WorkRate": 1,
+      "Charge": {
+        "MaxCharge": 1,
+        "RechargeRate": "0.0333333",
+        "ChargeEvent": 0,
+        "ChargeType": 1
+      },
+      "ChargeTasks": [
+        {
+          "TaskType": 1,
+          "ID": 30,
+          "IsDefault": 0,
+          "ActionType": 133,
+          "ClassID": -1,
+          "UnitID": -1,
+          "TerrainID": -1,
+          "ResourceIn": -1,
+          "ResourceMultiplier": -1,
+          "ResourceOut": -1,
+          "UnusedResource": -1,
+          "WorkValue1": 2,
+          "WorkValue2": 6,
+          "WorkRange": "1.25",
+          "AutoSearchTargets": 0,
+          "SearchWaitTime": 0,
+          "EnableTargeting": 0,
+          "CombatLevelFlag": 0,
+          "GatherType": 0,
+          "WorkFlag2": 2001,
+          "TargetDiplomacy": 0,
+          "CarryCheck": 0,
+          "PickForConstruction": 0,
+          "MovingGraphicID": -1,
+          "ProceedingGraphicID": -1,
+          "WorkingGraphicID": -1,
+          "CarryingGraphicID": -1,
+          "ResourceGatheringSoundID": -1,
+          "ResourceDepositSoundID": -1
+        }
+      ]
+    },
+    "560": {
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "WorkRate": 1,
+      "Charge": {
+        "MaxCharge": 1,
+        "RechargeRate": "0.0333333",
+        "ChargeEvent": 0,
+        "ChargeType": 1
+      },
+      "ChargeTasks": [
+        {
+          "TaskType": 1,
+          "ID": 30,
+          "IsDefault": 0,
+          "ActionType": 133,
+          "ClassID": -1,
+          "UnitID": -1,
+          "TerrainID": -1,
+          "ResourceIn": -1,
+          "ResourceMultiplier": -1,
+          "ResourceOut": -1,
+          "UnusedResource": -1,
+          "WorkValue1": 2,
+          "WorkValue2": 7,
+          "WorkRange": "1.25",
+          "AutoSearchTargets": 0,
+          "SearchWaitTime": 0,
+          "EnableTargeting": 0,
+          "CombatLevelFlag": 0,
+          "GatherType": 0,
+          "WorkFlag2": 2001,
+          "TargetDiplomacy": 0,
+          "CarryCheck": 0,
+          "PickForConstruction": 0,
+          "MovingGraphicID": -1,
+          "ProceedingGraphicID": -1,
+          "WorkingGraphicID": -1,
+          "CarryingGraphicID": -1,
+          "ResourceGatheringSoundID": -1,
+          "ResourceDepositSoundID": -1
+        }
+      ]
+    }
+  },
+  "tree": [
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105110,
+      "id": "Unit_291_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Samurai",
+      "name_string_id": 14110,
+      "node_id": 291,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 44,
+      "row": 5,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105460,
+      "id": "Unit_560_82",
+      "link_id": 291,
+      "link_node_type": "UniqueUnit",
+      "name": "Elite Samurai",
+      "name_string_id": 14460,
+      "node_id": 560,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 483,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107371,
+      "id": "Tech_484_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Yasama",
+      "name_string_id": 17371,
+      "node_id": 484,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 33,
+      "row": 5,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107059,
+      "id": "Tech_59_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Kataparuto",
+      "name_string_id": 17059,
+      "node_id": 59,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 107,
+      "row": 6,
+      "use_type": "Tech"
+    }
+  ],
+  "secondaryChargeSource": {
+    "repository": "https://github.com/ddk220-light/aoe2-unit-analyzer",
+    "commit": "5628d1b9ab38f5f1d8b4835d6060a6c5749495d7",
+    "path": "reference/units/unique/Samurai.md",
+    "blob": "ddac19484d0b53cf6651ee3edfcd64c07ba1637d",
+    "scope": "Ability paragraph corroborates +1 attack, 30-second recharge, 25% speed and 2–6/7 tile approach range. Generated secondary documentation has extraction warnings; its unrelated cost table is not used."
+  },
+  "limitations": [
+    "Samurai charge fields and task 133 use older extraction evidence, corroborated by current MaxCharge/RechargeRate and secondary documentation. Exact native trigger boundaries, charge consumption/retargeting, garrison recharge, conversion and animation timing remain unvalidated.",
+    "Speed boost is limited to a fully charged Samurai actively chasing a visible enemy unit between the recorded distance bounds. Ordinary movement and attacks on buildings receive no approach boost.",
+    "Current help gives Fishing Ships +100% HP and 5/10/15/20% work rates; the older +2 pierce armor is not retained. Current Galley-line +4 sight replaces the older Dock sight bonus. Two-player rooms have no allied team sharing.",
+    "Japanese cavalry-archer bonus uses the older +2 class 15 / -2 class 38 pair. Only the explicit negative skirmisher-counter cancellation is added; general negative attack arithmetic remains unvalidated.",
+    "Yasama adds two base/max tower arrows, and Kataparuto uses .75 reload and four-times deployment work. Existing five-second base packing/unpacking and defensive secondary-shot mechanics still need current native comparison.",
+    "The civilization remains partial; native AI, all current effect details and original art resolution/animations are not established by these tests."
+  ]
+}

@@ -9,7 +9,8 @@
     "data/trees/SPANISH.json",
     "data/trees/CELTS.json",
     "data/trees/GOTHS.json",
-    "data/trees/AZTECS.json"
+    "data/trees/AZTECS.json",
+    "data/trees/JAPANESE.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -251,7 +252,12 @@
     "tech:garlandWars": "img/Tech/107.png",
     "tech:devotion": "img/Tech/131.png",
     "tech:heresy": "img/Tech/108.png",
-    "unit:catapultGalleon": "img/Unit/591.png"
+    "unit:catapultGalleon": "img/Unit/591.png",
+    "unit:samurai": "img/Unit/44.png",
+    "unit:eliteSamurai": "img/Unit/483.png",
+    "tech:yasama": "img/Tech/33.png",
+    "tech:kataparuto": "img/Tech/107.png",
+    "tech:eliteSamurai": "img/Unit/483.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1330,6 +1336,29 @@
       "node_id": 2633,
       "picture_index": 591,
       "name": "Catapult Galleon"
+    },
+    "unit:samurai": {
+      "node_id": 291,
+      "picture_index": 44,
+      "name": "Samurai"
+    },
+    "unit:eliteSamurai": {
+      "node_id": 560,
+      "picture_index": 483,
+      "name": "Elite Samurai"
+    },
+    "tech:yasama": {
+      "node_id": 484,
+      "picture_index": 33,
+      "name": "Yasama"
+    },
+    "tech:kataparuto": {
+      "node_id": 59,
+      "picture_index": 107,
+      "name": "Kataparuto"
+    },
+    "tech:eliteSamurai": {
+      "upgradeTo": "eliteSamurai"
     }
   },
   "missing": [

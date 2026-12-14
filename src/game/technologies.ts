@@ -132,4 +132,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteJaguarWarrior: {"name":"Elite Jaguar Warrior","description":"Upgrades existing and newly trained Jaguar Warriors.","cost":{"food":1000,"gold":500},"time":45,"age":4,"building":"castle","civilization":"aztecs","upgradeFrom":"jaguarWarrior","upgradeTo":"eliteJaguarWarrior"},
   atlatl: {"name":"Atlatl","description":"Skirmishers gain +1 attack, range and line of sight.","cost":{"food":400,"gold":350},"time":40,"age":3,"building":"castle","civilization":"aztecs"},
   garlandWars: {"name":"Garland Wars","description":"Infantry gain +4 melee attack.","cost":{"food":450,"gold":750},"time":60,"age":4,"building":"castle","civilization":"aztecs"},
+  eliteSamurai: {"name":"Elite Samurai","description":"Upgrades existing and newly trained Samurai. Extends the charged approach range to 7 tiles.","cost":{"food":750,"gold":650},"time":60,"age":4,"building":"castle","civilization":"japanese","upgradeFrom":"samurai","upgradeTo":"eliteSamurai"},
+  yasama: {"name":"Yasama","description":"Watch Towers, Guard Towers and Keeps fire two additional arrows.","cost":{"food":300,"wood":300},"time":40,"age":3,"building":"castle","civilization":"japanese"},
+  kataparuto: {"name":"Kataparuto","description":"Trebuchet reload time is 25% shorter; packing and unpacking are four times as fast.","cost":{"gold":300,"wood":550},"time":60,"age":4,"building":"castle","civilization":"japanese"},
 };

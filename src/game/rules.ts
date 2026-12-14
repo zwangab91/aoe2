@@ -25,10 +25,15 @@ export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean
 }
 export function garrisonProfile(kind: BuildingKind, p: Player): GarrisonProfile | undefined {
   const key = kind === 'tower' ? has(p, 'keep') ? 'keep' : has(p, 'guardTower') ? 'guardTower' : 'tower' : kind;
-  const profile = GARRISON_PROFILES[key as GarrisonProfileKey];
-  return profile && has(p, 'stronghold') && (kind === 'castle' || kind === 'tower') ? { ...profile, reload: profile.reload * .75 } : profile;
+  const original = GARRISON_PROFILES[key as GarrisonProfileKey];
+  if (!original) return;
+  const profile = { ...original };
+  if (kind === 'tower' && has(p, 'yasama')) { profile.base += 2; profile.max += 2; }
+  if (has(p, 'stronghold') && (kind === 'castle' || kind === 'tower')) profile.reload *= .75;
+  return profile;
 }
 export const garrisonHealRate = (kind: BuildingKind, p: Player) => (garrisonProfile(kind, p)?.heal ?? 0) * (has(p, 'herbalMedicine') ? HERBAL_MEDICINE_MULTIPLIER : 1);
+export const trebuchetSetupTime = (p: Player) => has(p, 'kataparuto') ? 1.25 : 5;
 
 /** The DPS formula/caps have older mechanics evidence, not current-DE captures. */
 export function buildingVolley(building: Building, state: GameState): number {
@@ -93,6 +98,12 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   if (isInfantry(kind) && p.civilization === 'celts') s.speed *= 1 + .05 * p.age;
   // The older extracted effects target Workshop siege and unpacked Trebuchets.
   if (p.civilization === 'celts' && (d.building === 'siegeWorkshop' || kind === 'trebuchet' && !unit?.packed)) s.cooldown *= .8;
+  if (p.civilization === 'japanese' && isInfantry(kind) && p.age >= 2) s.cooldown *= .75;
+  if (kind === 'trebuchet' && has(p, 'kataparuto')) s.cooldown *= .75;
+  if (p.civilization === 'japanese') {
+    if (kind === 'fishingShip') s.hp *= 2;
+    if ((d.base ?? kind) === 'galley') s.vision = (d.vision ?? 7) + 4;
+  }
   if (has(p, 'furorCeltica') && d.building === 'siegeWorkshop') s.hp = Math.round(s.hp * 1.4);
   if ((d.base ?? kind) === 'militia' && has(p, 'gambesons')) s.pierceArmor++;
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
@@ -176,6 +187,7 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
   for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
   if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * (p.age >= 4 ? .75 : .85));
   if (type === 'building' && p.civilization === 'britons' && p.age >= 3 && kind === 'townCenter') cost.wood = Math.floor(cost.wood! * .5);
+  if (type === 'building' && p.civilization === 'japanese' && ['mill', 'lumberCamp', 'miningCamp'].includes(kind)) cost.wood = Math.floor(cost.wood! * .5);
   if (type === 'tech' && p.civilization === 'spanish' && TECHS[kind as Tech].building === 'blacksmith' && cost.gold !== undefined) cost.gold = 0;
   if (type === 'unit' && isShip(kind as UnitKind) && has(p, 'shipwright') && cost.wood) cost.wood = Math.floor(cost.wood * .8);
   if (type === 'unit' && (UNITS[kind as UnitKind].base ?? kind) === 'mountedCrossbowman' && has(p, 'ordonnanceCompanies') && cost.gold) cost.gold = Math.floor(cost.gold * .6);
@@ -243,7 +255,7 @@ export function carryCapacity(p: Player, source: ResourceNode | Building, kind: 
   return base * (1 + Number(has(p, 'wheelbarrow')) * .25 + Number(has(p, 'handCart')) * .5) + Number(source.kind === 'farm' && has(p, 'heavyPlow'));
 }
 export function gatherRate(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
-  if (kind === 'fishingShip') return (source.kind === 'deepFish' ? .49 : source.kind === 'fishTrap' ? .35 : .28) * 1.1 ** count(p, 'fishingLines', 'gillnets');
+  if (kind === 'fishingShip') return (source.kind === 'deepFish' ? .49 : source.kind === 'fishTrap' ? .35 : .28) * 1.1 ** count(p, 'fishingLines', 'gillnets') * (p.civilization === 'japanese' ? 1 + .05 * p.age : 1);
   // These work-rate effects multiply; see the versioned economy reference.
   switch (source.kind) {
     case 'tree': return .39 * 1.2 ** count(p, 'doubleBitAxe', 'bowSaw') * (has(p, 'twoManSaw') ? 1.1 : 1) * (p.civilization === 'celts' ? 1.15 : 1);
@@ -278,6 +290,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
     : kind === 'trebuchet' && entity.packed ? PACKED_TREBUCHET : UNIT_COMBAT[kind];
   const s = unitStats(kind, p, entity), attacks = { ...profile.attacks };
   if (s.attack) attacks[def.damageType === 'pierce' ? 3 : 4] = s.attack;
+  if (def.charge && (entity.charge ?? def.charge.maximum) >= def.charge.maximum) attacks[4] = (attacks[4] ?? 0) + def.charge.maximum;
   const add = (category: number, amount: number) => { attacks[category] = (attacks[category] ?? 0) + amount; };
   const multiply = (category: number, percent: number) => {
     if (attacks[category] !== undefined) attacks[category] = Math.floor(attacks[category]! * percent / 100);
@@ -287,6 +300,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   if (isInfantry(kind) && p.civilization === 'goths') add(21, p.age - 1);
   if (kind === 'eagleScout' && p.age >= 3) { add(8, 2); add(16, 1); add(30, 1); add(34, 1); }
   if (base === 'mountedCrossbowman' && has(p, 'cranequins')) add(1, 2);
+  if (p.civilization === 'japanese' && def.class === 'cavalryArcher' && !isGunpowder(kind)) { add(15, 2); add(38, -2); }
   if (base === 'cataphract' && has(p, 'logistica')) add(1, 6);
   if (isRam(kind)) add(11, entity.cargo.length * 10);
   if (has(p, 'siegeEngineers')) {
@@ -309,7 +323,9 @@ export function classDamage(attacks: CombatProfile['attacks'], armors: CombatPro
   for (const [category, amount] of entries) {
     const armor = armors[Number(category)];
     // Zero is an existing class; absent armor classes do not receive a bonus.
-    if (armor !== undefined) damage += Math.max(0, amount! - armor);
+    // The Japanese +2 archer-class bonus has an explicit -2 skirmisher-class
+    // cancellation. Keep other negative classes under the existing policy.
+    if (armor !== undefined) damage += Number(category) === 38 && amount! < 0 ? amount! - armor : Math.max(0, amount! - armor);
   }
   return Math.max(1, damage);
 }
