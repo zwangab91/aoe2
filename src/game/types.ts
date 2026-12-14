@@ -47,13 +47,12 @@ export interface UnitDefinition {
   speed: number; armor: number; cooldown: number; cost: Cost; trainTime: number;
   age: number; building: BuildingKind; hotkey: string;
   class: UnitClass; damageType: 'melee' | 'pierce'; pierceArmor: number;
-  bonuses?: Partial<Record<UnitClass, number>>; requires?: Tech[];
+  requires?: Tech[];
   base?: UnitKind; upgrade?: Tech; minRange?: number; splash?: number; vision?: number;
   civilization?: Civilization;
   domain?: 'land' | 'water'; cargo?: number; suicide?: boolean;
-  navalClass?: 'ranged'; navalBonus?: number; ramBonus?: number; ramArmor?: number;
   packedStats?: { speed: number; armor: number; pierceArmor: number };
-  scenarioOnly?: boolean; population?: number; attackGround?: boolean; cutsTrees?: 'single' | 'area'; splashAllies?: boolean; wallBonus?: number;
+  scenarioOnly?: boolean; population?: number; attackGround?: boolean; cutsTrees?: 'single' | 'area'; splashAllies?: boolean;
 }
 export interface BuildingDefinition {
   name: string; description: string; size: number; hp: number; cost: Cost;

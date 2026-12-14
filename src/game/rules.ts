@@ -1,5 +1,7 @@
 import { AGE_BUILDINGS, AGE_NAMES, BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
 import { BUILDING_AGES } from './building-ages';
+import { BUILDING_COMBAT, BUILDING_COMBAT_UPGRADES, PACKED_TREBUCHET, UNIT_COMBAT } from './combat-classes';
+import type { CombatProfile } from './combat-classes';
 import type { Building, BuildingKind, Cost, Entity, GameState, Owner, Player, ResourceNode, Tech, Unit, UnitKind } from './types';
 
 const has = (p: Player, t: Tech) => p.techs.includes(t);
@@ -167,33 +169,56 @@ export function gatherRate(p: Player, source: ResourceNode | Building, kind: Uni
     default: return .319;
   }
 }
-export function attackDamage(attacker: Unit | Building, target: Unit | Building, state: GameState): number {
-  const p = state.players[attacker.owner], enemy = state.players[target.owner];
-  const a = attacker.entity === 'unit' ? unitStats(attacker.kind, p, attacker) : buildingStats(attacker.kind, p);
-  const d = target.entity === 'unit' ? unitStats(target.kind, enemy, target) : buildingStats(target.kind, enemy);
-  const damageType = attacker.entity === 'unit' ? UNITS[attacker.kind].damageType : 'pierce';
-  let bonus = attacker.entity === 'building' && target.entity === 'unit' ? a.bonuses?.[UNITS[target.kind].class] ?? 0 : 0;
-  if (attacker.entity === 'unit') {
-    const def = UNITS[attacker.kind], targetClass = target.entity === 'building' ? 'building' : UNITS[target.kind].class;
-    bonus = def.bonuses?.[targetClass] ?? 0;
-    if (target.entity === 'unit') {
-      if (UNITS[target.kind].navalClass === 'ranged') bonus += def.navalBonus ?? 0;
-      if (isRam(target.kind)) bonus += Math.max(0, (def.ramBonus ?? 0) + Number(attacker.kind === 'villager' && has(p, 'sappers')) * 3 - (UNITS[target.kind].ramArmor ?? 0));
-      if ((def.base ?? attacker.kind) === 'mountedCrossbowman' && has(p, 'cranequins') && isInfantry(target.kind)) bonus += 2;
-    }
-    if (target.entity === 'building') {
-      if (isRam(attacker.kind)) bonus += attacker.cargo.length * 10;
-      if (attacker.kind === 'villager' && has(p,'sappers')) bonus += 15;
-      if (isInfantry(attacker.kind) && has(p, 'arson')) bonus += 2;
-      if (['wall','palisade','gate'].includes(target.kind)) bonus += def.wallBonus ?? 0;
-    }
-    if ((def.base ?? attacker.kind) === 'cataphract' && has(p, 'logistica') && ['infantry', 'spearman'].includes(targetClass)) bonus += 6;
-    if (target.entity === 'unit' && (UNITS[target.kind].base ?? target.kind) === 'cataphract' && isMounted(target.kind)) bonus = Math.max(0, bonus - (target.kind === 'eliteCataphract' ? 16 : 12));
-    if (def.class === 'siege' && target.entity === 'building' && has(p, 'siegeEngineers')) bonus += (a.attack + bonus) * .2;
+// King and the original campaign commander have no validated DE record yet.
+const SCENARIO_COMBAT: Record<'king' | 'commander', CombatProfile> = {
+  king: { attacks: {}, armors: { 3: 0, 4: 0, 31: 0 } },
+  commander: { attacks: { 4: 12 }, armors: { 3: 2, 4: 2, 8: 0, 31: 0 } },
+};
+export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
+  if (entity.entity === 'building') {
+    const s = buildingStats(entity.kind, p);
+    const profile = entity.kind === 'tower' && has(p, 'keep') ? BUILDING_COMBAT_UPGRADES.keep
+      : entity.kind === 'tower' && has(p, 'guardTower') ? BUILDING_COMBAT_UPGRADES.guardTower
+      : entity.kind === 'wall' && has(p, 'fortifiedWall') ? BUILDING_COMBAT_UPGRADES.fortifiedWall
+      : BUILDING_COMBAT[entity.kind];
+    const attacks: Partial<Record<number, number>> = s.attack ? { ...profile.attacks, 3: s.attack } : {};
+    if (s.attack && s.bonuses.ship !== undefined) attacks[16] = s.bonuses.ship;
+    // Masonry/Architecture increase class 11, not class 21 or every bonus.
+    return { attacks, armors: { ...profile.armors, 3: s.pierceArmor, 4: s.armor, 11: (profile.armors[11] ?? 0) + s.bonusArmor } };
   }
-  if (target.entity === 'building') bonus = Math.max(0,bonus - buildingStats(target.kind,enemy).bonusArmor);
-  const amount = Math.max(1, Math.max(0, a.attack - (damageType === 'pierce' ? d.pierceArmor : d.armor)) + bonus);
-  return amount;
+  const kind = entity.kind, def = UNITS[kind], base = def.base ?? kind;
+  const profile = kind === 'king' || kind === 'commander' ? SCENARIO_COMBAT[kind]
+    : kind === 'trebuchet' && entity.packed ? PACKED_TREBUCHET : UNIT_COMBAT[kind];
+  const s = unitStats(kind, p, entity), attacks = { ...profile.attacks };
+  if (s.attack) attacks[def.damageType === 'pierce' ? 3 : 4] = s.attack;
+  const add = (category: number, amount: number) => { attacks[category] = (attacks[category] ?? 0) + amount; };
+  const multiply = (category: number, percent: number) => {
+    if (attacks[category] !== undefined) attacks[category] = Math.floor(attacks[category]! * percent / 100);
+  };
+  if (kind === 'villager' && has(p, 'sappers')) { add(11, 15); add(13, 15); add(17, 3); }
+  if (isInfantry(kind) && has(p, 'arson')) add(21, 2);
+  if (base === 'mountedCrossbowman' && has(p, 'cranequins')) add(1, 2);
+  if (base === 'cataphract' && has(p, 'logistica')) add(1, 6);
+  if (isRam(kind)) add(11, entity.cargo.length * 10);
+  if (has(p, 'siegeEngineers')) {
+    if (kind === 'petard') { multiply(11, 140); multiply(22, 140); multiply(26, 140); }
+    else if (base === 'demolitionRaft') multiply(11, 140);
+    else if (def.class === 'siege') multiply(11, 120);
+  }
+  return { attacks, armors: { ...profile.armors, 3: s.pierceArmor, 4: s.armor } };
+}
+export function attackDamage(attacker: Unit | Building, target: Unit | Building, state: GameState): number {
+  const attacks = combatStats(attacker, state.players[attacker.owner]).attacks;
+  const armors = combatStats(target, state.players[target.owner]).armors;
+  const entries = Object.entries(attacks);
+  if (!entries.length) return 0;
+  let damage = 0;
+  for (const [category, amount] of entries) {
+    const armor = armors[Number(category)];
+    // Zero is an existing class; absent armor classes do not receive a bonus.
+    if (armor !== undefined) damage += Math.max(0, amount! - armor);
+  }
+  return Math.max(1, damage);
 }
 export function refreshStats(entity: Unit | Building, p: Player) {
   const hp = entity.entity === 'unit' ? unitStats(entity.kind, p).hp : buildingStats(entity.kind, p).hp;

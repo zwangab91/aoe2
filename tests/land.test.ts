@@ -59,7 +59,7 @@ test('Arson, Gambesons, Sappers and ram armor affect their intended targets only
   for (const kind of ['ram', 'cappedRam', 'siegeRam'] as UnitKind[]) {
     const ram = g.addUnit(kind, 2, 55, 40), damage = attackDamage(villager, ram, g.state);
     g.completeResearch(1, 'sappers');
-    assert.equal(attackDamage(villager, ram, g.state) - damage, 3 - (UNITS[kind].ramArmor ?? 0));
+    assert.equal(attackDamage(villager, ram, g.state) - damage, 3 - ['ram', 'cappedRam', 'siegeRam'].indexOf(kind));
     p.techs = p.techs.filter(t => t !== 'sappers');
   }
 });
@@ -112,7 +112,7 @@ test('trebuchet armor follows its actual packed state during combat and survives
   treb.stance = cannon.stance = sword.stance = 'noAttack';
   assert.equal(unitStats('trebuchet', p, treb).speed, .8); assert.equal(attackDamage(cannon, treb, g.state), 9); assert.equal(attackDamage(sword, treb, g.state), 12);
   g.setOrder(treb, { type: 'unpack' }); advance(g, 5.1); assert.equal(treb.packed, false);
-  assert.equal(unitStats('trebuchet', p, treb).speed, 0); assert.equal(attackDamage(cannon, treb, g.state), 1); assert.equal(attackDamage(sword, treb, g.state), 13);
+  assert.equal(unitStats('trebuchet', p, treb).speed, 0); assert.equal(attackDamage(cannon, treb, g.state), 2); assert.equal(attackDamage(sword, treb, g.state), 13);
   const loaded = Game.deserialize(g.serialize()); assert.equal((loaded.get(treb.id) as Unit).packed, false);
   g.setOrder(treb, { type: 'move', x: 45, y: 40 }); advance(g, 6); assert.equal(treb.packed, true); assert.ok(treb.x > 40);
 });
