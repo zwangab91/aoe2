@@ -338,3 +338,11 @@ Fixed discarded travel distance at path waypoints. Units now consume the remaini
 The wider regression run exposed a transport scouting loop in the island AI. A landed military party now marks its discovered land component as already covered for exploratory drop-offs; the transport searches other discovered shores instead of repeatedly filling the same small island. Known-enemy reinforcement objectives keep their existing priority. The original island-opening invasion test passes within its original budget.
 
 All 213 local simulation/data/asset checks pass, including eight new movement/network/scouting cases. All 58 browser cases, TypeScript and both builds pass. In fresh production contexts, actual mouse commands moved a Woad Raider 7.198425 tiles in 5.35 game seconds and a Hulk 7.384 tiles in 5.2 game seconds, matching their defined speeds. The check used normal Save output, with no exposed development API, runtime errors or failed requests. The preview server now serves this build on port 3001. Original navigation, AI and functional/visual parity remain unfinished.
+
+## Economic upgrade checkpoint
+
+Corrected additive stacking in lumber/mining work rates and Wheelbarrow/Hand Cart movement. The three lumber technologies now give ×1.584 work, both mineral technologies give ×1.3225 work for their respective resource, and both villager movement upgrades give ×1.21 speed. Celt wood bonuses multiply the upgraded rate. The shared rules apply offline, in saved games and on the authoritative room server.
+
+A new economic fixture distinguishes the current pinned DE 188329 prices/help from older DE 147949 effect operators and worker rates. Carrying limits, integer collection cycles, farm walking and Heavy Plow carry/existing-farm interactions remain explicitly open; this checkpoint does not establish complete economy parity.
+
+All 219 local simulation/data/asset checks and all 59 browser cases pass, including six new economic cases and a HUD research/Save/Continue/canvas-command case. TypeScript and both builds pass. The refreshed production server passed normal-browser live gathering and movement checks against saved elapsed game time, without an exposed test API, runtime errors or failed requests. The personal preview continues on port 3001. The broader DE parity goal stays active.

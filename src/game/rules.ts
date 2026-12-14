@@ -80,7 +80,7 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   if (kind === 'villager') {
     if (has(p, 'loom')) { s.hp += 15; s.armor++; s.pierceArmor += 2; }
     if (has(p, 'supremacy')) { s.hp += 40; s.attack += 6; s.armor += 2; s.pierceArmor += 2; }
-    s.speed *= 1 + .1 * count(p, 'wheelbarrow', 'handCart');
+    s.speed *= 1.1 ** count(p, 'wheelbarrow', 'handCart');
   }
   if (isMounted(kind)) {
     if (has(p, 'bloodlines')) s.hp += 20;
@@ -219,10 +219,11 @@ export function carryCapacity(p: Player, source: ResourceNode | Building, kind: 
 }
 export function gatherRate(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
   if (kind === 'fishingShip') return (source.kind === 'deepFish' ? .49 : source.kind === 'fishTrap' ? .35 : .28) * 1.1 ** count(p, 'fishingLines', 'gillnets');
+  // These work-rate effects multiply; see the versioned economy reference.
   switch (source.kind) {
-    case 'tree': return .39 * (1 + count(p, 'doubleBitAxe', 'bowSaw') * .2 + Number(has(p, 'twoManSaw')) * .1) * (p.civilization === 'celts' ? 1.15 : 1);
-    case 'gold': return .38 * (1 + count(p, 'goldMining', 'goldShaftMining') * .15);
-    case 'stone': return .36 * (1 + count(p, 'stoneMining', 'stoneShaftMining') * .15);
+    case 'tree': return .39 * 1.2 ** count(p, 'doubleBitAxe', 'bowSaw') * (has(p, 'twoManSaw') ? 1.1 : 1) * (p.civilization === 'celts' ? 1.15 : 1);
+    case 'gold': return .38 * 1.15 ** count(p, 'goldMining', 'goldShaftMining');
+    case 'stone': return .36 * 1.15 ** count(p, 'stoneMining', 'stoneShaftMining');
     case 'berries': return .31 * (p.civilization === 'franks' ? 1.15 : 1);
     case 'sheep': return .33 * (p.civilization === 'britons' ? 1.25 : 1);
     case 'boar': case 'deer': return .408;
