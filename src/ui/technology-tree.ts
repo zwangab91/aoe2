@@ -12,7 +12,7 @@ export function technologyTree(game:Game,civilization:Civilization,filter:Buildi
  const picture=(kind:UnitKind|BuildingKind)=>{const key=`${kind}:${civilization}:${deAssets.revision}`;if(pictures.size>400)pictures.clear();if(!pictures.has(key))pictures.set(key,createPortrait(kind,1,0,civilization,3));return pictures.get(key)!;};
  const artwork=(kind:UnitKind|BuildingKind)=>deUI.image(`${kind in BUILDINGS?'building':'unit'}:${kind}`,`<img src="${picture(kind)}" alt=""/>`);
  const civ=CIVILIZATIONS[civilization],current=game.state.players[1],p={...current,civilization,techs:current.civilization===civilization?current.techs:[]};
- const cost=(kind:UnitKind|Tech,type:'unit'|'tech')=>Object.entries(adjustedCost(type,kind,p)).map(([r,n])=>`${n} ${r}`).join(' · ');
+ const cost=(kind:UnitKind|Tech,type:'unit'|'tech')=>kind==='spies'?'200 gold / enemy villager':Object.entries(adjustedCost(type,kind,p)).map(([r,n])=>`${n} ${r}`).join(' · ');
  const groups=(Object.keys(BUILDINGS) as BuildingKind[]).filter(b=>(filter==='all'||b===filter)&&((Object.keys(UNITS) as UnitKind[]).some(u=>!UNITS[u].scenarioOnly&&!UNITS[u].base&&unitHasProducer(u,b))||(Object.keys(TECHS) as Tech[]).some(t=>!TECHS[t].legacy&&TECHS[t].building===b)));
  const branches=groups.map(building=>{
   const units=(Object.keys(UNITS) as UnitKind[]).filter(u=>!UNITS[u].scenarioOnly&&(!UNITS[u].base||sharedUpgrade(u)||!!UNITS[u].additionalBuildings?.[building])&&unitHasProducer(u,building)&&(!UNITS[u].civilization||UNITS[u].civilization===civilization));

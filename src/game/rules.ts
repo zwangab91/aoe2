@@ -250,6 +250,7 @@ export function unitRequirement(kind: UnitKind, p: Player, building?: BuildingKi
 }
 export function techRequirement(tech: Tech, owner: Owner, state: GameState): string | null {
   const p = state.players[owner], d = TECHS[tech];
+  if (tech === 'spies' && state.options.mode === 'regicide') return 'Spies is replaced by Treason in Regicide.';
   if (d.legacy) return 'This research is retained only for older saved games.';
   if (d.civilization && d.civilization !== p.civilization || CIVILIZATIONS[p.civilization].unavailable.includes(tech)) return 'Unavailable to this civilization.';
   if (p.techs.includes(tech) || p.research.includes(tech)) return 'Already researched or queued.';

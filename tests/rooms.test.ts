@@ -18,6 +18,22 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('guest Spies quotes hidden villagers, charges a paid queue once and retains shared sight with private economies after reconnect',()=>{
+ const f=setup(),g=f.start(),p=g.state.players[2];g.aiEnabled=false;p.age=4;p.resources.gold=5000;const castle=g.addBuilding('castle',2,72,40);g.rebuildGrid();g.updateFog();f.advance(.2);
+ const before=f.streams[1].received.state!;assert.equal(before.observedIntelligence?.spiesGold,600);assert.equal(before.units.some(u=>u.owner===2),false);
+ const research={type:'command',id:'spies-once',command:{type:'research',id:castle.id,kind:'spies',owner:1}};assert.equal(f.action(f.guest,research),null);assert.equal(f.action(f.guest,research),null);assert.equal(p.resources.gold,4400);f.advance(1);assert.ok(p.techs.includes('spies'));
+ const seen=f.streams[1].received.state!;assert.ok(seen.units.some(u=>u.owner===2));assert.deepEqual(seen.players[2].resources,{food:0,wood:0,gold:0,stone:0});assert.deepEqual(seen.players[2].research,[]);assert.deepEqual(seen.opponentView.fog,new Array(g.state.size**2).fill(0));
+ f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,research),null);f.advance(.2);assert.equal(p.resources.gold,4400);const last=packets.filter(m=>m.type==='state').at(-1)!;if(last.type==='state'){assert.ok(last.state.players[1].techs.includes('spies'));assert.ok(last.state.buildings.some(b=>b.owner===2));}
+});
+
+test('guest Treason charges once per command and reconnects with its own expiring King signal while the host sees no private timer',()=>{
+ const f=setup();assert.equal(f.action(f.host,{type:'settings',settings:{...DEFAULT_ROOM_SETTINGS,mode:'regicide'}}),null);const g=f.start(),p=g.state.players[2],castle=g.buildings(2).find(b=>b.kind==='castle')!;p.resources.gold=1000;g.aiEnabled=false;g.updateFog();
+ const signal={type:'command',id:'treason-once',command:{type:'treason',id:castle.id,owner:1}};assert.equal(f.action(f.host,signal),'You can only command your own living units and buildings.');assert.equal(f.action(f.guest,signal),null);assert.equal(f.action(f.guest,signal),null);assert.equal(p.resources.gold,600);f.advance(3);
+ const view=f.streams[1].received.state!;assert.equal(view.observedIntelligence?.kingSignals.length,1);assert.ok(!view.units.some(u=>u.owner===2&&u.kind==='king'));assert.equal(f.streams[0].received.state!.players[2].treasonUntil,0);assert.deepEqual(f.streams[0].received.state!.observedIntelligence?.kingSignals,[]);
+ const pausedTime=g.state.time,pausedExpiry=p.treasonUntil;assert.equal(f.action(f.host,{type:'pause',paused:true}),null);f.advance(12);assert.equal(g.state.time,pausedTime);assert.equal(p.treasonUntil,pausedExpiry);assert.equal(f.streams[1].received.state!.observedIntelligence?.kingSignals.length,1);assert.equal(p.resources.gold,600);assert.equal(f.action(f.guest,{type:'pause',paused:false}),null);
+ const expiry=p.treasonUntil;f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,signal),null);assert.equal(p.treasonUntil,expiry);f.advance(4);const last=packets.filter(m=>m.type==='state').at(-1)!;if(last.type==='state'){assert.deepEqual(last.state.observedIntelligence?.kingSignals,[]);assert.equal(last.state.players[1].resources.gold,600);}
+});
+
 test('tribute charges the authenticated guest once, respects paid research and reconnects without exposing the rival stockpile',()=>{
   const f=setup(),g=f.start(),p=g.state.players[2],host=g.state.players[1];g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);
   p.age=4;p.resources={food:2000,wood:2000,gold:2000,stone:2000};host.resources={food:1000,wood:1000,gold:1000,stone:1000};const market=g.addBuilding('market',2,50,40);g.rebuildGrid();

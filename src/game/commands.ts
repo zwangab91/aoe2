@@ -14,7 +14,7 @@ export type GameCommand =
   | { type: 'stance'; ids: number[]; stance: Stance }
   | { type: 'formation'; ids: number[]; formation: Formation }
   | { type: 'stop' | 'pack' | 'unpack' | 'delete'; ids: number[] }
-  | { type: 'ungarrison' | 'gate' | 'reseed'; id: number }
+  | { type: 'ungarrison' | 'gate' | 'reseed' | 'treason'; id: number }
   | { type: 'trade'; resource: 'food' | 'wood' | 'stone'; buy: boolean }
   | { type: 'tribute'; resource: Resource; amount: 100 | 500 }
   | { type: 'resign' };
@@ -36,7 +36,7 @@ export function validCommand(value: unknown, size: number): value is GameCommand
     case 'stance': return ids(c.ids) && ['aggressive', 'defensive', 'standGround', 'noAttack'].includes(c.stance);
     case 'formation': return ids(c.ids) && ['line', 'box', 'spread', 'flank'].includes(c.formation);
     case 'stop': case 'pack': case 'unpack': case 'delete': return ids(c.ids);
-    case 'ungarrison': case 'gate': case 'reseed': return id(c.id);
+    case 'ungarrison': case 'gate': case 'reseed': case 'treason': return id(c.id);
     case 'trade': return ['food', 'wood', 'stone'].includes(c.resource) && typeof c.buy === 'boolean';
     case 'tribute': return ['food', 'wood', 'gold', 'stone'].includes(c.resource) && [100,500].includes(c.amount);
     case 'resign': return true;
@@ -73,6 +73,7 @@ export function applyCommand(game: Game, actor: Owner, value: unknown): string |
     case 'reseed': { const b = game.get(c.id)!; if (b.entity !== 'building' || !['farm', 'fishTrap'].includes(b.kind)) return 'Select a farm or fish trap.'; b.autoReseed = !b.autoReseed; return null; }
     case 'trade': return game.trade(c.resource, c.buy, actor);
     case 'tribute': return game.tribute(c.resource, c.amount, actor);
+    case 'treason': return game.treason(c.id, actor);
     case 'resign': game.resign(actor); return null;
   }
 }

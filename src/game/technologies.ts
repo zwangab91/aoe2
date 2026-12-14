@@ -4,6 +4,7 @@ const upgrade = (name: string, building: BuildingKind, age: number, time: number
   ({ ...t(name, 'Upgrades existing and newly trained units in this line.', building, age, time, cost, requires), upgradeFrom: from, upgradeTo: to });
 
 export const TECHS: Record<Tech, TechDefinition> = {
+  spies: t('Spies', 'Shares enemy units’ and buildings’ line of sight. Costs 200 gold per living enemy villager, including garrisoned villagers. Regicide uses Treason instead.', 'castle', 4, 1, { gold: 200 }),
   coinage: t('Coinage', 'Reduces the extra cost of tribute to 20%. The recipient receives the full amount.', 'market', 3, 70, { food: 200, gold: 100 }),
   banking: t('Banking', 'Removes the extra cost of tribute. The recipient receives the full amount.', 'market', 4, 70, { food: 300, gold: 200 }, ['coinage']),
   arrowslits: t('Arrowslits', 'Watch Towers gain 1 attack, Guard Towers gain 2, and Keeps gain 3.', 'university', 4, 25, { food: 250, wood: 250 }),

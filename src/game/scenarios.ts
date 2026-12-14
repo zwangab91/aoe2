@@ -26,7 +26,7 @@ export function initializeMode(g:Game) {
   if(mode==='deathMatch') for(const owner of [1,2] as Owner[]) {
     const p=g.state.players[owner],civ=CIVILIZATIONS[p.civilization];
     p.resources={food:20000,wood:20000,gold:10000,stone:5000};
-    for(const t of Object.keys(TECHS) as Tech[]) if(!TECHS[t].legacy&&!civ.unavailable.includes(t)&&(!TECHS[t].civilization||TECHS[t].civilization===p.civilization))g.completeResearch(owner,t);
+    for(const t of Object.keys(TECHS) as Tech[]) if(t!=='spies'&&!TECHS[t].legacy&&!civ.unavailable.includes(t)&&(!TECHS[t].civilization||TECHS[t].civilization===p.civilization))g.completeResearch(owner,t);
     g.state.ai.nextRaid=120;
   }
   if(mode==='regicide') for(const owner of [1,2] as Owner[]) {

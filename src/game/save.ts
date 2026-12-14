@@ -2,6 +2,7 @@ import { SCENARIOS, GAME_MODES } from './scenarios';
 import { BUILDINGS, CIVILIZATIONS, DEFAULT_OPTIONS, NODE_NAMES, TECHS, UNITS } from './data';
 import { adjustedCost, canCarryKind, grantFreeTechnologies, isShip, isLandCarrier, refreshStats, upgradedUnit } from './rules';
 import { validTowerUnload } from './siege-tower';
+import { TREASON_SECONDS } from './intelligence';
 import { LEGACY_LAND_TECH_COSTS, LEGACY_LAND_UNIT_COSTS } from './legacy-costs';
 import type { Cost, GameState, Order, Owner, Point, Resource, Tech, UnitKind } from './types';
 
@@ -49,6 +50,7 @@ export function readSave(json: string): GameState {
     if (raw.ai && typeof raw.ai === 'object') raw.ai.scout = null;
   }
   const state = raw as GameState, size = state.size;
+  delete state.observedIntelligence;
   const point = (p: Point) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
   const stock = (p: any) => p && ['food', 'wood', 'gold', 'stone'].every(k => finite(p[k]) && p[k] >= 0);
   const paidCost = (c: unknown) => c === undefined || !!c && typeof c === 'object' && !Array.isArray(c) && Object.entries(c).every(([k, v]) => ['food', 'wood', 'gold', 'stone'].includes(k) && finite(v) && v >= 0);
@@ -85,6 +87,7 @@ export function readSave(json: string): GameState {
     const p = state.players?.[owner], timer = state.victoryTimers?.[owner];
     if (!p || !stock(p.resources) || !stock(p.gathered) || ![1,2,3,4].includes(p.age) || !own(CIVILIZATIONS, p.civilization) || typeof p.resigned !== 'boolean' || !finite(p.kills) || !finite(p.lost) || !Array.isArray(p.techs) || !p.techs.every(t => own(TECHS, t)) || new Set(p.techs).size !== p.techs.length || !Array.isArray(p.research) || !p.research.every(t => own(TECHS, t))) fail();
     if (!timer || !finite(timer.wonder) || timer.wonder < 0 || !finite(timer.relic) || timer.relic < 0) fail();
+    if (p.treasonUntil !== undefined && (!finite(p.treasonUntil) || p.treasonUntil < 0 || p.treasonUntil > state.time + TREASON_SECONDS + .001)) fail();
   }
   const ids = new Set<number>();
   for (const e of [...state.units, ...state.buildings, ...state.nodes]) {

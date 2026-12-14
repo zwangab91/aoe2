@@ -1,5 +1,6 @@
 import { buildingStats, unitStats } from '../game/rules';
 import { buildingMemories, entityVisible, fogFor, pointVisible } from '../game/visibility';
+import { intelligenceView } from '../game/intelligence';
 import type { CombatDisplay, GameState, Owner, Player } from '../game/types';
 
 const stock = () => ({ food: 0, wood: 0, gold: 0, stone: 0 });
@@ -17,7 +18,7 @@ export function playerView(state: GameState, viewer: Owner): GameState {
   // Visible tower/wall appearances disclose their actual tier; unrelated research is withheld.
   const enemyBuildings = visibleBuildings.filter(b => b.owner !== viewer);
   const visibleTechs = state.players[opponent].techs.filter(t => ['guardTower', 'keep'].includes(t) ? enemyBuildings.some(b => b.kind === 'tower') : t === 'fortifiedWall' && enemyBuildings.some(b => ['wall', 'gate'].includes(b.kind)));
-  const enemy: Player = { ...state.players[opponent], resources: stock(), gathered: stock(), research: [], techs: visibleTechs, kills: 0, lost: 0 };
+  const enemy: Player = { ...state.players[opponent], resources: stock(), gathered: stock(), research: [], techs: visibleTechs, kills: 0, lost: 0, treasonUntil:0 };
   const units = visibleUnits.map(u => {
     const local = u.owner === viewer;
     const shown = { ...u, owner: owner(u.owner), cargo: local ? u.cargo : [], observedCombat: local ? undefined : display(unitStats(u.kind, state.players[u.owner], u)) };
@@ -35,6 +36,7 @@ export function playerView(state: GameState, viewer: Owner): GameState {
     ...(b.owner === viewer ? {} : { queue: [], paidCost: undefined, rally: null, rallyTarget: null, attackTarget: null, garrison: [], relics: [], observedCombat: display(buildingStats(b.kind, state.players[b.owner])) }),
   }));
   const view: GameState = { ...state, units, buildings,
+    observedIntelligence: intelligenceView(state, viewer),
     nodes: visibleNodes.map(n => { const shown = { ...n, owner: n.owner ? owner(n.owner) : n.owner, ...(n.owner === viewer ? {} : { destination: null, target: null, herdQueue: undefined }) }; delete shown.deer; delete shown.animalRoute; return shown; }),
     fog: fogFor(state, viewer), rememberedBuildings: buildingMemories(state, viewer).map(m => ({ ...m, owner: owner(m.owner) })),
     opponentView: { fog: new Array(state.size * state.size).fill(0), buildings: [] },

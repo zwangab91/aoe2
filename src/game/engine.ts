@@ -7,6 +7,7 @@ import { updateAI } from './opponent';
 import { conversionTime } from './conversion';
 import { combatGoldRate } from './combat-income';
 import { tributeRate } from './rules';
+import { spiesGold, TREASON_GOLD, TREASON_SECONDS } from './intelligence';
 import { DEER, updateDeer, animalLineClear } from './deer';
 import { commandHerd, moveAnimal, stopHerd } from './animal-movement';
 import { isLandCarrier } from './rules';
@@ -98,7 +99,7 @@ export class Game {
   population(owner: Owner): number { return this.units(owner).reduce((n,u)=>n+(UNITS[u.kind].population ?? 1),0); }
   capacity(owner: Owner): number { return populationBonus(this.state.players[owner]) + Math.min(this.state.options.populationLimit, this.buildings(owner).reduce((n, b) => n + (b.progress === 1 ? BUILDINGS[b.kind].population ?? 0 : 0), 0)); }
   reservedPopulation(owner: Owner): number { return this.population(owner) + this.buildings(owner).reduce((sum, b) => sum + b.queue.filter(q => q.type === 'unit').length, 0); }
-  cost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, owner: Owner = 1): Cost { return adjustedCost(type, kind, this.state.players[owner]); }
+  cost(type: 'unit' | 'building' | 'tech', kind: UnitKind | BuildingKind | Tech, owner: Owner = 1): Cost { return type === 'tech' && kind === 'spies' ? { gold: spiesGold(this.state, owner) } : adjustedCost(type, kind, this.state.players[owner]); }
   canAfford(cost: Cost, owner: Owner = 1): boolean { return Object.entries(cost).every(([key, value]) => this.state.players[owner].resources[key as Resource] + 1e-8 >= value); }
   pay(cost: Cost, owner: Owner): boolean { if (!this.canAfford(cost, owner)) return false; for (const [key, value] of Object.entries(cost)) this.state.players[owner].resources[key as Resource] = Math.max(0, this.state.players[owner].resources[key as Resource] - value); return true; }
   notify(text: string, type: 'info' | 'success' | 'warning' | 'battle' = 'info', point?: Point, owner: Owner = 1) { this.state.events.push({ id: this.state.eventId++, time: this.state.time, text, type, owner, ...(point ? { x: point.x, y: point.y } : {}) }); if (this.state.events.length > 60) this.state.events.shift(); }
@@ -203,6 +204,7 @@ export class Game {
         q.duration *= ratio; q.elapsed *= ratio;
       }
     }
+    if (tech === 'spies') this.updateFog();
     this.notify(TECHS[tech].name + ' completed.', 'success', undefined, owner);
   }
   cancelProduction(buildingId: number, index: number, owner: Owner = 1): boolean {
@@ -373,6 +375,18 @@ export class Game {
     if (!order.returning && u.orders.length) this.finish(u);
   }
   marketPrice(resource: 'food' | 'wood' | 'stone', buy: boolean, owner: Owner = 1): number { const fee = this.state.players[owner].techs.includes('guilds') ? .15 : .3; return buy ? Math.ceil(this.state.market[resource] * (1 + fee)) : Math.floor(this.state.market[resource] * (1 - fee)); }
+  treasonRequirement(buildingId: number, owner: Owner = 1): string | null {
+    if (this.state.status !== 'playing') return 'The battle has ended.';
+    if (this.state.options.mode !== 'regicide') return 'Treason is available in Regicide.';
+    const b=this.get(buildingId);
+    if (b?.entity !== 'building' || b.kind !== 'castle' || b.owner !== owner || b.hp <= 0 || b.progress !== 1) return 'Select your completed Castle.';
+    return this.canAfford({gold:TREASON_GOLD},owner) ? null : 'Need 400 gold.';
+  }
+  treason(buildingId: number, owner: Owner = 1): string | null {
+    const error=this.treasonRequirement(buildingId,owner);if(error)return error;
+    this.pay({gold:TREASON_GOLD},owner);this.state.players[owner].treasonUntil=this.state.time+TREASON_SECONDS;
+    this.notify('Enemy Kings are marked on the minimap for '+TREASON_SECONDS+' seconds.','success',undefined,owner);return null;
+  }
   tributeCost(amount: number, owner: Owner = 1): number { return amount + Math.round(amount * tributeRate(this.state.players[owner])); }
   tributeRequirement(resource: Resource, amount: number, owner: Owner = 1): string | null {
     if (![1,2].includes(owner) || !['food','wood','gold','stone'].includes(resource) || ![100,500].includes(amount)) return 'Invalid tribute.';
@@ -943,13 +957,17 @@ export class Game {
   }
   updateFog() {
     const { size } = this.state;
+    const sight = {1:new Uint8Array(size*size),2:new Uint8Array(size*size)};
     for (const owner of [1, 2] as Owner[]) {
-      const fog = fogFor(this.state, owner), p = this.state.players[owner];
-      for (let i = 0; i < fog.length; i++) if (fog[i] === 2) fog[i] = 1;
+      const p = this.state.players[owner];
       for (const e of [...this.units(owner).filter(u => !u.garrisonedIn), ...this.buildings(owner), ...this.state.nodes.filter(n => n.kind === 'sheep' && n.owner === owner && n.hp! > 0)]) {
         const radius = e.entity === 'unit' ? unitStats(e.kind, p).vision ?? (e.kind === 'villager' ? 4 : 6) : e.entity === 'building' ? buildingStats(e.kind, p).vision : 3;
-        for (let y = Math.max(0, Math.floor(e.y - radius)); y <= Math.min(size - 1, e.y + radius); y++) for (let x = Math.max(0, Math.floor(e.x - radius)); x <= Math.min(size - 1, e.x + radius); x++) if (Math.hypot(x + .5 - e.x, y + .5 - e.y) < radius) fog[y * size + x] = 2;
+        for (let y = Math.max(0, Math.floor(e.y - radius)); y <= Math.min(size - 1, e.y + radius); y++) for (let x = Math.max(0, Math.floor(e.x - radius)); x <= Math.min(size - 1, e.x + radius); x++) if (Math.hypot(x + .5 - e.x, y + .5 - e.y) < radius) sight[owner][y * size + x] = 1;
       }
+    }
+    for (const owner of [1, 2] as Owner[]) {
+      const fog=fogFor(this.state,owner),other:Owner=owner===1?2:1,spies=this.state.options.mode!=='regicide'&&this.state.players[owner].techs.includes('spies');
+      for(let i=0;i<fog.length;i++)fog[i]=sight[owner][i]||spies&&sight[other][i]?2:fog[i]>0?1:0;
       rememberBuildings(this.state, owner);
     }
   }

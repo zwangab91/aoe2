@@ -28,7 +28,7 @@ export type Tech = 'eliteSamurai' | 'yasama' | 'kataparuto' | 'devotion' | 'here
   | 'cappedRam' | 'siegeRam' | 'onager' | 'siegeOnager' | 'heavyScorpion'
   | 'ballistics' | 'chemistry' | 'siegeEngineers' | 'masonry' | 'architecture' | 'guardTower' | 'keep' | 'murderHoles' | 'arrowslits' | 'parthianTactics'
   | 'sanctity' | 'fervor' | 'redemption' | 'atonement' | 'blockPrinting' | 'illumination' | 'theocracy' | 'faith' | 'herbalMedicine'
-  | 'guilds' | 'coinage' | 'banking' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
+  | 'guilds' | 'coinage' | 'banking' | 'spies' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
   | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull'
   | 'heavyMountedCrossbowman' | 'eliteVarangianGuard' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'
@@ -134,6 +134,7 @@ export interface Player {
   resources: Stockpile; age: number; techs: Tech[]; research: Tech[];
   gathered: Stockpile; kills: number; lost: number;
   civilization: Civilization; resigned: boolean;
+  treasonUntil?: number;
 }
 export interface GameEvent { owner?: Owner; id: number; time: number; text: string; type: 'info' | 'success' | 'warning' | 'battle'; x?: number; y?: number }
 export interface Effect extends Point { kind: 'hit' | 'arrow' | 'death' | 'complete'; life: number; maxLife: number; tx?: number; ty?: number; owner?: Owner }
@@ -157,4 +158,6 @@ export interface GameState {
   ai: { nextThink: number; nextRaid: number; raids: number; scout: number | null }; fogTimer: number;
   scenario: ScenarioProgress | null; options: MatchOptions; market: Record<'food' | 'wood' | 'stone', number>;
   victoryTimers: Record<Owner, { wonder: number; relic: number }>;
+  /** Display-only authenticated snapshot data, discarded when loading saves. */
+  observedIntelligence?: { spiesGold: number | null; kingSignals: Point[] };
 }

@@ -11,6 +11,7 @@ import type { RoomAction, RoomSettings } from './network/protocol';
 import { multiplayerHome, roomLobby } from './ui/multiplayer';
 import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
+import { TREASON_GOLD, TREASON_SECONDS } from './game/intelligence';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
 import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
@@ -370,6 +371,7 @@ class App {
     else if (action === 'gate') { const b = this.firstSelected(); if (b) this.execute({ type: 'gate', id: b.id }); this.signature = ''; }
     else if (action === 'reseed') { const b = this.firstSelected(); if (b?.entity === 'building') this.execute({ type: 'reseed', id: b.id }); this.signature = ''; }
     else if (action === 'trade-buy' || action === 'trade-sell') { this.execute({ type: 'trade', resource: kind as 'food' | 'wood' | 'stone', buy: action === 'trade-buy' }); this.signature = ''; }
+    else if (action === 'treason') { const b=this.firstSelected();if(b)this.execute({type:'treason',id:b.id}); }
     else if (action === 'tribute') { this.execute({ type: 'tribute', resource: kind as Resource, amount: this.tributeAmount }, error => this.actionResult(error,'success')); }
     else if (action === 'delete') {
       if (this.activeModal === 'delete') { this.execute({ type: 'delete', ids: [...this.selected] }, error => { this.actionResult(error); if (!error) { this.dialog.close(); this.select([]); } }); }
@@ -601,7 +603,7 @@ class App {
     for (const id of this.selected) { const entity = this.game.get(id); if (!entity || !this.game.isSelectable(entity)) this.selected.delete(id); }
     const selected = this.firstSelected();
     const selectedPlayer = selected && selected.entity !== 'resource' ? state.players[selected.owner] : null;
-    const signature = JSON.stringify({ resourceDead:selected?.entity==='resource'&&isAnimalCarcass(selected), art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.owner ?? 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed,selected.militaryKills,selected.observedCombat] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
+    const signature = JSON.stringify({ spies: selected?.entity==='building'&&selected.kind==='castle'&&state.options.mode!=='regicide'&&!player.techs.includes('spies')?this.game.cost('tech','spies').gold:null, resourceDead:selected?.entity==='resource'&&isAnimalCarcass(selected), art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.owner ?? 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed,selected.militaryKills,selected.observedCombat] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
     if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); deUI.hydrate(); }
     if (selected && selected.entity !== 'resource') {
       const hp = $('#selected-hp'); if (hp) hp.textContent = `${Math.ceil(selected.hp)} / ${selected.maxHp}`;
@@ -684,7 +686,7 @@ class App {
   }
 
   commandCard(action: string, kind: string, label: string, description: string, glyph: string, cost: Cost = {}, hotkey = '', extra = '') {
-    const key = action === 'train' ? `unit:${kind}` : action === 'build' ? `building:${kind}` : action === 'research' ? `tech:${kind}` : (action.startsWith('trade-') || action === 'tribute') ? `resource:${kind}` : '';
+    const key = action === 'treason' ? 'tech:spies' : action === 'train' ? `unit:${kind}` : action === 'build' ? `building:${kind}` : action === 'research' ? `tech:${kind}` : (action.startsWith('trade-') || action === 'tribute') ? `resource:${kind}` : '';
     const fallback = action === 'build' || action === 'train' ? `<img src="${portrait(kind as UnitKind | BuildingKind,1,0,this.game.state.players[1].civilization,this.game.state.players[1].age)}" alt=""/>` : icon(action === 'formation' ? `formation-${kind}` : action === 'stance' ? `stance-${kind}` : glyph);
     return `<button class="command-card ${extra}" data-action="${action}" data-kind="${kind}" data-description="${escape(description)}" data-hotkey="${escape(hotkey)}" title="${escape(label + ' — ' + description)}" aria-label="${escape(label)}">${hotkey ? `<kbd>${hotkey}</kbd>` : ''}<span class="command-art">${key ? deUI.image(key,fallback) : fallback}</span><span class="command-name">${label}</span><span class="command-cost">${costHTML(cost)}</span><span class="command-lock" hidden></span></button>`;
   }
@@ -731,7 +733,7 @@ class App {
       if (this.tab === 'research') {
         for (const tech of Object.keys(TECHS) as Tech[]) {
           const d = TECHS[tech];
-          if (d.legacy || d.building !== entity.kind || player.techs.includes(tech) || civ.unavailable.includes(tech) || d.civilization && d.civilization !== player.civilization) continue;
+          if (tech==='spies'&&this.game.state.options.mode==='regicide' || d.legacy || d.building !== entity.kind || player.techs.includes(tech) || civ.unavailable.includes(tech) || d.civilization && d.civilization !== player.civilization) continue;
           html += this.commandCard('research', tech, d.name, `${d.description} Research time: ${Math.round(researchTime(tech, player) * 10) / 10}s.`, 'gear', this.game.cost('tech', tech), '', 'technology-card');
         }
       } else {
@@ -753,6 +755,7 @@ class App {
         if (entity.kind === 'farm' || entity.kind === 'fishTrap') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off',`Reseeding costs ${BUILDINGS[entity.kind].cost.wood} wood.`,'food');
         html += this.commandCard('delete','','Delete building','Remove the selected building.','close',{},'Del');
       }
+      if(entity.kind==='castle'&&this.game.state.options.mode==='regicide')html+=this.commandCard('treason','','Treason',`Reveal enemy Kings with flashing minimap markers for ${TREASON_SECONDS} seconds. Each use costs ${TREASON_GOLD} gold.`,'target',{gold:TREASON_GOLD});
       grid.innerHTML = html || `<div class="construction-message">${icon(buildingIcon[entity.kind])}<div><strong>${BUILDINGS[entity.kind].name}</strong><p>${this.tab === 'research' ? 'No further technologies are available here for this civilization.' : BUILDINGS[entity.kind].description}</p>${entity.relics.length ? `<p>${entity.relics.length} relics · ${(entity.relics.length*.5).toFixed(1)} gold per game second</p>` : ''}</div></div>`;
     } else {
       const card = (action: string, kind: string, name: string, desc: string, glyph: string, key = '') => this.commandCard(action,kind,name,desc,glyph,{},key);
@@ -776,6 +779,7 @@ class App {
       }
       if (action === 'trade-buy' && !this.game.canAfford({gold:this.game.marketPrice(kind as 'food',true)})) error = 'Need gold';
       if (action === 'trade-sell' && !this.game.canAfford({[kind]:100})) error = 'Need resources';
+      if (action === 'treason') error = this.game.treasonRequirement(entity?.id??0) ?? '';
       if (action === 'tribute') error = this.game.tributeRequirement(kind as Resource,this.tributeAmount) ?? '';
       button.disabled = !!error;
       button.dataset.queueWait = !error && action === 'train' && this.game.population(1) >= this.game.capacity(1) ? 'Queued units wait for population space.' : '';

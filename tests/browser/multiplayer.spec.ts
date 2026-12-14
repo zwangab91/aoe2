@@ -119,6 +119,20 @@ test('portrait lobbies keep both seats and controls usable and leaving a live ma
   } finally { await f.close(); }
 });
 
+test('a human guest builds a Castle, sees a changing private Spies quote and reconnects with shared enemy sight',async({browser})=>{
+ test.setTimeout(150000);const f=await battle(browser,'deathMatch');
+ try{
+  expect((await state(f.guest)).players[1].techs).not.toContain('spies');
+  const site=await f.guest.evaluate(()=>{const d=(window as any).__rts,g=d.game,town=g.buildings(1).find((b:any)=>b.kind==='townCenter');d.select(g.units(1).filter((u:any)=>u.kind==='villager').map((u:any)=>u.id));
+   for(let radius=4;radius<10;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;const p={x:Math.floor(town.x)+dx,y:Math.floor(town.y)+dy};if(!g.canPlace('castle',p.x,p.y)){d.renderer.center(p);return p;}}throw Error('No explored Castle site');});
+  await f.guest.getByRole('button',{name:'Castle',exact:true}).click();await worldClick(f.guest,site);await expect.poll(async()=>(await state(f.guest)).buildings.some((b:any)=>b.kind==='castle'&&b.progress===1),{timeout:100000}).toBe(true);
+  await f.guest.evaluate(()=>{const d=(window as any).__rts,b=d.game.buildings(1).find((b:any)=>b.kind==='castle');d.select([b.id]);d.renderer.center(b);});await f.guest.getByRole('button',{name:'Research',exact:true}).click();const spies=f.guest.getByRole('button',{name:'Spies',exact:true});await expect(spies.locator('.command-cost')).toContainText('600');expect((await state(f.guest)).units.some((u:any)=>u.owner===2)).toBe(false);
+  await f.host.evaluate(()=>{const d=(window as any).__rts;d.select([d.game.units(1).find((u:any)=>u.kind==='villager').id]);});await f.host.keyboard.press('Delete');await f.host.locator('#dialog').getByRole('button',{name:'Delete selection',exact:true}).click();await expect(spies.locator('.command-cost')).toContainText('400');await spies.hover();await expect(f.guest.locator('#command-tooltip')).toContainText('400');
+  const gold=(await state(f.guest)).players[1].resources.gold;await spies.click();await expect.poll(async()=>(await state(f.guest)).players[1].techs.includes('spies')).toBe(true);const seen=await state(f.guest);expect(seen.players[1].resources.gold).toBe(gold-400);expect(seen.units.some((u:any)=>u.owner===2)).toBe(true);expect(seen.buildings.some((b:any)=>b.owner===2&&b.kind==='townCenter')).toBe(true);expect(seen.players[2].resources).toEqual({food:0,wood:0,gold:0,stone:0});expect(seen.players[2].research).toEqual([]);
+  await f.host.keyboard.press('Space');await expect(f.guest.locator('#paused-banner')).toBeVisible();await f.guest.reload();await f.guest.getByRole('button',{name:/^Multiplayer/}).click();await f.guest.getByRole('button',{name:`Rejoin room ${f.code}`,exact:true}).click();await expect(f.guest.locator('#dialog')).not.toBeVisible();const restored=await state(f.guest);expect(restored.players[1].resources.gold).toBe(gold-400);expect(restored.players[1].techs).toContain('spies');expect(restored.units.some((u:any)=>u.owner===2)).toBe(true);expect(f.errors).toEqual([]);
+ }finally{await f.close();}
+});
+
 test('a human guest constructs a Market and sends full tribute to the named host without revealing either rival economy',async({browser})=>{
   test.setTimeout(110000);const f=await battle(browser,'deathMatch');
   try{

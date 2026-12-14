@@ -7,6 +7,7 @@ import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
 import { sheepDirection, sheepStep } from './sheep-motion';
 import { deAssets } from './de-assets';
 import { tileMask } from './tile-mask';
+import { treasonSignals } from '../game/intelligence';
 
 export interface RenderOptions {
   selected: Set<number>; hover: number | null; showHealth: boolean;
@@ -355,6 +356,10 @@ export class Renderer {
       const p = this.miniPoint(entity.x, entity.y); ctx.fillStyle = entity.entity === 'memory' ? '#834f47' : entity.owner === 1 ? '#8dcedd' : '#e28d76';
       const r = entity.entity === 'building' || entity.entity === 'memory' ? BUILDINGS[entity.kind].size * 1.9 : 2.6;
       ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r);
+    }
+    if (game.state.time % 1 < .5) for (const signal of treasonSignals(game.state,1)) {
+      const p=this.miniPoint(signal.x,signal.y);ctx.strokeStyle='#ff4444';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(p.x-6,p.y-6);ctx.lineTo(p.x+6,p.y+6);ctx.moveTo(p.x+6,p.y-6);ctx.lineTo(p.x-6,p.y+6);ctx.stroke();
     }
     if(game.state.scenario)for(const id of game.state.scenario.targets){const target=game.get(id);if(!target)continue;const p=this.miniPoint(target.x,target.y);ctx.strokeStyle='#ffdd76';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.stroke();}
     const corners = [[0, 0], [this.width, 0], [this.width, this.height], [0, this.height]].map(([x, y]) => this.screenToWorld(x, y)).map(p => this.miniPoint(p.x, p.y));
