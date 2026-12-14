@@ -227,6 +227,9 @@ test('a combined army crosses an actual river and defeats defended strongholds t
   for(let i=0;i<5;i++)army.push(g.addUnit('ram',1,23.5,26.5+i));
   const enemy=g.buildings(2).find(b=>b.kind==='townCenter')!;
   g.command(army.map(u=>u.id),enemy,undefined,true);let crossed=false;
+  // Continue scouting toward the second stronghold. The army must no longer
+  // acquire the unseen Castle merely because it is inside attack range.
+  g.command(army.map(u=>u.id),g.buildings(2).find(b=>b.kind==='castle')!,undefined,true,true);
   for(let i=0;i<5000&&g.state.status==='playing';i++){g.tick(.1);crossed ||= army.some(u=>u.x>33);}
   assert.ok(crossed);assert.ok(g.state.players[1].kills>=2);assert.equal(g.state.status,'victory');
   assert.ok(army.some(u=>u.hp<u.maxHp),'castle arrows must deal real damage');
@@ -240,7 +243,7 @@ test('save round trips deterministically, migrates v1, and rejects invalid order
     const broken=JSON.parse(g.serialize());change(broken);assert.throws(()=>Game.deserialize(JSON.stringify(broken)),/damaged/);
   }
   const old=new Game(803,'standard',{start:'settlement'});const legacy:any=JSON.parse(old.serialize());legacy.version=1;delete legacy.options;delete legacy.market;
-  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,10);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
+  const migrated=Game.deserialize(JSON.stringify(legacy));assert.equal(migrated.state.version,11);assert.equal(migrated.state.options.victory,'strongholds');assert.doesNotThrow(()=>migrated.tick(.1));
 });
 
 test('every trainable variant and technology has an executable upgrade chain',()=>{

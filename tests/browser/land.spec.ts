@@ -39,7 +39,7 @@ test('Franks train mounted crossbowmen, research their upgrades, and show the co
   expect(await page.evaluate(id => {
     const g = (window as any).__rts.game;
     return { version: g.state.version, units: g.units(1).map((u: any) => u.kind), queue: g.get(id).queue, cost: g.cost('unit', 'mountedCrossbowman') };
-  }, ids.range)).toMatchObject({ version: 10, units: expect.arrayContaining(['heavyMountedCrossbowman']), queue: [expect.objectContaining({ kind: 'cranequins', paidCost: { food: 300, gold: 200 } })], cost: { wood: 40, gold: 39 } });
+  }, ids.range)).toMatchObject({ version: 11, units: expect.arrayContaining(['heavyMountedCrossbowman']), queue: [expect.objectContaining({ kind: 'cranequins', paidCost: { food: 300, gold: 200 } })], cost: { wood: 40, gold: 39 } });
   await page.getByRole('button', { name: 'Tech tree', exact: true }).click();
   await page.locator('#tree-building').selectOption('archery');
   await expect(page.locator('[data-node="tech-heavyMountedCrossbowman"]')).toHaveAttribute('data-parents', 'unit-mountedCrossbowman');

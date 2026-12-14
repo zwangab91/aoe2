@@ -104,12 +104,12 @@ class App {
   }
 
   select(ids: number[]) {
-    this.selected = new Set(ids.filter(id => !!this.game.get(id)));
+    this.selected = new Set(ids.filter(id => { const entity = this.game.get(id); return entity && this.game.isSelectable(entity); }));
     const entity = this.firstSelected();
     this.tab = entity?.entity === 'unit' && ['villager','fishingShip'].includes(entity.kind) && entity.owner === 1 ? 'build' : 'commands';
     this.placement = null; this.attackMove = false; this.forceMove = false; this.commandMode = undefined; this.signature = ''; this.updateUI();
   }
-  firstSelected(): Entity | undefined { return this.game.get([...this.selected][0]); }
+  firstSelected(): Entity | undefined { const entity = this.game.get([...this.selected][0]); return entity && this.game.isSelectable(entity) ? entity : undefined; }
   selectedUnits(): Unit[] { return [...this.selected].map(id => this.game.get(id)).filter((e): e is Unit => e?.entity === 'unit' && e.owner === 1); }
   toast(message: string, error = false) {
     const el = $('#toast'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false;
@@ -497,7 +497,7 @@ class App {
       { text: state.options.victory === 'strongholds' ? 'Destroy the rival strongholds' : state.options.victory === 'standard' ? 'Conquest, relics, or Wonder' : 'Eliminate the rival civilization', done: state.status === 'victory' },
     ];
     $('#objective-list').innerHTML = objectives.map((o, i) => `<li class="${o.done ? 'complete' : ''}"><span>${o.done ? icon('check') : `${i + 1}`}</span>${o.text}</li>`).join('');
-    for (const id of this.selected) if (!this.game.get(id)) this.selected.delete(id);
+    for (const id of this.selected) { const entity = this.game.get(id); if (!entity || !this.game.isSelectable(entity)) this.selected.delete(id); }
     const selected = this.firstSelected();
     const selectedPlayer = selected && selected.entity !== 'resource' ? state.players[selected.owner] : null;
     const signature = JSON.stringify({ art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.entity === 'unit' ? e.owner : 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
@@ -506,7 +506,7 @@ class App {
       const hp = $('#selected-hp'); if (hp) hp.textContent = `${Math.ceil(selected.hp)} / ${selected.maxHp}`;
       const shots = $('#selected-projectiles'); if (shots && selected.entity === 'building') shots.textContent = String(buildingVolley(selected, state));
       const bar = $('#selected-health-fill'); if (bar) bar.style.width = `${Math.max(0, selected.hp / selected.maxHp) * 100}%`;
-      const order = $('#selected-status'); if (order) order.textContent = selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
+      const order = $('#selected-status'); if (order) order.textContent = selected.owner === 2 ? selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : 'Enemy building' : 'Enemy unit' : selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining`; }
     this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
     if (!$('#command-tooltip').hidden && this.tooltipButton?.isConnected) this.showCommandTooltip(this.tooltipButton);
@@ -560,7 +560,7 @@ class App {
       return;
     }
     const stats = entity.entity === 'unit' ? unitStats(entity.kind, this.game.state.players[entity.owner], entity) : buildingStats(entity.kind, this.game.state.players[entity.owner]);
-    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame">${deUI.image(`${entity.entity}:${entity.kind}`, `<img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />`)}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span><div class="combat-stats">${stats.attack ? `<span title="Attack">${icon('sword')} ${stats.attack}</span>` : ''}<span title="Armor">${icon('shield')} ${stats.armor}/${stats.pierceArmor}</span>${stats.range ? `<span title="Range">${icon('target')} ${stats.range}</span>` : ''}${entity.entity === 'building' && stats.attack ? `<span title="Projectiles per volley" aria-label="Projectiles per volley">${icon('arrow')} <b id="selected-projectiles">${buildingVolley(entity, this.game.state)}</b></span>` : ''}</div></div></div>`;
+    el.innerHTML = `<div class="selection-heading"><span class="eyebrow">${entity.owner === 1 ? '1: You' : '2: Computer'} · ${CIVILIZATIONS[this.game.state.players[entity.owner].civilization].name}</span><h2>${name}<span class="owner-dot ${entity.owner === 1 ? 'blue' : 'red'}"></span></h2></div><div class="selection-detail"><div class="portrait-frame">${deUI.image(`${entity.entity}:${entity.kind}`, `<img src="${portrait(entity.kind, entity.owner,entity.entity === 'building' ? buildingLevel(entity.kind,this.game.state.players[entity.owner]) : 0,this.game.state.players[entity.owner].civilization,this.game.state.players[entity.owner].age)}" alt="${def.name}" />`)}</div><div class="selection-stats"><div class="health-label">${icon('shield')}<span id="selected-hp">${Math.ceil(entity.hp)} / ${entity.maxHp}</span></div><div class="health-track"><span id="selected-health-fill" style="width:${entity.hp / entity.maxHp * 100}%"></span></div><span id="selected-status"></span><div class="combat-stats">${stats.attack ? `<span title="Attack">${icon('sword')} ${stats.attack}</span>` : ''}<span title="Armor">${icon('shield')} ${stats.armor}/${stats.pierceArmor}</span>${stats.range ? `<span title="Range">${icon('target')} ${stats.range}</span>` : ''}${entity.entity === 'building' && entity.owner === 1 && stats.attack ? `<span title="Projectiles per volley" aria-label="Projectiles per volley">${icon('arrow')} <b id="selected-projectiles">${buildingVolley(entity, this.game.state)}</b></span>` : ''}</div></div></div>`;
   }
 
   updateGroupHealth() {

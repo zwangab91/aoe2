@@ -1,7 +1,8 @@
 import { buildingLevel } from '../game/rules';
 import { BUILDINGS, UNITS } from '../game/data';
 import { Game } from '../game/engine';
-import type { Building, BuildingKind, Entity, Point, Unit } from '../game/types';
+import { buildingAppearance, hiddenBuildings } from '../game/visibility';
+import type { Building, BuildingKind, BuildingMemory, Entity, Point, Unit } from '../game/types';
 import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
 import { deAssets } from './de-assets';
 
@@ -77,7 +78,7 @@ export class Renderer {
   hitTest(game: Game, sx: number, sy: number): Entity | undefined {
     const candidates: { entity: Entity; depth: number; distance: number }[] = [];
     for (const entity of [...game.state.units, ...game.state.buildings, ...game.state.nodes]) {
-      if ((entity.entity === 'resource' ? !game.isExplored(entity) : !game.isVisible(entity)) || entity.entity === 'resource' && entity.amount <= 0 || entity.entity === 'unit' && entity.garrisonedIn) continue;
+      if (!game.isSelectable(entity)) continue;
       const p = this.worldToScreen(entity.x, entity.y);
       const depth = entity.x + entity.y + (entity.entity === 'building' ? ['farm','fishTrap'].includes(entity.kind) ? -15 : BUILDINGS[entity.kind].size / 2 - .6 : 0);
       if (entity.entity === 'unit') {
@@ -115,21 +116,14 @@ export class Renderer {
     }
     return sprite;
   }
-  private buildingSprite(building: Building, game:Game): HTMLCanvasElement {
-    const player=game.state.players[building.owner],level=buildingLevel(building.kind,player);
-    let shape=2;
-    if(building.kind==='wall'||building.kind==='palisade'){
-      const neighbors=game.state.buildings.filter(b=>b.owner===building.owner&&b.id!==building.id&&['wall','palisade','gate'].includes(b.kind));
-      const has=(dx:number,dy:number)=>neighbors.some(b=>Math.abs(b.x-building.x-dx)<.2&&Math.abs(b.y-building.y-dy)<.2);
-      if(has(1,0)&&has(-1,0))shape=1;else if(has(0,1)&&has(0,-1))shape=0;
-      else if(has(1,-1)&&has(-1,1))shape=3;else if(has(1,1)&&has(-1,-1))shape=4;
-    }
-    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}:${level}:${player.civilization}:${player.age}:${shape}:${building.kind==='house'?building.id%3:0}`;
+  private buildingSprite(building: Building | BuildingMemory, game:Game): HTMLCanvasElement {
+    const { civilization, age, level, shape } = building.entity === 'memory' ? building : buildingAppearance(building, game.state);
+    const key = `${building.kind}:${building.owner}:${building.kind === 'gate' && building.gateOpen}:${level}:${civilization}:${age}:${shape}:${building.kind==='house'?building.id%3:0}`;
     let sprite = this.sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas'); sprite.width = 512; sprite.height = 512;
       const ctx = sprite.getContext('2d')!; ctx.translate(256, 384);
-      if(!deAssets.drawBuilding(ctx,building,player.civilization,player.age,level,shape))drawBuilding(ctx, { ...building, progress: 1 },0,level);
+      if(!deAssets.drawBuilding(ctx,{kind:building.kind,owner:building.owner,id:building.id,gateOpen:building.gateOpen},civilization,age,level,shape))drawBuilding(ctx, { ...building, progress: 1 },0,level);
       this.sprites.set(key, sprite);
     }
     return sprite;
@@ -203,20 +197,20 @@ export class Renderer {
       }
       if (fog === 1) polygon(ctx,[[p[0],p[1]],[p[0]+32,p[1]+16],[p[0],p[1]+32],[p[0]-32,p[1]+16]],'#00000070');
     }
-    const visible = [...state.nodes, ...state.buildings, ...state.units].filter(e => {
+    const visible = [...state.nodes, ...state.buildings, ...state.units, ...hiddenBuildings(state)].filter(e => {
       if (e.entity === 'unit' && e.garrisonedIn || e.entity === 'resource' && e.amount <= 0 && e.kind !== 'tree') return false;
       const p = iso(e.x, e.y);
       const sx = (p[0] - camera[0]) * z + this.width / 2, sy = (p[1] - camera[1]) * z + this.height / 2;
       if (sx < -180 || sy < -40 || sx > this.width + 180 || sy > this.height + 180) return false;
       const fog = state.fog[Math.floor(e.y) * state.size + Math.floor(e.x)];
-      return e.entity === 'unit' ? e.owner === 1 || fog === 2 : e.entity === 'building' ? e.owner === 1 || fog === 2 : fog > 0;
+      return e.entity === 'memory' || (e.entity === 'resource' ? fog > 0 : game.isVisible(e));
     }).sort((a, b) => {
-      const da = a.x + a.y + (a.entity === 'building' ? ['farm','fishTrap'].includes(a.kind) ? -15 : BUILDINGS[a.kind].size / 2 - .6 : 0);
-      const db = b.x + b.y + (b.entity === 'building' ? ['farm','fishTrap'].includes(b.kind) ? -15 : BUILDINGS[b.kind].size / 2 - .6 : 0);
+      const da = a.x + a.y + (a.entity === 'building' || a.entity === 'memory' ? ['farm','fishTrap'].includes(a.kind) ? -15 : BUILDINGS[a.kind].size / 2 - .6 : 0);
+      const db = b.x + b.y + (b.entity === 'building' || b.entity === 'memory' ? ['farm','fishTrap'].includes(b.kind) ? -15 : BUILDINGS[b.kind].size / 2 - .6 : 0);
       return da - db;
     });
     for (const entity of visible) {
-      const p = iso(entity.x, entity.y), selected = options.selected.has(entity.id), hovered = options.hover === entity.id;
+      const p = iso(entity.x, entity.y), selected = entity.entity !== 'memory' && options.selected.has(entity.id), hovered = entity.entity !== 'memory' && options.hover === entity.id;
       ctx.save(); ctx.translate(...p);
       if (selected || hovered) {
         const owner = entity.entity === 'resource' ? 0 : entity.owner;
@@ -231,17 +225,17 @@ export class Renderer {
       if (entity.entity === 'resource') {
         if (state.fog[Math.floor(entity.y) * state.size + Math.floor(entity.x)] === 1) ctx.globalAlpha = .48;
         if(!['deepFish','shoreFish'].includes(entity.kind)||!deAssets.drawResource(ctx,entity,realTime))ctx.drawImage(this.resourceSprite(entity.kind, entity.variant, entity.amount <= 0), -100, -200);
-      } else if (entity.entity === 'building') {
+      } else if (entity.entity === 'building' || entity.entity === 'memory') {
         ctx.save(); ctx.scale(1.03, .5); ctx.fillStyle = '#26342624'; ctx.beginPath(); ctx.ellipse(8, 6, BUILDINGS[entity.kind].size * 29, BUILDINGS[entity.kind].size * 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        if(entity.progress<1)ctx.globalAlpha=.35+entity.progress*.65;
+        ctx.globalAlpha=(entity.progress < 1 ? .35 + entity.progress * .65 : 1) * (entity.entity === 'memory' ? .48 : 1);
         ctx.drawImage(this.buildingSprite(entity,game), -256, -384);
         ctx.globalAlpha=1;
-        if (entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);
+        if (entity.entity === 'building' && entity.hp < entity.maxHp * .5 && entity.progress === 1) this.smoke(ctx, entity.id, realTime);
       } else {
         if(!deAssets.drawUnit(ctx,entity,game,realTime))ctx.drawImage(this.unitSprite(entity,realTime),-60,-110);
         if (entity.relicId) { ctx.fillStyle = '#f4d97d'; ctx.fillRect(-2, -48, 4, 12); ctx.fillRect(-5, -45, 10, 3); }
       }
-      if (entity.entity !== 'resource' && (selected || hovered || options.showHealth || state.time - entity.lastHit < 5 || entity.entity === 'building' && entity.progress < 1)) {
+      if (entity.entity !== 'resource' && entity.entity !== 'memory' && (selected || hovered || options.showHealth || state.time - entity.lastHit < 5 || entity.entity === 'building' && entity.progress < 1)) {
         const building = entity.entity === 'building';
         const width = building ? 54 : 27;
         const y = building ? entity.kind === 'farm' ? -20 : entity.kind === 'townCenter' || entity.kind === 'castle' ? -130 : -83 : ['knight', 'scout', 'ram'].includes(entity.kind) ? -65 : -53;
@@ -252,7 +246,7 @@ export class Renderer {
       }
       ctx.restore();
     }
-    for (const entity of state.buildings) if (options.selected.has(entity.id) && entity.rally) {
+    for (const entity of state.buildings) if (entity.owner === 1 && options.selected.has(entity.id) && entity.rally) {
       const p = iso(entity.rally.x, entity.rally.y); ctx.strokeStyle = '#ddcb8b'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
       const start = iso(entity.x, entity.y); ctx.beginPath(); ctx.moveTo(...start); ctx.lineTo(...p); ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(p[0], p[1] - 24); ctx.stroke(); polygon(ctx, [[p[0], p[1] - 24], [p[0] + 16, p[1] - 20], [p[0], p[1] - 15]], '#cdb676');
@@ -266,7 +260,7 @@ export class Renderer {
       ctx.restore();
     }
     for (const shot of state.projectiles) {
-      if (!game.isExplored(projectilePosition(shot))) continue;
+      if (!game.isPointVisible(projectilePosition(shot))) continue;
       const t = Math.min(1, shot.elapsed / shot.duration), start = iso(shot.x, shot.y), end = iso(shot.tx, shot.ty);
       const arc = Math.sin(t * Math.PI) * Math.min(180, Math.abs(shot.arc) * Math.hypot(end[0] - start[0], end[1] - start[1]));
       const x = start[0] + (end[0] - start[0]) * t, y = start[1] + (end[1] - start[1]) * t - arc - 18 * (shot.ground ? 1 - t : 1);
@@ -285,14 +279,16 @@ export class Renderer {
       ctx.restore();
     }
     for (const effect of state.effects) {
-      if (!game.isExplored(effect)) continue;
       const start = iso(effect.x, effect.y), t = 1 - effect.life / effect.maxLife;
+      const targetPoint = { x: effect.tx ?? effect.x, y: effect.ty ?? effect.y };
+      const point = effect.kind === 'arrow' ? { x: effect.x + (targetPoint.x - effect.x) * t, y: effect.y + (targetPoint.y - effect.y) * t } : effect.kind === 'hit' ? targetPoint : effect;
+      if (!game.isPointVisible(point)) continue;
       ctx.save();
       if (effect.kind === 'arrow') {
         const target = iso(effect.tx!, effect.ty!), x = start[0] + (target[0] - start[0]) * t, y = start[1] + (target[1] - start[1]) * t - Math.sin(t * Math.PI) * 35 - 20;
         ctx.strokeStyle = '#e6d8a7'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - (target[0] - start[0]) * .06, y - (target[1] - start[1]) * .06 + 2); ctx.stroke();
       } else if (effect.kind === 'hit') {
-        const target = iso(effect.tx!, effect.ty!, 18); ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#f4d8a1'; ctx.lineWidth = 2;
+        const target = iso(targetPoint.x, targetPoint.y, 18); ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#f4d8a1'; ctx.lineWidth = 2;
         for (let i = 0; i < 5; i++) { const a = i * 1.25; ctx.beginPath(); ctx.moveTo(target[0] + Math.cos(a) * 3, target[1] + Math.sin(a) * 3); ctx.lineTo(target[0] + Math.cos(a) * (8 + t * 8), target[1] + Math.sin(a) * (8 + t * 8)); ctx.stroke(); }
       } else {
         ctx.globalAlpha = 1 - t; ctx.strokeStyle = effect.kind === 'complete' ? '#e5d49b' : '#9e9877'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(start[0], start[1], 15 + t * 40, 7 + t * 20, 0, 0, Math.PI * 2); ctx.stroke();
@@ -343,9 +339,9 @@ export class Renderer {
     for (const node of game.state.nodes) if (node.amount > 0 && game.isExplored(node)) {
       const p = this.miniPoint(node.x, node.y); ctx.fillStyle = node.kind === 'tree' ? '#3f5b3e' : node.kind === 'gold' ? '#d1b566' : node.kind === 'stone' ? '#b6bc9d' : '#8d7155'; ctx.fillRect(p.x - 1.5, p.y - 1, 3, 3);
     }
-    for (const entity of [...game.state.buildings, ...game.state.units]) if (game.isVisible(entity) && !(entity.entity === 'unit' && entity.garrisonedIn)) {
-      const p = this.miniPoint(entity.x, entity.y); ctx.fillStyle = entity.owner === 1 ? '#8dcedd' : '#e28d76';
-      const r = entity.entity === 'building' ? BUILDINGS[entity.kind].size * 1.9 : 2.6;
+    for (const entity of [...game.state.buildings, ...game.state.units, ...hiddenBuildings(game.state)]) if (entity.entity === 'memory' || game.isVisible(entity) && !(entity.entity === 'unit' && entity.garrisonedIn)) {
+      const p = this.miniPoint(entity.x, entity.y); ctx.fillStyle = entity.entity === 'memory' ? '#834f47' : entity.owner === 1 ? '#8dcedd' : '#e28d76';
+      const r = entity.entity === 'building' || entity.entity === 'memory' ? BUILDINGS[entity.kind].size * 1.9 : 2.6;
       ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r);
     }
     if(game.state.scenario)for(const id of game.state.scenario.targets){const target=game.get(id);if(!target)continue;const p=this.miniPoint(target.x,target.y);ctx.strokeStyle='#ffdd76';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.stroke();}

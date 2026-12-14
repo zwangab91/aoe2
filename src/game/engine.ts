@@ -5,6 +5,7 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
+import { entityVisible, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
 import { classDamage, combatStats } from './rules';
 import { BUILDING_WEAPONS, UNIT_WEAPONS } from './ranged-data';
@@ -35,7 +36,7 @@ export class Game {
     const map = settings.start === 'settlement' ? generateMap(seed) : generateRandomMap(seed, settings.map, size);
     const bases = size === 60 ? [{ x: 15, y: 29 }, { x: 44, y: 27 }] : [{ x: 24, y: 48 }, { x: 72, y: 48 }];
     this.state = {
-      version: 10, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], fog: Array<number>(size * size).fill(0),
+      version: 11, seed, size, terrain: map.terrain, nodes: map.nodes, units: [], buildings: [], rememberedBuildings: [], fog: Array<number>(size * size).fill(0),
       players: { 1: newPlayer(settings.civilization), 2: newPlayer(settings.enemyCivilization) }, time: 0, nextId: Math.max(999, ...map.nodes.map(n => n.id)) + 1, eventId: 1,
       events: [], effects: [], projectiles: [], randomState: (seed ^ 0x9e3779b9) >>> 0, difficulty, status: 'playing', fogTimer: 0,
       ai: { nextThink: 1, nextRaid: difficulty === 'relaxed' ? 1200 : difficulty === 'veteran' ? 600 : 900, raids: 0 },
@@ -101,7 +102,11 @@ export class Game {
       }
     }
   }
-  isVisible(e: Entity): boolean { return e.entity !== 'resource' && e.owner === 1 || this.state.fog[Math.floor(e.y) * this.state.size + Math.floor(e.x)] === 2; }
+  isVisible(e: Entity): boolean { return entityVisible(this.state, e); }
+  isPointVisible(point: Point): boolean { return pointVisible(this.state, point); }
+  isSelectable(e: Entity): boolean {
+    return e.entity === 'resource' ? e.amount > 0 && this.isExplored(e) : e.hp > 0 && this.isVisible(e) && !(e.entity === 'unit' && e.garrisonedIn !== null);
+  }
   isExplored(p: Point): boolean { return (this.state.fog[Math.floor(p.y) * this.state.size + Math.floor(p.x)] ?? 0) > 0; }
   canPlace(kind: BuildingKind, x: number, y: number, owner: Owner = 1): string | null {
     const def = BUILDINGS[kind], half = def.size / 2;
@@ -206,7 +211,7 @@ export class Game {
       else if (target?.entity === 'unit' && canBoard(u,target)) order = { type: 'board', target: target.id };
       else if (mode === 'patrol') order = { type: 'patrol', ...point, origin: { x: u.x, y: u.y }, returning: false };
       else if (mode && target && target.entity !== 'resource' && target.owner === 1) order = { type: mode, target: target.id };
-      else if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) order = { type: u.kind === 'monk' ? 'convert' : 'attack', target: target.id };
+      else if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) order = { type: u.kind === 'monk' ? 'convert' : 'attack', target: target.id, lastSeen: { x: target.x, y: target.y } };
       else if (u.kind === 'monk' && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0 && this.isExplored(target)) order = { type: 'relic', target: target.id };
       else if (u.kind === 'monk' && target?.entity === 'unit' && target.owner === 1) order = { type: 'heal', target: target.id };
       else if (u.kind === 'monk' && u.relicId && target?.entity === 'building' && target.kind === 'monastery' && target.owner === 1) order = { type: 'relic', target: target.id };
@@ -342,7 +347,9 @@ export class Game {
     for (const b of this.state.buildings) if (b.hp > 0 && b.progress === 1) this.updateBuilding(b, dt);
     for (const u of this.state.units) if (u.hp > 0) this.updateUnit(u, dt);
     this.updateAnimals(dt); this.separateUnits(); this.cleanup();
-    this.state.fogTimer -= dt; if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
+    this.state.fogTimer -= dt;
+    if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
+    else rememberBuildings(this.state);
     if (this.state.options.mode !== 'campaign' && this.state.time >= this.state.ai.nextThink) { updateAI(this); this.state.ai.nextThink = this.state.time + 3; }
     if (this.state.scenario) updateScenario(this);
     this.checkVictory(dt);
@@ -376,7 +383,7 @@ export class Game {
   private enemyInRange(e: Unit | Building, radius: number, minimum = 0): Unit | Building | undefined {
     let nearest: Unit | Building | undefined, best = radius;
     for (const target of [...this.state.units, ...this.state.buildings]) {
-      if (target.owner === e.owner || target.hp <= 0 || target.entity === 'unit' && target.garrisonedIn) continue;
+      if (target.owner === e.owner || target.hp <= 0 || target.entity === 'unit' && target.garrisonedIn || e.owner === 1 && !this.isVisible(target)) continue;
       const d = entityDistance(e, target); if (d >= minimum && d <= best) { nearest = target; best = d; }
     }
     return nearest;
@@ -413,6 +420,16 @@ export class Game {
     if (order.type === 'trade') { this.updateTrade(u, order, dt); return; }
     if (!('target' in order)) return;
     const target = this.get(order.target);
+    if (u.owner === 1 && (order.type === 'attack' || order.type === 'convert')) {
+      if (target && target.entity !== 'resource' && target.owner === 1) { this.finish(u); return; }
+      if (target && !isAlive(target) && this.isVisible(target)) { this.finish(u); return; }
+      if (!target || !isAlive(target) || !this.isVisible(target) || target.entity === 'unit' && target.garrisonedIn) {
+        if (order.lastSeen) this.transition(u, { type: 'attackMove', x: order.lastSeen.x, y: order.lastSeen.y });
+        else this.finish(u);
+        return;
+      }
+      order.lastSeen = { x: target.x, y: target.y };
+    }
     if (!target || !isAlive(target) || target.entity === 'unit' && target.garrisonedIn) {
       if (order.type === 'gather') {
         if (u.orders.length) this.finish(u);
@@ -422,7 +439,6 @@ export class Game {
     }
     if (order.type === 'attack' && target.entity !== 'resource') {
       if (target.owner === u.owner) { this.finish(u); return; }
-      if (u.owner === 1 && !this.isVisible(target)) { this.transition(u, { type: 'attackMove', x: target.x, y: target.y }); return; }
       this.fight(u, target, dt, true, attackDt); return;
     }
     if ((order.type === 'guard' || order.type === 'follow') && target.entity !== 'resource') { this.move(u, target, dt, 2, target.entity === 'building' ? BUILDINGS[target.kind].size / 2 : 0); return; }
@@ -676,7 +692,7 @@ export class Game {
       const profile = garrisonProfile(b.kind, this.state.players[b.owner])!;
       const min = this.state.players[b.owner].techs.includes('murderHoles') ? 0 : profile.minRange;
       const focus = b.attackTarget ? this.get(b.attackTarget) : undefined;
-      const valid = focus && focus.entity !== 'resource' && focus.owner !== b.owner && focus.hp > 0 && !(focus.entity === 'unit' && focus.garrisonedIn);
+      const valid = focus && focus.entity !== 'resource' && focus.owner !== b.owner && focus.hp > 0 && !(focus.entity === 'unit' && focus.garrisonedIn) && (b.owner === 2 || this.isVisible(focus));
       if (!valid) b.attackTarget = null;
       const target = valid && entityDistance(b,focus) <= stats.range && entityDistance(b,focus) >= min ? focus : this.enemyInRange(b, stats.range, min);
       const weapon = BUILDING_WEAPONS[b.kind];
@@ -775,6 +791,7 @@ export class Game {
       const radius = e.entity === 'unit' ? unitStats(e.kind, p).vision ?? (e.kind === 'villager' ? 4 : 6) : e.entity === 'building' ? buildingStats(e.kind, p).vision : 3;
       for (let y = Math.max(0, Math.floor(e.y - radius)); y <= Math.min(size - 1, e.y + radius); y++) for (let x = Math.max(0, Math.floor(e.x - radius)); x <= Math.min(size - 1, e.x + radius); x++) if (Math.hypot(x + .5 - e.x, y + .5 - e.y) < radius) fog[y * size + x] = 2;
     }
+    rememberBuildings(this.state);
   }
   serialize(): string { return JSON.stringify(this.state); }
   static deserialize(json: string): Game {

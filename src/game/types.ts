@@ -79,7 +79,8 @@ export type Order =
   | { type: 'patrol'; x: number; y: number; origin: Point; returning: boolean }
   | { type: 'unload'; x: number; y: number; land: Point }
   | { type: 'trade'; home: number; partner: number; returning: boolean; loaded: number }
-  | { type: 'gather' | 'build' | 'attack' | 'repair' | 'garrison' | 'heal' | 'convert' | 'relic' | 'follow' | 'guard' | 'board'; target: number }
+  | { type: 'attack' | 'convert'; target: number; lastSeen?: Point }
+  | { type: 'gather' | 'build' | 'repair' | 'garrison' | 'heal' | 'relic' | 'follow' | 'guard' | 'board'; target: number }
   | { type: 'return'; target: number; resume: number };
 
 export interface Unit extends Point {
@@ -97,6 +98,13 @@ export interface Building extends Point {
   progress: number; queue: Production[]; rally: Point | null; cooldown: number; lastHit: number;
   amount: number; paidCost?: Cost;
   garrison: number[]; relics: number[]; gateOpen: boolean; gateLocked: boolean; autoReseed: boolean; rallyTarget: number | null; attackTarget: number | null;
+}
+// Only the observed appearance survives lost sight. No live HP, queues,
+// occupants, rally points or player research are stored in a fog silhouette.
+export interface BuildingMemory extends Point {
+  entity: 'memory'; id: number; kind: BuildingKind; owner: 2;
+  progress: number; gateOpen: boolean;
+  civilization: Civilization; age: number; level: number; shape: number;
 }
 export interface ResourceNode extends Point {
   entity: 'resource'; id: number; kind: NodeKind; resource: Resource; amount: number; variant: number;
@@ -120,8 +128,9 @@ export interface Projectile extends Point {
   visual: ProjectileVisual; arc: number;
 }
 export interface GameState {
-  version: 10; seed: number; size: number; terrain: number[]; fog: number[];
+  version: 11; seed: number; size: number; terrain: number[]; fog: number[];
   units: Unit[]; buildings: Building[]; nodes: ResourceNode[];
+  rememberedBuildings: BuildingMemory[];
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';
   projectiles: Projectile[]; randomState: number;
