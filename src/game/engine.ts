@@ -5,6 +5,7 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isInfantry, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats, trebuchetSetupTime, isGate } from './rules';
 import { updateAI } from './opponent';
 import { conversionTime } from './conversion';
+import { DEER, updateDeer } from './deer';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
@@ -831,7 +832,8 @@ export class Game {
   private updateAnimals(dt: number) {
     for (const n of this.state.nodes) {
       if (!['sheep', 'boar', 'deer'].includes(n.kind) || n.amount <= 0) continue;
-      if ((n.hp ?? 0) <= 0) { n.amount = Math.max(0, n.amount - dt * (n.kind === 'sheep' ? .25 : .4)); continue; }
+      if ((n.hp ?? 0) <= 0) { n.amount = Math.max(0, n.amount - dt * (n.kind === 'deer' ? DEER.decay : n.kind === 'sheep' ? .25 : .4)); n.destination = null; delete n.deer; continue; }
+      if (n.kind === 'deer') { updateDeer(n, this.state.units, this.state.size, this.blocked, dt); continue; }
       let destination = n.destination;
       if (n.kind === 'sheep') {
         const protectedByCelt = n.owner && this.state.players[n.owner].civilization === 'celts' && this.state.units.some(u => u.owner === n.owner && !u.garrisonedIn && u.hp > 0 && distance(u, n) < (unitStats(u.kind, this.state.players[u.owner]).vision ?? (u.kind === 'villager' ? 4 : 6)));

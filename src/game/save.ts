@@ -90,6 +90,7 @@ export function readSave(json: string): GameState {
     if (!e || !point(e) || !integer(e.id) || ids.has(e.id)) fail(); ids.add(e.id);
     if (e.entity === 'resource') {
       if (!own(NODE_NAMES, e.kind) || !['food','wood','gold','stone'].includes(e.resource) || !finite(e.amount) || e.amount < 0 || !finite(e.variant) || e.hp !== undefined && !finite(e.hp) || e.owner !== undefined && ![0,1,2].includes(e.owner) || e.destination && !point(e.destination) || e.target != null && !integer(e.target) || e.cooldown !== undefined && !finite(e.cooldown)) fail();
+      if (e.deer !== undefined && (e.kind !== 'deer' || !e.deer || !point(e.deer.home) || !['idle','flee','return'].includes(e.deer.mode) || !finite(e.deer.rest) || e.deer.rest < 0 || e.deer.rest > 10 || !finite(e.deer.retry) || e.deer.retry < 0 || e.deer.retry > 1 || !Array.isArray(e.deer.path) || e.deer.path.length > size * size || !e.deer.path.every(point))) fail();
     } else {
       delete e.observedCombat; // Multiplayer display metadata is not an offline saved stat override.
       if (![1,2].includes(e.owner) || !finite(e.hp) || !finite(e.maxHp) || e.maxHp <= 0 || !finite(e.cooldown) || !finite(e.lastHit)) fail();

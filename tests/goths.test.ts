@@ -145,9 +145,10 @@ test('Goth hunters carry extra food and preserve more of a carcass without incre
     g.state.players[owner === 1 ? 2 : 1].civilization = 'britons';
     const u = g.addUnit('villager', owner, 40, 40), source: ResourceNode = { entity: 'resource', id: g.state.nextId++, kind, resource: 'food', x: 40.5, y: 40, hp: 0, amount: 1000, variant: 0 };
     g.state.nodes.push(source); g.command([u.id], source, source.id, false, false, undefined, owner); step(g, 10);
-    near(u.carrying, 4.0799993472); near(source.amount, 1000 - 3.31707264 - 4); assert.equal(carryCapacity(p, source), 50);
+    const decay = kind === 'deer' ? 2.5 : 4;
+    near(u.carrying, 4.0799993472); near(source.amount, 1000 - 3.31707264 - decay); assert.equal(carryCapacity(p, source), 50);
     const saved = Game.deserialize(g.serialize()); step(saved, 10);
-    near((saved.get(u.id) as Unit).carrying, 8.1599986944); near((saved.get(source.id) as ResourceNode).amount, 1000 - 6.63414528 - 8);
+    near((saved.get(u.id) as Unit).carrying, 8.1599986944); near((saved.get(source.id) as ResourceNode).amount, 1000 - 6.63414528 - decay * 2);
     assert.equal(carryCapacity(g.state.players[owner === 1 ? 2 : 1], source), 35);
   }
   for (const [kind, damage] of [['boar', 8], ['deer', 3], ['sheep', 7]] as const) {

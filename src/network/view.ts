@@ -35,7 +35,7 @@ export function playerView(state: GameState, viewer: Owner): GameState {
     ...(b.owner === viewer ? {} : { queue: [], paidCost: undefined, rally: null, rallyTarget: null, attackTarget: null, garrison: [], relics: [], observedCombat: display(buildingStats(b.kind, state.players[b.owner])) }),
   }));
   const view: GameState = { ...state, units, buildings,
-    nodes: visibleNodes.map(n => ({ ...n, owner: n.owner ? owner(n.owner) : n.owner, ...(n.owner === viewer ? {} : { destination: null, target: null }) })),
+    nodes: visibleNodes.map(n => { const shown = { ...n, owner: n.owner ? owner(n.owner) : n.owner, ...(n.owner === viewer ? {} : { destination: null, target: null }) }; delete shown.deer; return shown; }),
     fog: fogFor(state, viewer), rememberedBuildings: buildingMemories(state, viewer).map(m => ({ ...m, owner: owner(m.owner) })),
     opponentView: { fog: new Array(state.size * state.size).fill(0), buildings: [] },
     players: { 1: state.players[viewer], 2: enemy },

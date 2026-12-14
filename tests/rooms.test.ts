@@ -76,6 +76,22 @@ test('room codes, secret seats, host settings and readiness guard the same autho
   assert.deepEqual(b.units.filter(u => u.owner === 1).map(u => u.id), game.units(2).map(u => u.id));
 });
 
+test('a guest scout pushes neutral deer through authoritative commands without exposing the animal route', () => {
+  const f = setup(), g = f.start(); g.state.units = []; g.state.nodes = []; g.state.terrain.fill(0);
+  g.addBuilding('outpost', 2, 44.5, 45.5);
+  const scout = g.addUnit('scout', 2, 36.5, 40.5); scout.stance = 'noAttack';
+  const n = { entity: 'resource' as const, id: g.state.nextId++, kind: 'deer' as const, resource: 'food' as const, amount: 140, hp: 5, x: 40.5, y: 40.5, variant: 0, owner: 0 as const };
+  g.state.nodes.push(n); g.rebuildGrid(); g.updateFog();
+  const move = { type: 'command', id: 'push-deer', command: { type: 'command', ids: [scout.id], point: { x: 39.5, y: 40.5 } } };
+  assert.match(f.action(f.host, { ...move, id: 'foreign-push' })!, /own living/);
+  assert.equal(f.action(f.guest, move), null); assert.equal(f.action(f.guest, move), null); f.advance(6);
+  assert.ok(n.x > 43); assert.equal(n.hp, 5); assert.equal(n.amount, 140); assert.equal(n.owner, 0);
+  const view = f.streams[1].received.state!, shown = view.nodes.find(r => r.id === n.id)!;
+  assert.ok(shown.x > 43); assert.equal(shown.deer, undefined); assert.equal(shown.destination, null); assert.equal(shown.target, null);
+  const rejoined = { send(_m: ServerMessage) {}, close() {} }; f.service.connect(f.guest.code, f.guest.token, rejoined); f.advance(1);
+  assert.ok(g.state.nodes.some(r => r.id === n.id && r.hp === 5));
+});
+
 test('either human can pay for training, cancel, and issue orders; retries never charge twice', () => {
   const f = setup(), game = f.start(), a = game.buildings(1).find(b => b.kind === 'townCenter')!, b = game.buildings(2).find(b => b.kind === 'townCenter')!;
   const before = game.state.players[2].resources.food;

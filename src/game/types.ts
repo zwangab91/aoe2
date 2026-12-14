@@ -121,6 +121,8 @@ export interface BuildingMemory extends Point {
 export interface ResourceNode extends Point {
   entity: 'resource'; id: number; kind: NodeKind; resource: Resource; amount: number; variant: number;
   hp?: number; owner?: Owner | 0; destination?: Point | null; target?: number | null; cooldown?: number;
+  /** Neutral wildlife state; older saves initialize home at the current position. */
+  deer?: { home: Point; mode: 'idle' | 'flee' | 'return'; rest: number; path: Point[]; retry: number };
 }
 export type Entity = Unit | Building | ResourceNode;
 export interface Player {

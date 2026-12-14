@@ -53,9 +53,12 @@ test('an animal rediscovered on explored ground can be hunted again during the o
   const g = field(), hunter = g.addUnit('villager', 1, 40.5, 40.5), prey = node(g, 'deer'); reveal(g, prey);
   g.setOrder(hunter, { type: 'gather', target: prey.id }); prey.x = 47.5; advance(g, 2);
   assert.equal(prey.hp, 5); assert.equal(hunter.order.type, 'gather');
-  reveal(g, prey); advance(g, 3);
+  reveal(g, prey); let lastSeen = { x: prey.x, y: prey.y };
+  for (let i = 0; i < 30; i++) { if (g.isVisible(prey)) lastSeen = { x: prey.x, y: prey.y }; g.tick(.1); }
   assert.ok(prey.hp! < 5); assert.equal(hunter.order.type, 'gather');
-  if (hunter.order.type === 'gather') assert.deepEqual(hunter.order.lastSeen, { x: 47.5, y: 40.5 });
+  if (hunter.order.type === 'gather') assert.deepEqual(hunter.order.lastSeen, lastSeen);
+  assert.ok(lastSeen.x > 47.5 && lastSeen.x < 48, 'the last seen point stays on explored ground as the deer flees');
+  assert.ok(prey.x > lastSeen.x, 'the hidden continuation is not copied into the hunter order');
 });
 
 test('resource commands and worker choices reject unexplored targets while accepting explored fog', () => {

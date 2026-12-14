@@ -1,4 +1,5 @@
 import type { GameState, MapKind, Point, ResourceNode, NodeKind, Resource } from './types';
+import { DEER } from './deer';
 
 export function seeded(seed: number): () => number {
   let t = seed >>> 0;
@@ -89,8 +90,8 @@ export function generateRandomMap(seed: number, kind: MapKind, size = 96): { ter
     if (x < 2 || y < 2 || x > size - 2 || y > size - 2 || occupied.has(tile) || (fish ? terrain[tile] !== 2 : [2, 3].includes(terrain[tile]))) return;
     if (bases.some(b => Math.abs(x - b.x) < 3 && Math.abs(y - b.y) < 3)) return;
     const resource = kind === 'tree' ? 'wood' : kind === 'stone' ? 'stone' : kind === 'gold' || kind === 'relic' ? 'gold' : 'food';
-    const amounts: Record<NodeKind, number> = { tree: 100, berries: 125, gold: 800, stone: 350, sheep: 100, boar: 340, deer: 140, relic: 1, shoreFish: 200, deepFish: 225 };
-    nodes.push({ entity: 'resource', id: 1000 + nodes.length, kind, resource, x, y, amount: amounts[kind], variant: Math.floor(random() * 8), hp: kind === 'boar' ? 75 : kind === 'deer' ? 5 : kind === 'sheep' ? 7 : undefined, owner, destination: null, target: null, cooldown: 0 });
+    const amounts: Record<NodeKind, number> = { tree: 100, berries: 125, gold: 800, stone: 350, sheep: 100, boar: 340, deer: DEER.food, relic: 1, shoreFish: 200, deepFish: 225 };
+    nodes.push({ entity: 'resource', id: 1000 + nodes.length, kind, resource, x, y, amount: amounts[kind], variant: Math.floor(random() * 8), hp: kind === 'boar' ? 75 : kind === 'deer' ? DEER.hp : kind === 'sheep' ? 7 : undefined, owner, destination: null, target: null, cooldown: 0 });
     occupied.add(tile);
   }
   function cluster(kind: NodeKind, cx: number, cy: number, n: number) {

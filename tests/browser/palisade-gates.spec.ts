@@ -2,8 +2,11 @@ import { test,expect,type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
 const step=async(page:Page,s:number)=>page.evaluate(s=>{for(let i=0;i<Math.round(s*10);i++)(window as any).__rts.game.tick(.1);},s);
 async function clickEntity(page:Page,id:number){
- const p=await page.evaluate(id=>{const d=(window as any).__rts,e=d.game.get(id),p=d.renderer.worldToScreen(e.x,e.y);
-  for(let y=-80;y<=10;y+=5)for(let x=-20;x<=20;x+=5)if(d.renderer.hitTest(d.game,p.x+x,p.y+y)?.id===id)return{x:p.x+x,y:p.y+y};throw Error('Cannot hit sprite '+id);},id);
+ // Recentring after Continue can request a new atlas page. Choose an opaque
+ // point only after that page has replaced the temporary fallback sprite.
+ await page.evaluate(async()=>{const d=(window as any).__rts;await new Promise(requestAnimationFrame);await d.renderer.assets.settle();await new Promise(requestAnimationFrame);});
+ const p=await page.evaluate(id=>{const d=(window as any).__rts,e=d.game.get(id),p=d.renderer.worldToScreen(e.x,e.y),canvas=document.querySelector('#world')!,box=canvas.getBoundingClientRect();
+  for(let y=-180;y<=10;y+=5)for(let x=-100;x<=100;x+=5)if(document.elementFromPoint(box.x+p.x+x,box.y+p.y+y)===canvas&&d.renderer.hitTest(d.game,p.x+x,p.y+y)?.id===id)return{x:p.x+x,y:p.y+y};throw Error('Cannot hit sprite '+id);},id);
  const box=await page.locator('#world').boundingBox();if(!box)throw Error('Missing canvas');await page.mouse.click(box.x+p.x,box.y+p.y);
 }
 async function clickPoint(page:Page,x:number,y:number,button:'left'|'right'='left'){
