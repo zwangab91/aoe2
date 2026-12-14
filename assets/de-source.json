@@ -72,7 +72,8 @@
     "heavyMountedCrossbowman": 2701,
     "conquistador": 771,
     "eliteConquistador": 773,
-    "missionary": 775
+    "missionary": 775,
+    "dromon": 1795
   },
   "extraUnits": [
     293,

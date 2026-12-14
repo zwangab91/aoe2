@@ -4821,6 +4821,28 @@
       "Repeatable": true,
       "ResearchTime": 60,
       "internal_name": "Spanish Supremacy"
+    },
+    "warwolf": {
+      "Cost": {
+        "Gold": 400,
+        "Wood": 800
+      },
+      "ID": 461,
+      "LanguageNameId": 7327,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Britons City Rights"
+    },
+    "greekFire": {
+      "Cost": {
+        "Food": 250,
+        "Gold": 300
+      },
+      "ID": 464,
+      "LanguageNameId": 7313,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Byzantines Greek Fire"
     }
   },
   "civilizations": {

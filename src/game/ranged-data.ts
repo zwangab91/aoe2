@@ -2,7 +2,7 @@
 // Accuracy/delay: DE 188329. Flight: DE 147949. Collision export: build unrecorded.
 // Mounted crossbowmen provisionally reuse cavalry-archer flight parameters.
 import type { BuildingKind, UnitKind } from './types';
-export type ProjectileVisual = 'arrow' | 'bolt' | 'axe' | 'stone' | 'cannon' | 'bullet';
+export type ProjectileVisual = 'arrow' | 'bolt' | 'axe' | 'stone' | 'cannon' | 'bullet' | 'fire';
 export interface RangedWeapon { accuracy: number; delay: number; minRange: number; speed: number; dispersion: number; radius: number; arc: number; ballistics: boolean; piercing: boolean; blastScale: number; visual: ProjectileVisual; }
 export const UNIT_WEAPONS: Partial<Record<UnitKind, RangedWeapon>> = {
   archer: {"accuracy":80,"delay":0.35,"minRange":0,"speed":7,"dispersion":0.33,"radius":0.1,"arc":-0.06,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
@@ -33,13 +33,14 @@ export const UNIT_WEAPONS: Partial<Record<UnitKind, RangedWeapon>> = {
   eliteCannonGalleon: {"accuracy":100,"delay":0,"minRange":3,"speed":3.5,"dispersion":0.1,"radius":0.1,"arc":0.4,"ballistics":false,"piercing":false,"blastScale":1,"visual":"cannon"},
   conquistador: {"accuracy":65,"delay":0.404444,"minRange":0,"speed":7.5,"dispersion":0.75,"radius":0.1,"arc":0.1,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bullet"},
   eliteConquistador: {"accuracy":70,"delay":0.404444,"minRange":0,"speed":7.5,"dispersion":0.75,"radius":0.1,"arc":0.1,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bullet"},
+  dromon: {"accuracy":100,"delay":0,"minRange":3,"speed":3.5,"dispersion":0,"radius":0.1,"arc":0.4,"ballistics":false,"piercing":false,"blastScale":1,"visual":"fire"},
 };
 
 export const BUILDING_WEAPONS: Partial<Record<BuildingKind, RangedWeapon>> = {
   townCenter: {"accuracy":100,"delay":0,"minRange":0,"speed":7,"dispersion":0,"radius":0.1,"arc":0.05,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
   tower: {"accuracy":100,"delay":0,"minRange":0,"speed":7,"dispersion":0,"radius":0.1,"arc":0.05,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
   castle: {"accuracy":100,"delay":0,"minRange":0,"speed":7,"dispersion":0,"radius":0.1,"arc":0.05,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
-  bombardTower: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0.3,"ballistics":true,"piercing":false,"blastScale":1,"visual":"cannon"},
+  bombardTower: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0.3,"ballistics":true,"piercing":false,"blastScale":0.25,"visual":"cannon"},
 };
 
 export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number> = {
@@ -106,4 +107,10 @@ export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number>
   conquistador: 0.25,
   eliteConquistador: 0.25,
   missionary: 0.2,
+  dromon: 0.5,
+};
+
+// Five Dromon projectiles/spawn area from DE 147949; native release geometry is unverified.
+export const UNIT_VOLLEYS: Partial<Record<UnitKind, { count: number; spawn: [number, number] }>> = {
+  dromon: {"count":5,"spawn":[1.5,1.5]},
 };

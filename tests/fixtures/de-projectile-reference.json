@@ -176,6 +176,12 @@
       "AccuracyPercent": 70,
       "AttackDelaySeconds": 0.404444,
       "MinRange": 0
+    },
+    "dromon": {
+      "ID": 1795,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
     }
   },
   "buildingAccuracy": {
@@ -190,7 +196,7 @@
     "gameUpdate": 147949,
     "path": "data/full.json.xz",
     "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
-    "scope": "Projectile links, speed, radius, arc, dispersion and Ballistics/Thumb Ring effects. Older than the primary accuracy/delay source. BlastDamage for four area siege launchers is also from this older extraction."
+    "scope": "Projectile links, speed, radius, arc, dispersion and Ballistics/Thumb Ring effects. Older than the primary accuracy/delay source. BlastDamage for four area siege launchers is also from this older extraction. Dromon volley/spawn area and Bombard Tower collateral multiplier also use this older extraction."
   },
   "launchers": {
     "archer": {
@@ -372,6 +378,12 @@
       "ProjectileUnitID": 380,
       "SecondaryProjectileUnit": -1,
       "AccuracyDispersion": "0.75"
+    },
+    "dromon": {
+      "ID": 1795,
+      "ProjectileUnitID": 508,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": 0
     }
   },
   "projectiles": {
@@ -787,6 +799,60 @@
         "VanishMode": 0,
         "AreaEffectSpecials": 0,
         "ProjectileArc": "0.300000"
+      }
+    },
+    "508": {
+      "ID": 508,
+      "Name": "Projectile Dromon",
+      "Speed": "3.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.400000"
+      }
+    },
+    "537": {
+      "ID": 537,
+      "Name": "Projectile BTW (Fire)",
+      "Speed": 3,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.300000"
+      }
+    },
+    "1798": {
+      "ID": 1798,
+      "Name": "Projectile Dromon (Greek Fire)",
+      "Speed": "3.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.400000"
       }
     }
   },
@@ -1860,6 +1926,11 @@
       "ID": 775,
       "radius": 0.2,
       "source": "DE 147949 full extraction"
+    },
+    "dromon": {
+      "ID": 1795,
+      "radius": 0.5,
+      "source": "DE 147949 full extraction; current base statistics come from DE 188329."
     }
   },
   "provisionalFlight": {
@@ -1871,12 +1942,12 @@
     "scorpion": {
       "ID": 279,
       "helpId": 26096,
-      "help": "Build <b>Scorpion</b> (\u2039cost\u203a)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs.  Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); to Heavy Scorpion (Siege Workshop); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
+      "help": "Build <b>Scorpion</b> (‹cost›)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs.  Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); to Heavy Scorpion (Siege Workshop); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
     },
     "heavyScorpion": {
       "ID": 542,
       "helpId": 26439,
-      "help": "Build <b>Heavy Scorpion</b> (\u2039cost\u203a)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs. Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
+      "help": "Build <b>Heavy Scorpion</b> (‹cost›)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs. Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
     }
   },
   "blastUnits": {
@@ -1899,6 +1970,16 @@
       "ID": 36,
       "BlastWidth": 0.5,
       "BlastDamage": "1.000000"
+    },
+    "dromon": {
+      "ID": 1795,
+      "BlastWidth": 0.8,
+      "BlastDamage": "1.000000"
+    },
+    "bombardTower": {
+      "ID": 236,
+      "BlastWidth": 0.0,
+      "BlastDamage": "0.250000"
     }
   },
   "impactSources": {
@@ -1917,5 +1998,17 @@
       "scope": "Scorpion primary target takes full damage; incidental targets take half even if encountered first. Predates DE; current-build behavior still requires comparison."
     },
     "provisionalTravel": "Piercing bolts travel at least to their aim point and otherwise to the launcher attack range. Extra travel beyond that range is not independently verified or implemented."
+  },
+  "unitVolleys": {
+    "dromon": {
+      "TotalProjectiles": 5,
+      "MaxTotalProjectiles": 5,
+      "ProjectileSpawningArea": [
+        "1.500000",
+        "1.500000",
+        "4.000000"
+      ],
+      "SecondaryProjectileUnit": -1
+    }
   }
 }

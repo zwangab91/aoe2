@@ -8,7 +8,7 @@ import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
 import { classDamage, combatStats } from './rules';
-import { BUILDING_WEAPONS, UNIT_WEAPONS } from './ranged-data';
+import { BUILDING_WEAPONS, UNIT_VOLLEYS, UNIT_WEAPONS } from './ranged-data';
 import type { RangedWeapon } from './ranged-data';
 import { interceptPoint, projectilePosition, randomShot, segmentHitsBox, segmentHitsCircle, unitRadius } from './projectiles';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameState, MatchOptions, Order, Owner, Player, Point, Projectile, Resource, ResourceNode, Stance, Tech, Unit, UnitKind } from './types';
@@ -589,6 +589,19 @@ export class Game {
     u.cooldown = Math.max(0, unitStats(u.kind, this.state.players[u.owner], u).cooldown - u.attackWindup.elapsed);
     u.attackWindup = null; return true;
   }
+  private launchUnitVolley(source: Unit, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false) {
+    const volley = UNIT_VOLLEYS[source.kind];
+    for (let i = 0; i < (volley?.count ?? 1); i++) {
+      // Each shot has independent flight, collision and saved state. The source
+      // gives an XY spawn area; exact native geometry/release spacing is unverified.
+      const angle = 2 * Math.PI * (i - 1) / Math.max(1, (volley?.count ?? 1) - 1);
+      const origin = i && volley ? {
+        x: Math.max(0, Math.min(this.state.size - .001, source.x + Math.cos(angle) * volley.spawn[0] / 2)),
+        y: Math.max(0, Math.min(this.state.size - .001, source.y + Math.sin(angle) * volley.spawn[1] / 2)),
+      } : source;
+      this.launchProjectile(source, point, target, weapon, ground, origin);
+    }
+  }
   private launchProjectile(source: Unit | Building, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false, origin: Point = source) {
     const p = this.state.players[source.owner];
     const spanishCannon = p.civilization === 'spanish' && source.entity === 'unit' && (UNITS[source.kind].base ?? source.kind) === 'cannonGalleon';
@@ -605,7 +618,8 @@ export class Game {
       const angle = randomShot(this.state) * Math.PI * 2, radius = Math.sqrt(randomShot(this.state)) * weapon.dispersion * distance(origin, aim);
       aim.x += Math.cos(angle) * radius; aim.y += Math.sin(angle) * radius;
     }
-    const def = source.entity === 'unit' ? UNITS[source.kind] : undefined;
+    const def = source.entity === 'unit' ? unitStats(source.kind, p, source) : undefined;
+    const splash = def?.splash ?? (source.entity === 'building' ? buildingStats(source.kind, p).splash : undefined);
     if (weapon.piercing && source.entity === 'unit') {
       const length = distance(source, aim), range = Math.max(length, unitStats(source.kind, p, source).range);
       // Provisional travel cap: native extra reach beyond attack range is unverified.
@@ -614,10 +628,11 @@ export class Game {
     this.state.projectiles.push({
       id: this.state.nextId++, sourceId: source.id, owner: source.owner, target: target?.id ?? null,
       x: origin.x, y: origin.y, tx: aim.x, ty: aim.y, elapsed: 0, duration: Math.max(.05, distance(origin, aim) / weapon.speed),
-      attacks: { ...combatStats(source, p).attacks }, radius: weapon.radius, blastRadius: def?.splash ?? (ground ? .35 : 0),
+      attacks: { ...combatStats(source, p).attacks }, radius: weapon.radius, blastRadius: splash ?? (ground ? .35 : 0),
       splashAllies: ground || !!def?.splashAllies, splashScale: weapon.blastScale, ground, hitIds: weapon.piercing ? [] : null,
       volley: 1,
-      ...(ground && def?.cutsTrees ? { cutsTrees: def.cutsTrees } : {}), visual: weapon.visual, arc: weapon.arc,
+      ...(ground && def?.cutsTrees ? { cutsTrees: def.cutsTrees } : {}),
+      visual: source.entity === 'building' && source.kind === 'bombardTower' && p.techs.includes('greekFire') ? 'fire' : weapon.visual, arc: weapon.arc,
     });
   }
   private projectileHit(shot: Projectile, target: Unit | Building, multiplier: number) {
@@ -678,7 +693,7 @@ export class Game {
     u.path = []; u.facing = point.x-u.x-(point.y-u.y) >= 0 ? 1 : -1;
     if (u.kind === 'trebuchet' && u.packed) { u.work += dt; if (u.work < 5) return; u.packed = false; u.work = 0; }
     const weapon = UNIT_WEAPONS[u.kind];
-    if (weapon && this.readyRangedShot(u, null, point, weapon, attackDt)) this.launchProjectile(u, point, null, weapon, true);
+    if (weapon && this.readyRangedShot(u, null, point, weapon, attackDt)) this.launchUnitVolley(u, point, null, weapon, true);
   }
   private fight(u: Unit, target: Unit | Building, dt: number, chase = true, attackDt = dt) {
     const p = this.state.players[u.owner], d = unitStats(u.kind, p), range = entityDistance(u, target);
@@ -688,7 +703,7 @@ export class Game {
     u.path = []; u.facing = target.x - u.x - (target.y - u.y) >= 0 ? 1 : -1;
     if (u.kind === 'trebuchet' && u.packed) { u.work += dt; if (u.work < 5) return; u.packed = false; u.work = 0; }
     const weapon = UNIT_WEAPONS[u.kind];
-    if (weapon) { if (this.readyRangedShot(u, target.id, target, weapon, attackDt)) this.launchProjectile(u, target, target, weapon); return; }
+    if (weapon) { if (this.readyRangedShot(u, target.id, target, weapon, attackDt)) this.launchUnitVolley(u, target, target, weapon); return; }
     if (u.cooldown > 0) return;
     this.damage(target, attackDamage(u, target, this.state), u);
     const splash = d.splash ?? ((d.base ?? u.kind) === 'cataphract' && p.techs.includes('logistica') ? .7 : 0);
@@ -699,7 +714,9 @@ export class Game {
     if (target.entity === 'unit' && target.hp > 0 && target.stance !== 'noAttack' && !isMonk(target.kind) && target.order.type === 'idle') { if (target.kind === 'villager') this.transition(target, { type: 'attack', target: u.id }); }
   }
   private damage(target: Unit | Building, amount: number, attacker: { owner: Owner }) {
-    if (target.hp <= 0) return; target.hp -= Math.max(1, amount);
+    // classDamage applies the base-hit minimum before collateral multipliers.
+    // Reapplying it here would turn a quarter-strength splash hit into full damage.
+    if (target.hp <= 0 || amount <= 0) return; target.hp -= amount;
     if (target.owner === 1 && this.state.time - target.lastHit > 15 && !this.state.events.some(e => e.type === 'battle' && this.state.time - e.time < 12)) this.notify('Your forces are under attack!', 'battle', target);
     target.lastHit = this.state.time;
     if (target.hp <= 0) {

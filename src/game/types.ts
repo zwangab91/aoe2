@@ -11,7 +11,7 @@ export type UnitKind = 'villager' | 'militia' | 'manAtArms' | 'longSwordsman' | 
   | 'scorpion' | 'heavyScorpion' | 'trebuchet' | 'bombardCannon' | 'handCannoneer' | 'monk'
   | 'longbowman' | 'eliteLongbowman' | 'throwingAxeman' | 'eliteThrowingAxeman' | 'cataphract' | 'eliteCataphract'
   | 'conquistador' | 'eliteConquistador' | 'missionary'
-  | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon'
+  | 'fishingShip' | 'transportShip' | 'tradeCog' | 'tradeCart' | 'galley' | 'warGalley' | 'galleon' | 'dromon'
   | 'mountedCrossbowman' | 'heavyMountedCrossbowman'
   | 'fireGalley' | 'fireShip' | 'fastFireShip' | 'demolitionRaft' | 'demolitionShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'petard' | 'king' | 'commander';
 export type BuildingKind = 'townCenter' | 'house' | 'barracks' | 'archery' | 'stable' | 'mill' | 'lumberCamp' | 'miningCamp' | 'farm' | 'tower' | 'castle' | 'blacksmith'
@@ -32,7 +32,7 @@ export type Tech = 'feudal' | 'castleAge' | 'imperialAge' | 'loom' | 'wheelbarro
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
   | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull'
   | 'heavyMountedCrossbowman' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'
-  | 'eliteConquistador' | 'inquisition' | 'supremacy'
+  | 'eliteConquistador' | 'inquisition' | 'supremacy' | 'warwolf' | 'greekFire'
   | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
 export type Point = { x: number; y: number };
 export type Difficulty = 'relaxed' | 'standard' | 'veteran';

@@ -101,11 +101,18 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
     if (d.class !== 'skirmisher') s.cooldown *= d.class === 'cavalryArcher' ? .9 : .85;
   }
   if (isShip(kind)) { s.pierceArmor += count(p, 'careening', 'dryDock'); s.speed *= 1.1 ** count(p, 'clinkerConstruction', 'carvelHull'); }
+  if (kind === 'trebuchet' && has(p, 'warwolf')) { s.splash = .5; s.accuracy = 100; }
+  if (has(p, 'greekFire')) {
+    if ((d.base ?? kind) === 'fireGalley') s.range++;
+    if (kind === 'dromon') s.splash = (d.splash ?? 0) + .2;
+  }
+  if (kind === 'dromon' && has(p, 'chemistry')) s.attack++;
   if (p.civilization === 'byzantines' && (d.base ?? kind) === 'fireGalley') s.cooldown /= 1.25;
   // The older Spanish effect targets Hand Cannoneers/cannons, not Conquistadors.
   if (p.civilization === 'spanish' && ['handCannoneer', 'bombardCannon', 'cannonGalleon'].includes(d.base ?? kind)) s.cooldown *= .85;
   if (['tradeCog', 'tradeCart'].includes(kind) && has(p, 'caravan')) s.speed *= 1.5;
-  if (has(p, 'siegeEngineers') && d.class === 'siege' && d.range > 2) s.range++;
+  if (has(p, 'siegeEngineers') && (d.class === 'siege' && d.range > 2 || kind === 'dromon')) s.range++;
+  if (kind === 'dromon' && has(p, 'siegeEngineers')) s.vision = (s.vision ?? 14) + 1;
   if (isMonk(kind)) { s.hp += has(p, 'sanctity') ? 15 : 0; s.speed *= has(p, 'fervor') ? 1.15 : 1; s.range += has(p, 'blockPrinting') ? 3 : 0; }
   if (kind === 'missionary' && has(p, 'inquisition')) { s.range++; s.vision = (s.vision ?? 9) + 1; }
   if (isRam(kind)) s.speed += (unit?.cargo.length ?? 0) * .05;
@@ -130,7 +137,7 @@ export function buildingStats(kind: BuildingKind, p: Player) {
   hp *= 1.1 ** n * (p.civilization === 'byzantines' ? 1 + p.age * .1 : 1);
   if (kind === 'castle' && has(p,'hoardings')) hp += 1000;
   const vision = d.vision ?? (kind === 'townCenter' || kind === 'castle' ? 8 : 6);
-  return { hp: Math.round(hp), bonuses, attack: attack ? attack + (kind === 'bombardTower' ? 0 : arrows + Number(has(p, 'chemistry'))) : 0,
+  return { hp: Math.round(hp), bonuses, splash: kind === 'bombardTower' && has(p, 'greekFire') ? .5 : 0, attack: attack ? attack + (kind === 'bombardTower' ? 0 : arrows + Number(has(p, 'chemistry'))) : 0,
     range: attack ? (d.range ?? 0) + (kind === 'townCenter' ? 0 : arrows) : 0, armor: armor + n, pierceArmor: pierceArmor + n, bonusArmor: n * 3,
     vision: vision + (kind === 'outpost' ? (p.age-1)*2 : 0) + (attack ? arrows : 0) + 4 * count(p, 'townWatch', 'townPatrol') };
 }
@@ -250,6 +257,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   if (has(p, 'siegeEngineers')) {
     if (kind === 'petard') { multiply(11, 140); multiply(22, 140); multiply(26, 140); }
     else if (base === 'demolitionRaft') multiply(11, 140);
+    else if (kind === 'dromon') { multiply(11, 120); multiply(22, 120); multiply(26, 120); }
     else if (def.class === 'siege') multiply(11, 120);
   }
   return { attacks, armors: { ...profile.armors, 3: s.pierceArmor, 4: s.armor } };

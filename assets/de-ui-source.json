@@ -219,7 +219,10 @@
     "unit:missionary": "img/Unit/107.png",
     "tech:inquisition": "img/Tech/33.png",
     "tech:supremacy": "img/Tech/107.png",
-    "tech:eliteConquistador": "img/Unit/489.png"
+    "tech:eliteConquistador": "img/Unit/489.png",
+    "unit:dromon": "img/Unit/406.png",
+    "tech:warwolf": "img/Tech/107.png",
+    "tech:greekFire": "img/Tech/33.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1156,6 +1159,21 @@
     },
     "tech:eliteConquistador": {
       "upgradeTo": "eliteConquistador"
+    },
+    "unit:dromon": {
+      "node_id": 1795,
+      "picture_index": 406,
+      "name": "Dromon"
+    },
+    "tech:warwolf": {
+      "node_id": 461,
+      "picture_index": 107,
+      "name": "Warwolf"
+    },
+    "tech:greekFire": {
+      "node_id": 464,
+      "picture_index": 33,
+      "name": "Greek Fire"
     }
   },
   "missing": [

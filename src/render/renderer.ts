@@ -264,7 +264,13 @@ export class Renderer {
       const arc = Math.sin(t * Math.PI) * Math.min(180, Math.abs(shot.arc) * Math.hypot(end[0] - start[0], end[1] - start[1]));
       const x = start[0] + (end[0] - start[0]) * t, y = start[1] + (end[1] - start[1]) * t - arc - 18 * (shot.ground ? 1 - t : 1);
       ctx.save();
-      if (shot.visual === 'stone' || shot.visual === 'cannon' || shot.visual === 'bullet') {
+      if (shot.visual === 'fire') {
+        // Original fallback effect; native DE projectile sprites are not installed.
+        const direction = Math.atan2(end[1] - start[1], end[0] - start[0]);
+        ctx.translate(x, y); ctx.rotate(direction);
+        polygon(ctx, [[5, 0], [-3, -5], [-15, -2], [-9, 1], [-14, 4], [-2, 4]], '#ef7f29');
+        ctx.fillStyle = '#ffe0a2'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (shot.visual === 'stone' || shot.visual === 'cannon' || shot.visual === 'bullet') {
         ctx.fillStyle = '#0005'; ctx.beginPath(); ctx.ellipse(x, y + arc + 18, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = shot.visual === 'stone' ? '#96846a' : shot.visual === 'bullet' ? '#ead6ac' : '#292a25';
         ctx.strokeStyle = '#191a17'; ctx.lineWidth = 1;

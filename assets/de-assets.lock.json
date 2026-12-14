@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 13256,
-  "pages": 241,
-  "packSha256": "dc62a6369f363f3cd7e5eb52cd783c5178d032c7ec648d33b0d4ec8c44936af6",
+  "frames": 13304,
+  "pages": 244,
+  "packSha256": "fb30df02b46a589f1b75ae5546c571c657455f57235afb2e04e5231066663856",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -1463,6 +1463,36 @@
       "path": "u_shp_demo_ship-0.5c41cafb88.webp",
       "bytes": 31908,
       "sha256": "3cc0d16dc59cf603e29cc3982a22bec83b5247f2c003f3d8dd6f9b2f14d47736"
+    },
+    {
+      "path": "u_shp_dromon_attack-0-mask.07dfd5082e.webp",
+      "bytes": 67152,
+      "sha256": "f71a774aefff7292d01acbee54627d8aeed3368cb49791c04bb6e3d9743528c5"
+    },
+    {
+      "path": "u_shp_dromon_attack-0.1bcfd9f85a.webp",
+      "bytes": 102056,
+      "sha256": "43cf2cc88fc537cc4138fc2ef480e3ba48e407fd7a894d4bb6e8f05c3950888d"
+    },
+    {
+      "path": "u_shp_dromon_walk-0-mask.acaa8a44b3.webp",
+      "bytes": 92418,
+      "sha256": "bf63e6a32f7b7059409f25ce660cdf4763744fac24d7844218b207e283cea7c0"
+    },
+    {
+      "path": "u_shp_dromon_walk-0.eb2c316f56.webp",
+      "bytes": 156282,
+      "sha256": "5f1a32cc5d34e4852ab6626b41c1ff935b58877416e11ca516969db099ab7d86"
+    },
+    {
+      "path": "u_shp_dromon-0-mask.1c59469d35.webp",
+      "bytes": 41040,
+      "sha256": "e885785ab5f5202343f39fff4ac0b04f9292fdaf47917e44dfc7c3f2159eb698"
+    },
+    {
+      "path": "u_shp_dromon-0.741e810255.webp",
+      "bytes": 59136,
+      "sha256": "e4af494a47fcbfd9a7688c0a4b2303ed39e0587e2fb7e45fe9a7cea8cd6fd879"
     },
     {
       "path": "u_shp_elite_cannon_galleon-0-mask.23387d85e2.webp",

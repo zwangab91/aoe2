@@ -918,6 +918,80 @@
       "Trait": 2,
       "TraitPiece": 0,
       "internal_name": "CNGAU"
+    },
+    "dromon": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 8,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 8,
+          "Class": 4
+        },
+        {
+          "Amount": 34,
+          "Class": 11
+        },
+        {
+          "Amount": 2,
+          "Class": 20
+        },
+        {
+          "Amount": 15,
+          "Class": 22
+        },
+        {
+          "Amount": 9,
+          "Class": 26
+        }
+      ],
+      "BlastWidth": 0.8,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 150,
+        "Wood": 175
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 125,
+      "ID": 1795,
+      "LanguageNameId": 5055,
+      "LineOfSight": 14,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 3,
+      "PierceArmor": 6,
+      "Range": 12,
+      "RechargeRate": 0,
+      "ReloadTime": 8,
+      "Speed": 1.15,
+      "TrainTime": 65,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "DROMON"
     }
   },
   "techs": {
@@ -1057,7 +1131,8 @@
     "28377": "Research <b>Shipwright</b> (‹cost›)<br>\nShips cost -20% wood and build +50% faster.",
     "528003": "Research <b>Clinker Construction</b> (‹cost›)<br>\nShips move +10% faster.",
     "528004": "Research <b>Carvel Hull</b> (‹cost›)<br>\nShips move +10% faster.",
-    "528005": "Research <b>Fishing Lines</b> (‹cost›)<br>\nFishing Ships gather +10% faster and carry +5."
+    "528005": "Research <b>Fishing Lines</b> (‹cost›)<br>\nFishing Ships gather +10% faster and carry +5.",
+    "26055": "Build <b>Dromon</b> (‹cost›)<br>\nAnti-building Siege Warship with long range blast attack, but cannot attack enemies at close range. Strong vs. buildings. Weak vs. units at close range.<br>\n<i>Upgrades: attack, range, armor, speed, cost, creation speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
   },
   "navalTrees": {
     "britons": [
@@ -1754,16 +1829,34 @@
         "building_id": 209,
         "link_id": null,
         "picture_index": 97
+      },
+      {
+        "age_id": 4,
+        "building_id": 45,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105055,
+        "id": "Unit_1795_45",
+        "link_id": 532,
+        "link_node_type": "BuildingTech",
+        "name": "Dromon",
+        "name_string_id": 14055,
+        "node_id": 1795,
+        "node_status": "ResearchedCompleted",
+        "node_type": "RegionalUnit",
+        "picture_index": 406,
+        "row": 7,
+        "use_type": "Unit"
       }
     ]
   },
   "remaining": [
     "Hulk/War Hulk/Carrack multi-projectile attacks",
-    "Dromon volleys",
     "Siphons",
     "Incendiaries",
     "Whales and oysters",
-    "Projectile travel and collision"
+    "Native projectile release geometry, scatter, collision and naval friendly-fire comparison"
   ],
   "civilizations": {
     "britons": {
@@ -1834,7 +1927,8 @@
         539,
         545,
         1103,
-        1104
+        1104,
+        1795
       ],
       "Tech": [
         34,
