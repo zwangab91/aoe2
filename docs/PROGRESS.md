@@ -346,3 +346,11 @@ Corrected additive stacking in lumber/mining work rates and Wheelbarrow/Hand Car
 A new economic fixture distinguishes the current pinned DE 188329 prices/help from older DE 147949 effect operators and worker rates. Carrying limits, integer collection cycles, farm walking and Heavy Plow carry/existing-farm interactions remain explicitly open; this checkpoint does not establish complete economy parity.
 
 All 219 local simulation/data/asset checks and all 59 browser cases pass, including six new economic cases and a HUD research/Save/Continue/canvas-command case. TypeScript and both builds pass. The refreshed production server passed normal-browser live gathering and movement checks against saved elapsed game time, without an exposed test API, runtime errors or failed requests. The personal preview continues on port 3001. The broader DE parity goal stays active.
+
+## Reseeding wait checkpoint
+
+Fixed an empty-delivery loop when an exhausted Farm or Fish Trap had auto-reseed enabled but insufficient wood. Workers now deliver any last food once and wait by the source. They rebuild once their own side can afford it, retain the order through saves, and remain responsive to manual orders, disabled auto-reseed and source destruction. The selected-worker status now explains the wood shortage. No save-schema change is needed.
+
+All 222 local simulation/data/asset checks and all 61 browser cases pass, along with TypeScript and both builds. Three new simulation cases cover land/water workers and both players; two browser cases cover actual gather commands, Save/Continue, a Market wood purchase and resumed work. A fresh production browser also verified stationary waiting followed by a paid rebuild and gathering, without development APIs, application errors or failed requests. The live preview server is updated on port 3001.
+
+The separate carrying/existing-farm audit remains unresolved. The older resource-237 effect belongs to Folwark collection; current farm-help strings describe a smaller addition to existing farms but do not specify its arithmetic. Reference leads and the unconfirmed network-access request are recorded in PARITY.md. The wider DE parity goal stays active.

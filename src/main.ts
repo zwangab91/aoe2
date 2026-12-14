@@ -624,7 +624,12 @@ class App {
     if (unit.kind === 'trebuchet' && order.type === 'idle') return unit.packed ? 'Packed · ready to move' : 'Deployed · ready to fire';
     if (isMonk(unit.kind)) return `${unit.relicId ? 'Carrying relic · ' : ''}${order.type} · ${Math.floor(unit.faith)}% faith`;
     if (order.type === 'idle') return 'Awaiting orders';
-    if (order.type === 'gather') return `Gathering ${RESOURCE_NAMES[unit.carryKind].toLowerCase()} · carrying ${Math.floor(unit.carrying)}`;
+    if (order.type === 'gather') {
+      const source = this.game.get(order.target);
+      if (source?.entity === 'building' && ['farm', 'fishTrap'].includes(source.kind) && source.autoReseed && source.progress === 1 && source.amount <= 0)
+        return 'Waiting for wood to reseed';
+      return `Gathering ${RESOURCE_NAMES[unit.carryKind].toLowerCase()} · carrying ${Math.floor(unit.carrying)}`;
+    }
     if (order.type === 'return') return `Delivering ${Math.floor(unit.carrying)} ${unit.carryKind}`;
     if (order.type === 'build') return 'Constructing a building';
     if (order.type === 'attack') return 'Engaging the enemy';

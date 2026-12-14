@@ -538,6 +538,11 @@ export class Game {
             target.amount = target.kind === 'fishTrap' ? 715 : farmFood(p);
             this.transition(u, { type: 'build', target: target.id }); return;
           }
+          // Deliver the final load once, then wait by the source for wood.
+          // Empty return trips waste time and repeatedly restart this order.
+          if (u.carrying > 0) this.returnResources(u, target.id);
+          else this.move(u, target, dt, .4, BUILDINGS[target.kind].size / 2);
+          return;
         }
       }
       if (u.carrying >= carryCapacity(p, target, u.kind) - 1e-6 || target.amount <= 0) { this.returnResources(u, target.id); return; }
