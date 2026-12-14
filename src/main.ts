@@ -13,7 +13,7 @@ import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { TREASON_GOLD, TREASON_SECONDS } from './game/intelligence';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate } from './game/rules';
+import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
@@ -367,6 +367,14 @@ class App {
     else if (action === 'attackGround' || action === 'unload' || action === 'garrison' || action === 'patrol' || action === 'guard' || action === 'follow') { this.commandMode = action; this.placement = null; this.attackMove = false; this.forceMove = false; }
     else if (action === 'stance') { this.execute({ type: 'stance', ids: [...this.selected], stance: kind as Stance }); this.signature = ''; }
     else if (action === 'formation') { this.execute({ type: 'formation', ids: [...this.selected], formation: kind as Formation }); this.signature = ''; }
+    else if (action === 'hold-production') {
+      const b = this.firstSelected();
+      if (b?.entity === 'building' && canHoldProduction(b.kind)) {
+        const inside = b.rallyTarget !== b.id, point = inside ? { x: b.x, y: b.y } : { x: b.x, y: Math.min(this.game.state.size - .5, b.y + BUILDINGS[b.kind].size / 2 + 1) };
+        this.execute({ type: 'command', ids: [b.id], point, ...(inside ? { target: b.id } : {}) });
+      }
+      this.signature = '';
+    }
     else if (action === 'ungarrison') { const b = this.firstSelected(); if (b) this.execute({ type: 'ungarrison', id: b.id }); this.signature = ''; }
     else if (action === 'gate') { const b = this.firstSelected(); if (b) this.execute({ type: 'gate', id: b.id }); this.signature = ''; }
     else if (action === 'reseed') { const b = this.firstSelected(); if (b?.entity === 'building') this.execute({ type: 'reseed', id: b.id }); this.signature = ''; }
@@ -603,13 +611,14 @@ class App {
     for (const id of this.selected) { const entity = this.game.get(id); if (!entity || !this.game.isSelectable(entity)) this.selected.delete(id); }
     const selected = this.firstSelected();
     const selectedPlayer = selected && selected.entity !== 'resource' ? state.players[selected.owner] : null;
-    const signature = JSON.stringify({ spies: selected?.entity==='building'&&selected.kind==='castle'&&state.options.mode!=='regicide'&&!player.techs.includes('spies')?this.game.cost('tech','spies').gold:null, resourceDead:selected?.entity==='resource'&&isAnimalCarcass(selected), art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.owner ?? 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed,selected.militaryKills,selected.observedCombat] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
+    const signature = JSON.stringify({ spies: selected?.entity==='building'&&selected.kind==='castle'&&state.options.mode!=='regicide'&&!player.techs.includes('spies')?this.game.cost('tech','spies').gold:null, resourceDead:selected?.entity==='resource'&&isAnimalCarcass(selected), art:deUI.revision ? 0 : deAssets.revision, ui:deUI.revision, ids: [...this.selected].map(id => { const e = this.game.get(id); return [id, e?.kind, e?.owner ?? 0]; }), kind: selected?.kind, ownerAge: selectedPlayer?.age, ownerTechs: selectedPlayer?.techs, tab: this.tab, age: player.age, techs: player.techs, research: player.research, done: selected?.entity === 'building' ? [selected.progress === 1, selected.garrison.length, selected.rallyTarget === selected.id, selected.attackTarget, selected.gateLocked, selected.autoReseed, selected.relics.length] : selected?.entity === 'unit' ? [selected.stance, selected.formation, selected.garrisonedIn, selected.cargo.length,selected.packed,selected.militaryKills,selected.observedCombat] : true, market: selected?.entity === 'building' && selected.kind === 'market' ? state.market : null, status: state.status });
     if (signature !== this.signature) { this.signature = signature; this.renderSelection(selected); this.renderActions(selected); deUI.hydrate(); }
     if (selected && selected.entity !== 'resource') {
       const hp = $('#selected-hp'); if (hp) hp.textContent = `${Math.ceil(selected.hp)} / ${selected.maxHp}`;
       const shots = $('#selected-projectiles'); if (shots && selected.entity === 'building') shots.textContent = String(buildingVolley(selected, state));
       const bar = $('#selected-health-fill'); if (bar) bar.style.width = `${Math.max(0, selected.hp / selected.maxHp) * 100}%`;
       const order = $('#selected-status'); if (order) order.textContent = selected.owner === 2 ? selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : 'Enemy building' : 'Enemy unit' : selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
+      if (order && selected.entity === 'building' && selected.owner === 1 && (selected.garrison.length || selected.rallyTarget === selected.id && canHoldProduction(selected.kind))) order.textContent += ` · ${selected.garrison.length} / ${BUILDINGS[selected.kind].garrison} garrisoned`;
       if (order && selected.entity === 'unit' && selected.owner === 1 && UNITS[selected.kind].charge) order.textContent += (selected.charge ?? 1) >= 1 ? ' · Charge ready' : ` · Charge ${Math.floor((selected.charge ?? 0) * 100)}%`;
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining${selected.kind === 'sheep' && selected.owner === 1 && selected.hp! > 0 ? selected.destination ? ' · Moving' + (selected.herdQueue?.length ? ` · ${selected.herdQueue.length} queued` : '') : ' · Idle' : ''}`; }
     this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
@@ -630,7 +639,7 @@ class App {
 
   unitStatus(unit: Unit) {
     const order = unit.order;
-    if (unit.garrisonedIn) return this.game.get(unit.garrisonedIn)?.entity === 'unit' ? 'Aboard carrier' : 'Garrisoned · healing';
+    if (unit.garrisonedIn) { const host=this.game.get(unit.garrisonedIn); return host?.entity === 'unit' ? 'Aboard carrier' : host?.entity === 'building' && garrisonHealRate(host.kind, this.game.state.players[host.owner]) > 0 ? 'Garrisoned · healing' : 'Garrisoned'; }
     if (UNITS[unit.kind].cargo) return `${unit.cargo.length} / ${cargoCapacity(unit.kind,this.game.state.players[unit.owner])} passengers · ${order.type}`;
     if (order.type === 'trade') return order.returning ? `Returning with ${order.loaded} gold` : 'Traveling to trading partner';
     if (order.type === 'board') return 'Boarding carrier';
@@ -750,7 +759,8 @@ class App {
         if (entity.kind === 'market') for (const r of ['food','wood','stone'] as const) {
           html += this.commandCard('trade-buy',r,`Buy 100 ${r}`,`Spend ${this.game.marketPrice(r,true)} gold. Market prices change after every trade.`,'gold',{gold:this.game.marketPrice(r,true)}) + this.commandCard('trade-sell',r,`Sell 100 ${r}`,`Receive ${this.game.marketPrice(r,false)} gold.`,r,{[r]:100});
         }
-        if (BUILDINGS[entity.kind].garrison) html += this.commandCard('ungarrison','',`Ungarrison (${entity.garrison.length})`,'Release garrisoned units.','arrow');
+        if (canHoldProduction(entity.kind)) html += this.commandCard('hold-production','',entity.rallyTarget === entity.id ? 'Train outside' : 'Train inside',entity.rallyTarget === entity.id ? 'Send future recruits outside. Units already inside stay until you release them.' : `Keep new recruits inside, up to ${BUILDINGS[entity.kind].garrison} units. When full, recruits appear outside if an exit is free. You can also right-click this building to set its rally point inside.`, 'castle');
+        if (BUILDINGS[entity.kind].garrison) html += this.commandCard('ungarrison','',`Ungarrison (${entity.garrison.length})`,'Release units through free exits and follow the current rally point. Blocked units stay inside.','arrow');
         if (isGate(entity.kind)) html += this.commandCard('gate','',entity.gateLocked ? 'Unlock gate' : 'Lock gate','Control friendly passage.','shield');
         if (entity.kind === 'farm' || entity.kind === 'fishTrap') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off',`Reseeding costs ${BUILDINGS[entity.kind].cost.wood} wood.`,'food');
         html += this.commandCard('delete','','Delete building','Remove the selected building.','close',{},'Del');

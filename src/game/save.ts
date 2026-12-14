@@ -1,6 +1,6 @@
 import { SCENARIOS, GAME_MODES } from './scenarios';
 import { BUILDINGS, CIVILIZATIONS, DEFAULT_OPTIONS, NODE_NAMES, TECHS, UNITS } from './data';
-import { adjustedCost, canCarryKind, grantFreeTechnologies, isShip, isLandCarrier, refreshStats, upgradedUnit } from './rules';
+import { adjustedCost, canCarryKind, canGarrisonKind, unitHasProducer, grantFreeTechnologies, isShip, isLandCarrier, refreshStats, upgradedUnit } from './rules';
 import { validTowerUnload } from './siege-tower';
 import { TREASON_SECONDS } from './intelligence';
 import { LEGACY_LAND_TECH_COSTS, LEGACY_LAND_UNIT_COSTS } from './legacy-costs';
@@ -137,7 +137,8 @@ export function readSave(json: string): GameState {
   const checkRelic = (id: number) => { if (storedRelics.has(id) || !state.nodes.some(n => n.id === id && n.kind === 'relic' && n.amount === 0)) fail(); storedRelics.add(id); };
   for (const b of state.buildings) {
     for (const id of b.relics) checkRelic(id);
-    for (const id of b.garrison) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.garrisonedIn === b.id && u.owner === b.owner)) fail(); garrisoned.add(id); }
+    if (b.garrison.length > (BUILDINGS[b.kind].garrison ?? 0) || b.garrison.length && b.progress < 1) fail();
+    for (const id of b.garrison) { if (garrisoned.has(id) || !state.units.some(u => u.id === id && u.garrisonedIn === b.id && u.owner === b.owner && (canGarrisonKind(u.kind, b.kind) || unitHasProducer(u.kind, b.kind)))) fail(); garrisoned.add(id); }
   }
   for (const carrier of state.units) {
     // Converted transports can retain more passengers than their new owner's

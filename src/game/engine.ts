@@ -14,7 +14,7 @@ import { isLandCarrier } from './rules';
 import { isTowerWall, towerCrossings, validTowerUnload } from './siege-tower';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
-import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
+import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile, unitHasProducer } from './rules';
 import { classDamage, combatStats } from './rules';
 import { populationBonus, researchTime } from './rules';
 import { BUILDING_WEAPONS, UNIT_VOLLEYS, UNIT_WEAPONS } from './ranged-data';
@@ -409,10 +409,28 @@ export class Game {
     this.state.players[owner].resources[buy ? resource : 'gold'] += buy ? 100 : price;
     this.state.market[resource] = Math.max(20, Math.min(999, this.state.market[resource] + (buy ? 3 : -3))); return null;
   }
-  ungarrison(id: number) {
+  private followRally(u: Unit, b: Building) {
+    if (!b.rally || b.rallyTarget === b.id) { this.setOrder(u, { type: 'idle' }); return; }
+    const target = b.rallyTarget ? this.get(b.rallyTarget) : undefined;
+    const route = target?.entity === 'building' ? this.tradeRoute(u, target) : null;
+    if (route) this.setOrder(u, route);
+    else if (target && this.isVisible(target, u.owner) && canGather(u, target) && isGatherable(target)) this.setOrder(u, { type: 'gather', target: target.id });
+    else if (target?.entity === 'building' && target.owner === u.owner && target.hp > 0 && target.progress === 1 && canGarrisonKind(u.kind, target.kind)) this.setOrder(u, { type: 'garrison', target: target.id });
+    else this.setOrder(u, { type: 'move', ...this.openPoint(b.rally, u.owner, isShip(u.kind) ? 'water' : 'land') });
+  }
+  ungarrison(id: number, forced = false) {
     const b = this.get(id); if (b?.entity === 'unit' && isLandCarrier(b.kind)) { this.releaseLandCarrier(b); return; } if (b?.entity !== 'building') return;
-    for (const uid of b.garrison) { const u = this.get(uid); if (u?.entity !== 'unit') continue; u.garrisonedIn = null; Object.assign(u, this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, u.owner)); this.setOrder(u, b.rally ? { type: 'move', ...b.rally } : { type: 'idle' }); }
-    b.garrison = [];
+    const remaining: number[] = [];
+    for (const uid of b.garrison) {
+      const u = this.get(uid); if (u?.entity !== 'unit' || u.hp <= 0) continue;
+      // Normal unloading uses distinct free perimeter tiles in the unit's domain.
+      // Destruction/conversion retains the existing emergency evacuation policy.
+      const point = this.spawnPoint(b, u.kind) ?? (forced ? this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, u.owner, isShip(u.kind) ? 'water' : 'land') : null);
+      if (!point) { remaining.push(uid); continue; }
+      u.garrisonedIn = null; Object.assign(u, point);
+      if (forced) this.setOrder(u, { type: 'idle' }); else this.followRally(u, b);
+    }
+    b.garrison = remaining;
   }
   toggleGate(id: number, owner: Owner = 1) { const b = this.get(id); if (b?.entity === 'building' && b.owner === owner && isGate(b.kind)) { b.gateLocked = !b.gateLocked; this.rebuildGrid(); } }
   resign(owner: Owner = 1) { this.state.players[owner].resigned = true; this.checkVictory(0); }
@@ -672,7 +690,7 @@ export class Game {
       return;
     }
     if (target.entity === 'building') {
-      this.ungarrison(target.id);
+      this.ungarrison(target.id, true);
       for (const q of target.queue) if (q.type === 'tech') enemy.research = enemy.research.filter(t => t !== q.kind);
       target.queue = []; target.rally = null; target.rallyTarget = null; target.attackTarget = null;
     } else { this.setOrder(target, { type: 'idle' }); for (const id of target.cargo) { const passenger = this.get(id); if (passenger?.entity === 'unit') { passenger.owner = u.owner; refreshStats(passenger,p); this.setOrder(passenger,{ type: 'idle' }); } } }
@@ -868,14 +886,13 @@ export class Game {
     const job = b.queue[0]; if (!job || job.type === 'unit' && this.population(b.owner) >= this.capacity(b.owner)) return;
     job.elapsed += dt; if (job.elapsed + 1e-8 < job.duration) return;
     if (job.type === 'unit') {
-      const kind = upgradedUnit(job.kind as UnitKind, this.state.players[b.owner]), spawn = this.spawnPoint(b,kind);
+      const kind = upgradedUnit(job.kind as UnitKind, this.state.players[b.owner]);
+      const hold = b.rallyTarget === b.id && unitHasProducer(kind, b.kind) && b.garrison.length < (BUILDINGS[b.kind].garrison ?? 0);
+      const spawn = hold ? b : this.spawnPoint(b, kind);
       if (!spawn) { job.elapsed = job.duration; return; }
-      const u = this.addUnit(kind,b.owner,spawn.x,spawn.y);
-      const rallyTarget = b.rallyTarget ? this.get(b.rallyTarget) : undefined;
-      const route = rallyTarget?.entity === 'building' ? this.tradeRoute(u,rallyTarget) : null;
-      if (route) this.setOrder(u,route);
-      else if (rallyTarget && this.isVisible(rallyTarget, u.owner) && canGather(u,rallyTarget) && isGatherable(rallyTarget)) this.setOrder(u, { type: 'gather', target: rallyTarget.id });
-      else if (b.rally) this.setOrder(u, { type: 'move', ...this.openPoint(b.rally,u.owner,isShip(u.kind) ? 'water' : 'land') });
+      const u = this.addUnit(kind, b.owner, spawn.x, spawn.y);
+      if (hold) { u.garrisonedIn = b.id; b.garrison.push(u.id); }
+      else this.followRally(u, b);
       this.notify(UNITS[u.kind].name + ' ready.', 'success', u, b.owner);
     } else this.completeResearch(b.owner, job.kind as Tech, true);
     b.queue.shift();
@@ -937,7 +954,7 @@ export class Game {
     for (const b of dead) {
       for (const q of b.queue) if (q.type === 'tech') this.state.players[b.owner].research = this.state.players[b.owner].research.filter(t => t !== q.kind);
       for (const relic of b.relics) dropRelic(relic, b);
-      this.ungarrison(b.id);
+      this.ungarrison(b.id, true);
     }
     this.state.units = this.state.units.filter(u => u.hp > 0);
     if (dead.length) { this.state.buildings = this.state.buildings.filter(b => b.hp > 0); this.rebuildGrid(); }

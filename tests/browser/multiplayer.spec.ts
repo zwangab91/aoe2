@@ -169,3 +169,12 @@ test('static-only hosting explains unavailable multiplayer without trapping the 
   await page.getByRole('button', { name: 'Main menu', exact: false }).click();
   await expect(page.getByRole('button', { name: /^Single Player/ })).toBeVisible();
 });
+
+test('a guest retains real-time production through rejoin and releases the same paid villager',async({browser})=>{
+ test.setTimeout(65000);const f=await battle(browser);
+ try{const start=await state(f.guest),town=start.buildings.find((b:any)=>b.owner===1&&b.kind==='townCenter');await f.guest.getByRole('button',{name:'Train inside',exact:true}).click();await expect(f.guest.getByRole('button',{name:'Train outside',exact:true})).toBeVisible();await f.guest.getByRole('button',{name:'Train villager',exact:true}).click();await expect.poll(async()=>(await state(f.guest)).buildings.find((b:any)=>b.id===town.id).garrison.length,{timeout:25000}).toBe(1);
+ await f.guest.keyboard.press('Space');await expect(f.host.locator('#paused-banner')).toBeVisible();const before=await state(f.guest),id=before.buildings.find((b:any)=>b.id===town.id).garrison[0];expect(before.players[1].resources.food).toBe(start.players[1].resources.food-50);expect(before.units.find((u:any)=>u.id===id).garrisonedIn).toBe(town.id);expect((await state(f.host)).units.some((u:any)=>u.id===id)).toBe(false);
+ await f.guest.reload();await f.guest.getByRole('button',{name:/^Multiplayer/}).click();await f.guest.getByRole('button',{name:`Rejoin room ${f.code}`,exact:true}).click();await expect(f.guest.locator('#dialog')).not.toBeVisible();await f.guest.evaluate(id=>(window as any).__rts.select([id]),town.id);await expect(f.guest.getByRole('button',{name:'Ungarrison (1)',exact:true})).toBeVisible();await expect(f.guest.getByRole('button',{name:'Train outside',exact:true})).toBeVisible();expect((await state(f.guest)).players[1].resources).toEqual(before.players[1].resources);
+ await f.host.keyboard.press('Space');await expect(f.guest.locator('#paused-banner')).not.toBeVisible();await f.guest.getByRole('button',{name:'Ungarrison (1)',exact:true}).click();await expect.poll(async()=>(await state(f.guest)).units.find((u:any)=>u.id===id).garrisonedIn).toBeNull();expect((await state(f.guest)).units.filter((u:any)=>u.owner===1&&u.kind==='villager').length).toBe(4);expect((await state(f.guest)).players[1].resources.food).toBe(before.players[1].resources.food);expect(f.errors).toEqual([]);
+ }finally{await f.close();}
+});

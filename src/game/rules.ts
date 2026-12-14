@@ -30,7 +30,7 @@ export const isGate = (kind: BuildingKind) => kind === 'gate' || kind === 'palis
 export const isAnimalCarcass = (node: Pick<ResourceNode, 'kind' | 'hp'>) => ['sheep', 'boar', 'deer'].includes(node.kind) && (node.hp ?? 1) <= 0;
 export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean {
   const unitClass = UNITS[unit].class;
-  return !!BUILDINGS[building].garrison && !['siege', 'ship', 'trade'].includes(unitClass)
+  return ['townCenter', 'tower', 'bombardTower', 'castle', 'monastery'].includes(building) && !['siege', 'ship', 'trade'].includes(unitClass)
     && (!isMounted(unit) || building === 'castle' || isMonk(unit) && building === 'monastery') && (building !== 'monastery' || isMonk(unit));
 }
 export function garrisonProfile(kind: BuildingKind, p: Player): GarrisonProfile | undefined {
@@ -226,6 +226,8 @@ export function productionRate(building: BuildingKind, p: Player, type: 'unit' |
 export const researchTime = (tech: Tech, p: Player) => (tech === 'loom' && p.civilization === 'goths' ? 1 : TECHS[tech].time) / productionRate(TECHS[tech].building, p, 'tech');
 export const populationBonus = (p: Player) => p.civilization === 'goths' && p.age === 4 ? 10 : 0;
 export const unitHasProducer = (kind: UnitKind, building: BuildingKind) => UNITS[kind].building === building || !!UNITS[kind].additionalBuildings?.[building];
+/** Production storage does not grant outside units admission to military buildings. */
+export const canHoldProduction = (building: BuildingKind) => !!BUILDINGS[building].garrison && Object.values(UNITS).some(d => !d.scenarioOnly && (d.building === building || d.additionalBuildings?.[building]));
 export function constructionRate(kind: BuildingKind, p: Player, builder: UnitKind = 'villager') {
   if (builder !== 'villager') return 1;
   // Existing starting Town Centers are already complete. Nomad is unsupported.
