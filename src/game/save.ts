@@ -1,3 +1,4 @@
+import { unitCharge } from './naval-fire';
 import { SCENARIOS, GAME_MODES } from './scenarios';
 import { BUILDINGS, CIVILIZATIONS, DEFAULT_OPTIONS, NODE_NAMES, TECHS, UNITS } from './data';
 import { adjustedCost, canCarryKind, canGarrisonKind, garrisonCapacity, unitHasProducer, grantFreeTechnologies, isShip, isLandCarrier, refreshStats, upgradedUnit } from './rules';
@@ -109,7 +110,7 @@ export function readSave(json: string): GameState {
       } else if (e.entity === 'unit') {
         // Additive version-12 field: older saves have no Jaguar stacks.
         if (e.militaryKills === undefined) e.militaryKills = 0;
-        const charge = UNITS[e.kind]?.charge;
+        const charge = unitCharge(e.kind, state.players[e.owner]);
         if (charge && e.charge === undefined) e.charge = charge.maximum;
         if (e.charge !== undefined && (!charge || !finite(e.charge) || e.charge < 0 || e.charge > charge.maximum)) fail();
         if (!Number.isInteger(e.militaryKills) || e.militaryKills < 0 || e.militaryKills > 4 || e.militaryKills > 0 && !['jaguarWarrior', 'eliteJaguarWarrior'].includes(e.kind)) fail();

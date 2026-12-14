@@ -1,3 +1,4 @@
+import { unitCharge } from './game/naval-fire';
 import { technologyTree, connectTechnologyTree } from './ui/technology-tree';
 import { GAME_MODES, SCENARIOS, SCENARIO_ORDER, scenarioObjectives } from './game/scenarios';
 import { menuLandscape, campaignMap } from './ui/chronicle';
@@ -636,7 +637,10 @@ class App {
       const order = $('#selected-status'); if (order) order.textContent = selected.owner === 2 ? selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : 'Enemy building' : 'Enemy unit' : selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
       if (order && selected.entity === 'building' && selected.owner === 1 && (selected.garrison.length || selected.rallyTarget === selected.id && canHoldProduction(selected.kind))) order.textContent += ` · ${selected.garrison.length} / ${garrisonCapacity(selected.kind, state.players[selected.owner])} garrisoned`;
       if (order && selected.entity === 'building' && selected.owner === 1 && selected.bellRinging) order.textContent += ' · Town Bell ringing';
-      if (order && selected.entity === 'unit' && selected.owner === 1 && UNITS[selected.kind].charge) order.textContent += (selected.charge ?? 1) >= 1 ? ' · Charge ready' : ` · Charge ${Math.floor((selected.charge ?? 0) * 100)}%`;
+      if (order && selected.entity === 'unit' && selected.owner === 1) {
+        const charge = unitCharge(selected.kind, state.players[selected.owner]);
+        if (charge) order.textContent += (selected.charge ?? charge.maximum) >= charge.maximum ? ' · Charge ready' : ` · Charge ${Math.floor((selected.charge ?? 0) / charge.maximum * 100)}%`;
+      }
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining${selected.kind === 'sheep' && selected.owner === 1 && selected.hp! > 0 ? selected.destination ? ' · Moving' + (selected.herdQueue?.length ? ` · ${selected.herdQueue.length} queued` : '') : ' · Idle' : ''}`; }
     this.renderGarrison(selected); this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
     if (!$('#command-tooltip').hidden && this.tooltipButton?.isConnected) this.showCommandTooltip(this.tooltipButton);

@@ -30,7 +30,7 @@ export type Tech = 'eliteTeutonicKnight' | 'ironclad' | 'crenellations' | 'elite
   | 'sanctity' | 'fervor' | 'redemption' | 'atonement' | 'blockPrinting' | 'illumination' | 'theocracy' | 'faith' | 'herbalMedicine'
   | 'guilds' | 'coinage' | 'banking' | 'spies' | 'conscription' | 'eliteLongbowman' | 'eliteThrowingAxeman' | 'eliteCataphract' | 'yeomen' | 'beardedAxe' | 'logistica'
   | 'warGalley' | 'galleon' | 'fastFireShip' | 'heavyDemolitionShip' | 'cannonGalleon' | 'eliteCannonGalleon' | 'careening' | 'dryDock' | 'shipwright' | 'caravan'
-  | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull'
+  | 'demolitionShip' | 'fishingLines' | 'gillnets' | 'clinkerConstruction' | 'carvelHull' | 'siphons' | 'incendiaries'
   | 'heavyMountedCrossbowman' | 'eliteVarangianGuard' | 'arson' | 'gambesons' | 'cranequins' | 'ordonnanceCompanies' | 'chivalry'
   | 'eliteConquistador' | 'inquisition' | 'supremacy' | 'warwolf' | 'greekFire'
   | 'fortifiedWall' | 'bombardTower' | 'hoardings' | 'heatedShot' | 'sappers' | 'treadmillCrane';
@@ -99,7 +99,7 @@ export interface Unit extends Point {
   cargo: number[];
   /** Jaguar military-kill attack stacks. Absent in earlier version-12 saves. */
   militaryKills?: number;
-  /** Intrinsic rechargeable attack ability. Absent on ordinary units. */
+  /** Intrinsic or researched rechargeable attack ability. Absent on ordinary units. */
   charge?: number;
   attackWindup: { target: number | null; point: Point; elapsed: number } | null;
   /** Town Bell work bookmark; absent on older saves and unrelated garrisons. */

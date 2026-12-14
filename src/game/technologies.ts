@@ -108,6 +108,8 @@ export const TECHS: Record<Tech, TechDefinition> = {
   dryDock: t('Dry Dock', 'Ships gain another 1 pierce armor.', 'university', 4, 60, { food: 200, gold: 400 }, ['careening']),
   clinkerConstruction: t('Clinker Construction', 'Ships move 10% faster.', 'university', 3, 50, { food: 150, wood: 100 }),
   carvelHull: t('Carvel Hull', 'Ships move another 10% faster.', 'university', 4, 60, { food: 350, wood: 200 }, ['clinkerConstruction']),
+  siphons: t('Siphons', 'Fire Ships gain a recharging explosive attack against enemy units.', 'university', 3, 45, { food: 100, gold: 175 }),
+  incendiaries: t('Incendiaries', 'Fire Ships explode when destroyed, damaging nearby enemies.', 'university', 4, 50, { food: 200, gold: 325 }, ['siphons']),
   shipwright: t('Shipwright', 'Ships cost 20% less wood and train 50% faster.', 'university', 4, 60, { food: 1000, gold: 300 }),
   caravan: t('Caravan', 'Trade carts and trade cogs move 50% faster.', 'market', 3, 40, { food: 200, gold: 200 }),
   fortifiedWall: t('Fortified Wall', 'Upgrades stone walls to 3,000 base HP and 12 melee/pierce armor, and gates to 4,000 base HP.', 'university', 3, 50, { food: 200, wood: 100 }),

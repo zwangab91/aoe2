@@ -1,7 +1,11 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
-async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'randomMap') {
+async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'randomMap', fallback = false) {
   const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  if (fallback) for (const context of contexts) {
+    await context.route('**/de-assets/pack.json', route => route.fulfill({ status: 404, body: 'not installed' }));
+    await context.route('**/de-ui/**', route => route.fulfill({ status: 404, body: 'not installed' }));
+  }
   // LAN HTTP does not provide the secure-context-only randomUUID helper.
   await contexts[1].addInitScript(() => { Object.defineProperty(crypto, 'randomUUID', { value: undefined }); });
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage()));
@@ -32,15 +36,22 @@ async function worldClick(page: Page, point: { x: number; y: number }, button: '
   await page.mouse.click(box.x + p.x, box.y + p.y, { button });
 }
 
-test('a human guest rings the Town Bell, rejoins with sheltered work bookmarks, and resumes harvesting through the authority', async ({ browser }) => {
-  test.setTimeout(90000); const f = await battle(browser);
+for (const fallback of [false, true]) test(`a human guest rings the Town Bell, rejoins with sheltered work bookmarks, and resumes harvesting through the authority${fallback ? ' with fallback artwork' : ''}`, async ({ browser }) => {
+  test.setTimeout(90000); const f = await battle(browser, 'randomMap', fallback);
   try {
     const target = await f.guest.evaluate(() => {
       const d = (window as any).__rts, g = d.game, u = g.units(1).find((u: any) => u.kind === 'villager');
       const node = g.state.nodes.filter((n: any) => n.kind === 'berries' && n.amount > 0 && g.isVisible(n)).sort((a: any, b: any) => Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).find((n: any) => g.canReach(u,n,1.15));
       if (!node) throw Error('No reachable visible forage bush'); d.select([u.id]); d.renderer.center(node); return { id: node.id, unit: u.id, x: node.x, y: node.y };
     });
-    await worldClick(f.guest, target, 'right');
+    await f.guest.evaluate(async () => { const d = (window as any).__rts; await new Promise(requestAnimationFrame); await d.renderer.assets.settle(); await new Promise(requestAnimationFrame); });
+    const hit = await f.guest.evaluate(id => {
+      const d = (window as any).__rts, n = d.game.get(id), p = d.renderer.worldToScreen(n.x, n.y);
+      for (let y = -50; y <= 15; y += 3) for (let x = -35; x <= 35; x += 3) if (d.renderer.hitTest(d.game, p.x + x, p.y + y)?.id === id) return { x: p.x + x, y: p.y + y };
+      throw Error('No visible forage-bush hit area');
+    }, target.id);
+    const box = await f.guest.locator('#world').boundingBox(); if (!box) throw Error('Missing battlefield');
+    await f.guest.mouse.click(box.x + hit.x, box.y + hit.y, { button: 'right' });
     await expect.poll(async () => (await state(f.guest)).units.find((u: any) => u.id === target.unit).order.type).toBe('gather');
     await f.guest.keyboard.press('h'); const town = (await state(f.guest)).buildings.find((b: any) => b.owner === 1 && b.kind === 'townCenter');
     await f.guest.getByRole('button', { name: 'Ring Town Bell', exact: true }).click();

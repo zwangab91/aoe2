@@ -18,6 +18,39 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('guest naval research, charge and in-flight bursts survive reconnects and retries without duplicate purchases or explosions', () => {
+  const f = setup(), g = f.start(), p = g.state.players[2]; g.aiEnabled = false;
+  g.state.ai.nextThink = g.state.ai.nextRaid = g.state.fogTimer = 1e9; g.state.units = []; g.state.buildings = []; g.state.nodes = [];
+  g.state.terrain.fill(2); g.state.fog.fill(2); g.state.opponentView.fog.fill(2); p.civilization = 'goths'; p.age = 4;
+  p.resources = { food: 10000, wood: 10000, gold: 10000, stone: 10000 };
+  g.addBuilding('townCenter', 1, 10, 10); g.addBuilding('townCenter', 2, 85, 85); const university = g.addBuilding('university', 2, 80, 80);
+  const ship = g.addUnit('fireShip', 2, 40.5, 40.5), target = g.addUnit('fishingShip', 1, 42.5, 40.5); ship.stance = target.stance = 'noAttack'; g.rebuildGrid();
+  const research = { type: 'command', id: 'siphons-paid-once', command: { type: 'research', id: university.id, kind: 'siphons' } };
+  assert.match(f.action(f.host, research)!, /own living/); assert.equal(f.action(f.guest, research), null); assert.equal(f.action(f.guest, research), null);
+  assert.equal(p.resources.gold, 9825); f.advance(5); f.streams[1].disconnect(); const packets: ServerMessage[] = [];
+  let disconnect = f.service.connect(f.guest.code, f.guest.token, { send(m) { packets.push(m); }, close() {} });
+  assert.equal(f.action(f.guest, research), null); assert.equal(university.queue.length, 1);
+  for (let i = 0; i < 600 && !p.techs.includes('siphons'); i++) f.advance(.1);
+  assert.equal(ship.charge, 1);
+  const inc = { type: 'command', id: 'incendiaries-paid-once', command: { type: 'research', id: university.id, kind: 'incendiaries' } };
+  assert.equal(f.action(f.guest, inc), null); assert.equal(f.action(f.guest, inc), null);
+  for (let i = 0; i < 600 && !p.techs.includes('incendiaries'); i++) f.advance(.1);
+  assert.ok(p.techs.includes('incendiaries')); assert.deepEqual(p.resources, { food: 9700, wood: 10000, gold: 9500, stone: 10000 });
+  const attack = { type: 'command', id: 'fire-burst-once', command: { type: 'command', ids: [ship.id], point: { x: target.x, y: target.y }, target: target.id } };
+  assert.equal(f.action(f.guest, attack), null); f.advance(.1); assert.equal(g.state.projectiles.length, 1);
+  f.action(f.host, { type: 'pause', paused: true }); const before = structuredClone(g.state.projectiles), charge = ship.charge;
+  disconnect(); packets.length = 0; disconnect = f.service.connect(f.guest.code, f.guest.token, { send(m) { packets.push(m); }, close() {} });
+  const snapshot = packets.find(m => m.type === 'state')!;
+  if (snapshot.type === 'state') { assert.equal(snapshot.state.units.find(u => u.id === ship.id)!.charge, charge); assert.equal(snapshot.state.projectiles.length, 1); assert.equal(snapshot.state.players[1].resources.gold, 9500); }
+  assert.equal(f.streams[0].received.state!.units.find(u => u.id === ship.id)!.charge, undefined); f.advance(1); assert.deepEqual(g.state.projectiles, before);
+  f.action(f.host, { type: 'pause', paused: false }); assert.equal(f.action(f.guest, attack), null);
+  f.action(f.guest, { type: 'command', id: 'stop-fire-after-launch', command: { type: 'stop', ids: [ship.id] } }); f.advance(1);
+  assert.equal(g.state.projectiles.length, 0); assert.equal(target.hp, 47);
+  const remove = { type: 'command', id: 'sink-once', command: { type: 'delete', ids: [ship.id] } };
+  assert.equal(f.action(f.guest, remove), null); assert.equal(target.hp, 38); assert.equal(f.action(f.guest, remove), null); f.advance(.1);
+  assert.equal(target.hp, 38); assert.equal(g.units(2).length, 0); assert.equal(p.resources.gold, 9500);
+});
+
 test('a guest Town Bell preserves private work bookmarks across reconnects and deduplicates both recall and return commands', () => {
   const f = setup(), g = f.start(), p = g.state.players[2]; g.aiEnabled = false;
   g.state.ai.nextThink = g.state.ai.nextRaid = g.state.fogTimer = 1e9;

@@ -1,3 +1,4 @@
+import { unitCharge } from './naval-fire';
 import { AGE_BUILDINGS, AGE_NAMES, BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
 import { BUILDING_AGES } from './building-ages';
 import { BUILDING_COMBAT, BUILDING_COMBAT_UPGRADES, PACKED_TREBUCHET, UNIT_COMBAT } from './combat-classes';
@@ -362,6 +363,10 @@ export function refreshStats(entity: Unit | Building, p: Player) {
   const hp = entity.entity === 'unit' ? unitStats(entity.kind, p).hp : buildingStats(entity.kind, p).hp;
   const proportion = entity.entity === 'building' && entity.progress < 1 ? entity.progress : 1;
   entity.hp = Math.max(1, Math.min(hp, entity.hp + (hp - entity.maxHp) * proportion)); entity.maxHp = hp;
+  if (entity.entity === 'unit') {
+    const charge = unitCharge(entity.kind, p);
+    if (charge) entity.charge = Math.min(entity.charge ?? charge.maximum, charge.maximum); else delete entity.charge;
+  }
 }
 export const isGatherable = (e: Entity): e is ResourceNode | Building => (e.entity === 'resource' && e.kind !== 'relic' || e.entity === 'building' && ['farm', 'fishTrap'].includes(e.kind)) && e.amount > 0;
 export function canGather(u: Unit, e: Entity): e is ResourceNode | Building {

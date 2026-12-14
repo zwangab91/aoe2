@@ -1,3 +1,4 @@
+import { hasSinkingBlast, isFireShip, SIPHON_BURST, SINKING_BLAST, unitCharge } from './naval-fire';
 import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './scenarios';
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
@@ -90,7 +91,7 @@ export class Game {
     const hp = unitStats(kind, this.state.players[owner]).hp;
     const unit: Unit = { entity: 'unit', id: this.state.nextId++, kind, owner, x, y, hp, maxHp: hp, order: { type: 'idle' }, path: [], pathTimer: 0, cooldown: 0, work: 0, carrying: 0, carryKind: 'food', facing: 1, lastHit: -100,
       orders: [], stance: 'aggressive', formation: 'line', anchor: { x, y }, garrisonedIn: null, faith: 100, relicId: null, packed: kind === 'trebuchet', cargo: [], attackWindup: null, militaryKills: 0 };
-    if (UNITS[kind].charge) unit.charge = UNITS[kind].charge!.maximum;
+    const charge = unitCharge(kind, this.state.players[owner]); if (charge) unit.charge = charge.maximum;
     this.state.units.push(unit); return unit;
   }
   get(id: number): Entity | undefined { return this.state.units.find(e => e.id === id) ?? this.state.buildings.find(e => e.id === id) ?? this.state.nodes.find(e => e.id === id); }
@@ -512,9 +513,10 @@ export class Game {
   toggleGate(id: number, owner: Owner = 1) { const b = this.get(id); if (b?.entity === 'building' && b.owner === owner && isGate(b.kind)) { b.gateLocked = !b.gateLocked; this.rebuildGrid(); } }
   resign(owner: Owner = 1) { this.state.players[owner].resigned = true; this.checkVictory(0); }
   deleteEntity(id: number, owner: Owner = 1) {
-    const e = this.get(id); if (!e || e.entity === 'resource' || e.owner !== owner) return;
+    const e = this.get(id); if (!e || e.entity === 'resource' || e.owner !== owner || e.hp <= 0) return;
     if (e.entity === 'building' && e.hp > 0 && e.progress < 1) for (const [r, amount] of Object.entries(e.paidCost ?? this.cost('building', e.kind, owner))) this.state.players[owner].resources[r as Resource] += amount * (1 - e.progress);
     e.hp = 0;
+    if (e.entity === 'unit') this.sinkingBlast(e);
   }
   tick(dt: number) {
     if (this.state.status !== 'playing' || !Number.isFinite(dt) || dt <= 0) return;
@@ -578,7 +580,7 @@ export class Game {
     const attackDt = Math.max(0, dt - Math.max(0, u.cooldown));
     u.cooldown = Math.max(0, u.cooldown - dt);
     const p = this.state.players[u.owner];
-    const charge = UNITS[u.kind].charge;
+    const charge = unitCharge(u.kind, p);
     if (charge) {
       u.charge = Math.min(charge.maximum, (u.charge ?? charge.maximum) + dt * charge.maximum / charge.rechargeTime);
       if (charge.maximum - u.charge < 1e-9) u.charge = charge.maximum;
@@ -909,6 +911,15 @@ export class Game {
     const gold = combatGoldRate(u, target) * dt;
     if (gold) { p.resources.gold += gold; p.gathered.gold += gold; }
     if (u.cooldown > 0) return;
+    if (isFireShip(u.kind) && p.techs.includes('siphons') && target.entity === 'unit' && target.owner !== u.owner && (u.charge ?? 1) >= 1) {
+      // An additional aimed burst on a ready normal attack. Native replacement,
+      // homing and impact geometry remain separate acceptance gaps.
+      u.charge = 0;
+      this.state.projectiles.push({ id: this.state.nextId++, sourceId: u.id, owner: u.owner, target: target.id,
+        x: u.x, y: u.y, tx: target.x, ty: target.y, elapsed: 0, duration: Math.max(.05, distance(u, target) / SIPHON_BURST.speed),
+        attacks: { ...SIPHON_BURST.attacks }, radius: .1, blastRadius: SIPHON_BURST.blastRadius, splashAllies: false,
+        splashScale: 1, ground: false, hitIds: null, volley: 1, visual: 'fire', arc: SIPHON_BURST.arc });
+    }
     this.damage(target, attackDamage(u, target, this.state), u);
     if (d.charge && (u.charge ?? d.charge.maximum) >= d.charge.maximum) u.charge = 0;
     const splash = d.splash ?? 0;
@@ -932,9 +943,20 @@ export class Game {
         const killer = this.get(attacker.id);
         if (killer?.entity === 'unit' && (UNITS[killer.kind].base ?? killer.kind) === 'jaguarWarrior') killer.militaryKills = Math.min(4, (killer.militaryKills ?? 0) + 1);
       }
+      if (target.entity === 'unit') this.sinkingBlast(target);
       this.state.effects.push({ kind: 'death', x: target.x, y: target.y, life: 1.1, maxLife: 1.1 });
       if (target.entity === 'building') for (const viewer of [1, 2] as Owner[]) if (target.owner === viewer || this.isVisible(target, viewer)) this.notify((target.owner !== viewer ? 'Enemy ' : '') + BUILDINGS[target.kind].name + ' destroyed.', target.owner === viewer ? 'battle' : 'success', target, viewer);
     }
+  }
+  private sinkingBlast(source: Unit) {
+    if (!hasSinkingBlast(source.kind, this.state.players[source.owner])) return;
+    // Apply once at lethal damage or explicit deletion. The dead source cannot
+    // be damaged again, so chained ship explosions cannot repeat its payload.
+    for (const target of [...this.state.units, ...this.state.buildings]) {
+      if (target.hp <= 0 || target.owner === source.owner || target.entity === 'unit' && target.garrisonedIn || entityDistance(source, target) > SINKING_BLAST.radius) continue;
+      this.damage(target, classDamage(SINKING_BLAST.attacks, combatStats(target, this.state.players[target.owner]).armors), source);
+    }
+    this.state.effects.push({ kind: 'hit', x: source.x, y: source.y, tx: source.x, ty: source.y, life: .6, maxLife: .6, owner: source.owner });
   }
   private updateBuilding(b: Building, dt: number) {
     b.cooldown = Math.max(0, b.cooldown - dt);
