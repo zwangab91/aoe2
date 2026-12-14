@@ -1,0 +1,129 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "scope": "Wildlife is absent from the primary tech-tree roster; this checkpoint cannot establish current-build behavior equivalence."
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "gameUpdate": 147949,
+    "scope": "Supplementary deer HP, food, sight, movement speed, decay and native task evidence."
+  },
+  "deer": {
+    "ID": 65,
+    "Name": "DEERX",
+    "HitPoints": 5,
+    "LineOfSight": 2,
+    "Speed": "0.737",
+    "ResourceDecay": "0.25",
+    "ResourceStorages": [
+      {
+        "Type": 0,
+        "Amount": 140,
+        "Flag": 0
+      },
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      },
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      }
+    ],
+    "DeadUnitID": 43,
+    "Bird": {
+      "DefaultTaskID": 0,
+      "SearchRadius": 1,
+      "WorkRate": 1,
+      "DropSites": [],
+      "TaskSwapGroup": 0,
+      "AttackSound": 57,
+      "MoveSound": 57,
+      "RunPattern": 0,
+      "TaskList": [
+        {
+          "TaskType": 1,
+          "ID": 0,
+          "IsDefault": 1,
+          "ActionType": 6,
+          "ClassID": -1,
+          "UnitID": -1,
+          "TerrainID": -1,
+          "ResourceIn": -1,
+          "ResourceMultiplier": -1,
+          "ResourceOut": -1,
+          "UnusedResource": -1,
+          "WorkValue1": 20,
+          "WorkValue2": 10,
+          "WorkRange": 0,
+          "AutoSearchTargets": 0,
+          "SearchWaitTime": 0,
+          "EnableTargeting": 0,
+          "CombatLevelFlag": 0,
+          "GatherType": 0,
+          "WorkFlag2": 0,
+          "TargetDiplomacy": 0,
+          "CarryCheck": 0,
+          "PickForConstruction": 0,
+          "MovingGraphicID": -1,
+          "ProceedingGraphicID": 764,
+          "WorkingGraphicID": -1,
+          "CarryingGraphicID": -1,
+          "ResourceGatheringSoundID": -1,
+          "ResourceDepositSoundID": -1
+        },
+        {
+          "TaskType": 1,
+          "ID": 1,
+          "IsDefault": 0,
+          "ActionType": 7,
+          "ClassID": -1,
+          "UnitID": -1,
+          "TerrainID": -1,
+          "ResourceIn": -1,
+          "ResourceMultiplier": -1,
+          "ResourceOut": -1,
+          "UnusedResource": -1,
+          "WorkValue1": 0,
+          "WorkValue2": 0,
+          "WorkRange": 0,
+          "AutoSearchTargets": 0,
+          "SearchWaitTime": 3,
+          "EnableTargeting": 1,
+          "CombatLevelFlag": 0,
+          "GatherType": 1,
+          "WorkFlag2": 0,
+          "TargetDiplomacy": 0,
+          "CarryCheck": 0,
+          "PickForConstruction": 0,
+          "MovingGraphicID": -1,
+          "ProceedingGraphicID": -1,
+          "WorkingGraphicID": -1,
+          "CarryingGraphicID": -1,
+          "ResourceGatheringSoundID": -1,
+          "ResourceDepositSoundID": -1
+        }
+      ]
+    }
+  },
+  "enginePolicy": {
+    "trigger": "Living, ungarrisoned land units of either player within two tiles, or a surviving hunting hit.",
+    "flightDistance": 4,
+    "returnDelay": 10,
+    "retryDelay": 1,
+    "route": "Choose a clear retreat segment away from the threat; use grid A* when returning to the original position. Keep paths and return position out of multiplayer views."
+  },
+  "limitations": [
+    "The raw task list is retained as evidence, not treated as an implementation of the proprietary flee algorithm.",
+    "Flight distance, return delay, search cadence, obstacle steering, neutral-unit interactions and running-versus-walking speed are explicit engine choices and have not been validated against update 188329.",
+    "No autonomous grazing wander, native animal walk/run/death animation or original animal collision/pathfinding equivalence is claimed.",
+    "Existing boar and sheep movement, hunting-shot timing/damage, work-rate and carry rounding are outside this checkpoint."
+  ]
+}

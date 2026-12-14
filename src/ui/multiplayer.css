@@ -1,0 +1,12 @@
+dialog[data-modal="multiplayer"],dialog[data-modal="room"]{width:min(850px,94vw);max-height:92dvh}
+.multiplayer-body{padding:32px 38px;color:var(--cream,#ddd4b1)}
+.multiplayer-body>.eyebrow{display:block;margin-top:18px}.multiplayer-body h2{font-family:Georgia,serif;font-size:34px;margin:12px 0}.multiplayer-body h3{font-size:21px;margin:10px 0}
+.multiplayer-body p{line-height:1.55}.multiplayer-body label{display:flex;flex-direction:column;gap:8px;font-size:11px;letter-spacing:1.2px}
+.multiplayer-body input,.multiplayer-body select{box-sizing:border-box;width:100%;min-height:40px;padding:8px 10px;background:#17241e;color:#e8ddbd;border:1px solid #686448;font:14px system-ui;letter-spacing:normal}
+.multiplayer-body select:disabled,.multiplayer-body input:disabled{opacity:.72}.multiplayer-body input:focus,.multiplayer-body select:focus{outline:2px solid #bd9b53;outline-offset:2px}
+.room-entry,.room-options,.room-seats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}.room-options>section,.room-seat{padding:18px;border:1px solid #665c40;background:#111e18}
+.room-options .primary-button{width:100%;margin-top:16px}.room-options p{font-size:14px;min-height:66px}.room-options label{min-height:87px}.room-options input{text-transform:uppercase;letter-spacing:3px}
+.room-note{font-size:12px;color:#b6b298}.room-heading,.room-buttons{display:flex;align-items:center;justify-content:space-between;gap:12px}.room-heading h2{letter-spacing:6px}.room-self{border-color:#bea262}
+.room-seat .seat-status{display:block;color:#c6b372;margin:12px 0}.room-seat h3{overflow-wrap:anywhere}.room-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.room-buttons{margin-top:24px;flex-wrap:wrap}.room-buttons .primary-button{flex:1;white-space:nowrap}
+#paused-banner small{max-width:80vw;text-align:center}.room-rejoin{margin:10px 0}
+@media(max-width:600px){.multiplayer-body{padding:20px}.multiplayer-body h2{font-size:28px}.room-options{grid-template-columns:1fr}.room-entry,.room-seats{gap:10px}.room-seat{padding:12px}.room-seat h3{font-size:17px}.room-seat select{font-size:12px;padding:7px}.room-settings{gap:12px}.room-buttons .primary-button{font-size:14px}.room-options p{min-height:0}}

@@ -1,0 +1,2067 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/TEUTONS.json",
+    "treeSha256": "3a10023df3f2b2b2ebf8c6a7ce9991fe7b8ddc3ebb51007fdb68f2d8a3da2645",
+    "treeBlob": "c82d87ee90155bc1b23be953effd7f87b7a55404"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Cheap Farms multiplier, Monk healing range, Town Center/tower garrison and arrow-cap effects, free Murder Holes/Herbal Medicine, Ironclad classes, Crenellations range/sight/firepower and unit conversion-resistance bounds. Current DE help supersedes the older Barracks/Stable-only armor list. Native current-build behavior remains unvalidated."
+  },
+  "civilization": {
+    "Building": [
+      12,
+      45,
+      49,
+      50,
+      68,
+      70,
+      72,
+      79,
+      82,
+      84,
+      87,
+      101,
+      103,
+      104,
+      109,
+      117,
+      155,
+      199,
+      209,
+      234,
+      235,
+      236,
+      276,
+      487,
+      562,
+      584,
+      598,
+      621,
+      792
+    ],
+    "Tech": [
+      8,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      22,
+      23,
+      34,
+      35,
+      45,
+      46,
+      47,
+      48,
+      50,
+      55,
+      63,
+      64,
+      65,
+      67,
+      68,
+      74,
+      75,
+      76,
+      77,
+      80,
+      81,
+      82,
+      93,
+      101,
+      102,
+      103,
+      140,
+      194,
+      199,
+      200,
+      202,
+      203,
+      211,
+      212,
+      213,
+      215,
+      219,
+      221,
+      230,
+      231,
+      233,
+      249,
+      252,
+      278,
+      279,
+      280,
+      315,
+      316,
+      319,
+      321,
+      322,
+      374,
+      377,
+      379,
+      380,
+      408,
+      435,
+      438,
+      439,
+      441,
+      489,
+      602,
+      608,
+      875,
+      906,
+      907,
+      908,
+      909
+    ],
+    "Unit": [
+      4,
+      5,
+      6,
+      7,
+      13,
+      17,
+      21,
+      24,
+      25,
+      36,
+      38,
+      74,
+      75,
+      77,
+      83,
+      93,
+      125,
+      128,
+      279,
+      280,
+      283,
+      331,
+      358,
+      359,
+      420,
+      422,
+      440,
+      442,
+      448,
+      473,
+      527,
+      528,
+      529,
+      532,
+      539,
+      542,
+      545,
+      550,
+      554,
+      567,
+      569,
+      588,
+      1103,
+      1104,
+      1105,
+      1258,
+      2626,
+      2627,
+      2628,
+      2700,
+      2701
+    ],
+    "era": "base",
+    "help_string_id": 120153,
+    "internal_name": "Teutons",
+    "meta": {},
+    "name_string_id": 10274
+  },
+  "civilizationHelp": "Infantry and Defensive civilization<br>\n<br>\n• Farms cost -40%<br>\n• Town Centers +10 garrison capacity; Towers +5 garrison capacity<br>\n• Infantry and Mounted Units +1/+2 melee armor in Castle/Imperial Age<br>\n• Monks +100% healing range<br>\n• Murder Holes, Herbal Medicine free<br>\n<br>\n<b>Unique Unit:</b> <br>\nTeutonic Knight (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Ironclad (Siege Weapons +4 melee armor)<br>\n• Crenellations (Castles +3 range, garrisoned Infantry fires arrows)<br>\n<br>\n<b>Team Bonus:</b> <br>\nUnits more resistant to conversion",
+  "units": {
+    "teutonicKnight": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 7,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 14,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 4,
+          "Class": 29
+        },
+        {
+          "Amount": 4,
+          "Class": 21
+        },
+        {
+          "Amount": 14,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 85,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 90,
+      "ID": 25,
+      "LanguageNameId": 5112,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 7,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 0.8,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "TKNIT"
+    },
+    "eliteTeutonicKnight": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 8,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 17,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 4,
+          "Class": 29
+        },
+        {
+          "Amount": 4,
+          "Class": 21
+        },
+        {
+          "Amount": 17,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 85,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 110,
+      "ID": 554,
+      "LanguageNameId": 5462,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 8,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 0.8,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UTKNI"
+    }
+  },
+  "techs": {
+    "eliteTeutonicKnight": {
+      "Cost": {
+        "Food": 950,
+        "Gold": 500
+      },
+      "ID": 364,
+      "ResearchTime": 50,
+      "internal_name": "Elite Teutonic Knight"
+    },
+    "ironclad": {
+      "Cost": {
+        "Gold": 350,
+        "Wood": 400
+      },
+      "ID": 489,
+      "LanguageNameId": 7283,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Teutons UT"
+    },
+    "crenellations": {
+      "Cost": {
+        "Food": 600,
+        "Stone": 400
+      },
+      "ID": 11,
+      "LanguageNameId": 7426,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Teuton Crenellations"
+    }
+  },
+  "unitHelp": {
+    "teutonicKnight": "Create <b>Teutonic Knight</b> (‹cost›)<br>\nTeutonic unique Infantry with exceptional melee armor. Slow but resistant to conversion. Strong vs. melee units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed, to Elite Teutonic Knight (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "eliteTeutonicKnight": "Create <b>Elite Teutonic Knight</b> (‹cost›)<br>\nTeutonic unique Infantry with exceptional melee armor. Slow but resistant to conversion. Strong vs. melee units. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+  },
+  "technologyHelp": {
+    "ironclad": "Research <b>Ironclad</b> (‹cost›)<br>\nSiege Weapons +4 melee armor.",
+    "crenellations": "Research <b>Crenellations</b> (‹cost›)<br>\nCastles +3 range, garrisoned Infantry fires arrows."
+  },
+  "olderEffects": {
+    "262": {
+      "Name": "Teutons Tech Tree",
+      "EffectCommands": [
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 376
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 373
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 375
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 235
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 407
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 433
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 434
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 428
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 437
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 436
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 384
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 51
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 54
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 182
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 255
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 39
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 236
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 254
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 218
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 201
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 218
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 237
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 236
+        },
+        {
+          "Type": 101,
+          "A": 322,
+          "B": 0,
+          "C": 0,
+          "D": 0
+        },
+        {
+          "Type": 101,
+          "A": 322,
+          "B": 2,
+          "C": 0,
+          "D": 0
+        },
+        {
+          "Type": 103,
+          "A": 322,
+          "B": -1,
+          "C": 0,
+          "D": 0
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 630
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 631
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 714
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 715
+        },
+        {
+          "Type": 101,
+          "A": 441,
+          "B": 3,
+          "C": 0,
+          "D": 0
+        },
+        {
+          "Type": 103,
+          "A": 441,
+          "B": -1,
+          "C": 0,
+          "D": 0
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 786
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 480
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 481
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 837
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 838
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 886
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1138
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1142
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1136
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1169
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1025
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1034
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1032
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1033
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 979
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 980
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 981
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 982
+        }
+      ]
+    },
+    "314": {
+      "Name": "C-Bonus, Cheap Farms",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 50,
+          "B": -1,
+          "C": 100,
+          "D": "0.6"
+        },
+        {
+          "Type": 5,
+          "A": 1187,
+          "B": -1,
+          "C": 100,
+          "D": "0.6"
+        }
+      ]
+    },
+    "333": {
+      "Name": "C-Bonus, Inf Cav +1 armor Age3",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 93,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 358,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 359,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 74,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 75,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 77,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 473,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 567,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 752,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 753,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 882,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 448,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 546,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 441,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 38,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 283,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 569,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 329,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 330,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 207,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1132,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1134,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1370,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1372,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1707,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1786,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1787,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1788,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1793,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1813,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        }
+      ]
+    },
+    "334": {
+      "Name": "C-Bonus, Inf Cav +1 armor Age4",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 93,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 358,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 359,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 74,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 75,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 77,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 473,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 567,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 751,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 752,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 753,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 882,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 448,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 546,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 441,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 38,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 283,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 569,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1755,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 329,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 330,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 207,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1132,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1134,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1370,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1372,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1707,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1786,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1787,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1788,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1793,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        },
+        {
+          "Type": 4,
+          "A": 1813,
+          "B": -1,
+          "C": 8,
+          "D": 1025
+        }
+      ]
+    },
+    "335": {
+      "Name": "C-Bonus, TC + Atk",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 109,
+          "B": -1,
+          "C": 2,
+          "D": 10
+        },
+        {
+          "Type": 4,
+          "A": 71,
+          "B": -1,
+          "C": 2,
+          "D": 10
+        },
+        {
+          "Type": 4,
+          "A": 141,
+          "B": -1,
+          "C": 2,
+          "D": 10
+        },
+        {
+          "Type": 4,
+          "A": 142,
+          "B": -1,
+          "C": 2,
+          "D": 10
+        },
+        {
+          "Type": 4,
+          "A": 109,
+          "B": -1,
+          "C": 107,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": 71,
+          "B": -1,
+          "C": 107,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": 141,
+          "B": -1,
+          "C": 107,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": 142,
+          "B": -1,
+          "C": 107,
+          "D": 5
+        }
+      ]
+    },
+    "345": {
+      "Name": "C-Bonus, Monk Heal Range",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 90,
+          "B": 0,
+          "C": -1,
+          "D": 8
+        }
+      ]
+    },
+    "352": {
+      "Name": "C-Bonus, Tower Arrows",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 2,
+          "D": 5
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 52,
+          "C": 107,
+          "D": 4
+        }
+      ]
+    },
+    "404": {
+      "Name": "Teutons Team Bonus",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 178,
+          "B": 1,
+          "C": -1,
+          "D": 3
+        },
+        {
+          "Type": 1,
+          "A": 179,
+          "B": 1,
+          "C": -1,
+          "D": 1
+        }
+      ]
+    },
+    "461": {
+      "Name": "Crenellations",
+      "EffectCommands": [
+        {
+          "Type": 0,
+          "A": -1,
+          "B": 6,
+          "C": 130,
+          "D": "-2.5"
+        },
+        {
+          "Type": 4,
+          "A": 82,
+          "B": -1,
+          "C": 12,
+          "D": 3
+        },
+        {
+          "Type": 4,
+          "A": 82,
+          "B": -1,
+          "C": 23,
+          "D": 3
+        },
+        {
+          "Type": 4,
+          "A": 82,
+          "B": -1,
+          "C": 1,
+          "D": 3
+        }
+      ]
+    },
+    "544": {
+      "Name": "Ironclad",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 13,
+          "C": 8,
+          "D": 1028
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 51,
+          "C": 8,
+          "D": 1028
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 54,
+          "C": 8,
+          "D": 1028
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 55,
+          "C": 8,
+          "D": 1028
+        }
+      ]
+    }
+  },
+  "olderUnitClasses": {
+    "25": {
+      "class": 6,
+      "radius": 0.2
+    },
+    "554": {
+      "class": 6,
+      "radius": 0.2
+    },
+    "93": {
+      "class": 6,
+      "radius": 0.2
+    },
+    "1258": {
+      "class": 13,
+      "radius": 0.45
+    },
+    "279": {
+      "class": 55,
+      "radius": 0.5
+    },
+    "280": {
+      "class": 13,
+      "radius": 0.5
+    },
+    "36": {
+      "class": 13,
+      "radius": 0.5
+    },
+    "42": {
+      "class": 54,
+      "radius": 0.5
+    },
+    "331": {
+      "class": 51,
+      "radius": 0.5
+    },
+    "1105": {
+      "class": 13,
+      "radius": 0.45
+    },
+    "1795": {
+      "class": 22,
+      "radius": 0.5
+    },
+    "109": {
+      "class": 3,
+      "radius": 2.0
+    },
+    "79": {
+      "class": 52,
+      "radius": 0.5
+    },
+    "234": {
+      "class": 52,
+      "radius": 0.5
+    },
+    "235": {
+      "class": 52,
+      "radius": 0.5
+    },
+    "236": {
+      "class": 52,
+      "radius": 0.5
+    },
+    "440": {
+      "class": 35,
+      "radius": 0.2
+    }
+  },
+  "tree": [
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105112,
+      "id": "Unit_25_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Teutonic Knight",
+      "name_string_id": 14112,
+      "node_id": 25,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 45,
+      "row": 5,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105462,
+      "id": "Unit_554_82",
+      "link_id": 25,
+      "link_node_type": "UniqueUnit",
+      "name": "Elite Teutonic Knight",
+      "name_string_id": 14462,
+      "node_id": 554,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 477,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107283,
+      "id": "Tech_489_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Ironclad",
+      "name_string_id": 17283,
+      "node_id": 489,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 33,
+      "row": 5,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107426,
+      "id": "Tech_11_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Crenellations",
+      "name_string_id": 17426,
+      "node_id": 11,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 107,
+      "row": 6,
+      "use_type": "Tech"
+    }
+  ],
+  "limitations": [
+    "The current Infantry and Mounted Units armor bonus includes unique infantry and mounted ranged units; the older explicit Barracks/Stable-only list is not retained.",
+    "Ironclad follows older native classes 13, 51, 54 and 55, including both Trebuchet states and Siege Towers; ships are excluded.",
+    "Crenellations enables infantry contribution in Castles using a fixed 2.5 DPS interpretation of older attribute 130 value -2.5. Current native firepower interpretation, arrow thresholds/caps and secondary-shot damage need capture comparison.",
+    "Town Center/tower additional arrow caps use older +5/+4 effects with the existing garrison model. Base/current native caps remain an evidence boundary.",
+    "Team conversion resistance adds three minimum/one maximum unit intervals to the existing deterministic conversion model. Native probabilities/timing and allied sharing remain unimplemented or unvalidated. Buildings do not receive these unit-only resource effects.",
+    "Siphons combat effects remain provisional; teams, native AI/campaigns and full pixel/behavioral parity remain incomplete."
+  ],
+  "availability": {
+    "unitIds": {
+      "villager": 83,
+      "militia": 74,
+      "manAtArms": 75,
+      "longSwordsman": 77,
+      "twoHandedSwordsman": 473,
+      "champion": 567,
+      "spearman": 93,
+      "pikeman": 358,
+      "halberdier": 359,
+      "archer": 4,
+      "crossbowman": 24,
+      "arbalester": 492,
+      "skirmisher": 7,
+      "eliteSkirmisher": 6,
+      "scout": 448,
+      "lightCavalry": 546,
+      "hussar": 441,
+      "knight": 38,
+      "cavalier": 283,
+      "paladin": 569,
+      "camel": 329,
+      "heavyCamel": 330,
+      "cavalryArcher": 39,
+      "heavyCavalryArcher": 474,
+      "ram": 1258,
+      "cappedRam": 422,
+      "siegeRam": 548,
+      "mangonel": 280,
+      "onager": 550,
+      "siegeOnager": 588,
+      "scorpion": 279,
+      "heavyScorpion": 542,
+      "trebuchet": 331,
+      "bombardCannon": 36,
+      "handCannoneer": 5,
+      "monk": 125,
+      "longbowman": 8,
+      "eliteLongbowman": 530,
+      "throwingAxeman": 281,
+      "eliteThrowingAxeman": 531,
+      "cataphract": 40,
+      "eliteCataphract": 553,
+      "fishingShip": 13,
+      "transportShip": 545,
+      "tradeCog": 17,
+      "tradeCart": 128,
+      "galley": 539,
+      "warGalley": 21,
+      "galleon": 442,
+      "fireShip": 529,
+      "fastFireShip": 532,
+      "demolitionShip": 527,
+      "heavyDemolitionShip": 528,
+      "cannonGalleon": 420,
+      "eliteCannonGalleon": 691,
+      "petard": 440,
+      "fireGalley": 1103,
+      "demolitionRaft": 1104,
+      "mountedCrossbowman": 2700,
+      "heavyMountedCrossbowman": 2701,
+      "conquistador": 771,
+      "eliteConquistador": 773,
+      "missionary": 775,
+      "dromon": 1795,
+      "hulk": 2626,
+      "warHulk": 2627,
+      "carrack": 2628,
+      "woadRaider": 232,
+      "eliteWoadRaider": 534,
+      "huskarl": 41,
+      "eliteHuskarl": 555,
+      "eagleScout": 751,
+      "eagleWarrior": 753,
+      "eliteEagleWarrior": 752,
+      "jaguarWarrior": 725,
+      "eliteJaguarWarrior": 726,
+      "xolotlWarrior": 1570,
+      "catapultGalleon": 2633,
+      "samurai": 291,
+      "eliteSamurai": 560,
+      "siegeTower": 1105,
+      "varangianGuard": 2703,
+      "eliteVarangianGuard": 2704,
+      "teutonicKnight": 25,
+      "eliteTeutonicKnight": 554,
+      "tarkan": 755,
+      "eliteTarkan": 757,
+      "berserk": 692,
+      "eliteBerserk": 694,
+      "longship": 250,
+      "eliteLongship": 533,
+      "mangudai": 11,
+      "eliteMangudai": 561,
+      "steppeLancer": 1370,
+      "eliteSteppeLancer": 1372
+    },
+    "techIds": {
+      "spies": 408,
+      "eliteWoadRaider": 370,
+      "stronghold": 482,
+      "furorCeltica": 5,
+      "coinage": 23,
+      "banking": 17,
+      "arrowslits": 608,
+      "parthianTactics": 436,
+      "warwolf": 461,
+      "greekFire": 464,
+      "devotion": 46,
+      "heresy": 439,
+      "faith": 45,
+      "Fortified Wall": 194,
+      "Bombard Tower": 64,
+      "Hoardings": 379,
+      "Heated Shot": 380,
+      "Sappers": 321,
+      "Treadmill Crane": 54,
+      "masonry": 50,
+      "architecture": 51,
+      "sappers": 321,
+      "siegeEngineers": 377,
+      "arson": 602,
+      "cranequins": 1452,
+      "eliteSamurai": 366,
+      "yasama": 484,
+      "kataparuto": 59,
+      "eliteConquistador": 60,
+      "inquisition": 492,
+      "supremacy": 440,
+      "eliteHuskarl": 365,
+      "anarchy": 16,
+      "perfusion": 457,
+      "eliteTeutonicKnight": 364,
+      "ironclad": 489,
+      "crenellations": 11,
+      "feudal": 101,
+      "castleAge": 102,
+      "imperialAge": 103,
+      "loom": 22,
+      "wheelbarrow": 213,
+      "handCart": 249,
+      "townWatch": 8,
+      "townPatrol": 280,
+      "doubleBitAxe": 202,
+      "bowSaw": 203,
+      "twoManSaw": 221,
+      "horseCollar": 14,
+      "heavyPlow": 13,
+      "cropRotation": 12,
+      "goldMining": 55,
+      "goldShaftMining": 182,
+      "stoneMining": 278,
+      "stoneShaftMining": 279,
+      "forging": 67,
+      "ironCasting": 68,
+      "blastFurnace": 75,
+      "fletching": 199,
+      "bodkinArrow": 200,
+      "bracer": 201,
+      "scaleMailArmor": 74,
+      "chainMailArmor": 76,
+      "plateMailArmor": 77,
+      "paddedArcherArmor": 211,
+      "leatherArcherArmor": 212,
+      "ringArcherArmor": 219,
+      "scaleBardingArmor": 81,
+      "chainBardingArmor": 82,
+      "plateBardingArmor": 80,
+      "bloodlines": 435,
+      "husbandry": 39,
+      "thumbRing": 437,
+      "squires": 215,
+      "manAtArms": 222,
+      "longSwordsman": 207,
+      "twoHandedSwordsman": 217,
+      "champion": 264,
+      "pikeman": 197,
+      "halberdier": 429,
+      "crossbowman": 100,
+      "arbalester": 237,
+      "eliteSkirmisher": 98,
+      "lightCavalry": 254,
+      "hussar": 428,
+      "cavalier": 209,
+      "paladin": 265,
+      "heavyCamel": 236,
+      "heavyCavalryArcher": 218,
+      "cappedRam": 96,
+      "siegeRam": 255,
+      "onager": 257,
+      "siegeOnager": 320,
+      "heavyScorpion": 239,
+      "ballistics": 93,
+      "chemistry": 47,
+      "guardTower": 140,
+      "keep": 63,
+      "murderHoles": 322,
+      "sanctity": 231,
+      "fervor": 252,
+      "redemption": 316,
+      "atonement": 319,
+      "blockPrinting": 230,
+      "illumination": 233,
+      "theocracy": 438,
+      "herbalMedicine": 441,
+      "guilds": 15,
+      "conscription": 315,
+      "eliteLongbowman": 360,
+      "eliteThrowingAxeman": 363,
+      "eliteCataphract": 361,
+      "yeomen": 3,
+      "logistica": 61,
+      "caravan": 48,
+      "fortifiedWall": 194,
+      "bombardTower": 64,
+      "hoardings": 379,
+      "heatedShot": 380,
+      "treadmillCrane": 54,
+      "heavyMountedCrossbowman": 1451,
+      "gambesons": 875,
+      "chivalry": 493,
+      "ordonnanceCompanies": 1496,
+      "eagleWarrior": 384,
+      "eliteEagleWarrior": 434,
+      "eliteJaguarWarrior": 432,
+      "atlatl": 460,
+      "garlandWars": 24,
+      "warGalley": 34,
+      "galleon": 35,
+      "demolitionShip": 905,
+      "heavyDemolitionShip": 244,
+      "eliteCannonGalleon": 376,
+      "fishingLines": 906,
+      "gillnets": 65,
+      "careening": 374,
+      "dryDock": 375,
+      "clinkerConstruction": 908,
+      "carvelHull": 907,
+      "shipwright": 373,
+      "siphons": 909,
+      "incendiaries": 910,
+      "eliteTarkan": 2,
+      "marauders": 483,
+      "atheism": 21,
+      "eliteBerserk": 398,
+      "eliteLongship": 372,
+      "chieftains": 463,
+      "bogsveigar": 49,
+      "eliteMangudai": 371,
+      "eliteSteppeLancer": 715,
+      "nomads": 487,
+      "drill": 6
+    },
+    "units": {
+      "varangianGuard": false,
+      "eliteVarangianGuard": false,
+      "siegeTower": true,
+      "villager": true,
+      "militia": true,
+      "manAtArms": true,
+      "longSwordsman": true,
+      "twoHandedSwordsman": true,
+      "champion": true,
+      "spearman": true,
+      "pikeman": true,
+      "halberdier": true,
+      "archer": true,
+      "crossbowman": true,
+      "arbalester": false,
+      "skirmisher": true,
+      "eliteSkirmisher": true,
+      "scout": true,
+      "lightCavalry": false,
+      "hussar": false,
+      "knight": true,
+      "cavalier": true,
+      "paladin": true,
+      "camel": false,
+      "heavyCamel": false,
+      "cavalryArcher": false,
+      "heavyCavalryArcher": false,
+      "ram": true,
+      "cappedRam": true,
+      "siegeRam": false,
+      "mangonel": true,
+      "onager": true,
+      "siegeOnager": true,
+      "scorpion": true,
+      "heavyScorpion": true,
+      "trebuchet": true,
+      "dromon": false,
+      "bombardCannon": true,
+      "handCannoneer": true,
+      "monk": true,
+      "longbowman": false,
+      "eliteLongbowman": false,
+      "throwingAxeman": false,
+      "eliteThrowingAxeman": false,
+      "cataphract": false,
+      "eliteCataphract": false,
+      "fishingShip": true,
+      "transportShip": true,
+      "tradeCog": true,
+      "galley": true,
+      "warGalley": true,
+      "galleon": true,
+      "hulk": true,
+      "warHulk": true,
+      "carrack": true,
+      "fireShip": true,
+      "fastFireShip": true,
+      "demolitionShip": true,
+      "heavyDemolitionShip": true,
+      "cannonGalleon": true,
+      "eliteCannonGalleon": false,
+      "tradeCart": true,
+      "petard": true,
+      "fireGalley": true,
+      "demolitionRaft": true,
+      "mountedCrossbowman": true,
+      "heavyMountedCrossbowman": true,
+      "conquistador": false,
+      "eliteConquistador": false,
+      "missionary": false,
+      "woadRaider": false,
+      "eliteWoadRaider": false,
+      "huskarl": false,
+      "eliteHuskarl": false,
+      "eagleScout": false,
+      "eagleWarrior": false,
+      "eliteEagleWarrior": false,
+      "jaguarWarrior": false,
+      "eliteJaguarWarrior": false,
+      "xolotlWarrior": false,
+      "catapultGalleon": false,
+      "samurai": false,
+      "eliteSamurai": false,
+      "teutonicKnight": true,
+      "eliteTeutonicKnight": true,
+      "tarkan": false,
+      "eliteTarkan": false,
+      "berserk": false,
+      "eliteBerserk": false,
+      "longship": false,
+      "eliteLongship": false,
+      "mangudai": false,
+      "eliteMangudai": false,
+      "steppeLancer": false,
+      "eliteSteppeLancer": false
+    },
+    "techs": {
+      "spies": true,
+      "coinage": true,
+      "banking": true,
+      "arrowslits": true,
+      "parthianTactics": false,
+      "feudal": true,
+      "castleAge": true,
+      "imperialAge": true,
+      "loom": true,
+      "wheelbarrow": true,
+      "handCart": true,
+      "townWatch": true,
+      "townPatrol": true,
+      "doubleBitAxe": true,
+      "bowSaw": true,
+      "twoManSaw": true,
+      "horseCollar": true,
+      "heavyPlow": true,
+      "cropRotation": true,
+      "goldMining": true,
+      "goldShaftMining": false,
+      "stoneMining": true,
+      "stoneShaftMining": true,
+      "forging": true,
+      "ironCasting": true,
+      "blastFurnace": true,
+      "fletching": true,
+      "bodkinArrow": true,
+      "bracer": false,
+      "scaleMailArmor": true,
+      "chainMailArmor": true,
+      "plateMailArmor": true,
+      "paddedArcherArmor": true,
+      "leatherArcherArmor": true,
+      "ringArcherArmor": true,
+      "scaleBardingArmor": true,
+      "chainBardingArmor": true,
+      "plateBardingArmor": true,
+      "bloodlines": true,
+      "husbandry": false,
+      "thumbRing": false,
+      "squires": true,
+      "manAtArms": true,
+      "longSwordsman": true,
+      "twoHandedSwordsman": true,
+      "champion": true,
+      "pikeman": true,
+      "halberdier": true,
+      "crossbowman": true,
+      "arbalester": false,
+      "eliteSkirmisher": true,
+      "lightCavalry": false,
+      "hussar": false,
+      "cavalier": true,
+      "paladin": true,
+      "heavyCamel": false,
+      "heavyCavalryArcher": false,
+      "cappedRam": true,
+      "siegeRam": false,
+      "onager": true,
+      "siegeOnager": true,
+      "heavyScorpion": true,
+      "ballistics": true,
+      "chemistry": true,
+      "siegeEngineers": true,
+      "masonry": true,
+      "architecture": false,
+      "guardTower": true,
+      "keep": true,
+      "murderHoles": true,
+      "sanctity": true,
+      "fervor": true,
+      "redemption": true,
+      "atonement": true,
+      "blockPrinting": true,
+      "illumination": true,
+      "theocracy": true,
+      "devotion": true,
+      "heresy": true,
+      "faith": true,
+      "herbalMedicine": true,
+      "guilds": true,
+      "conscription": true,
+      "eliteLongbowman": false,
+      "eliteThrowingAxeman": false,
+      "eliteCataphract": false,
+      "yeomen": false,
+      "logistica": false,
+      "eliteVarangianGuard": false,
+      "warGalley": true,
+      "galleon": true,
+      "demolitionShip": true,
+      "heavyDemolitionShip": true,
+      "eliteCannonGalleon": false,
+      "fishingLines": true,
+      "gillnets": true,
+      "careening": true,
+      "dryDock": false,
+      "clinkerConstruction": true,
+      "carvelHull": true,
+      "siphons": true,
+      "incendiaries": false,
+      "shipwright": false,
+      "caravan": true,
+      "fortifiedWall": true,
+      "bombardTower": true,
+      "hoardings": true,
+      "heatedShot": true,
+      "sappers": true,
+      "treadmillCrane": false,
+      "heavyMountedCrossbowman": true,
+      "arson": true,
+      "gambesons": true,
+      "cranequins": false,
+      "ordonnanceCompanies": false,
+      "chivalry": false,
+      "eliteConquistador": false,
+      "warwolf": false,
+      "greekFire": false,
+      "inquisition": false,
+      "supremacy": false,
+      "eliteWoadRaider": false,
+      "stronghold": false,
+      "furorCeltica": false,
+      "eliteHuskarl": false,
+      "anarchy": false,
+      "perfusion": false,
+      "eagleWarrior": false,
+      "eliteEagleWarrior": false,
+      "eliteJaguarWarrior": false,
+      "atlatl": false,
+      "garlandWars": false,
+      "eliteSamurai": false,
+      "yasama": false,
+      "kataparuto": false,
+      "eliteTeutonicKnight": true,
+      "ironclad": true,
+      "crenellations": true,
+      "eliteTarkan": false,
+      "marauders": false,
+      "atheism": false,
+      "eliteBerserk": false,
+      "eliteLongship": false,
+      "chieftains": false,
+      "bogsveigar": false,
+      "eliteMangudai": false,
+      "eliteSteppeLancer": false,
+      "nomads": false,
+      "drill": false
+    }
+  },
+  "olderMechanicsSource": {
+    "repository": "SFTtech/openage",
+    "commit": "1d5fa9e5d47a95a4d114f992b4aa80b0c733b413",
+    "path": "doc/reverse_engineering/game_mechanics/garrison.md",
+    "documentDate": "2018-06-29",
+    "scope": "Explicit Crenellations infantry firepower of 2.5, corroborating older attribute 130 value -2.5. This predates DE and does not establish current native arrow formulas."
+  }
+}

@@ -1,0 +1,1131 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/GOTHS.json",
+    "treeSha256": "c8aa3deaa34438779c4d84cab8e60e5d924881aff2cfffbb1ae84e2879b97f56",
+    "treeBlob": "fa4d6284869d99d77b72a2d1f7adcb5b75701c91"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Anarchy producer unlock, Perfusion and team work-rate multipliers, one-second Loom, building attack category, hunting capacity/boar attack/productivity/work rate and bonus population resource. Collision radii use the same older extraction. Current help supplies the discount percentages and the 20% hunting-longevity headline; precise older effect operators remain explicitly older evidence."
+  },
+  "civilization": {
+    "Building": [
+      12,
+      45,
+      49,
+      50,
+      68,
+      70,
+      72,
+      79,
+      82,
+      84,
+      87,
+      101,
+      103,
+      104,
+      109,
+      199,
+      209,
+      276,
+      562,
+      584,
+      598,
+      621,
+      792
+    ],
+    "Tech": [
+      8,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      22,
+      23,
+      34,
+      35,
+      39,
+      45,
+      46,
+      47,
+      48,
+      50,
+      51,
+      54,
+      55,
+      65,
+      67,
+      68,
+      74,
+      75,
+      76,
+      81,
+      82,
+      93,
+      101,
+      102,
+      103,
+      199,
+      200,
+      201,
+      202,
+      203,
+      211,
+      212,
+      213,
+      215,
+      219,
+      221,
+      231,
+      233,
+      249,
+      252,
+      278,
+      279,
+      280,
+      315,
+      321,
+      322,
+      373,
+      374,
+      380,
+      408,
+      435,
+      438,
+      441,
+      457,
+      906,
+      907,
+      908,
+      909,
+      910
+    ],
+    "Unit": [
+      4,
+      5,
+      6,
+      7,
+      13,
+      17,
+      21,
+      24,
+      36,
+      38,
+      39,
+      41,
+      74,
+      75,
+      77,
+      83,
+      93,
+      125,
+      128,
+      279,
+      280,
+      283,
+      331,
+      358,
+      359,
+      422,
+      440,
+      441,
+      442,
+      448,
+      473,
+      474,
+      527,
+      528,
+      529,
+      532,
+      539,
+      542,
+      545,
+      546,
+      550,
+      555,
+      567,
+      759,
+      761,
+      1103,
+      1104,
+      1105,
+      1258,
+      1795,
+      2626,
+      2627,
+      2628
+    ],
+    "era": "base",
+    "help_string_id": 120152,
+    "internal_name": "Goths",
+    "meta": {},
+    "name_string_id": 10273
+  },
+  "civilizationHelp": "Infantry civilization<br>\n<br>\n• Loom is researched instantly<br>\n• Hunters carry +15; hunted animals last +20% longer<br>\n• Infantry costs -15/20/25/30% in Dark/Feudal/Castle/<br>\nImperial Age<br>\n• Infantry +1/+2/+3 attack vs. buildings in Feudal/<br>\nCastle/Imperial Age<br>\n• +10 population space in Imperial Age<br>\n<br>\n<b>Unique Unit:</b> <br>\nHuskarl (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Anarchy (Huskarls can be trained at Barracks)<br>\n• Perfusion (Barracks work +100% faster)<br>\n<br>\n<b>Team Bonus:</b> <br>\nBarracks work +20% faster",
+  "units": {
+    "huskarl": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 10,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 10,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 35
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 41,
+      "LanguageNameId": 5104,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 13,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "GBRSK"
+    },
+    "eliteHuskarl": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 12,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 29
+        },
+        {
+          "Amount": 3,
+          "Class": 21
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 35
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 555,
+      "LanguageNameId": 5454,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 8,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 13,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UGBRS"
+    }
+  },
+  "alternateProducerUnits": {
+    "759": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 10,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 10,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 35
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 759,
+      "LanguageNameId": 5104,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 13,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "BHUSK"
+    },
+    "761": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 12,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 29
+        },
+        {
+          "Amount": 3,
+          "Class": 21
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 10,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 75,
+        "Gold": 35
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 761,
+      "LanguageNameId": 5454,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 8,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 13,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "BHUSKX"
+    }
+  },
+  "techs": {
+    "eliteHuskarl": {
+      "Cost": {
+        "Food": 1200,
+        "Gold": 550
+      },
+      "ID": 365,
+      "ResearchTime": 40,
+      "internal_name": "Elite Huskarl"
+    },
+    "anarchy": {
+      "Cost": {
+        "Food": 450,
+        "Gold": 250
+      },
+      "ID": 16,
+      "LanguageNameId": 7427,
+      "Repeatable": false,
+      "ResearchTime": 40,
+      "internal_name": "Gothic Anarchy"
+    },
+    "perfusion": {
+      "Cost": {
+        "Gold": 600,
+        "Wood": 400
+      },
+      "ID": 457,
+      "LanguageNameId": 7439,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Gothic Perfusion"
+    }
+  },
+  "unitHelp": {
+    "huskarl": "Create <b>Huskarl</b> (‹cost›)<br>\nGothic unique Infantry with exceptional pierce armor. Strong vs. Ranged Soldiers and buildings. Weak vs. Cavalry and Militia-line.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed, to Elite Huskarl (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "eliteHuskarl": "Create <b>Elite Huskarl</b> (‹cost›)<br>\nGothic unique Infantry with exceptional pierce armor. Strong vs. Ranged Soldiers and buildings. Weak vs. Cavalry and Militia-line.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+  },
+  "technologyHelp": {
+    "anarchy": "Research <b>Anarchy</b> (‹cost›)<br>\nHuskarls can be trained at Barracks.",
+    "perfusion": "Research <b>Perfusion</b> (‹cost›)<br>\nBarracks work +100% faster."
+  },
+  "olderEffects": {
+    "326": {
+      "Name": "C-Bonus, Inf v Building Age2",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 6,
+          "C": 9,
+          "D": 5377
+        }
+      ]
+    },
+    "327": {
+      "Name": "C-Bonus, Inf v Building Age3",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 6,
+          "C": 9,
+          "D": 5377
+        }
+      ]
+    },
+    "328": {
+      "Name": "C-Bonus, Inf v Building Age4",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 6,
+          "C": 9,
+          "D": 5377
+        }
+      ]
+    },
+    "341": {
+      "Name": "C-Bonus, Instant Loom",
+      "EffectCommands": [
+        {
+          "Type": 103,
+          "A": 22,
+          "B": -1,
+          "C": 0,
+          "D": 1
+        }
+      ]
+    },
+    "342": {
+      "Name": "C-Bonus, Infantry Cost -15%",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 6,
+          "C": 100,
+          "D": "0.85"
+        }
+      ]
+    },
+    "363": {
+      "Name": "Elite Huskarl",
+      "EffectCommands": [
+        {
+          "Type": 3,
+          "A": 41,
+          "B": 555,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 759,
+          "B": 761,
+          "C": -1,
+          "D": 0
+        }
+      ]
+    },
+    "405": {
+      "Name": "Goths Team Bonus",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 12,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        },
+        {
+          "Type": 5,
+          "A": 498,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        },
+        {
+          "Type": 5,
+          "A": 132,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        },
+        {
+          "Type": 5,
+          "A": 20,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        }
+      ]
+    },
+    "414": {
+      "Name": "C-Bonus, Hunting bonuses",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 122,
+          "B": -1,
+          "C": 9,
+          "D": 6149
+        },
+        {
+          "Type": 4,
+          "A": 216,
+          "B": -1,
+          "C": 9,
+          "D": 6149
+        },
+        {
+          "Type": 4,
+          "A": 122,
+          "B": -1,
+          "C": 14,
+          "D": 15
+        },
+        {
+          "Type": 4,
+          "A": 216,
+          "B": -1,
+          "C": 14,
+          "D": 15
+        },
+        {
+          "Type": 6,
+          "A": 268,
+          "B": 0,
+          "C": -1,
+          "D": "1.23"
+        },
+        {
+          "Type": 5,
+          "A": 122,
+          "B": -1,
+          "C": 13,
+          "D": "0.813008"
+        },
+        {
+          "Type": 5,
+          "A": 216,
+          "B": -1,
+          "C": 13,
+          "D": "0.813008"
+        }
+      ]
+    },
+    "418": {
+      "Name": "C-Bonus, +10 pop",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 32,
+          "B": 1,
+          "C": -1,
+          "D": 10
+        }
+      ]
+    },
+    "462": {
+      "Name": "Anarchy",
+      "EffectCommands": [
+        {
+          "Type": 2,
+          "A": 759,
+          "B": 1,
+          "C": -1,
+          "D": 0
+        }
+      ]
+    },
+    "513": {
+      "Name": "Perfusion",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 12,
+          "B": -1,
+          "C": 13,
+          "D": 2
+        }
+      ]
+    },
+    "765": {
+      "Name": "C-Bonus, Infantry Cost -20%",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 6,
+          "C": 100,
+          "D": "0.9375"
+        }
+      ]
+    },
+    "766": {
+      "Name": "C-Bonus, Infantry Cost -25%",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 6,
+          "C": 100,
+          "D": "0.9465"
+        }
+      ]
+    },
+    "767": {
+      "Name": "C-Bonus, Infantry Cost -30%",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 6,
+          "C": 100,
+          "D": "0.928571"
+        }
+      ]
+    }
+  },
+  "olderUnits": {
+    "41": {
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "Class": 6,
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 0,
+            "Amount": 75,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 35,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 13,
+        "TrainLocationID": 82,
+        "ButtonID": 1,
+        "RearAttackModifier": 0,
+        "FlankAttackModifier": 1,
+        "CreatableType": 2,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 1,
+        "MaxTotalProjectiles": 1,
+        "ProjectileSpawningArea": [
+          "1.000000",
+          "1.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": -1,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 6,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12218,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 0,
+        "MaxConversionTimeMod": 0,
+        "ConversionChanceMod": 0
+      }
+    },
+    "555": {
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "Class": 6,
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 0,
+            "Amount": 75,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 35,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 13,
+        "TrainLocationID": 82,
+        "ButtonID": 1,
+        "RearAttackModifier": 0,
+        "FlankAttackModifier": 1,
+        "CreatableType": 2,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 1,
+        "MaxTotalProjectiles": 1,
+        "ProjectileSpawningArea": [
+          "1.000000",
+          "1.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": -1,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 8,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12218,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 0,
+        "MaxConversionTimeMod": 0,
+        "ConversionChanceMod": 0
+      }
+    },
+    "759": {
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "Class": 6,
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 0,
+            "Amount": 75,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 35,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 16,
+        "TrainLocationID": 12,
+        "ButtonID": 4,
+        "RearAttackModifier": 0,
+        "FlankAttackModifier": 1,
+        "CreatableType": 2,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 1,
+        "MaxTotalProjectiles": 1,
+        "ProjectileSpawningArea": [
+          "1.000000",
+          "1.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": -1,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 6,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12218,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 0,
+        "MaxConversionTimeMod": 0,
+        "ConversionChanceMod": 0
+      }
+    },
+    "761": {
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "Class": 6,
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 0,
+            "Amount": 75,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 35,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 16,
+        "TrainLocationID": 12,
+        "ButtonID": 4,
+        "RearAttackModifier": 0,
+        "FlankAttackModifier": 1,
+        "CreatableType": 2,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 1,
+        "MaxTotalProjectiles": 1,
+        "ProjectileSpawningArea": [
+          "1.000000",
+          "1.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": -1,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 8,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12218,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 0,
+        "MaxConversionTimeMod": 0,
+        "ConversionChanceMod": 0
+      }
+    }
+  },
+  "tree": {
+    "units_techs": [
+      {
+        "age_id": 3,
+        "building_id": 12,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105104,
+        "id": "Unit_759_12",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Huskarl",
+        "name_string_id": 14104,
+        "node_id": 759,
+        "node_status": "ResearchRequired",
+        "node_type": "UniqueUnit",
+        "picture_index": 50,
+        "row": 4,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 4,
+        "building_id": 12,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105454,
+        "id": "Unit_761_12",
+        "link_id": 759,
+        "link_node_type": "UniqueUnit",
+        "name": "Elite Huskarl",
+        "name_string_id": 14454,
+        "node_id": 761,
+        "node_status": "ResearchRequired",
+        "node_type": "UniqueUnit",
+        "picture_index": 478,
+        "row": 6,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 3,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105104,
+        "id": "Unit_41_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Huskarl",
+        "name_string_id": 14104,
+        "node_id": 41,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueUnit",
+        "picture_index": 50,
+        "row": 5,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 4,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105454,
+        "id": "Unit_555_82",
+        "link_id": 41,
+        "link_node_type": "UniqueUnit",
+        "name": "Elite Huskarl",
+        "name_string_id": 14454,
+        "node_id": 555,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueUnit",
+        "picture_index": 478,
+        "row": 6,
+        "use_type": "Unit"
+      },
+      {
+        "age_id": 3,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107427,
+        "id": "Tech_16_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Anarchy",
+        "name_string_id": 17427,
+        "node_id": 16,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueTech",
+        "picture_index": 33,
+        "row": 5,
+        "use_type": "Tech"
+      },
+      {
+        "age_id": 4,
+        "building_id": 82,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107439,
+        "id": "Tech_457_82",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Perfusion",
+        "name_string_id": 17439,
+        "node_id": 457,
+        "node_status": "ResearchedCompleted",
+        "node_type": "UniqueTech",
+        "picture_index": 107,
+        "row": 6,
+        "use_type": "Tech"
+      }
+    ]
+  },
+  "limitations": [
+    "The current Castle Huskarl record repeats attack class 15 as 6 then 0; the Barracks record has the same 6 without the zero. Explicit nonzero class values are retained instead of overwritten by a zero placeholder; conflicting nonzero duplicates require review.",
+    "Native hunting collection/carry rounding, decay interaction and technology-order behavior remain unvalidated. The older effect pairs productivity 1.23 with work rate 0.813008; the current 20% longevity help is not a raw multiplier specification. Baseline work and decay remain this engine's existing approximations.",
+    "The Imperial bonus adds ten to housing and the configured limit. Native limit/age-transition captures remain unvalidated.",
+    "Older work-rate effects corroborate multiplicative Barracks speed. Native production-frame timing, research arbitration and new-spawn placement remain unvalidated.",
+    "Two-player rooms have no allied teams; team-bonus sharing is not implemented. Original native art resolution, animation timing and HUD frames remain incomplete."
+  ],
+  "treeScope": "Only both Huskarl producer variants and the unique technologies. primarySource hashes the complete tree, also retained in the optional UI pack."
+}

@@ -1,0 +1,23 @@
+{
+  "name": "crown-and-conquest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets:de": "node scripts/curate-de-assets.mjs && node scripts/curate-de-ui.mjs",
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "tsc --noEmit && vite build && vite build --ssr server/index.ts --outDir dist-server",
+    "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "assets:ui": "node scripts/curate-de-ui.mjs",
+    "start": "node dist-server/index.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  }
+}

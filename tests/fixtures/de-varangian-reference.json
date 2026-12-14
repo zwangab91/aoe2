@@ -1,0 +1,463 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "scope": "Varangian Guard and Elite base stats, Elite upgrade, Byzantine Barracks availability, Gambesons and Logistica help; no numeric gold task timing."
+  },
+  "units": {
+    "varangianGuard": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 29
+        }
+      ],
+      "Attack": 13,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 13,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 5
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 65,
+        "Gold": 45
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 2703,
+      "LanguageNameId": 5530,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 30,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "Varangian Guard"
+    },
+    "eliteVarangianGuard": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 29
+        }
+      ],
+      "Attack": 17,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 17,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 5
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 65,
+        "Gold": 45
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 80,
+      "ID": 2704,
+      "LanguageNameId": 5531,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 30,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "Elite Varangian Guard"
+    }
+  },
+  "help": {
+    "varangianGuard": "Create <b>Varangian Guard</b> (‹cost›)<br>\nPowerful Shock Infantry that generates gold when fighting other units. Strong vs. Cavalry and buildings. Weak vs. Militia-line.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, pierce armor, to Elite Varangian Guard (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "eliteVarangianGuard": "Create <b>Elite Varangian Guard</b> (‹cost›)<br>\nPowerful Shock Infantry that generates gold when fighting other units. Strong vs. Cavalry and buildings. Weak vs. Militia-line.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, pierce armor (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+  },
+  "technologies": {
+    "logistica": {
+      "Cost": {
+        "Food": 800,
+        "Gold": 600
+      },
+      "ID": 61,
+      "LanguageNameId": 7318,
+      "Repeatable": true,
+      "ResearchTime": 50,
+      "internal_name": "Byzantine Logistica"
+    },
+    "gambesons": {
+      "Cost": {
+        "Food": 50,
+        "Gold": 100
+      },
+      "ID": 875,
+      "LanguageNameId": 7450,
+      "Repeatable": false,
+      "ResearchTime": 25,
+      "internal_name": "Gambesons"
+    }
+  },
+  "upgrade": {
+    "Cost": {
+      "Food": 750,
+      "Gold": 475
+    },
+    "ID": 1454,
+    "ResearchTime": 50,
+    "internal_name": "Elite Varangian Guard"
+  },
+  "techHelp": {
+    "logistica": "Research <b>Logistica</b> (‹cost›)<br>\nCataphracts and Varangian Guards deal trample damage.",
+    "gambesons": "Research <b>Gambesons</b> (‹cost›)<br>\nMilitia-line, Fire Lancers and Varangian Guards +1 pierce armor."
+  },
+  "treeNodes": [
+    {
+      "age_id": 3,
+      "building_id": 12,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105530,
+      "id": "Unit_2703_12",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Varangian Guard",
+      "name_string_id": 14530,
+      "node_id": 2703,
+      "node_status": "ResearchedCompleted",
+      "node_type": "RegionalUnit",
+      "picture_index": 902,
+      "row": 4,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 12,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105531,
+      "id": "Unit_2704_12",
+      "link_id": 2703,
+      "link_node_type": "RegionalUnit",
+      "name": "Elite Varangian Guard",
+      "name_string_id": 14531,
+      "node_id": 2704,
+      "node_status": "ResearchedCompleted",
+      "node_type": "RegionalUnit",
+      "picture_index": 903,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 12,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107450,
+      "id": "Tech_875_12",
+      "link_id": null,
+      "link_node_type": "Research",
+      "name": "Gambesons",
+      "name_string_id": 17450,
+      "node_id": 875,
+      "node_status": "ResearchedCompleted",
+      "node_type": "Research",
+      "picture_index": 116,
+      "row": 4,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107318,
+      "id": "Tech_61_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Logistica",
+      "name_string_id": 17318,
+      "node_id": 61,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 107,
+      "row": 6,
+      "use_type": "Tech"
+    }
+  ],
+  "civilizations": {
+    "armenians": [],
+    "aztecs": [],
+    "bengalis": [],
+    "berbers": [],
+    "bohemians": [],
+    "britons": [],
+    "bulgarians": [],
+    "burgundians": [],
+    "burmese": [],
+    "byzantines": [
+      2703,
+      2704
+    ],
+    "celts": [],
+    "chinese": [],
+    "cumans": [],
+    "danes": [
+      2703,
+      2704
+    ],
+    "dravidians": [],
+    "ethiopians": [],
+    "franks": [],
+    "georgians": [],
+    "goths": [],
+    "gurjaras": [],
+    "hindustanis": [],
+    "huns": [],
+    "incas": [],
+    "italians": [],
+    "japanese": [],
+    "jurchens": [],
+    "khitans": [],
+    "khmer": [],
+    "koreans": [],
+    "lithuanians": [],
+    "magyars": [],
+    "malay": [],
+    "malians": [],
+    "mapuche": [],
+    "mayans": [],
+    "mongols": [],
+    "muisca": [],
+    "persians": [],
+    "poles": [],
+    "portuguese": [],
+    "romans": [],
+    "saracens": [],
+    "saxons": [
+      2703,
+      2704
+    ],
+    "shu": [],
+    "sicilians": [],
+    "slavs": [],
+    "spanish": [],
+    "tatars": [],
+    "teutons": [],
+    "tupi": [],
+    "turks": [],
+    "varangians": [
+      2703,
+      2704
+    ],
+    "vietnamese": [],
+    "vikings": [
+      2703,
+      2704
+    ],
+    "wei": [],
+    "wu": []
+  },
+  "extractionSource": {
+    "repository": "ddk220-light/aoe2_matchup",
+    "commit": "177478eabd64180ecc5225b35e73f4be34c431a8",
+    "path": "data/golden/aoe2_reference_simulation.db",
+    "blob": "c9bced2cddcc4c72acb5bb4136c3a5fdd0765085",
+    "sha256": "b3b2f34db5384f03a42d8869004ba18f6953bcacc2c2b227fb71b18ef2dc6507",
+    "gameUpdate": 185872,
+    "datSha256": "4aa2f0a719e88e5f1502517eddb27c669aeb40c2fe9d8c4f3eec7751c01e7baa",
+    "scope": "Byzantine Elite Varangian task 151, resource 297, collision/outline radius and researched blast fields; supplementary older evidence."
+  },
+  "resources": {
+    "275": 0.0,
+    "291": 0.0,
+    "297": 50.0,
+    "298": 0.0,
+    "299": 0.0,
+    "33": 0.0,
+    "551": 0.0
+  },
+  "researchedBlast": {
+    "attack_level": 2,
+    "damage_fraction": -5.0,
+    "defense_level": 3,
+    "friendly_fire_damage": 1.0,
+    "width_tiles": 0.5
+  },
+  "outlineSize": {
+    "x": 0.2,
+    "y": 0.2,
+    "z": 2.0
+  },
+  "taskGuide": {
+    "repository": "Divy1211/AoE2DE_UGC_Guide",
+    "commit": "5d8cdd0e269b20c7084bfff8793c35b50a4b5d6f",
+    "path": "docs/general/tasks/tasks.md",
+    "task": 151,
+    "description": "WorkValue1 is amount received; ProductivityResource multiplies it; object class selects the attacked target. Guide does not specify per-frame timing."
+  },
+  "runtimePolicy": {
+    "gold": "Provisional: apply task WorkValue1 × resource 297 per simulation second while in range fighting a living hostile unit. No income from buildings, animals, movement or idle. Native attack-animation/tick timing and current-188329 base-unit tasks remain unvalidated. Do not infer the Varangians civilization bonus or Gothikon for Byzantines.",
+    "trample": "Researched Elite extraction gives radius 0.5 and damage fraction -5 (flat damage). Use flat 5 enemy-only secondary damage for both Guard variants and Cataphracts. Native contact geometry, building interactions and base-variant blast tasks need live-game comparison.",
+    "logistica": "Current Cataphract profiles already contain 13/18 anti-infantry bonus. Current help grants trample only, so remove obsolete 147949 +6 attack effect.",
+    "radius": "Use 0.2 from the Elite extraction for both variants; base replay metadata agrees but its build is unrecorded."
+  },
+  "goldTask": {
+    "action_type": 151,
+    "auto_search_targets": 1,
+    "carry_check": 0,
+    "carrying_graphic_id": -1,
+    "class_id": 0,
+    "combat_level_flag": 9,
+    "enable_targeting": 1,
+    "enabled": -1,
+    "gather_type": 1,
+    "id": 24,
+    "is_default": 0,
+    "moving_graphic_id": -1,
+    "pick_for_construction": 0,
+    "proceeding_graphic_id": -1,
+    "resource_deposit_sound_id": -1,
+    "resource_gathering_sound_id": -1,
+    "resource_in": -1,
+    "resource_multiplier": 297,
+    "resource_out": 3,
+    "search_wait_time": 3.0,
+    "target_diplomacy": 5,
+    "task_type": 1,
+    "terrain_id": -1,
+    "unit_id": -1,
+    "unused_resource": -1,
+    "work_flag_2": 0,
+    "work_range": 0.0,
+    "work_value_1": 0.015908999368548393,
+    "work_value_2": 0.0,
+    "working_graphic_id": -1,
+    "wwise_resource_deposit_sound_id": 0,
+    "wwise_resource_gathering_sound_id": 0
+  },
+  "goldTargetClasses": [
+    0,
+    6,
+    12,
+    13,
+    18,
+    22,
+    23,
+    35,
+    36,
+    43,
+    44,
+    47,
+    51,
+    54,
+    55,
+    59,
+    2,
+    4,
+    19,
+    20,
+    21
+  ]
+}

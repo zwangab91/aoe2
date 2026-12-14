@@ -1,0 +1,45 @@
+{
+  "sources": [
+    {
+      "repository": "SiegeEngineers/rms-check",
+      "commit": "ac99e9d62b98d509dbda3dd76857bf94871e759c",
+      "path": "crates/rms-check-lsp/src/help/en.rs",
+      "blob": "882ec6871a2cd0650872e6a3842156bcaa9bc225",
+      "gameUpdate": null,
+      "excerpt": "        s.add(\"nomad_resources\")\n            .description(\"Modify starting resources to match the built-in nomad map. This means that the cost of a town center (275W, 100S) is added to the stockpile. When enabled, the UP-NOMAD-RESOURCES #load symbol will be defined for AIs.\");\n        s.add(\"terrain_state\")\n            .description(\"Set various terrain properties for the game.\")"
+    },
+    {
+      "repository": "AntoineRoll/python-aoe2rms",
+      "commit": "20fc677c5d884d1c1a61d8a8aede5f8973516927",
+      "path": "tournament_maps/s-tier/warlords-3/W3 - Nomad.rms",
+      "blob": "212a470bf3f7c5316ca9077d8a577126a7003757",
+      "gameUpdate": null,
+      "scope": "Secondary tournament-script corroboration for nomad_resources, scattered villagers and no initial Town Center. Its Escalation/Regicide/custom generation branches are not imported."
+    }
+  ],
+  "opening": {
+    "villagers": 3,
+    "militaryScouts": 0,
+    "buildings": 0,
+    "extraResources": {
+      "wood": 275,
+      "stone": 100
+    },
+    "standardResources": {
+      "food": 200,
+      "wood": 475,
+      "gold": 100,
+      "stone": 300
+    }
+  },
+  "policies": [
+    "Only Random Map with the standard start supports this Nomad family. Unsupported mode/preset combinations are normalized in local construction and rejected when loading malformed saves or configuring rooms.",
+    "A player with no living Town Center or Town Center foundation may build one before Castle Age. Additional Town Centers remain Castle-Age structures.",
+    "Seeded coastline, resource layout, separated camps and scattered-villager distances are independently implemented; they do not run or reproduce the native RMS."
+  ],
+  "limitations": [
+    "The RMS guide and tournament script do not identify a current DE build; their opening conventions are separate from the pinned DE 188329 unit/building reference.",
+    "The Huns scouting Horse and Spanish initial-Town-Center exception are implemented with separately recorded older data and event policies. Exact native sequencing, treaty/defaults, map-generation distributions and other nomadic maps remain incomplete.",
+    "AI assembles scattered workers and builds a first Town Center. This is a local bootstrap strategy, not native DE AI parity."
+  ]
+}

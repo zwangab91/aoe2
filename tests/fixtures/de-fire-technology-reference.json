@@ -1,0 +1,874 @@
+{
+  "primarySource": {
+    "repository": "https://github.com/SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "sourceBlobs": {
+      "data/data.json": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+      "data/locales/en/strings.json": "c3db0331c195b389615f3353c76561f57556ec02"
+    }
+  },
+  "techs": {
+    "siphons": {
+      "Cost": {
+        "Food": 100,
+        "Gold": 175
+      },
+      "ID": 909,
+      "LanguageNameId": 507006,
+      "Repeatable": true,
+      "ResearchTime": 45,
+      "internal_name": "Carvel Hull"
+    },
+    "incendiaries": {
+      "Cost": {
+        "Food": 200,
+        "Gold": 325
+      },
+      "ID": 910,
+      "LanguageNameId": 507007,
+      "Repeatable": true,
+      "ResearchTime": 50,
+      "internal_name": "Clinker Construction"
+    }
+  },
+  "help": {
+    "siphons": "Research <b>Siphons</b> (‹cost›)<br>\nFire Ships gain an explosive charge attack.",
+    "incendiaries": "Research <b>Incendiaries</b> (‹cost›)<br>\nFire Ships detonate when sunk, gaining blast radius."
+  },
+  "fireShips": {
+    "1103": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 41
+        }
+      ],
+      "Attack": 2,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 2
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 110,
+      "ID": 1103,
+      "LanguageNameId": 5160,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 2.5,
+      "RechargeDuration": 0.0,
+      "RechargeRate": 0.04,
+      "ReloadTime": 0.25,
+      "Speed": 1.36,
+      "TrainTime": 49,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "SFRGAL"
+    },
+    "529": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 41
+        }
+      ],
+      "Attack": 3,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 2
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 120,
+      "ID": 529,
+      "LanguageNameId": 5426,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 2.5,
+      "RechargeDuration": 0.0,
+      "RechargeRate": 0.04,
+      "ReloadTime": 0.25,
+      "Speed": 1.47,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "FRGAL"
+    },
+    "532": {
+      "AccuracyPercent": 0,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 41
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 2
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 140,
+      "ID": 532,
+      "LanguageNameId": 5429,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 3,
+      "MinRange": 0,
+      "PierceArmor": 7,
+      "Range": 2.5,
+      "RechargeDuration": 0.0,
+      "RechargeRate": 0.04,
+      "ReloadTime": 0.25,
+      "Speed": 1.56,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "HFGAL"
+    }
+  },
+  "trees": {
+    "aztecs": {
+      "path": "data/trees/AZTECS.json",
+      "blob": "f9048708275919fb021ef3ddea880635f69b303b",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "britons": {
+      "path": "data/trees/BRITONS.json",
+      "blob": "daef6309bb6b48681b95fb74c71986303bf0acc1",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "byzantines": {
+      "path": "data/trees/BYZANTINES.json",
+      "blob": "b554983ddae4466f22c98f4d71f35aa6da1fd4e2",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "celts": {
+      "path": "data/trees/CELTS.json",
+      "blob": "530e8a812536598b9276a9f5cd0346b025663a78",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "franks": {
+      "path": "data/trees/FRANKS.json",
+      "blob": "b957d594e50d1a79b28b48d5123322e4064e0ca7",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "goths": {
+      "path": "data/trees/GOTHS.json",
+      "blob": "fa4d6284869d99d77b72a2d1f7adcb5b75701c91",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "japanese": {
+      "path": "data/trees/JAPANESE.json",
+      "blob": "587c7bac52fc5fc40de92491ccd0d8e9129744cb",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "spanish": {
+      "path": "data/trees/SPANISH.json",
+      "blob": "89ff94489b9d29bcdc9c076dfe2eeab18c99ff2c",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "teutons": {
+      "path": "data/trees/TEUTONS.json",
+      "blob": "c82d87ee90155bc1b23be953effd7f87b7a55404",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "huns": {
+      "path": "data/trees/HUNS.json",
+      "blob": "977437455ef652a373193c3c66c34c0028e5ba4e",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "vikings": {
+      "path": "data/trees/VIKINGS.json",
+      "blob": "04983e3d2c0030493063851b79ce62972d5726c9",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
+    "mongols": {
+      "path": "data/trees/MONGOLS.json",
+      "blob": "f81c2fce341f2ff7db4fdd53e931a407791c9917",
+      "nodes": [
+        {
+          "age_id": 3,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607006,
+          "id": "Tech_909_209",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Siphons",
+          "name_string_id": 517006,
+          "node_id": 909,
+          "node_status": "ResearchedCompleted",
+          "node_type": "Research",
+          "picture_index": 40,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 209,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 607007,
+          "id": "Tech_910_209",
+          "link_id": 909,
+          "link_node_type": "Research",
+          "name": "Incendiaries",
+          "name_string_id": 517007,
+          "node_id": 910,
+          "node_status": "NotAvailable",
+          "node_type": "Research",
+          "picture_index": 143,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    }
+  },
+  "secondaryReports": {
+    "repository": "https://github.com/gszep/age-of-empires",
+    "commit": "f8acf8c1ccec2860efed4b0f651cafc52138ad95",
+    "reportedGameUpdate": 185872,
+    "siphons": {
+      "path": "docs/siphons-calibration.md",
+      "blob": "3eb35d73da33652a1501168031b00e7a41926555"
+    },
+    "incendiaries": {
+      "path": "docs/incendiaries-calibration.md",
+      "blob": "8684944866be03af23b15089b3af9fcf7da11b78"
+    },
+    "scope": "Third-party reports of parsed DAT fields and limited observations on build 185872. This project has not independently observed the native game or inspected the reported DAT. These are not current DE 188329 acceptance results."
+  },
+  "reportedEffects": {
+    "siphons": {
+      "effect": 915,
+      "unitIds": [
+        529,
+        532,
+        1103,
+        1302
+      ],
+      "chargeType": 6,
+      "chargeEvent": 0,
+      "chargeTarget": 64,
+      "maximum": 1,
+      "rechargeRate": 0.04,
+      "projectile": {
+        "id": 2629,
+        "speed": 3,
+        "arc": 0.45,
+        "blastRadius": 0.5,
+        "blastLevel": 2,
+        "attacks": {
+          "11": 1,
+          "16": 0,
+          "2": 0,
+          "4": 2,
+          "60": 1
+        }
+      }
+    },
+    "incendiaries": {
+      "effect": 916,
+      "unitIds": [
+        529,
+        532,
+        1103,
+        1302
+      ],
+      "deadUnit": 2624,
+      "dyingGraphic": 1751,
+      "payload": {
+        "hp": -1,
+        "blastRadius": 3,
+        "blastLevel": 2,
+        "attacks": {
+          "4": 10,
+          "60": 5
+        },
+        "dyingGraphic": 9347
+      }
+    }
+  },
+  "implementationPolicies": [
+    "Siphons adds one aimed projectile to a ready ordinary attack against an enemy unit; attacking buildings retains the charge. A new or newly researched gauge starts full and refills in 25 simulation seconds.",
+    "The burst uses the reported fixed attack classes, speed, arc and radius with the existing fixed-aim projectile collision model, .1 contact radius, full collateral damage and no friendly fire.",
+    "Incendiaries applies its fixed attack classes immediately on lethal damage or explicit deletion, to living enemy units and buildings within three tiles of their footprint. It excludes garrisoned targets and allies, does not damage resources, and can chain once per killed ship.",
+    "Existing upgrades retain charge. Conversion retains it when the recipient has Siphons and removes it otherwise; newly eligible ships default to full. Own snapshots retain charge; enemy views omit it.",
+    "Current research location, costs, durations, age/prerequisite and all twelve implemented civilization availabilities come from the current tree. Internal names and Repeatable metadata in the data export are not used as the displayed name or permission to research repeatedly."
+  ],
+  "unresolved": [
+    "Independent current-DE effect extraction and native testing; the public technical reports concern an older build and their raw local receipts are unavailable here.",
+    "Whether the Siphons projectile replaces or supplements a normal release; exact initial charge, eligible land units, homing, collision/splash geometry and attribute stacking.",
+    "Native Incendiaries activation, damage timing, radius edge, friendly fire, building/land-unit eligibility, deletion, conversion/Heresy and garrison exceptions.",
+    "Native charge/impact/sinking graphics and audio are not imported; existing projectile/effect graphics remain in use."
+  ]
+}

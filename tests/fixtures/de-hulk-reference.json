@@ -1,0 +1,537 @@
+{
+  "primarySource": {
+    "repository": "https://github.com/SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "sourceBlobs": {
+      "data/data.json": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+      "data/locales/en/strings.json": "c3db0331c195b389615f3353c76561f57556ec02"
+    },
+    "treeSha256": {
+      "data/trees/BRITONS.json": "f2b4ba0dc2b8b9932a55eb72de17070088f9bf5484308b5d8fa660195342c0b0",
+      "data/trees/BYZANTINES.json": "6930e8104346e93fa2ed4e4013f10d16d11b27ffc91ada82b9e02eedddd993ca",
+      "data/trees/FRANKS.json": "6cac478c4429edd704acb6bad6c1bf323b6d8f92cf5fece66dc021358497a915",
+      "data/trees/SPANISH.json": "0b0f0d3699a42cf2e456474a153127915896cd0eb88b38207e87cc7d8e3e47c3"
+    }
+  },
+  "units": {
+    "hulk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 3,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": -3,
+          "Class": 21
+        },
+        {
+          "Amount": 1,
+          "Class": 41
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 35,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 85,
+      "ID": 2626,
+      "LanguageNameId": 5523,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 3,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 1.75,
+      "Speed": 1.42,
+      "TrainTime": 42,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "Hulk"
+    },
+    "warHulk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": -3,
+          "Class": 21
+        },
+        {
+          "Amount": 1,
+          "Class": 41
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 35,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 110,
+      "ID": 2627,
+      "LanguageNameId": 5524,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 4,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 1.5,
+      "Speed": 1.42,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "War hulk"
+    },
+    "carrack": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 6,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        }
+      ],
+      "Attack": 4,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 4,
+          "Class": 4
+        },
+        {
+          "Amount": -3,
+          "Class": 21
+        },
+        {
+          "Amount": 1,
+          "Class": 41
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 35,
+        "Wood": 75
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 135,
+      "ID": 2628,
+      "LanguageNameId": 5525,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 6,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 1,
+      "RechargeRate": 0,
+      "ReloadTime": 1.5,
+      "Speed": 1.52,
+      "TrainTime": 27,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "Carrack"
+    }
+  },
+  "sharedUpgrades": {
+    "warHulk": {
+      "Cost": {
+        "Gold": 100,
+        "Wood": 150
+      },
+      "ID": 34,
+      "ResearchTime": 50,
+      "internal_name": "War Galley"
+    },
+    "carrack": {
+      "Cost": {
+        "Gold": 315,
+        "Wood": 400
+      },
+      "ID": 35,
+      "ResearchTime": 65,
+      "internal_name": "Galleon"
+    }
+  },
+  "help": {
+    "26523": "Build <b>Hulk</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: to War Hulk (Dock); attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "26524": "Build <b>War Hulk</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: to Carrack (Dock); attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "26525": "Build <b>Carrack</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "28034": "Upgrade to <b>War Galley, Fire Ship and War Hulk</b> (‹cost›)<br>\nUpgrades Galleys, Fire Galleys and Hulks. Lets you build War Galleys, Fire Ships and War Hulks, which are stronger and better armored.",
+    "28035": "Upgrade to <b>Galleon, Fast Fire Ship and Carrack</b> (‹cost›)<br>\nUpgrades War Galleys, Fire Ships and War Hulks. Lets you build Galleons, Fast Fire Ships and Carracks which are stronger and better armored.",
+    "28067": "Research <b>Forging</b> (‹cost›)<br>\nInfantry, Cavalry and Hulk-line +1 attack.",
+    "28068": "Research <b>Iron Casting</b> (‹cost›)<br>\nInfantry, Cavalry and Hulk-line +1 attack.",
+    "28075": "Research <b>Blast Furnace</b> (‹cost›)<br>\nInfantry, Cavalry and Hulk-line +2 attack."
+  },
+  "treeNodes": {
+    "britons": [
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "NotAvailable",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
+      }
+    ],
+    "franks": [
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
+      }
+    ],
+    "byzantines": [
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
+      }
+    ],
+    "spanish": [
+      {
+        "name": "Hulk",
+        "node_id": 2626,
+        "node_type": "Unit",
+        "node_status": "ResearchedCompleted",
+        "age_id": 2,
+        "building_id": 45,
+        "link_id": null,
+        "picture_index": 566
+      },
+      {
+        "name": "War Hulk",
+        "node_id": 2627,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 3,
+        "building_id": 45,
+        "link_id": 2626,
+        "picture_index": 565
+      },
+      {
+        "name": "Carrack",
+        "node_id": 2628,
+        "node_type": "UnitUpgrade",
+        "node_status": "ResearchRequired",
+        "age_id": 4,
+        "building_id": 45,
+        "link_id": 2627,
+        "picture_index": 567
+      }
+    ]
+  },
+  "extractedSource": {
+    "repository": "https://github.com/ddk220-light/aoe2-unit-analyzer",
+    "commit": "5628d1b9ab38f5f1d8b4835d6060a6c5749495d7",
+    "path": "webapp/aoe2_reference.db",
+    "blob": "473b89d1cc38afcac56dcac98556d25ec9334b4c",
+    "bytes": 2752512,
+    "sha256": "768e25b9eefeee2fbbabccb8918a8abcab9b6ef11591502af0c1c40c1dec8b24",
+    "gameUpdate": null,
+    "scope": "Read-only SQLite excerpts corroborate total_projectiles=3, extra_projectiles=2 and speed=3. Primary and extra rows describe overlapping counts: three total, not five. Build is unrecorded; War Hulk base HP/armor are older than 188329 and are NOT used. This is a secondary extraction, not a native-game measurement."
+  },
+  "extractedRows": [
+    {
+      "id": 202,
+      "civ_name": "Britons",
+      "unit_name": "War Hulk",
+      "base_hp": 115.0,
+      "base_melee_armor": 5.0,
+      "total_projectiles": 3.0,
+      "extra_projectiles": 2,
+      "projectile_speed": 3.0,
+      "extra_projectile_attacks_json": null,
+      "projectile_rows": [
+        {
+          "projectile_type": "primary",
+          "projectile_count": 3,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        },
+        {
+          "projectile_type": "extra",
+          "projectile_count": 2,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        }
+      ]
+    },
+    {
+      "id": 343,
+      "civ_name": "Byzantines",
+      "unit_name": "Carrack",
+      "base_hp": 135.0,
+      "base_melee_armor": 6.0,
+      "total_projectiles": 3.0,
+      "extra_projectiles": 2,
+      "projectile_speed": 3.0,
+      "extra_projectile_attacks_json": null,
+      "projectile_rows": [
+        {
+          "projectile_type": "primary",
+          "projectile_count": 3,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        },
+        {
+          "projectile_type": "extra",
+          "projectile_count": 2,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        }
+      ]
+    },
+    {
+      "id": 553,
+      "civ_name": "Franks",
+      "unit_name": "Carrack",
+      "base_hp": 135.0,
+      "base_melee_armor": 6.0,
+      "total_projectiles": 3.0,
+      "extra_projectiles": 2,
+      "projectile_speed": 3.0,
+      "extra_projectile_attacks_json": null,
+      "projectile_rows": [
+        {
+          "projectile_type": "primary",
+          "projectile_count": 3,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        },
+        {
+          "projectile_type": "extra",
+          "projectile_count": 2,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        }
+      ]
+    },
+    {
+      "id": 1563,
+      "civ_name": "Spanish",
+      "unit_name": "Carrack",
+      "base_hp": 135.0,
+      "base_melee_armor": 6.0,
+      "total_projectiles": 3.0,
+      "extra_projectiles": 2,
+      "projectile_speed": 3.0,
+      "extra_projectile_attacks_json": null,
+      "projectile_rows": [
+        {
+          "projectile_type": "primary",
+          "projectile_count": 3,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        },
+        {
+          "projectile_type": "extra",
+          "projectile_count": 2,
+          "projectile_speed": 3.0,
+          "attacks_json": null,
+          "blast_radius": 0.0,
+          "is_siege_projectile": 0
+        }
+      ]
+    }
+  ],
+  "baseCountSource": {
+    "repository": "https://github.com/gszep/age-of-empires",
+    "commit": "f8acf8c1ccec2860efed4b0f651cafc52138ad95",
+    "path": "tools/README.md",
+    "sourceManifest": "tools/aoe2-source.json",
+    "gameUpdate": 185872,
+    "scope": "Documentation explicitly maps unit.creatable.total_projectiles (Hulk 2626: 3). Owned DAT is private and was not accessed. A corroborating extraction note from another implementation, not direct DAT verification or a native combat measurement."
+  },
+  "provisionalWeapon": {
+    "speed": 3,
+    "dispersion": 0,
+    "radius": 0.1,
+    "arc": 0,
+    "ballistics": false,
+    "piercing": false,
+    "blastScale": 1,
+    "visual": "bolt"
+  },
+  "provisionalVolley": {
+    "count": 3,
+    "spawn": [
+      0.5,
+      0.5
+    ]
+  },
+  "limitations": [
+    "Current stats, shared research, availability and Blacksmith eligibility use 188329. Projectile count and speed have corroborating secondary sources, with different/unrecorded builds.",
+    "Projectile radius, straight arc, scatter, visual, Ballistics exclusion and spawn offsets are explicit implementation choices pending raw records/native capture.",
+    "Three independent equal-strength attacks are provisional; secondary-projectile attack inheritance, release spacing, interception, friendly fire and native damage totals have not been measured.",
+    "Class 21 attack -3 is preserved in combat data. The current per-class nonnegative damage rule does not subtract it; Hulk damage against buildings is not validated.",
+    "Optional ship art has idle/sail layers but lacks native attack/movement/death sequences; the moving bolt is an original glyph."
+  ]
+}

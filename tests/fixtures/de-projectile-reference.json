@@ -1,0 +1,2654 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02"
+  },
+  "rangedUnits": {
+    "catapultGalleon": {
+      "ID": 2633,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
+    "archer": {
+      "ID": 4,
+      "AccuracyPercent": 80,
+      "AttackDelaySeconds": 0.35,
+      "MinRange": 0
+    },
+    "crossbowman": {
+      "ID": 24,
+      "AccuracyPercent": 85,
+      "AttackDelaySeconds": 0.35,
+      "MinRange": 0
+    },
+    "arbalester": {
+      "ID": 492,
+      "AccuracyPercent": 90,
+      "AttackDelaySeconds": 0.342222,
+      "MinRange": 0
+    },
+    "skirmisher": {
+      "ID": 7,
+      "AccuracyPercent": 90,
+      "AttackDelaySeconds": 0.506667,
+      "MinRange": 1
+    },
+    "eliteSkirmisher": {
+      "ID": 6,
+      "AccuracyPercent": 90,
+      "AttackDelaySeconds": 0.506667,
+      "MinRange": 1
+    },
+    "cavalryArcher": {
+      "ID": 39,
+      "AccuracyPercent": 50,
+      "AttackDelaySeconds": 0.91,
+      "MinRange": 0
+    },
+    "heavyCavalryArcher": {
+      "ID": 474,
+      "AccuracyPercent": 80,
+      "AttackDelaySeconds": 0.897,
+      "MinRange": 0
+    },
+    "mangonel": {
+      "ID": 280,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
+    "onager": {
+      "ID": 550,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
+    "siegeOnager": {
+      "ID": 588,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
+    "scorpion": {
+      "ID": 279,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0.16,
+      "MinRange": 2
+    },
+    "heavyScorpion": {
+      "ID": 542,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0.16,
+      "MinRange": 2
+    },
+    "trebuchet": {
+      "ID": 42,
+      "AccuracyPercent": 15,
+      "AttackDelaySeconds": 0.88,
+      "MinRange": 4
+    },
+    "bombardCannon": {
+      "ID": 36,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0.21,
+      "MinRange": 5
+    },
+    "handCannoneer": {
+      "ID": 5,
+      "AccuracyPercent": 75,
+      "AttackDelaySeconds": 0.35,
+      "MinRange": 0
+    },
+    "longbowman": {
+      "ID": 8,
+      "AccuracyPercent": 70,
+      "AttackDelaySeconds": 0.5,
+      "MinRange": 0
+    },
+    "eliteLongbowman": {
+      "ID": 530,
+      "AccuracyPercent": 80,
+      "AttackDelaySeconds": 0.5,
+      "MinRange": 0
+    },
+    "throwingAxeman": {
+      "ID": 281,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0.995556,
+      "MinRange": 0
+    },
+    "eliteThrowingAxeman": {
+      "ID": 531,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0.815111,
+      "MinRange": 0
+    },
+    "mountedCrossbowman": {
+      "ID": 2700,
+      "AccuracyPercent": 80,
+      "AttackDelaySeconds": 0.91,
+      "MinRange": 0
+    },
+    "heavyMountedCrossbowman": {
+      "ID": 2701,
+      "AccuracyPercent": 80,
+      "AttackDelaySeconds": 0.996667,
+      "MinRange": 0
+    },
+    "galley": {
+      "ID": 539,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "warGalley": {
+      "ID": 21,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "galleon": {
+      "ID": 442,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "cannonGalleon": {
+      "ID": 420,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
+    "eliteCannonGalleon": {
+      "ID": 691,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
+    "conquistador": {
+      "ID": 771,
+      "AccuracyPercent": 65,
+      "AttackDelaySeconds": 0.404444,
+      "MinRange": 0
+    },
+    "eliteConquistador": {
+      "ID": 773,
+      "AccuracyPercent": 70,
+      "AttackDelaySeconds": 0.404444,
+      "MinRange": 0
+    },
+    "dromon": {
+      "ID": 1795,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 3
+    },
+    "hulk": {
+      "ID": 2626,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "warHulk": {
+      "ID": 2627,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "carrack": {
+      "ID": 2628,
+      "AccuracyPercent": 100,
+      "AttackDelaySeconds": 0,
+      "MinRange": 0
+    },
+    "longship": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 5,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 5,
+          "Class": 3
+        },
+        {
+          "Amount": 2,
+          "Class": 17
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 125,
+      "ID": 250,
+      "LanguageNameId": 5106,
+      "LineOfSight": 8,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 6,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.46,
+      "TrainTime": 25,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "LNGBT"
+    },
+    "eliteLongship": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 7,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 2,
+          "Class": 17
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 130,
+      "ID": 533,
+      "LanguageNameId": 5457,
+      "LineOfSight": 9,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 7,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.46,
+      "TrainTime": 25,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "ULNGB"
+    },
+    "mangudai": {
+      "AccuracyPercent": 95,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 6,
+      "AttackDelaySeconds": 0.498333,
+      "Attacks": [
+        {
+          "Amount": 1,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 17
+        },
+        {
+          "Amount": 3,
+          "Class": 20
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 65,
+        "Wood": 55
+      },
+      "FrameDelay": 23,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 11,
+      "LanguageNameId": 5108,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 4,
+      "RechargeRate": 0,
+      "ReloadTime": 2.1,
+      "Speed": 1.4,
+      "TrainTime": 26,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "MOSUN"
+    },
+    "eliteMangudai": {
+      "AccuracyPercent": 95,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 28
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 8,
+      "AttackDelaySeconds": 0.498333,
+      "Attacks": [
+        {
+          "Amount": 1,
+          "Class": 27
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 8,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 17
+        },
+        {
+          "Amount": 5,
+          "Class": 20
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 65,
+        "Wood": 55
+      },
+      "FrameDelay": 23,
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 561,
+      "LanguageNameId": 5458,
+      "LineOfSight": 6,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 0,
+      "Range": 4,
+      "RechargeRate": 0,
+      "ReloadTime": 2.1,
+      "Speed": 1.4,
+      "TrainTime": 26,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UMOSU"
+    }
+  },
+  "buildingAccuracy": {
+    "townCenter": 100,
+    "tower": 100,
+    "castle": 100,
+    "bombardTower": 100
+  },
+  "flightSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Projectile links, speed, radius, arc, dispersion and Ballistics/Thumb Ring effects. Older than the primary accuracy/delay source. BlastDamage for four area siege launchers is also from this older extraction. Dromon volley/spawn area and Bombard Tower collateral multiplier also use this older extraction."
+  },
+  "launchers": {
+    "archer": {
+      "ID": 4,
+      "ProjectileUnitID": 363,
+      "SecondaryProjectileUnit": 1930,
+      "AccuracyDispersion": "0.33"
+    },
+    "crossbowman": {
+      "ID": 24,
+      "ProjectileUnitID": 364,
+      "SecondaryProjectileUnit": 1930,
+      "AccuracyDispersion": "0.33"
+    },
+    "arbalester": {
+      "ID": 492,
+      "ProjectileUnitID": 507,
+      "SecondaryProjectileUnit": 1930,
+      "AccuracyDispersion": "0.33"
+    },
+    "skirmisher": {
+      "ID": 7,
+      "ProjectileUnitID": 365,
+      "SecondaryProjectileUnit": 365,
+      "AccuracyDispersion": "0.33"
+    },
+    "eliteSkirmisher": {
+      "ID": 6,
+      "ProjectileUnitID": 366,
+      "SecondaryProjectileUnit": 366,
+      "AccuracyDispersion": "0.33"
+    },
+    "cavalryArcher": {
+      "ID": 39,
+      "ProjectileUnitID": 477,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
+    },
+    "heavyCavalryArcher": {
+      "ID": 474,
+      "ProjectileUnitID": 478,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
+    },
+    "mangonel": {
+      "ID": 280,
+      "ProjectileUnitID": 656,
+      "SecondaryProjectileUnit": 369,
+      "AccuracyDispersion": 0
+    },
+    "onager": {
+      "ID": 550,
+      "ProjectileUnitID": 656,
+      "SecondaryProjectileUnit": 369,
+      "AccuracyDispersion": 0
+    },
+    "siegeOnager": {
+      "ID": 588,
+      "ProjectileUnitID": 656,
+      "SecondaryProjectileUnit": 369,
+      "AccuracyDispersion": 0
+    },
+    "scorpion": {
+      "ID": 279,
+      "ProjectileUnitID": 367,
+      "SecondaryProjectileUnit": 367,
+      "AccuracyDispersion": 0
+    },
+    "heavyScorpion": {
+      "ID": 542,
+      "ProjectileUnitID": 627,
+      "SecondaryProjectileUnit": 627,
+      "AccuracyDispersion": 0
+    },
+    "trebuchet": {
+      "ID": 42,
+      "ProjectileUnitID": 371,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.2"
+    },
+    "bombardCannon": {
+      "ID": 36,
+      "ProjectileUnitID": 368,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": 0
+    },
+    "handCannoneer": {
+      "ID": 5,
+      "ProjectileUnitID": 380,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.5"
+    },
+    "longbowman": {
+      "ID": 8,
+      "ProjectileUnitID": 511,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
+    },
+    "eliteLongbowman": {
+      "ID": 530,
+      "ProjectileUnitID": 511,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
+    },
+    "throwingAxeman": {
+      "ID": 281,
+      "ProjectileUnitID": 515,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": 0
+    },
+    "eliteThrowingAxeman": {
+      "ID": 531,
+      "ProjectileUnitID": 515,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": 0
+    },
+    "galley": {
+      "ID": 539,
+      "ProjectileUnitID": 540,
+      "SecondaryProjectileUnit": 512,
+      "AccuracyDispersion": 0
+    },
+    "warGalley": {
+      "ID": 21,
+      "ProjectileUnitID": 372,
+      "SecondaryProjectileUnit": 512,
+      "AccuracyDispersion": 0
+    },
+    "galleon": {
+      "ID": 442,
+      "ProjectileUnitID": 373,
+      "SecondaryProjectileUnit": 512,
+      "AccuracyDispersion": 0
+    },
+    "cannonGalleon": {
+      "ID": 420,
+      "ProjectileUnitID": 374,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.1"
+    },
+    "eliteCannonGalleon": {
+      "ID": 691,
+      "ProjectileUnitID": 374,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.1"
+    },
+    "townCenter": {
+      "ID": 109,
+      "ProjectileUnitID": -1,
+      "SecondaryProjectileUnit": 54,
+      "AccuracyDispersion": 0
+    },
+    "tower": {
+      "ID": 79,
+      "ProjectileUnitID": 504,
+      "SecondaryProjectileUnit": 505,
+      "AccuracyDispersion": 0
+    },
+    "castle": {
+      "ID": 82,
+      "ProjectileUnitID": 746,
+      "SecondaryProjectileUnit": 746,
+      "AccuracyDispersion": 0
+    },
+    "bombardTower": {
+      "ID": 236,
+      "ProjectileUnitID": 506,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": 0
+    },
+    "conquistador": {
+      "ID": 771,
+      "ProjectileUnitID": 380,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.75"
+    },
+    "eliteConquistador": {
+      "ID": 773,
+      "ProjectileUnitID": 380,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.75"
+    },
+    "dromon": {
+      "ID": 1795,
+      "ProjectileUnitID": 508,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": 0
+    },
+    "longship": {
+      "ID": 250,
+      "ProjectileUnitID": 512,
+      "SecondaryProjectileUnit": 512,
+      "AccuracyDispersion": 0
+    },
+    "eliteLongship": {
+      "ID": 533,
+      "ProjectileUnitID": 512,
+      "SecondaryProjectileUnit": 512,
+      "AccuracyDispersion": 0
+    },
+    "mangudai": {
+      "ID": 11,
+      "ProjectileUnitID": 477,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
+    },
+    "eliteMangudai": {
+      "ID": 561,
+      "ProjectileUnitID": 477,
+      "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": "0.33"
+    }
+  },
+  "projectiles": {
+    "363": {
+      "ID": 363,
+      "Name": "Projectile ARC",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "364": {
+      "ID": 364,
+      "Name": "Projectile Crossbowman",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "507": {
+      "ID": 507,
+      "Name": "Projectile ACA",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "365": {
+      "ID": 365,
+      "Name": "Projectile CRS",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "366": {
+      "ID": 366,
+      "Name": "Projectile HCS",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "477": {
+      "ID": 477,
+      "Name": "Projectile HAR",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "478": {
+      "ID": 478,
+      "Name": "Projectile HHA",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "656": {
+      "ID": 656,
+      "Name": "Projectile Mangonel (Primary)",
+      "Speed": "3.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.400000"
+      }
+    },
+    "367": {
+      "ID": 367,
+      "Name": "Projectile Scorpion",
+      "Speed": 6,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 1,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.000000"
+      }
+    },
+    "627": {
+      "ID": 627,
+      "Name": "Projectile Heavy Scorpion",
+      "Speed": 6,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 1,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.000000"
+      }
+    },
+    "371": {
+      "ID": 371,
+      "Name": "Projectile Trebuchet",
+      "Speed": "3.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.650000"
+      }
+    },
+    "368": {
+      "ID": 368,
+      "Name": "Projectile Bombard Cannon",
+      "Speed": 4,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.050000"
+      }
+    },
+    "380": {
+      "ID": 380,
+      "Name": "Projectile Gunpowder (Primary)",
+      "Speed": "7.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 1,
+        "ProjectileArc": "0.100000"
+      }
+    },
+    "511": {
+      "ID": 511,
+      "Name": "Projectile Longbowman",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.060000"
+      }
+    },
+    "515": {
+      "ID": 515,
+      "Name": "Projectile TAX",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.050000"
+      }
+    },
+    "540": {
+      "ID": 540,
+      "Name": "Projectile SGY",
+      "Speed": 6,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.050000"
+      }
+    },
+    "372": {
+      "ID": 372,
+      "Name": "Projectile GAL",
+      "Speed": 6,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.050000"
+      }
+    },
+    "373": {
+      "ID": 373,
+      "Name": "Projectile War Galley",
+      "Speed": 6,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.050000"
+      }
+    },
+    "374": {
+      "ID": 374,
+      "Name": "Projectile Cannon Galleon",
+      "Speed": "3.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.400000"
+      }
+    },
+    "54": {
+      "ID": 54,
+      "Name": "Projectile VOL",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.050000"
+      }
+    },
+    "504": {
+      "ID": 504,
+      "Name": "Projectile Arrow (Guard Tower)",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.050000"
+      }
+    },
+    "746": {
+      "ID": 746,
+      "Name": "Projectile CST",
+      "Speed": 7,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.050000"
+      }
+    },
+    "506": {
+      "ID": 506,
+      "Name": "Projectile BTW",
+      "Speed": 3,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.300000"
+      }
+    },
+    "508": {
+      "ID": 508,
+      "Name": "Projectile Dromon",
+      "Speed": "3.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.400000"
+      }
+    },
+    "537": {
+      "ID": 537,
+      "Name": "Projectile BTW (Fire)",
+      "Speed": 3,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 1,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.300000"
+      }
+    },
+    "1798": {
+      "ID": 1798,
+      "Name": "Projectile Dromon (Greek Fire)",
+      "Speed": "3.5",
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.400000"
+      }
+    },
+    "512": {
+      "ID": 512,
+      "Name": "Projectile LBT",
+      "Speed": 6,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.050000"
+      }
+    }
+  },
+  "ballistics": {
+    "Name": "Ballistics",
+    "EffectCommands": [
+      {
+        "Type": 0,
+        "A": 363,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 364,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 477,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 478,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 366,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 365,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 466,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 375,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 475,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 476,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 377,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 376,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 507,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 519,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 506,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 537,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 510,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 522,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 504,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 517,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 505,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 518,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 511,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 523,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 514,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 54,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 525,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 328,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 503,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 516,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 513,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 526,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 372,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 470,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 540,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 541,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 373,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 471,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 512,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 524,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 373,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 471,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 540,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 541,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 512,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 524,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 372,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 470,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 518,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 747,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 746,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 470,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 471,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 524,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 541,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 372,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 373,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 512,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 540,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 187,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 538,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1057,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1058,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1169,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1170,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 786,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 787,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1779,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1780,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1781,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1782,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1830,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1867,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1868,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 367,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 378,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 627,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 628,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1113,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1114,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1167,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1168,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1930,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1931,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1971,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1972,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1983,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1982,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1964,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1957,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1936,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1937,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 2057,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      },
+      {
+        "Type": 0,
+        "A": 1879,
+        "B": -1,
+        "C": 19,
+        "D": 3
+      },
+      {
+        "Type": 0,
+        "A": 1913,
+        "B": -1,
+        "C": 19,
+        "D": 1
+      }
+    ]
+  },
+  "thumbRing": {
+    "Name": "Thumb Ring",
+    "EffectCommands": [
+      {
+        "Type": 0,
+        "A": -1,
+        "B": 0,
+        "C": 11,
+        "D": 100
+      },
+      {
+        "Type": 0,
+        "A": -1,
+        "B": 36,
+        "C": 11,
+        "D": 100
+      },
+      {
+        "Type": 5,
+        "A": -1,
+        "B": 0,
+        "C": 10,
+        "D": "0.85"
+      },
+      {
+        "Type": 5,
+        "A": -1,
+        "B": 36,
+        "C": 10,
+        "D": "0.85"
+      },
+      {
+        "Type": 5,
+        "A": 7,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 6,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 1155,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 1010,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 1012,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 1036,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 185,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 39,
+        "B": -1,
+        "C": 10,
+        "D": "1.05882"
+      },
+      {
+        "Type": 5,
+        "A": 474,
+        "B": -1,
+        "C": 10,
+        "D": "1.05882"
+      },
+      {
+        "Type": 5,
+        "A": 827,
+        "B": -1,
+        "C": 10,
+        "D": "1.05882"
+      },
+      {
+        "Type": 5,
+        "A": 829,
+        "B": -1,
+        "C": 10,
+        "D": "1.05882"
+      },
+      {
+        "Type": 5,
+        "A": 73,
+        "B": -1,
+        "C": 10,
+        "D": "0.941176"
+      },
+      {
+        "Type": 5,
+        "A": 559,
+        "B": -1,
+        "C": 10,
+        "D": "0.941176"
+      },
+      {
+        "Type": 5,
+        "A": 2242,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      },
+      {
+        "Type": 5,
+        "A": 2243,
+        "B": -1,
+        "C": 10,
+        "D": "1.17647"
+      }
+    ]
+  },
+  "collisionSource": {
+    "repository": "sk8erlucas/aoe2-replays",
+    "commit": "88bcd1de957e319d152c08e5caa9065c77d9aa23",
+    "path": "apps/web/public/sprites/game-data.json",
+    "blob": "5d508a874bbb2feeb755dd66f8506fc1a10061d2",
+    "scope": "Unit collision radii; export build is unrecorded."
+  },
+  "unitRadii": {
+    "tarkan": {
+      "ID": 755,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteTarkan": {
+      "ID": 757,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "teutonicKnight": {
+      "ID": 25,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteTeutonicKnight": {
+      "ID": 554,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "samurai": {
+      "ID": 291,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteSamurai": {
+      "ID": 560,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "catapultGalleon": {
+      "ID": 2633,
+      "radius": 0.5,
+      "source": "Secondary extraction of unrecorded build, using outline_size_x; see de-catapult-reference.json."
+    },
+    "xolotlWarrior": {
+      "ID": 1570,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "villager": {
+      "ID": 83,
+      "radius": 0.2
+    },
+    "militia": {
+      "ID": 74,
+      "radius": 0.2
+    },
+    "manAtArms": {
+      "ID": 75,
+      "radius": 0.2
+    },
+    "longSwordsman": {
+      "ID": 77,
+      "radius": 0.2
+    },
+    "twoHandedSwordsman": {
+      "ID": 473,
+      "radius": 0.2
+    },
+    "champion": {
+      "ID": 567,
+      "radius": 0.2
+    },
+    "spearman": {
+      "ID": 93,
+      "radius": 0.2
+    },
+    "pikeman": {
+      "ID": 358,
+      "radius": 0.2
+    },
+    "halberdier": {
+      "ID": 359,
+      "radius": 0.2
+    },
+    "archer": {
+      "ID": 4,
+      "radius": 0.2
+    },
+    "crossbowman": {
+      "ID": 24,
+      "radius": 0.2
+    },
+    "arbalester": {
+      "ID": 492,
+      "radius": 0.2
+    },
+    "skirmisher": {
+      "ID": 7,
+      "radius": 0.2
+    },
+    "eliteSkirmisher": {
+      "ID": 6,
+      "radius": 0.2
+    },
+    "scout": {
+      "ID": 448,
+      "radius": 0.25
+    },
+    "lightCavalry": {
+      "ID": 546,
+      "radius": 0.25
+    },
+    "hussar": {
+      "ID": 441,
+      "radius": 0.25
+    },
+    "knight": {
+      "ID": 38,
+      "radius": 0.25
+    },
+    "cavalier": {
+      "ID": 283,
+      "radius": 0.25
+    },
+    "paladin": {
+      "ID": 569,
+      "radius": 0.25
+    },
+    "camel": {
+      "ID": 329,
+      "radius": 0.25
+    },
+    "heavyCamel": {
+      "ID": 330,
+      "radius": 0.25
+    },
+    "cavalryArcher": {
+      "ID": 39,
+      "radius": 0.25
+    },
+    "heavyCavalryArcher": {
+      "ID": 474,
+      "radius": 0.25
+    },
+    "ram": {
+      "ID": 1258,
+      "radius": 0.45
+    },
+    "cappedRam": {
+      "ID": 422,
+      "radius": 0.45
+    },
+    "siegeRam": {
+      "ID": 548,
+      "radius": 0.45
+    },
+    "mangonel": {
+      "ID": 280,
+      "radius": 0.5
+    },
+    "onager": {
+      "ID": 550,
+      "radius": 0.5
+    },
+    "siegeOnager": {
+      "ID": 588,
+      "radius": 0.5
+    },
+    "scorpion": {
+      "ID": 279,
+      "radius": 0.5
+    },
+    "heavyScorpion": {
+      "ID": 542,
+      "radius": 0.5
+    },
+    "trebuchet": {
+      "ID": 42,
+      "radius": 0.5
+    },
+    "bombardCannon": {
+      "ID": 36,
+      "radius": 0.5
+    },
+    "handCannoneer": {
+      "ID": 5,
+      "radius": 0.2
+    },
+    "monk": {
+      "ID": 125,
+      "radius": 0.2
+    },
+    "longbowman": {
+      "ID": 8,
+      "radius": 0.2
+    },
+    "eliteLongbowman": {
+      "ID": 530,
+      "radius": 0.2
+    },
+    "throwingAxeman": {
+      "ID": 281,
+      "radius": 0.2
+    },
+    "eliteThrowingAxeman": {
+      "ID": 531,
+      "radius": 0.2
+    },
+    "cataphract": {
+      "ID": 40,
+      "radius": 0.25
+    },
+    "eliteCataphract": {
+      "ID": 553,
+      "radius": 0.25
+    },
+    "tradeCart": {
+      "ID": 128,
+      "radius": 0.25
+    },
+    "petard": {
+      "ID": 440,
+      "radius": 0.2
+    },
+    "mountedCrossbowman": {
+      "ID": 2700,
+      "radius": 0.25
+    },
+    "heavyMountedCrossbowman": {
+      "ID": 2701,
+      "radius": 0.25
+    },
+    "fishingShip": {
+      "ID": 13,
+      "radius": 0.4
+    },
+    "transportShip": {
+      "ID": 545,
+      "radius": 0.5
+    },
+    "tradeCog": {
+      "ID": 17,
+      "radius": 0.3
+    },
+    "galley": {
+      "ID": 539,
+      "radius": 0.5
+    },
+    "warGalley": {
+      "ID": 21,
+      "radius": 0.5
+    },
+    "galleon": {
+      "ID": 442,
+      "radius": 0.5
+    },
+    "fireGalley": {
+      "ID": 1103,
+      "radius": 0.5
+    },
+    "fireShip": {
+      "ID": 529,
+      "radius": 0.5
+    },
+    "fastFireShip": {
+      "ID": 532,
+      "radius": 0.5
+    },
+    "demolitionRaft": {
+      "ID": 1104,
+      "radius": 0.5
+    },
+    "demolitionShip": {
+      "ID": 527,
+      "radius": 0.5
+    },
+    "heavyDemolitionShip": {
+      "ID": 528,
+      "radius": 0.5
+    },
+    "cannonGalleon": {
+      "ID": 420,
+      "radius": 0.5
+    },
+    "eliteCannonGalleon": {
+      "ID": 691,
+      "radius": 0.5
+    },
+    "conquistador": {
+      "ID": 771,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteConquistador": {
+      "ID": 773,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "missionary": {
+      "ID": 775,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "dromon": {
+      "ID": 1795,
+      "radius": 0.5,
+      "source": "DE 147949 full extraction; current base statistics come from DE 188329."
+    },
+    "hulk": {
+      "ID": 2626,
+      "radius": 0.5
+    },
+    "warHulk": {
+      "ID": 2627,
+      "radius": 0.5
+    },
+    "carrack": {
+      "ID": 2628,
+      "radius": 0.5
+    },
+    "woadRaider": {
+      "ID": 232,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteWoadRaider": {
+      "ID": 534,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "huskarl": {
+      "ID": 41,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteHuskarl": {
+      "ID": 555,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eagleScout": {
+      "ID": 751,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eagleWarrior": {
+      "ID": 753,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteEagleWarrior": {
+      "ID": 752,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "jaguarWarrior": {
+      "ID": 725,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteJaguarWarrior": {
+      "ID": 726,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "siegeTower": {
+      "ID": 1105,
+      "radius": 0.45,
+      "source": "DE 147949 full extraction"
+    },
+    "varangianGuard": {
+      "ID": 2703,
+      "radius": 0.2,
+      "source": "de-varangian-reference extractionSource; base shares Elite radius provisionally"
+    },
+    "eliteVarangianGuard": {
+      "ID": 2704,
+      "radius": 0.2,
+      "source": "de-varangian-reference extractionSource; base shares Elite radius provisionally"
+    },
+    "berserk": {
+      "ID": 692,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteBerserk": {
+      "ID": 694,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "longship": {
+      "ID": 250,
+      "radius": 0.5,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteLongship": {
+      "ID": 533,
+      "radius": 0.5,
+      "source": "DE 147949 full extraction"
+    },
+    "mangudai": {
+      "ID": 11,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteMangudai": {
+      "ID": 561,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "steppeLancer": {
+      "ID": 1370,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteSteppeLancer": {
+      "ID": 1372,
+      "radius": 0.25,
+      "source": "DE 147949 full extraction"
+    }
+  },
+  "provisionalFlight": {
+    "mountedCrossbowman": "cavalryArcher",
+    "heavyMountedCrossbowman": "heavyCavalryArcher"
+  },
+  "note": "Mounted crossbowmen are newer than the full-data extraction. Their speed/dispersion/Ballistics behavior provisionally follows cavalry archers, not a verified projectile-ID mapping. Fire streams, projectile interception, pierce-through and exact scatter distribution remain separate gaps. Spanish unit collision radii come from DE 147949 rather than the replay export. Hulk-line count/speed are corroborated by newer secondary extractions, not the 147949 flight source. Radius .1, straight arc, zero dispersion, no Ballistics, bolt glyph and .5-square spawn area are chosen defaults; see de-hulk-reference.json. Three equal-strength shots and negative building-attack arithmetic remain unvalidated against native DE.",
+  "piercingUnits": {
+    "scorpion": {
+      "ID": 279,
+      "helpId": 26096,
+      "help": "Build <b>Scorpion</b> (‹cost›)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs.  Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); to Heavy Scorpion (Siege Workshop); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+    },
+    "heavyScorpion": {
+      "ID": 542,
+      "helpId": 26439,
+      "help": "Build <b>Heavy Scorpion</b> (‹cost›)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs. Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+    }
+  },
+  "blastUnits": {
+    "mangonel": {
+      "ID": 280,
+      "BlastWidth": 1,
+      "BlastDamage": "1.000000"
+    },
+    "onager": {
+      "ID": 550,
+      "BlastWidth": 1.25,
+      "BlastDamage": "1.000000"
+    },
+    "siegeOnager": {
+      "ID": 588,
+      "BlastWidth": 1.5,
+      "BlastDamage": "1.000000"
+    },
+    "bombardCannon": {
+      "ID": 36,
+      "BlastWidth": 0.5,
+      "BlastDamage": "1.000000"
+    },
+    "dromon": {
+      "ID": 1795,
+      "BlastWidth": 0.8,
+      "BlastDamage": "1.000000"
+    },
+    "bombardTower": {
+      "ID": 236,
+      "BlastWidth": 0.0,
+      "BlastDamage": "0.250000"
+    }
+  },
+  "impactSources": {
+    "editor": {
+      "repository": "Tapsa/AGE",
+      "commit": "cc28cba8df925dccb071163482528872871167e0",
+      "path": "AGE_Frame/Units.cpp",
+      "blob": "b15f4a6b3ff63db9d97fe9e1be7138c3f0a642c1",
+      "scope": "BlastDamage is a multiplier when positive. Zero-radius attacks against a different target deal half damage. Editor documentation, not a current-game measurement."
+    },
+    "mechanics": {
+      "repository": "SFTtech/openage",
+      "commit": "1d5fa9e5d47a95a4d114f992b4aa80b0c733b413",
+      "path": "doc/reverse_engineering/game_mechanics/accuracy.md",
+      "documentDate": "2017-07-03",
+      "scope": "Scorpion primary target takes full damage; incidental targets take half even if encountered first. Predates DE; current-build behavior still requires comparison."
+    },
+    "provisionalTravel": "Piercing bolts travel at least to their aim point and otherwise to the launcher attack range. Extra travel beyond that range is not independently verified or implemented."
+  },
+  "unitVolleys": {
+    "dromon": {
+      "TotalProjectiles": 5,
+      "MaxTotalProjectiles": 5,
+      "ProjectileSpawningArea": [
+        "1.500000",
+        "1.500000",
+        "4.000000"
+      ],
+      "SecondaryProjectileUnit": -1
+    },
+    "longship": {
+      "TotalProjectiles": 4,
+      "MaxTotalProjectiles": 4,
+      "ProjectileSpawningArea": [
+        "2.000000",
+        "2.000000",
+        "1.000000"
+      ],
+      "SecondaryProjectileUnit": 512
+    },
+    "eliteLongship": {
+      "TotalProjectiles": 4,
+      "MaxTotalProjectiles": 4,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "1.000000",
+        "1.000000"
+      ],
+      "SecondaryProjectileUnit": 512
+    }
+  },
+  "provisionalWeapons": {
+    "catapultGalleon": {
+      "speed": 3.75,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0.5,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "stone"
+    },
+    "hulk": {
+      "speed": 3,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "bolt"
+    },
+    "warHulk": {
+      "speed": 3,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "bolt"
+    },
+    "carrack": {
+      "speed": 3,
+      "dispersion": 0,
+      "radius": 0.1,
+      "arc": 0,
+      "ballistics": false,
+      "piercing": false,
+      "blastScale": 1,
+      "visual": "bolt"
+    }
+  },
+  "provisionalVolleys": {
+    "hulk": {
+      "count": 3,
+      "spawn": [
+        0.5,
+        0.5
+      ]
+    },
+    "warHulk": {
+      "count": 3,
+      "spawn": [
+        0.5,
+        0.5
+      ]
+    },
+    "carrack": {
+      "count": 3,
+      "spawn": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "hulkSource": "de-hulk-reference.json"
+}

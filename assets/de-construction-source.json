@@ -1,0 +1,338 @@
+{
+  "repository": "https://github.com/robfulcher321-cloud/Extra-sprites-for-aoe2-companion",
+  "commit": "e078f454818fad0dc7149b222f445652ad7ac927",
+  "archive": {
+    "path": "packs/buildings.aoe2pack",
+    "bytes": 13901268,
+    "sha256": "3e4c5f00efa943cbae4a0772950e5fcd37df4cfc56de732176dba0c23113867e",
+    "format": 2,
+    "headerSha256": "379a63f357499a95fc67d81bc0b881bf574c98853fe3cc78345e8ae837234535"
+  },
+  "tilePx": 96,
+  "exportCreated": "2026-10-31",
+  "gameUpdate": null,
+  "buildings": {
+    "barracks": {
+      "sourceKey": "barracks",
+      "unitId": 20,
+      "atlas": {
+        "offset": 13174160,
+        "bytes": 70878,
+        "sha256": "f7178e60299a75444b62914096a8b5fea82a551d5f2fe6bf71536c9f2e9f7372"
+      },
+      "frames": [
+        [
+          618,
+          0,
+          305,
+          167,
+          155,
+          91
+        ],
+        [
+          307,
+          0,
+          310,
+          200,
+          160,
+          124
+        ],
+        [
+          0,
+          0,
+          306,
+          207,
+          156,
+          131
+        ]
+      ]
+    },
+    "archery": {
+      "sourceKey": "archery",
+      "unitId": 14,
+      "atlas": {
+        "offset": 13245038,
+        "bytes": 66532,
+        "sha256": "1e01864c3ead4cf5c8d08546d8eb919449d90646c69643c1a1ac64fdb549d463"
+      },
+      "frames": [
+        [
+          610,
+          0,
+          304,
+          169,
+          154,
+          93
+        ],
+        [
+          305,
+          0,
+          304,
+          198,
+          154,
+          122
+        ],
+        [
+          0,
+          0,
+          304,
+          252,
+          154,
+          176
+        ]
+      ]
+    },
+    "stable": {
+      "sourceKey": "stable",
+      "unitId": 153,
+      "atlas": {
+        "offset": 13311570,
+        "bytes": 71792,
+        "sha256": "d233ab096dfdf72ef251dfb302b02224d3ba8c620c04a3f78f5a299023af4fcd"
+      },
+      "frames": [
+        [
+          614,
+          0,
+          304,
+          169,
+          154,
+          94
+        ],
+        [
+          307,
+          0,
+          306,
+          195,
+          156,
+          120
+        ],
+        [
+          0,
+          0,
+          306,
+          217,
+          156,
+          142
+        ]
+      ]
+    },
+    "castle": {
+      "sourceKey": "castle",
+      "unitId": 82,
+      "atlas": {
+        "offset": 13383362,
+        "bytes": 135148,
+        "sha256": "1e2d2e431b8711ade362d6846af3a270028d42d0ac575c96dab09ab1c64d44b2"
+      },
+      "frames": [
+        [
+          862,
+          0,
+          409,
+          235,
+          207,
+          134
+        ],
+        [
+          450,
+          0,
+          411,
+          258,
+          209,
+          157
+        ],
+        [
+          0,
+          0,
+          449,
+          328,
+          247,
+          227
+        ]
+      ]
+    },
+    "market": {
+      "sourceKey": "market",
+      "unitId": 137,
+      "atlas": {
+        "offset": 13518510,
+        "bytes": 101450,
+        "sha256": "c845df2bd31de20b51b2215beca0a0ab645f5a23c767a26b7f8e7cdb074058cb"
+      },
+      "frames": [
+        [
+          818,
+          0,
+          406,
+          216,
+          208,
+          117
+        ],
+        [
+          411,
+          0,
+          406,
+          231,
+          208,
+          132
+        ],
+        [
+          0,
+          0,
+          410,
+          262,
+          212,
+          163
+        ]
+      ]
+    },
+    "siegeWorkshop": {
+      "sourceKey": "workshop",
+      "unitId": 150,
+      "atlas": {
+        "offset": 13619960,
+        "bytes": 86950,
+        "sha256": "28eda51b54008840bdde54caf378cab20e3e49a6a9f961be6de87e848d0a249f"
+      },
+      "frames": [
+        [
+          404,
+          0,
+          403,
+          216,
+          204,
+          117
+        ],
+        [
+          808,
+          0,
+          403,
+          216,
+          204,
+          117
+        ],
+        [
+          0,
+          0,
+          403,
+          229,
+          204,
+          130
+        ]
+      ]
+    },
+    "tower": {
+      "sourceKey": "tower1",
+      "unitId": 79,
+      "atlas": {
+        "offset": 13706910,
+        "bytes": 25280,
+        "sha256": "6bdb021353514c6ecfe3d8a985d719af1f687ac3b47faa7cede61825f8426109"
+      },
+      "frames": [
+        [
+          316,
+          0,
+          131,
+          80,
+          68,
+          48
+        ],
+        [
+          170,
+          0,
+          145,
+          136,
+          82,
+          104
+        ],
+        [
+          0,
+          0,
+          169,
+          183,
+          106,
+          151
+        ]
+      ]
+    },
+    "bombardTower": {
+      "sourceKey": "bombard",
+      "unitId": 236,
+      "atlas": {
+        "offset": 13782750,
+        "bytes": 25280,
+        "sha256": "6bdb021353514c6ecfe3d8a985d719af1f687ac3b47faa7cede61825f8426109"
+      },
+      "frames": [
+        [
+          316,
+          0,
+          131,
+          80,
+          68,
+          48
+        ],
+        [
+          170,
+          0,
+          145,
+          136,
+          82,
+          104
+        ],
+        [
+          0,
+          0,
+          169,
+          183,
+          106,
+          151
+        ]
+      ]
+    },
+    "miningCamp": {
+      "sourceKey": "miningcamp",
+      "unitId": 584,
+      "atlas": {
+        "offset": 13808030,
+        "bytes": 33746,
+        "sha256": "96a70957425c47d4dbb1aa4db0ec0f588982a822aa9b00e660302aa0e1426358"
+      },
+      "frames": [
+        [
+          420,
+          0,
+          209,
+          120,
+          107,
+          68
+        ],
+        [
+          210,
+          0,
+          209,
+          133,
+          107,
+          81
+        ],
+        [
+          0,
+          0,
+          209,
+          146,
+          107,
+          94
+        ]
+      ]
+    }
+  },
+  "rights": "Age of Empires II: Definitive Edition artwork © Microsoft / World’s Edge. Upstream describes a personal, non-commercial companion export; redistribution permission for this project remains unverified. Downloaded artwork stays outside Git.",
+  "limitations": [
+    "The source does not record the installed DE build.",
+    "The exporter supplies three construction stages from its British civilization records; exact native stage thresholds and architecture-specific exceptions have not been measured.",
+    "Town Centers, Houses, Blacksmiths, Monasteries, Wonders, Docks, walls and other unmapped buildings retain original construction artwork.",
+    "The archive contains WebP exports, not original SLD files or byte-identical game assets."
+  ]
+}

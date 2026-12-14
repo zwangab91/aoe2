@@ -1,0 +1,624 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/AZTECS.json",
+    "treeSha256": "c1c01aa2164baee44ae38c439811f730dcaa0604c8ea680bf695fd21f5f72466",
+    "treeBlob": "f9048708275919fb021ef3ddea880635f69b303b"
+  },
+  "unit": {
+    "AccuracyPercent": 100,
+    "Armours": [
+      {
+        "Amount": 0,
+        "Class": 16
+      },
+      {
+        "Amount": 0,
+        "Class": 4
+      },
+      {
+        "Amount": 6,
+        "Class": 3
+      },
+      {
+        "Amount": 0,
+        "Class": 31
+      },
+      {
+        "Amount": 0,
+        "Class": 60
+      }
+    ],
+    "Attack": 30,
+    "AttackDelaySeconds": 0,
+    "Attacks": [
+      {
+        "Amount": 130,
+        "Class": 11
+      },
+      {
+        "Amount": 30,
+        "Class": 4
+      },
+      {
+        "Amount": 10,
+        "Class": 20
+      }
+    ],
+    "BlastWidth": 0.3,
+    "ChargeEvent": 0,
+    "ChargeType": 0,
+    "Cost": {
+      "Gold": 100,
+      "Wood": 225
+    },
+    "FrameDelay": 0,
+    "GarrisonCapacity": 0,
+    "HP": 140,
+    "ID": 2633,
+    "LanguageNameId": 5572,
+    "LineOfSight": 14,
+    "MaxCharge": 0,
+    "MeleeArmor": 0,
+    "MinRange": 3,
+    "PierceArmor": 6,
+    "Range": 12,
+    "RechargeRate": 0,
+    "ReloadTime": 6,
+    "Speed": 1,
+    "TrainTime": 55,
+    "Trait": 2,
+    "TraitPiece": 0,
+    "internal_name": "CATAGA"
+  },
+  "help": "Build <b>Catapult Galleon</b> (‹cost›)<br>\nAnti-building Siege Warship with long range, but cannot attack enemies at close range. Strong vs. buildings. Weak vs. units at close range.<br>\n<i>Upgrades: attack, range, armor, speed, cost, creation speed, (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+  "tree": {
+    "age_id": 4,
+    "building_id": 45,
+    "building_in_new_column": null,
+    "building_upgraded_from_id": null,
+    "grid": null,
+    "help_string_id": 105572,
+    "id": "Unit_2633_45",
+    "link_id": 532,
+    "link_node_type": "BuildingTech",
+    "name": "Catapult Galleon",
+    "name_string_id": 14572,
+    "node_id": 2633,
+    "node_status": "ResearchedCompleted",
+    "node_type": "RegionalUnit",
+    "picture_index": 591,
+    "row": 7,
+    "use_type": "Unit"
+  },
+  "supportedAvailability": {
+    "britons": false,
+    "franks": false,
+    "byzantines": false,
+    "spanish": false,
+    "celts": false,
+    "goths": false,
+    "aztecs": true
+  },
+  "heavyWarships": {
+    "tech": {
+      "Cost": {
+        "Gold": 315,
+        "Wood": 400
+      },
+      "ID": 35,
+      "LanguageNameId": 7035,
+      "Repeatable": true,
+      "ResearchTime": 65,
+      "internal_name": "Galleon"
+    },
+    "aztecAvailable": true,
+    "availableUnits": {
+      "fastFireShip": true,
+      "carrack": true,
+      "galleon": false
+    }
+  },
+  "extractedSource": {
+    "repository": "https://github.com/ddk220-light/aoe2-unit-analyzer",
+    "commit": "5628d1b9ab38f5f1d8b4835d6060a6c5749495d7",
+    "path": "webapp/aoe2_reference.db",
+    "blob": "473b89d1cc38afcac56dcac98556d25ec9334b4c",
+    "bytes": 2752512,
+    "sha256": "768e25b9eefeee2fbbabccb8918a8abcab9b6ef11591502af0c1c40c1dec8b24",
+    "gameUpdate": null,
+    "scope": "Catapult Galleon base records, projectile speed, outline radius and Chemistry/Siege Engineers stat-chain effects. The database has no Aztec row; its build is unrecorded and the current 188329 base stats/tree take precedence."
+  },
+  "extractedRows": [
+    {
+      "id": 1154,
+      "civ_name": "Mapuche",
+      "unit_name": "Catapult Galleon",
+      "base_hp": 140,
+      "base_attack": 30,
+      "base_melee_armor": 0,
+      "base_pierce_armor": 6,
+      "base_speed": 1,
+      "base_range": 12,
+      "base_reload_time": 6,
+      "base_attack_delay": 0,
+      "base_accuracy": 100,
+      "base_los": 14,
+      "base_cost_wood": 225,
+      "base_cost_gold": 100,
+      "base_attacks_json": "{\"11\": 130, \"4\": 30, \"20\": 10}",
+      "base_armors_json": "{\"16\": 0, \"4\": 0, \"3\": 6, \"31\": 0, \"60\": 0}",
+      "base_train_time": 55,
+      "total_projectiles": 0,
+      "projectile_speed": 3.75,
+      "min_range": 3,
+      "outline_size_x": 0.5,
+      "applied_bonuses_summary": "Chemistry, Careening, Siege Engineers, Carvel Hull, Clinker Construction, Conscription"
+    },
+    {
+      "id": 1251,
+      "civ_name": "Muisca",
+      "unit_name": "Catapult Galleon",
+      "base_hp": 140,
+      "base_attack": 30,
+      "base_melee_armor": 0,
+      "base_pierce_armor": 6,
+      "base_speed": 1,
+      "base_range": 12,
+      "base_reload_time": 6,
+      "base_attack_delay": 0,
+      "base_accuracy": 100,
+      "base_los": 14,
+      "base_cost_wood": 225,
+      "base_cost_gold": 100,
+      "base_attacks_json": "{\"11\": 130, \"4\": 30, \"20\": 10}",
+      "base_armors_json": "{\"16\": 0, \"4\": 0, \"3\": 6, \"31\": 0, \"60\": 0}",
+      "base_train_time": 55,
+      "total_projectiles": 0,
+      "projectile_speed": 3.75,
+      "min_range": 3,
+      "outline_size_x": 0.5,
+      "applied_bonuses_summary": "Chemistry, Careening, Dry Dock, Siege Engineers, Clinker Construction, Conscription"
+    },
+    {
+      "id": 1671,
+      "civ_name": "Tupi",
+      "unit_name": "Catapult Galleon",
+      "base_hp": 140,
+      "base_attack": 30,
+      "base_melee_armor": 0,
+      "base_pierce_armor": 6,
+      "base_speed": 1,
+      "base_range": 12,
+      "base_reload_time": 6,
+      "base_attack_delay": 0,
+      "base_accuracy": 100,
+      "base_los": 14,
+      "base_cost_wood": 225,
+      "base_cost_gold": 100,
+      "base_attacks_json": "{\"11\": 130, \"4\": 30, \"20\": 10}",
+      "base_armors_json": "{\"16\": 0, \"4\": 0, \"3\": 6, \"31\": 0, \"60\": 0}",
+      "base_train_time": 55,
+      "total_projectiles": 0,
+      "projectile_speed": 3.75,
+      "min_range": 3,
+      "outline_size_x": 0.5,
+      "applied_bonuses_summary": "Chemistry, Careening, Dry Dock, Clinker Construction, Conscription"
+    }
+  ],
+  "projectileRows": [
+    {
+      "id": 1177,
+      "ref_unit_id": 1154,
+      "projectile_type": "primary",
+      "projectile_count": 0,
+      "projectile_speed": 3.75,
+      "attacks_json": null,
+      "blast_radius": 0,
+      "is_siege_projectile": 0
+    },
+    {
+      "id": 1276,
+      "ref_unit_id": 1251,
+      "projectile_type": "primary",
+      "projectile_count": 0,
+      "projectile_speed": 3.75,
+      "attacks_json": null,
+      "blast_radius": 0,
+      "is_siege_projectile": 0
+    },
+    {
+      "id": 1707,
+      "ref_unit_id": 1671,
+      "projectile_type": "primary",
+      "projectile_count": 0,
+      "projectile_speed": 3.75,
+      "attacks_json": null,
+      "blast_radius": 0,
+      "is_siege_projectile": 0
+    }
+  ],
+  "techRows": [
+    {
+      "id": 6696,
+      "ref_unit_id": 1154,
+      "tech_id": 47,
+      "tech_name": "Chemistry",
+      "tech_type": "standard",
+      "building": "University",
+      "age_available": "Imperial",
+      "effect_description": "+1 attack (Base Melee)",
+      "cost_food": 300,
+      "cost_wood": 0,
+      "cost_gold": 200
+    },
+    {
+      "id": 6697,
+      "ref_unit_id": 1154,
+      "tech_id": 374,
+      "tech_name": "Careening",
+      "tech_type": "standard",
+      "building": "University",
+      "age_available": "Castle",
+      "effect_description": "+1 armor (Base Pierce)",
+      "cost_food": 100,
+      "cost_wood": 0,
+      "cost_gold": 200
+    },
+    {
+      "id": 6698,
+      "ref_unit_id": 1154,
+      "tech_id": 377,
+      "tech_name": "Siege Engineers",
+      "tech_type": "standard",
+      "building": "University",
+      "age_available": "Imperial",
+      "effect_description": "+1 attr_23; +1 Range; +1 LOS; x2.94e+03 Attack",
+      "cost_food": 500,
+      "cost_wood": 600,
+      "cost_gold": 0
+    },
+    {
+      "id": 6699,
+      "ref_unit_id": 1154,
+      "tech_id": 907,
+      "tech_name": "Carvel Hull",
+      "tech_type": "standard",
+      "building": "University",
+      "age_available": "Imperial",
+      "effect_description": "x1.1 Speed",
+      "cost_food": 350,
+      "cost_wood": 200,
+      "cost_gold": 0
+    },
+    {
+      "id": 6700,
+      "ref_unit_id": 1154,
+      "tech_id": 908,
+      "tech_name": "Clinker Construction",
+      "tech_type": "standard",
+      "building": "University",
+      "age_available": "Castle",
+      "effect_description": "x1.1 Speed",
+      "cost_food": 150,
+      "cost_wood": 100,
+      "cost_gold": 0
+    },
+    {
+      "id": 6701,
+      "ref_unit_id": 1154,
+      "tech_id": 315,
+      "tech_name": "Conscription",
+      "tech_type": "work_rate",
+      "building": "",
+      "age_available": "Imperial",
+      "effect_description": "Building work rate ×1.33 (train time ÷1.33)",
+      "cost_food": 0,
+      "cost_wood": 0,
+      "cost_gold": 0
+    }
+  ],
+  "statChain": [
+    {
+      "id": 7835,
+      "ref_unit_id": 1154,
+      "step_order": 0,
+      "tech_name": "Base Stats",
+      "tech_type": "base",
+      "hp": 140,
+      "attack": 30,
+      "melee_armor": 0,
+      "pierce_armor": 6,
+      "speed": 1,
+      "range_val": 12,
+      "reload_time": 6,
+      "accuracy": 100,
+      "los": 14,
+      "train_time": 55,
+      "cost_food": 0,
+      "cost_wood": 225,
+      "cost_gold": 100,
+      "attacks_json": "{\"11\": 130, \"4\": 30, \"20\": 10}",
+      "armors_json": "{\"16\": 0, \"4\": 0, \"3\": 6, \"31\": 0, \"60\": 0}"
+    },
+    {
+      "id": 7836,
+      "ref_unit_id": 1154,
+      "step_order": 1,
+      "tech_name": "Chemistry",
+      "tech_type": "standard",
+      "hp": 140,
+      "attack": 31,
+      "melee_armor": 0,
+      "pierce_armor": 6,
+      "speed": 1,
+      "range_val": 12,
+      "reload_time": 6,
+      "accuracy": 100,
+      "los": 14,
+      "train_time": 55,
+      "cost_food": 0,
+      "cost_wood": 225,
+      "cost_gold": 100,
+      "attacks_json": "{\"11\": 130, \"4\": 31, \"20\": 10}",
+      "armors_json": "{\"16\": 0, \"4\": 0, \"3\": 6, \"31\": 0, \"60\": 0}"
+    },
+    {
+      "id": 7837,
+      "ref_unit_id": 1154,
+      "step_order": 2,
+      "tech_name": "Careening",
+      "tech_type": "standard",
+      "hp": 140,
+      "attack": 31,
+      "melee_armor": 0,
+      "pierce_armor": 7,
+      "speed": 1,
+      "range_val": 12,
+      "reload_time": 6,
+      "accuracy": 100,
+      "los": 14,
+      "train_time": 55,
+      "cost_food": 0,
+      "cost_wood": 225,
+      "cost_gold": 100,
+      "attacks_json": "{\"11\": 130, \"4\": 31, \"20\": 10}",
+      "armors_json": "{\"16\": 0, \"4\": 0, \"3\": 7, \"31\": 0, \"60\": 0}"
+    },
+    {
+      "id": 7838,
+      "ref_unit_id": 1154,
+      "step_order": 3,
+      "tech_name": "Siege Engineers",
+      "tech_type": "standard",
+      "hp": 140,
+      "attack": 31,
+      "melee_armor": 0,
+      "pierce_armor": 7,
+      "speed": 1,
+      "range_val": 13,
+      "reload_time": 6,
+      "accuracy": 100,
+      "los": 15,
+      "train_time": 55,
+      "cost_food": 0,
+      "cost_wood": 225,
+      "cost_gold": 100,
+      "attacks_json": "{\"11\": 156, \"4\": 31, \"20\": 10}",
+      "armors_json": "{\"16\": 0, \"4\": 0, \"3\": 7, \"31\": 0, \"60\": 0}"
+    },
+    {
+      "id": 7839,
+      "ref_unit_id": 1154,
+      "step_order": 4,
+      "tech_name": "Carvel Hull",
+      "tech_type": "standard",
+      "hp": 140,
+      "attack": 31,
+      "melee_armor": 0,
+      "pierce_armor": 7,
+      "speed": 1.100000023841858,
+      "range_val": 13,
+      "reload_time": 6,
+      "accuracy": 100,
+      "los": 15,
+      "train_time": 55,
+      "cost_food": 0,
+      "cost_wood": 225,
+      "cost_gold": 100,
+      "attacks_json": "{\"11\": 156, \"4\": 31, \"20\": 10}",
+      "armors_json": "{\"16\": 0, \"4\": 0, \"3\": 7, \"31\": 0, \"60\": 0}"
+    },
+    {
+      "id": 7840,
+      "ref_unit_id": 1154,
+      "step_order": 5,
+      "tech_name": "Clinker Construction",
+      "tech_type": "standard",
+      "hp": 140,
+      "attack": 31,
+      "melee_armor": 0,
+      "pierce_armor": 7,
+      "speed": 1.210000052452088,
+      "range_val": 13,
+      "reload_time": 6,
+      "accuracy": 100,
+      "los": 15,
+      "train_time": 55,
+      "cost_food": 0,
+      "cost_wood": 225,
+      "cost_gold": 100,
+      "attacks_json": "{\"11\": 156, \"4\": 31, \"20\": 10}",
+      "armors_json": "{\"16\": 0, \"4\": 0, \"3\": 7, \"31\": 0, \"60\": 0}"
+    },
+    {
+      "id": 7841,
+      "ref_unit_id": 1154,
+      "step_order": 6,
+      "tech_name": "Building Work Rate (Conscription)",
+      "tech_type": "work_rate",
+      "hp": 140,
+      "attack": 31,
+      "melee_armor": 0,
+      "pierce_armor": 7,
+      "speed": 1.210000052452088,
+      "range_val": 13,
+      "reload_time": 6,
+      "accuracy": 100,
+      "los": 15,
+      "train_time": 41.35338345864661,
+      "cost_food": 0,
+      "cost_wood": 225,
+      "cost_gold": 100,
+      "attacks_json": "{\"11\": 156, \"4\": 31, \"20\": 10}",
+      "armors_json": "{\"16\": 0, \"4\": 0, \"3\": 7, \"31\": 0, \"60\": 0}"
+    }
+  ],
+  "olderConscriptionSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3"
+  },
+  "olderConscriptionEffect": {
+    "Name": "Conscription",
+    "EffectCommands": [
+      {
+        "Type": 5,
+        "A": 87,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 12,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 101,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 82,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 10,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 14,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 498,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 132,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 20,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 86,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 153,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 1251,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 1665,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 2117,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 2118,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      },
+      {
+        "Type": 5,
+        "A": 2119,
+        "B": -1,
+        "C": 13,
+        "D": "1.33"
+      }
+    ]
+  },
+  "provisionalWeapon": {
+    "speed": 3.75,
+    "dispersion": 0,
+    "radius": 0.1,
+    "arc": 0.5,
+    "ballistics": false,
+    "piercing": false,
+    "blastScale": 1,
+    "visual": "stone"
+  },
+  "limitations": [
+    "The tree link to Fast Fire Ship (532) is layout metadata, not an invented unit prerequisite. Only Imperial Age and a Dock gate production in this implementation.",
+    "Flight speed 3.75 and outline radius .5 are secondary extraction evidence of unrecorded build. The chosen projectile radius, arc, dispersion, Ballistics policy, collateral multiplier, friendly-fire policy and single-primary-shot model remain unvalidated native behavior.",
+    "Primary BlastWidth .3 is retained despite the secondary database’s zero blast-radius field. A zero total_projectiles extraction is not interpreted as an attack that fires no projectile.",
+    "The secondary stat chain lists Conscription for a Dock unit, but the pinned older effect 315 excludes Dock 45. Existing Dock production excludes Conscription pending current effect verification.",
+    "Aztec Heavy Warships enables Fast Fire Ships/Carracks while Galleons remain unavailable. Current full native effects and other civilizations are still incomplete."
+  ]
+}

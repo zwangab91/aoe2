@@ -1,0 +1,477 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/HUNS.json",
+    "treeSha256": "8b39c242efde396e36af7d5481f744f968ac3294a111f7d1ae379a757f6c3bcc",
+    "treeBlob": "977437455ef652a373193c3c66c34c0028e5ba4e"
+  },
+  "currentHunsHelp": "Cavalry civilization<br>\n<br>\n\u2022 Do not need houses, but start with -100 wood<br>\n\u2022 Cavalry Archers cost -10/20% in Castle/Imperial Age<br>\n\u2022 Trebuchets fire more accurately at units and small targets<br>\n\u2022 On Nomadic maps, the first Town Center spawns a scouting Horse<br>\n<br>\n<b>Unique Unit:</b> <br>\nTarkan (Cavalry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Marauders (Tarkans can be trained at Stables)<br>\n\u2022 Atheism (Enemy Relics generate -50% resources; Wonder and Relic victory takes +100 years)<br>\n<br>\n<b>Team Bonus:</b> <br>\nStables work +20% faster",
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Nomad Horse unit 1869 statistics, armor and population storage; Huns technology 238/effect 227 and Spanish technology 159/effect 168; Town Center annex/foundation shadow prerequisites 307/308. Native first-town event timing, garrison admission and blocked-spawn behavior remain unvalidated."
+  },
+  "olderHorse": {
+    "ID": 1869,
+    "Name": "HORSE",
+    "Class": 61,
+    "HitPoints": 50,
+    "LineOfSight": 4,
+    "Speed": "1.05",
+    "CollisionSize": {
+      "x": "0.3",
+      "y": "0.3",
+      "z": 2
+    },
+    "IconID": 112,
+    "LanguageDLLHelp": 105714,
+    "StandingGraphic": [
+      6636,
+      -1
+    ],
+    "DyingGraphic": 6635,
+    "DeadUnitID": 815,
+    "ResourceStorages": [
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      },
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      },
+      {
+        "Type": -1,
+        "Amount": 0,
+        "Flag": 0
+      }
+    ],
+    "Type50": {
+      "BaseArmor": 10000,
+      "Attacks": [],
+      "Armours": [
+        {
+          "Class": 4,
+          "Amount": 0
+        },
+        {
+          "Class": 3,
+          "Amount": 0
+        },
+        {
+          "Class": 8,
+          "Amount": 0
+        },
+        {
+          "Class": 31,
+          "Amount": 0
+        }
+      ],
+      "DefenseTerrainBonus": -1,
+      "BonusDamageResistance": 0,
+      "MaxRange": 0,
+      "BlastWidth": 0,
+      "ReloadTime": 0,
+      "ProjectileUnitID": -1,
+      "AccuracyPercent": 0,
+      "BreakOffCombat": 0,
+      "FrameDelay": 0,
+      "GraphicDisplacement": [
+        "0.000000",
+        "0.000000",
+        "0.000000"
+      ],
+      "BlastAttackLevel": 0,
+      "BlastDamage": "1.000000",
+      "MinRange": 0,
+      "AccuracyDispersion": 0,
+      "AttackGraphic": 6634,
+      "DisplayedMeleeArmour": 0,
+      "DisplayedAttack": 0,
+      "DisplayedRange": 0,
+      "DisplayedReloadTime": 0
+    },
+    "Creatable": {
+      "ResourceCosts": [
+        {
+          "Type": 0,
+          "Amount": 50,
+          "Flag": 1
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": 4,
+          "Amount": 1,
+          "Flag": 0
+        }
+      ],
+      "TrainTime": 30,
+      "TrainLocationID": -1,
+      "ButtonID": 0,
+      "RearAttackModifier": 0,
+      "FlankAttackModifier": 1,
+      "CreatableType": 0,
+      "HeroMode": 0,
+      "GarrisonGraphic": -1,
+      "TotalProjectiles": 1,
+      "MaxTotalProjectiles": 1,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "1.000000",
+        "1.000000"
+      ],
+      "SecondaryProjectileUnit": -1,
+      "SpecialGraphic": -1,
+      "SpecialAbility": 0,
+      "DisplayedPierceArmour": 0,
+      "SpawningGraphic": 12262,
+      "UpgradeGraphic": 12263,
+      "HeroGlowGraphic": 12219,
+      "MaxCharge": 0,
+      "RechargeRate": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "MinConversionTimeMod": 0,
+      "MaxConversionTimeMod": 0,
+      "ConversionChanceMod": 0
+    },
+    "DeadFish": {
+      "WalkingGraphic": 6639,
+      "RunningGraphic": -1,
+      "RotationSpeed": 0,
+      "OldSizeClass": 0,
+      "TrackingUnit": -1,
+      "TrackingUnitMode": 0,
+      "TrackingUnitDensity": 0,
+      "OldMoveAlgorithm": 0,
+      "TurnRadius": 0,
+      "TurnRadiusSpeed": "3.40282E+38",
+      "MaxYawPerSecondMoving": "3.40282E+38",
+      "StationaryYawRevolutionTime": 0,
+      "MaxYawPerSecondStationary": "3.40282E+38"
+    }
+  },
+  "olderTechs": {
+    "159": {
+      "RequiredTechs": [
+        307,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "ResourceCosts": [
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        }
+      ],
+      "RequiredTechCount": 1,
+      "Civ": 14,
+      "FullTechMode": 0,
+      "ResearchLocation": -1,
+      "LanguageDLLName": 7000,
+      "LanguageDLLDescription": 8000,
+      "ResearchTime": 0,
+      "EffectID": 168,
+      "Type": 0,
+      "IconID": -1,
+      "ButtonID": 0,
+      "LanguageDLLHelp": 107000,
+      "LanguageDLLTechTree": 157000,
+      "HotKey": -1,
+      "Name": "C-Bonus, TC constr time",
+      "Repeatable": "1"
+    },
+    "238": {
+      "RequiredTechs": [
+        639,
+        308,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "ResourceCosts": [
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        }
+      ],
+      "RequiredTechCount": 2,
+      "Civ": 17,
+      "FullTechMode": 0,
+      "ResearchLocation": -1,
+      "LanguageDLLName": 7000,
+      "LanguageDLLDescription": 8312,
+      "ResearchTime": 0,
+      "EffectID": 227,
+      "Type": 0,
+      "IconID": -1,
+      "ButtonID": 0,
+      "LanguageDLLHelp": 107312,
+      "LanguageDLLTechTree": 157312,
+      "HotKey": -1,
+      "Name": "C-Bonus, Start w/ Horse",
+      "Repeatable": "1"
+    },
+    "307": {
+      "RequiredTechs": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "ResourceCosts": [
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        }
+      ],
+      "RequiredTechCount": 1,
+      "Civ": -1,
+      "FullTechMode": 0,
+      "ResearchLocation": -1,
+      "LanguageDLLName": 7106,
+      "LanguageDLLDescription": 8106,
+      "ResearchTime": 0,
+      "EffectID": -1,
+      "Type": 0,
+      "IconID": -1,
+      "ButtonID": 0,
+      "LanguageDLLHelp": 107106,
+      "LanguageDLLTechTree": 157106,
+      "HotKey": -1,
+      "Name": "Shadow TC Annex",
+      "Repeatable": "1"
+    },
+    "308": {
+      "RequiredTechs": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "ResourceCosts": [
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        }
+      ],
+      "RequiredTechCount": 1,
+      "Civ": -1,
+      "FullTechMode": 0,
+      "ResearchLocation": -1,
+      "LanguageDLLName": 7106,
+      "LanguageDLLDescription": 8106,
+      "ResearchTime": 0,
+      "EffectID": -1,
+      "Type": 0,
+      "IconID": -1,
+      "ButtonID": 0,
+      "LanguageDLLHelp": 107106,
+      "LanguageDLLTechTree": 157106,
+      "HotKey": -1,
+      "Name": "Shadow TC Foundation",
+      "Repeatable": "1"
+    },
+    "639": {
+      "RequiredTechs": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "ResourceCosts": [
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        },
+        {
+          "Type": -1,
+          "Amount": 0,
+          "Flag": 0
+        }
+      ],
+      "RequiredTechCount": 0,
+      "Civ": -1,
+      "FullTechMode": 0,
+      "ResearchLocation": -1,
+      "LanguageDLLName": 7328,
+      "LanguageDLLDescription": 8000,
+      "ResearchTime": 0,
+      "EffectID": -1,
+      "Type": 0,
+      "IconID": -1,
+      "ButtonID": 0,
+      "LanguageDLLHelp": 107000,
+      "LanguageDLLTechTree": 150000,
+      "HotKey": -1,
+      "Name": "Town Center Spawn",
+      "Repeatable": "1"
+    }
+  },
+  "olderEffects": {
+    "168": {
+      "Name": "C-Bonus, TC constr time",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 621,
+          "B": -1,
+          "C": 101,
+          "D": "0.769231"
+        },
+        {
+          "Type": 5,
+          "A": 617,
+          "B": -1,
+          "C": 101,
+          "D": "0.769231"
+        },
+        {
+          "Type": 5,
+          "A": 484,
+          "B": -1,
+          "C": 101,
+          "D": "0.769231"
+        },
+        {
+          "Type": 5,
+          "A": 597,
+          "B": -1,
+          "C": 101,
+          "D": "0.769231"
+        }
+      ]
+    },
+    "227": {
+      "Name": "C-Bonus, Start w/ Horse",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 234,
+          "B": 0,
+          "C": -1,
+          "D": 1
+        },
+        {
+          "Type": 7,
+          "A": 1869,
+          "B": 619,
+          "C": 1,
+          "D": 0
+        }
+      ]
+    }
+  },
+  "art": {
+    "repository": "https://github.com/sk8erlucas/aoe2-replays",
+    "commit": "88bcd1de957e319d152c08e5caa9065c77d9aa23",
+    "generation": "adae443c49fa",
+    "unitId": 1869,
+    "frames": [
+      1464,
+      1473,
+      1465,
+      1466,
+      1467,
+      1468,
+      1469,
+      1470,
+      1471,
+      1472,
+      1474,
+      1475,
+      1476,
+      1477,
+      1478,
+      1479
+    ],
+    "manifestSha256": "f62ee1c2513a981a105afa696b6b86b5c7ee2b7b76e5eb948b527b072a011e3e"
+  },
+  "policies": [
+    "Award one Horse after the first constructed Town Center completes. Cancellation does not consume the bonus; later rebuilding does not repeat it. Exact native event sequencing is not measured.",
+    "A blocked exit keeps a saved pending reward near the completed town site. Spawn uses the ordinary land-exit collision checks; native blocked-spawn handling remains unverified.",
+    "The Horse has no population contribution, matching the absence of a population ResourceStorage entry. Its native class 61 is separate from cavalry, so normal cavalry upgrades do not apply.",
+    "Existing Nomad saves without first-town history retain the old construction behavior and receive no retroactive Horse. New saves preserve the opening record."
+  ],
+  "limitations": [
+    "The current DE 188329 help confirms a scouting Horse on nomadic starts. Horse statistics, population and first-town technology dependencies use the older DE 147949 extraction, not current unit-data validation.",
+    "The public export provides static native Horse poses. Walking, exact heading order and native animation timing remain unvalidated. The native icon 112 is absent at the pinned UI source; selection portraits use the world sprite and command/group fallback uses the original Horse glyph.",
+    "Spanish first-town construction uses the older prerequisite-307 effect to exclude the initial Nomad Town Center from the 30 percent bonus. Native annex/foundation event timing remains unverified.",
+    "The original map generation, native Nomad treaty/defaults, other nomadic maps and full behavioral equivalence remain incomplete."
+  ]
+}

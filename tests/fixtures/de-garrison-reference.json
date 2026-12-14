@@ -1,0 +1,177 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Building healing rates and projectile spawning areas. Raw total/maximum projectile fields retained for comparison; runtime arrow caps use the separately identified mechanics reference."
+  },
+  "mechanicsSource": {
+    "repository": "SFTtech/openage",
+    "commit": "1d5fa9e5d47a95a4d114f992b4aa80b0c733b413",
+    "path": "doc/reverse_engineering/game_mechanics/garrison.md",
+    "documentDate": "2018-06-29",
+    "scope": "DPS contribution, fixed villager contribution, floor rounding, default/capped arrow counts, Bombard Tower gunpowder exception. Predates DE; exact current-build formula remains unvalidated."
+  },
+  "buildings": {
+    "townCenter": {
+      "ID": 109,
+      "Attack": 5,
+      "ReloadTime": 2,
+      "MinRange": 0,
+      "GarrisonCapacity": 15,
+      "GarrisonHealRate": "0.1",
+      "TotalProjectiles": 1,
+      "MaxTotalProjectiles": 11,
+      "ProjectileSpawningArea": [
+        "0.500000",
+        "0.500000",
+        "0.500000"
+      ]
+    },
+    "tower": {
+      "ID": 79,
+      "Attack": 5,
+      "ReloadTime": 2,
+      "MinRange": 1,
+      "GarrisonCapacity": 5,
+      "GarrisonHealRate": "0.1",
+      "TotalProjectiles": 1,
+      "MaxTotalProjectiles": 5,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "0.500000",
+        "2.000000"
+      ]
+    },
+    "guardTower": {
+      "ID": 234,
+      "Attack": 7,
+      "ReloadTime": 2,
+      "MinRange": 1,
+      "GarrisonCapacity": 5,
+      "GarrisonHealRate": "0.1",
+      "TotalProjectiles": 1,
+      "MaxTotalProjectiles": 5,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "0.500000",
+        "2.000000"
+      ]
+    },
+    "keep": {
+      "ID": 235,
+      "Attack": 8,
+      "ReloadTime": 2,
+      "MinRange": 1,
+      "GarrisonCapacity": 5,
+      "GarrisonHealRate": "0.1",
+      "TotalProjectiles": 1,
+      "MaxTotalProjectiles": 5,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "0.500000",
+        "2.000000"
+      ]
+    },
+    "castle": {
+      "ID": 82,
+      "Attack": 11,
+      "ReloadTime": 2,
+      "MinRange": 1,
+      "GarrisonCapacity": 20,
+      "GarrisonHealRate": "0.2",
+      "TotalProjectiles": 5,
+      "MaxTotalProjectiles": 21,
+      "ProjectileSpawningArea": [
+        "0.500000",
+        "0.500000",
+        "4.000000"
+      ]
+    },
+    "bombardTower": {
+      "ID": 236,
+      "Attack": 120,
+      "ReloadTime": 6,
+      "MinRange": 1,
+      "GarrisonCapacity": 5,
+      "GarrisonHealRate": "0.1",
+      "TotalProjectiles": 0,
+      "MaxTotalProjectiles": 0,
+      "ProjectileSpawningArea": [
+        "0.000000",
+        "0.000000",
+        "0.000000"
+      ]
+    },
+    "monastery": {
+      "ID": 104,
+      "Attack": 0,
+      "ReloadTime": 0,
+      "MinRange": 0,
+      "GarrisonCapacity": 10,
+      "GarrisonHealRate": "1.5",
+      "TotalProjectiles": 0,
+      "MaxTotalProjectiles": 0,
+      "ProjectileSpawningArea": [
+        "0.000000",
+        "0.000000",
+        "0.000000"
+      ]
+    }
+  },
+  "counts": {
+    "townCenter": [
+      0,
+      10
+    ],
+    "tower": [
+      1,
+      5
+    ],
+    "guardTower": [
+      1,
+      5
+    ],
+    "keep": [
+      1,
+      5
+    ],
+    "castle": [
+      5,
+      20
+    ],
+    "bombardTower": [
+      1,
+      4
+    ],
+    "monastery": [
+      0,
+      0
+    ]
+  },
+  "villagerDps": 2.5,
+  "herbalMedicineMultiplier": 6,
+  "limitations": [
+    "Primary and secondary projectile attack-category differences remain unvalidated; all shots retain the parent building attack snapshot.",
+    "Launch points use a deterministic ellipse within the older spawning area; native distribution, release spacing and target splitting remain unvalidated.",
+    "Floored DPS thresholds and caps come from the older mechanics notes, not a DE 188329 capture."
+  ],
+  "primaryHelp": {
+    "townCenter": "Build <b>Town Center</b> (\u2039cost\u203a)<br>\nUsed to train Villagers, deposit resources, advance to the next Age, and research technologies. Units can garrison inside for protection. Ranged Soldiers and Villagers provide additional projectiles. Provides 5 population. Cannot be converted by enemy Monks.<br>\n<i>Upgrades: line of sight (Town Center); HP, armor, accuracy (University); attack (Blacksmith).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a \u2039garrison\u203a",
+    "tower": "Build <b>Watch Tower</b> (\u2039cost\u203a)<br>\nTower with a ranged attack. Units can garrison inside for protection. Ranged Soldiers and Villagers shoot additional projectiles. Strong vs. Ranged Soldiers. Weak vs. units at close range, especially rams.<br>\n<i>Upgrades: line of sight (Town Center); attack, range (Blacksmith); attack, HP, armor, ship attack; to Guard Tower (University).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a \u2039garrison\u203a",
+    "castle": "Build <b>Castle</b> (\u2039cost\u203a)<br>\nUsed to train and upgrade your Unique Unit, build Trebuchets, and research technologies. Automatically attacks enemies within range. Units can garrison inside for protection. Ranged Soldiers and Villagers provide additional projectiles. Provides 20 population. Cannot be converted by enemy Monks.<br>\n<i>Upgrades: line of sight (Town Center); attack, range (Blacksmith); attack, HP, armor, accuracy, ship attack (University); production speed (Castle).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a \u2039garrison\u203a",
+    "bombardTower": "Build <b>Bombard Tower</b> (\u2039cost\u203a)<br>\nCannon tower with a powerful ranged attack. Units can garrison inside for protection. Strong vs. everything in range. Weak vs. long range Siege Weapons.<br>\n<i>Upgrades: line of sight (Town Center); attack, range (Blacksmith); HP, armor, ship attack (University).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a \u2039garrison\u203a"
+  },
+  "herbalMedicineHelp": "Research <b>Herbal Medicine</b> (\u2039cost\u203a)<br>\nUnits garrisoned in buildings heal +500% faster."
+}

@@ -1,0 +1,1581 @@
+{
+  "version": 1,
+  "repository": "https://github.com/SiegeEngineers/aoe2techtree",
+  "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+  "references": [
+    "data/trees/BRITONS.json",
+    "data/trees/FRANKS.json",
+    "data/trees/BYZANTINES.json",
+    "data/trees/SPANISH.json",
+    "data/trees/CELTS.json",
+    "data/trees/GOTHS.json",
+    "data/trees/AZTECS.json",
+    "data/trees/JAPANESE.json",
+    "data/trees/TEUTONS.json",
+    "data/trees/HUNS.json",
+    "data/trees/VIKINGS.json",
+    "data/trees/MONGOLS.json"
+  ],
+  "icons": {
+    "unit:villager": "img/Unit/15.png",
+    "unit:militia": "img/Unit/8.png",
+    "unit:manAtArms": "img/Unit/10.png",
+    "unit:longSwordsman": "img/Unit/13.png",
+    "unit:twoHandedSwordsman": "img/Unit/12.png",
+    "unit:champion": "img/Unit/72.png",
+    "unit:spearman": "img/Unit/31.png",
+    "unit:pikeman": "img/Unit/11.png",
+    "unit:halberdier": "img/Unit/104.png",
+    "unit:archer": "img/Unit/17.png",
+    "unit:crossbowman": "img/Unit/18.png",
+    "unit:arbalester": "img/Unit/90.png",
+    "unit:skirmisher": "img/Unit/20.png",
+    "unit:eliteSkirmisher": "img/Unit/21.png",
+    "unit:scout": "img/Unit/64.png",
+    "unit:lightCavalry": "img/Unit/91.png",
+    "unit:hussar": "img/Unit/103.png",
+    "unit:knight": "img/Unit/1.png",
+    "unit:cavalier": "img/Unit/49.png",
+    "unit:paladin": "img/Unit/2.png",
+    "unit:camel": "img/Unit/78.png",
+    "unit:heavyCamel": "img/Unit/79.png",
+    "unit:cavalryArcher": "img/Unit/19.png",
+    "unit:heavyCavalryArcher": "img/Unit/71.png",
+    "unit:cappedRam": "img/Unit/63.png",
+    "unit:siegeRam": "img/Unit/73.png",
+    "unit:mangonel": "img/Unit/27.png",
+    "unit:onager": "img/Unit/101.png",
+    "unit:siegeOnager": "img/Unit/102.png",
+    "unit:scorpion": "img/Unit/80.png",
+    "unit:heavyScorpion": "img/Unit/89.png",
+    "unit:bombardCannon": "img/Unit/30.png",
+    "unit:handCannoneer": "img/Unit/22.png",
+    "unit:monk": "img/Unit/33.png",
+    "unit:longbowman": "img/Unit/41.png",
+    "unit:eliteLongbowman": "img/Unit/472.png",
+    "unit:throwingAxeman": "img/Unit/46.png",
+    "unit:eliteThrowingAxeman": "img/Unit/473.png",
+    "unit:cataphract": "img/Unit/35.png",
+    "unit:eliteCataphract": "img/Unit/476.png",
+    "unit:fishingShip": "img/Unit/24.png",
+    "unit:transportShip": "img/Unit/95.png",
+    "unit:tradeCog": "img/Unit/23.png",
+    "unit:tradeCart": "img/Unit/34.png",
+    "unit:galley": "img/Unit/87.png",
+    "unit:warGalley": "img/Unit/25.png",
+    "unit:galleon": "img/Unit/60.png",
+    "unit:fireShip": "img/Unit/86.png",
+    "unit:fastFireShip": "img/Unit/85.png",
+    "unit:demolitionShip": "img/Unit/84.png",
+    "unit:heavyDemolitionShip": "img/Unit/83.png",
+    "unit:cannonGalleon": "img/Unit/55.png",
+    "unit:eliteCannonGalleon": "img/Unit/298.png",
+    "unit:petard": "img/Unit/113.png",
+    "building:townCenter": "img/Building/28.png",
+    "building:house": "img/Building/34.png",
+    "building:barracks": "img/Building/2.png",
+    "building:archery": "img/Building/0.png",
+    "building:stable": "img/Building/23.png",
+    "building:mill": "img/Building/19.png",
+    "building:lumberCamp": "img/Building/40.png",
+    "building:miningCamp": "img/Building/39.png",
+    "building:tower": "img/Building/25.png",
+    "building:castle": "img/Building/7.png",
+    "building:blacksmith": "img/Building/4.png",
+    "building:market": "img/Building/16.png",
+    "building:monastery": "img/Building/10.png",
+    "building:siegeWorkshop": "img/Building/22.png",
+    "building:university": "img/Building/33.png",
+    "building:palisade": "img/Building/30.png",
+    "building:wall": "img/Building/31.png",
+    "building:gate": "img/Building/36.png",
+    "building:wonder": "img/Building/37.png",
+    "building:dock": "img/Building/13.png",
+    "building:fishTrap": "img/Building/41.png",
+    "building:outpost": "img/Building/38.png",
+    "building:bombardTower": "img/Building/42.png",
+    "building:farm": "img/Building/35.png",
+    "tech:feudal": "img/Tech/30.png",
+    "tech:castleAge": "img/Tech/31.png",
+    "tech:imperialAge": "img/Tech/32.png",
+    "tech:loom": "img/Tech/6.png",
+    "tech:wheelbarrow": "img/Tech/79.png",
+    "tech:handCart": "img/Tech/42.png",
+    "tech:townWatch": "img/Tech/69.png",
+    "tech:townPatrol": "img/Tech/89.png",
+    "tech:doubleBitAxe": "img/Tech/70.png",
+    "tech:bowSaw": "img/Tech/71.png",
+    "tech:twoManSaw": "img/Tech/81.png",
+    "tech:horseCollar": "img/Tech/2.png",
+    "tech:heavyPlow": "img/Tech/1.png",
+    "tech:cropRotation": "img/Tech/0.png",
+    "tech:goldMining": "img/Tech/15.png",
+    "tech:goldShaftMining": "img/Tech/62.png",
+    "tech:stoneMining": "img/Tech/87.png",
+    "tech:stoneShaftMining": "img/Tech/88.png",
+    "tech:forging": "img/Tech/17.png",
+    "tech:ironCasting": "img/Tech/18.png",
+    "tech:blastFurnace": "img/Tech/21.png",
+    "tech:fletching": "img/Tech/34.png",
+    "tech:bodkinArrow": "img/Tech/35.png",
+    "tech:bracer": "img/Tech/37.png",
+    "tech:scaleMailArmor": "img/Tech/63.png",
+    "tech:chainMailArmor": "img/Tech/22.png",
+    "tech:plateMailArmor": "img/Tech/64.png",
+    "tech:paddedArcherArmor": "img/Tech/49.png",
+    "tech:leatherArcherArmor": "img/Tech/50.png",
+    "tech:ringArcherArmor": "img/Tech/51.png",
+    "tech:scaleBardingArmor": "img/Tech/66.png",
+    "tech:chainBardingArmor": "img/Tech/23.png",
+    "tech:plateBardingArmor": "img/Tech/65.png",
+    "tech:bloodlines": "img/Tech/110.png",
+    "tech:husbandry": "img/Tech/10.png",
+    "tech:thumbRing": "img/Tech/112.png",
+    "tech:squires": "img/Tech/80.png",
+    "tech:manAtArms": "img/Unit/10.png",
+    "tech:longSwordsman": "img/Unit/13.png",
+    "tech:twoHandedSwordsman": "img/Unit/12.png",
+    "tech:champion": "img/Unit/72.png",
+    "tech:pikeman": "img/Unit/11.png",
+    "tech:halberdier": "img/Unit/104.png",
+    "tech:crossbowman": "img/Unit/18.png",
+    "tech:arbalester": "img/Unit/90.png",
+    "tech:eliteSkirmisher": "img/Unit/21.png",
+    "tech:lightCavalry": "img/Unit/91.png",
+    "tech:hussar": "img/Unit/103.png",
+    "tech:cavalier": "img/Unit/49.png",
+    "tech:paladin": "img/Unit/2.png",
+    "tech:heavyCamel": "img/Unit/79.png",
+    "tech:heavyCavalryArcher": "img/Unit/71.png",
+    "tech:cappedRam": "img/Unit/63.png",
+    "tech:siegeRam": "img/Unit/73.png",
+    "tech:onager": "img/Unit/101.png",
+    "tech:siegeOnager": "img/Unit/102.png",
+    "tech:heavyScorpion": "img/Unit/89.png",
+    "tech:ballistics": "img/Tech/25.png",
+    "tech:chemistry": "img/Tech/12.png",
+    "tech:siegeEngineers": "img/Tech/101.png",
+    "tech:masonry": "img/Tech/13.png",
+    "tech:architecture": "img/Tech/14.png",
+    "tech:guardTower": "img/Tech/76.png",
+    "tech:keep": "img/Tech/16.png",
+    "tech:murderHoles": "img/Tech/61.png",
+    "tech:sanctity": "img/Tech/83.png",
+    "tech:fervor": "img/Tech/73.png",
+    "tech:redemption": "img/Tech/92.png",
+    "tech:atonement": "img/Tech/93.png",
+    "tech:blockPrinting": "img/Tech/82.png",
+    "tech:illumination": "img/Tech/84.png",
+    "tech:theocracy": "img/Tech/109.png",
+    "tech:faith": "img/Tech/11.png",
+    "tech:herbalMedicine": "img/Tech/114.png",
+    "tech:guilds": "img/Tech/58.png",
+    "tech:conscription": "img/Tech/91.png",
+    "tech:eliteLongbowman": "img/Unit/472.png",
+    "tech:eliteThrowingAxeman": "img/Unit/473.png",
+    "tech:eliteCataphract": "img/Unit/476.png",
+    "tech:yeomen": "img/Tech/33.png",
+    "tech:logistica": "img/Tech/107.png",
+    "tech:warGalley": "img/Tech/147.png",
+    "tech:galleon": "img/Tech/148.png",
+    "tech:fastFireShip": "img/Unit/85.png",
+    "tech:heavyDemolitionShip": "img/Unit/83.png",
+    "tech:eliteCannonGalleon": "img/Unit/298.png",
+    "tech:careening": "img/Tech/98.png",
+    "tech:dryDock": "img/Tech/99.png",
+    "tech:shipwright": "img/Tech/97.png",
+    "tech:caravan": "img/Tech/113.png",
+    "tech:fortifiedWall": "img/Tech/46.png",
+    "tech:bombardTower": "img/Tech/47.png",
+    "tech:hoardings": "img/Tech/103.png",
+    "tech:heatedShot": "img/Tech/104.png",
+    "tech:sappers": "img/Tech/5.png",
+    "tech:treadmillCrane": "img/Tech/60.png",
+    "resource:wood": "img/wood.png",
+    "resource:food": "img/food.png",
+    "resource:gold": "img/gold.png",
+    "resource:stone": "img/stone.png",
+    "age:dark": "img/Ages/base_dark_age.png",
+    "age:feudal": "img/Ages/base_feudal_age.png",
+    "age:castle": "img/Ages/base_castle_age.png",
+    "age:imperial": "img/Ages/base_imperial_age.png",
+    "civ:britons": "img/Civs/britons.png",
+    "civ:franks": "img/Civs/franks.png",
+    "civ:byzantines": "img/Civs/byzantines.png",
+    "texture:parchment": "img/Backgrounds/bg_aoe2_hd_paper.jpg",
+    "unit:ram": "img/Unit/74.png",
+    "unit:trebuchet": "img/Unit/29.png",
+    "tech:beardedAxe": "img/Tech/33.png",
+    "tech:cannonGalleon": "img/Unit/55.png",
+    "unit:fireGalley": "img/Unit/203.png",
+    "unit:demolitionRaft": "img/Unit/202.png",
+    "tech:fishingLines": "img/Tech/140.png",
+    "tech:gillnets": "img/Tech/41.png",
+    "tech:clinkerConstruction": "img/Tech/142.png",
+    "tech:carvelHull": "img/Tech/141.png",
+    "tech:demolitionShip": "img/Unit/84.png",
+    "unit:mountedCrossbowman": "img/Unit/900.png",
+    "unit:heavyMountedCrossbowman": "img/Unit/901.png",
+    "tech:arson": "img/Tech/118.png",
+    "tech:gambesons": "img/Tech/116.png",
+    "tech:cranequins": "img/Tech/56.png",
+    "tech:ordonnanceCompanies": "img/Tech/33.png",
+    "tech:chivalry": "img/Tech/107.png",
+    "tech:heavyMountedCrossbowman": "img/Unit/901.png",
+    "unit:conquistador": "img/Unit/106.png",
+    "unit:eliteConquistador": "img/Unit/489.png",
+    "unit:missionary": "img/Unit/107.png",
+    "tech:inquisition": "img/Tech/33.png",
+    "tech:supremacy": "img/Tech/107.png",
+    "tech:eliteConquistador": "img/Unit/489.png",
+    "unit:dromon": "img/Unit/406.png",
+    "tech:warwolf": "img/Tech/107.png",
+    "tech:greekFire": "img/Tech/33.png",
+    "unit:hulk": "img/Unit/566.png",
+    "unit:warHulk": "img/Unit/565.png",
+    "unit:carrack": "img/Unit/567.png",
+    "unit:woadRaider": "img/Unit/47.png",
+    "unit:eliteWoadRaider": "img/Unit/475.png",
+    "tech:stronghold": "img/Tech/33.png",
+    "tech:furorCeltica": "img/Tech/107.png",
+    "tech:eliteWoadRaider": "img/Unit/475.png",
+    "unit:huskarl": "img/Unit/50.png",
+    "unit:eliteHuskarl": "img/Unit/478.png",
+    "tech:anarchy": "img/Tech/33.png",
+    "tech:perfusion": "img/Tech/107.png",
+    "tech:eliteHuskarl": "img/Unit/478.png",
+    "unit:eagleScout": "img/Unit/109.png",
+    "unit:eagleWarrior": "img/Unit/148.png",
+    "unit:eliteEagleWarrior": "img/Unit/149.png",
+    "unit:jaguarWarrior": "img/Unit/110.png",
+    "unit:eliteJaguarWarrior": "img/Unit/486.png",
+    "tech:eagleWarrior": "img/Unit/148.png",
+    "tech:eliteEagleWarrior": "img/Unit/149.png",
+    "tech:eliteJaguarWarrior": "img/Unit/486.png",
+    "tech:atlatl": "img/Tech/33.png",
+    "tech:garlandWars": "img/Tech/107.png",
+    "tech:devotion": "img/Tech/131.png",
+    "tech:heresy": "img/Tech/108.png",
+    "unit:catapultGalleon": "img/Unit/591.png",
+    "unit:samurai": "img/Unit/44.png",
+    "unit:eliteSamurai": "img/Unit/483.png",
+    "tech:yasama": "img/Tech/33.png",
+    "tech:kataparuto": "img/Tech/107.png",
+    "tech:eliteSamurai": "img/Unit/483.png",
+    "building:palisadeGate": "img/Building/44.png",
+    "unit:siegeTower": "img/Unit/212.png",
+    "unit:varangianGuard": "img/Unit/902.png",
+    "unit:eliteVarangianGuard": "img/Unit/903.png",
+    "tech:eliteVarangianGuard": "img/Unit/903.png",
+    "tech:arrowslits": "img/Tech/119.png",
+    "tech:parthianTactics": "img/Tech/111.png",
+    "tech:coinage": "img/Tech/7.png",
+    "tech:banking": "img/Tech/3.png",
+    "tech:spies": "img/Tech/19.png",
+    "unit:teutonicKnight": "img/Unit/45.png",
+    "unit:eliteTeutonicKnight": "img/Unit/477.png",
+    "tech:ironclad": "img/Tech/33.png",
+    "tech:crenellations": "img/Tech/107.png",
+    "tech:eliteTeutonicKnight": "img/Unit/477.png",
+    "tech:siphons": "img/Tech/40.png",
+    "tech:incendiaries": "img/Tech/143.png",
+    "unit:tarkan": "img/Unit/105.png",
+    "unit:eliteTarkan": "img/Unit/487.png",
+    "tech:marauders": "img/Tech/33.png",
+    "tech:atheism": "img/Tech/107.png",
+    "tech:eliteTarkan": "img/Unit/487.png",
+    "unit:berserk": "img/Unit/38.png",
+    "unit:eliteBerserk": "img/Unit/485.png",
+    "unit:longship": "img/Unit/40.png",
+    "unit:eliteLongship": "img/Unit/474.png",
+    "tech:eliteBerserk": "img/Unit/485.png",
+    "tech:eliteLongship": "img/Unit/474.png",
+    "tech:chieftains": "img/Tech/33.png",
+    "tech:bogsveigar": "img/Tech/107.png",
+    "unit:mangudai": "img/Unit/42.png",
+    "unit:eliteMangudai": "img/Unit/484.png",
+    "unit:steppeLancer": "img/Unit/273.png",
+    "unit:eliteSteppeLancer": "img/Unit/274.png",
+    "tech:eliteMangudai": "img/Unit/484.png",
+    "tech:eliteSteppeLancer": "img/Unit/274.png",
+    "tech:nomads": "img/Tech/33.png",
+    "tech:drill": "img/Tech/107.png"
+  },
+  "mapping": {
+    "unit:villager": {
+      "node_id": 83,
+      "picture_index": 15,
+      "name": "Villager"
+    },
+    "unit:militia": {
+      "node_id": 74,
+      "picture_index": 8,
+      "name": "Militia"
+    },
+    "unit:manAtArms": {
+      "node_id": 75,
+      "picture_index": 10,
+      "name": "Man-at-Arms"
+    },
+    "unit:longSwordsman": {
+      "node_id": 77,
+      "picture_index": 13,
+      "name": "Long Swordsman"
+    },
+    "unit:twoHandedSwordsman": {
+      "node_id": 473,
+      "picture_index": 12,
+      "name": "Two-Handed Swordsman"
+    },
+    "unit:champion": {
+      "node_id": 567,
+      "picture_index": 72,
+      "name": "Champion"
+    },
+    "unit:spearman": {
+      "node_id": 93,
+      "picture_index": 31,
+      "name": "Spearman"
+    },
+    "unit:pikeman": {
+      "node_id": 358,
+      "picture_index": 11,
+      "name": "Pikeman"
+    },
+    "unit:halberdier": {
+      "node_id": 359,
+      "picture_index": 104,
+      "name": "Halberdier"
+    },
+    "unit:archer": {
+      "node_id": 4,
+      "picture_index": 17,
+      "name": "Archer"
+    },
+    "unit:crossbowman": {
+      "node_id": 24,
+      "picture_index": 18,
+      "name": "Crossbowman"
+    },
+    "unit:arbalester": {
+      "node_id": 492,
+      "picture_index": 90,
+      "name": "Arbalester"
+    },
+    "unit:skirmisher": {
+      "node_id": 7,
+      "picture_index": 20,
+      "name": "Skirmisher"
+    },
+    "unit:eliteSkirmisher": {
+      "node_id": 6,
+      "picture_index": 21,
+      "name": "Elite Skirmisher"
+    },
+    "unit:scout": {
+      "node_id": 448,
+      "picture_index": 64,
+      "name": "Scout Cavalry"
+    },
+    "unit:lightCavalry": {
+      "node_id": 546,
+      "picture_index": 91,
+      "name": "Light Cavalry"
+    },
+    "unit:hussar": {
+      "node_id": 441,
+      "picture_index": 103,
+      "name": "Hussar"
+    },
+    "unit:knight": {
+      "node_id": 38,
+      "picture_index": 1,
+      "name": "Knight"
+    },
+    "unit:cavalier": {
+      "node_id": 283,
+      "picture_index": 49,
+      "name": "Cavalier"
+    },
+    "unit:paladin": {
+      "node_id": 569,
+      "picture_index": 2,
+      "name": "Paladin"
+    },
+    "unit:camel": {
+      "node_id": 329,
+      "picture_index": 78,
+      "name": "Camel Rider"
+    },
+    "unit:heavyCamel": {
+      "node_id": 330,
+      "picture_index": 79,
+      "name": "Heavy Camel Rider"
+    },
+    "unit:cavalryArcher": {
+      "node_id": 39,
+      "picture_index": 19,
+      "name": "Cavalry Archer"
+    },
+    "unit:heavyCavalryArcher": {
+      "node_id": 474,
+      "picture_index": 71,
+      "name": "Heavy Cavalry Archer"
+    },
+    "unit:cappedRam": {
+      "node_id": 422,
+      "picture_index": 63,
+      "name": "Capped Ram"
+    },
+    "unit:siegeRam": {
+      "node_id": 548,
+      "picture_index": 73,
+      "name": "Siege Ram"
+    },
+    "unit:mangonel": {
+      "node_id": 280,
+      "picture_index": 27,
+      "name": "Mangonel"
+    },
+    "unit:onager": {
+      "node_id": 550,
+      "picture_index": 101,
+      "name": "Onager"
+    },
+    "unit:siegeOnager": {
+      "node_id": 588,
+      "picture_index": 102,
+      "name": "Siege Onager"
+    },
+    "unit:scorpion": {
+      "node_id": 279,
+      "picture_index": 80,
+      "name": "Scorpion"
+    },
+    "unit:heavyScorpion": {
+      "node_id": 542,
+      "picture_index": 89,
+      "name": "Heavy Scorpion"
+    },
+    "unit:bombardCannon": {
+      "node_id": 36,
+      "picture_index": 30,
+      "name": "Bombard Cannon"
+    },
+    "unit:handCannoneer": {
+      "node_id": 5,
+      "picture_index": 22,
+      "name": "Hand Cannoneer"
+    },
+    "unit:monk": {
+      "node_id": 125,
+      "picture_index": 33,
+      "name": "Monk"
+    },
+    "unit:longbowman": {
+      "node_id": 8,
+      "picture_index": 41,
+      "name": "Longbowman"
+    },
+    "unit:eliteLongbowman": {
+      "node_id": 530,
+      "picture_index": 472,
+      "name": "Elite Longbowman"
+    },
+    "unit:throwingAxeman": {
+      "node_id": 281,
+      "picture_index": 46,
+      "name": "Throwing Axeman"
+    },
+    "unit:eliteThrowingAxeman": {
+      "node_id": 531,
+      "picture_index": 473,
+      "name": "Elite Throwing Axeman"
+    },
+    "unit:cataphract": {
+      "node_id": 40,
+      "picture_index": 35,
+      "name": "Cataphract"
+    },
+    "unit:eliteCataphract": {
+      "node_id": 553,
+      "picture_index": 476,
+      "name": "Elite Cataphract"
+    },
+    "unit:fishingShip": {
+      "node_id": 13,
+      "picture_index": 24,
+      "name": "Fishing Ship"
+    },
+    "unit:transportShip": {
+      "node_id": 545,
+      "picture_index": 95,
+      "name": "Transport Ship"
+    },
+    "unit:tradeCog": {
+      "node_id": 17,
+      "picture_index": 23,
+      "name": "Trade Cog"
+    },
+    "unit:tradeCart": {
+      "node_id": 128,
+      "picture_index": 34,
+      "name": "Trade Cart"
+    },
+    "unit:galley": {
+      "node_id": 539,
+      "picture_index": 87,
+      "name": "Galley"
+    },
+    "unit:warGalley": {
+      "node_id": 21,
+      "picture_index": 25,
+      "name": "War Galley"
+    },
+    "unit:galleon": {
+      "node_id": 442,
+      "picture_index": 60,
+      "name": "Galleon"
+    },
+    "unit:fireShip": {
+      "node_id": 529,
+      "picture_index": 86,
+      "name": "Fire Ship"
+    },
+    "unit:fastFireShip": {
+      "node_id": 532,
+      "picture_index": 85,
+      "name": "Fast Fire Ship"
+    },
+    "unit:demolitionShip": {
+      "node_id": 527,
+      "picture_index": 84,
+      "name": "Demolition Ship"
+    },
+    "unit:heavyDemolitionShip": {
+      "node_id": 528,
+      "picture_index": 83,
+      "name": "Heavy Demolition Ship"
+    },
+    "unit:cannonGalleon": {
+      "node_id": 420,
+      "picture_index": 55,
+      "name": "Cannon Galleon"
+    },
+    "unit:eliteCannonGalleon": {
+      "node_id": 691,
+      "picture_index": 298,
+      "name": "Elite Cannon Galleon"
+    },
+    "unit:petard": {
+      "node_id": 440,
+      "picture_index": 113,
+      "name": "Petard"
+    },
+    "building:townCenter": {
+      "node_id": 109,
+      "picture_index": 28,
+      "name": "Town Center"
+    },
+    "building:house": {
+      "node_id": 70,
+      "picture_index": 34,
+      "name": "House"
+    },
+    "building:barracks": {
+      "node_id": 12,
+      "picture_index": 2,
+      "name": "Barracks"
+    },
+    "building:archery": {
+      "node_id": 87,
+      "picture_index": 0,
+      "name": "Archery Range"
+    },
+    "building:stable": {
+      "node_id": 101,
+      "picture_index": 23,
+      "name": "Stable"
+    },
+    "building:mill": {
+      "node_id": 68,
+      "picture_index": 19,
+      "name": "Mill"
+    },
+    "building:lumberCamp": {
+      "node_id": 562,
+      "picture_index": 40,
+      "name": "Lumber Camp"
+    },
+    "building:miningCamp": {
+      "node_id": 584,
+      "picture_index": 39,
+      "name": "Mining Camp"
+    },
+    "building:tower": {
+      "node_id": 79,
+      "picture_index": 25,
+      "name": "Watch Tower"
+    },
+    "building:castle": {
+      "node_id": 82,
+      "picture_index": 7,
+      "name": "Castle"
+    },
+    "building:blacksmith": {
+      "node_id": 103,
+      "picture_index": 4,
+      "name": "Blacksmith"
+    },
+    "building:market": {
+      "node_id": 84,
+      "picture_index": 16,
+      "name": "Market"
+    },
+    "building:monastery": {
+      "node_id": 104,
+      "picture_index": 10,
+      "name": "Monastery"
+    },
+    "building:siegeWorkshop": {
+      "node_id": 49,
+      "picture_index": 22,
+      "name": "Siege Workshop"
+    },
+    "building:university": {
+      "node_id": 209,
+      "picture_index": 33,
+      "name": "University"
+    },
+    "building:palisade": {
+      "node_id": 72,
+      "picture_index": 30,
+      "name": "Palisade Wall"
+    },
+    "building:wall": {
+      "node_id": 117,
+      "picture_index": 31,
+      "name": "Stone Wall"
+    },
+    "building:gate": {
+      "node_id": 487,
+      "picture_index": 36,
+      "name": "Gate"
+    },
+    "building:wonder": {
+      "node_id": 276,
+      "picture_index": 37,
+      "name": "Wonder"
+    },
+    "building:dock": {
+      "node_id": 45,
+      "picture_index": 13,
+      "name": "Dock"
+    },
+    "building:fishTrap": {
+      "node_id": 199,
+      "picture_index": 41,
+      "name": "Fish Trap"
+    },
+    "building:outpost": {
+      "node_id": 598,
+      "picture_index": 38,
+      "name": "Outpost"
+    },
+    "building:bombardTower": {
+      "node_id": 236,
+      "picture_index": 42,
+      "name": "Bombard Tower"
+    },
+    "building:farm": {
+      "node_id": 50,
+      "picture_index": 35,
+      "name": "Farm"
+    },
+    "tech:feudal": {
+      "node_id": 101,
+      "picture_index": 30,
+      "name": "Feudal Age"
+    },
+    "tech:castleAge": {
+      "node_id": 102,
+      "picture_index": 31,
+      "name": "Castle Age"
+    },
+    "tech:imperialAge": {
+      "node_id": 103,
+      "picture_index": 32,
+      "name": "Imperial Age"
+    },
+    "tech:loom": {
+      "node_id": 22,
+      "picture_index": 6,
+      "name": "Loom"
+    },
+    "tech:wheelbarrow": {
+      "node_id": 213,
+      "picture_index": 79,
+      "name": "Wheelbarrow"
+    },
+    "tech:handCart": {
+      "node_id": 249,
+      "picture_index": 42,
+      "name": "Hand Cart"
+    },
+    "tech:townWatch": {
+      "node_id": 8,
+      "picture_index": 69,
+      "name": "Town Watch"
+    },
+    "tech:townPatrol": {
+      "node_id": 280,
+      "picture_index": 89,
+      "name": "Town Patrol"
+    },
+    "tech:doubleBitAxe": {
+      "node_id": 202,
+      "picture_index": 70,
+      "name": "Double-Bit Axe"
+    },
+    "tech:bowSaw": {
+      "node_id": 203,
+      "picture_index": 71,
+      "name": "Bow Saw"
+    },
+    "tech:twoManSaw": {
+      "node_id": 221,
+      "picture_index": 81,
+      "name": "Two-Man Saw"
+    },
+    "tech:horseCollar": {
+      "node_id": 14,
+      "picture_index": 2,
+      "name": "Horse Collar"
+    },
+    "tech:heavyPlow": {
+      "node_id": 13,
+      "picture_index": 1,
+      "name": "Heavy Plow"
+    },
+    "tech:cropRotation": {
+      "node_id": 12,
+      "picture_index": 0,
+      "name": "Crop Rotation"
+    },
+    "tech:goldMining": {
+      "node_id": 55,
+      "picture_index": 15,
+      "name": "Gold Mining"
+    },
+    "tech:goldShaftMining": {
+      "node_id": 182,
+      "picture_index": 62,
+      "name": "Gold Shaft Mining"
+    },
+    "tech:stoneMining": {
+      "node_id": 278,
+      "picture_index": 87,
+      "name": "Stone Mining"
+    },
+    "tech:stoneShaftMining": {
+      "node_id": 279,
+      "picture_index": 88,
+      "name": "Stone Shaft Mining"
+    },
+    "tech:forging": {
+      "node_id": 67,
+      "picture_index": 17,
+      "name": "Forging"
+    },
+    "tech:ironCasting": {
+      "node_id": 68,
+      "picture_index": 18,
+      "name": "Iron Casting"
+    },
+    "tech:blastFurnace": {
+      "node_id": 75,
+      "picture_index": 21,
+      "name": "Blast Furnace"
+    },
+    "tech:fletching": {
+      "node_id": 199,
+      "picture_index": 34,
+      "name": "Fletching"
+    },
+    "tech:bodkinArrow": {
+      "node_id": 200,
+      "picture_index": 35,
+      "name": "Bodkin Arrow"
+    },
+    "tech:bracer": {
+      "node_id": 201,
+      "picture_index": 37,
+      "name": "Bracer"
+    },
+    "tech:scaleMailArmor": {
+      "node_id": 74,
+      "picture_index": 63,
+      "name": "Scale Mail Armor"
+    },
+    "tech:chainMailArmor": {
+      "node_id": 76,
+      "picture_index": 22,
+      "name": "Chain Mail Armor"
+    },
+    "tech:plateMailArmor": {
+      "node_id": 77,
+      "picture_index": 64,
+      "name": "Plate Mail Armor"
+    },
+    "tech:paddedArcherArmor": {
+      "node_id": 211,
+      "picture_index": 49,
+      "name": "Padded Archer Armor"
+    },
+    "tech:leatherArcherArmor": {
+      "node_id": 212,
+      "picture_index": 50,
+      "name": "Leather Archer Armor"
+    },
+    "tech:ringArcherArmor": {
+      "node_id": 219,
+      "picture_index": 51,
+      "name": "Ring Archer Armor"
+    },
+    "tech:scaleBardingArmor": {
+      "node_id": 81,
+      "picture_index": 66,
+      "name": "Scale Barding Armor"
+    },
+    "tech:chainBardingArmor": {
+      "node_id": 82,
+      "picture_index": 23,
+      "name": "Chain Barding Armor"
+    },
+    "tech:plateBardingArmor": {
+      "node_id": 80,
+      "picture_index": 65,
+      "name": "Plate Barding Armor"
+    },
+    "tech:bloodlines": {
+      "node_id": 435,
+      "picture_index": 110,
+      "name": "Bloodlines"
+    },
+    "tech:husbandry": {
+      "node_id": 39,
+      "picture_index": 10,
+      "name": "Husbandry"
+    },
+    "tech:thumbRing": {
+      "node_id": 437,
+      "picture_index": 112,
+      "name": "Thumb Ring"
+    },
+    "tech:squires": {
+      "node_id": 215,
+      "picture_index": 80,
+      "name": "Squires"
+    },
+    "tech:manAtArms": {
+      "upgradeTo": "manAtArms"
+    },
+    "tech:longSwordsman": {
+      "upgradeTo": "longSwordsman"
+    },
+    "tech:twoHandedSwordsman": {
+      "upgradeTo": "twoHandedSwordsman"
+    },
+    "tech:champion": {
+      "upgradeTo": "champion"
+    },
+    "tech:pikeman": {
+      "upgradeTo": "pikeman"
+    },
+    "tech:halberdier": {
+      "upgradeTo": "halberdier"
+    },
+    "tech:crossbowman": {
+      "upgradeTo": "crossbowman"
+    },
+    "tech:arbalester": {
+      "upgradeTo": "arbalester"
+    },
+    "tech:eliteSkirmisher": {
+      "upgradeTo": "eliteSkirmisher"
+    },
+    "tech:lightCavalry": {
+      "upgradeTo": "lightCavalry"
+    },
+    "tech:hussar": {
+      "upgradeTo": "hussar"
+    },
+    "tech:cavalier": {
+      "upgradeTo": "cavalier"
+    },
+    "tech:paladin": {
+      "upgradeTo": "paladin"
+    },
+    "tech:heavyCamel": {
+      "upgradeTo": "heavyCamel"
+    },
+    "tech:heavyCavalryArcher": {
+      "upgradeTo": "heavyCavalryArcher"
+    },
+    "tech:cappedRam": {
+      "upgradeTo": "cappedRam"
+    },
+    "tech:siegeRam": {
+      "upgradeTo": "siegeRam"
+    },
+    "tech:onager": {
+      "upgradeTo": "onager"
+    },
+    "tech:siegeOnager": {
+      "upgradeTo": "siegeOnager"
+    },
+    "tech:heavyScorpion": {
+      "upgradeTo": "heavyScorpion"
+    },
+    "tech:ballistics": {
+      "node_id": 93,
+      "picture_index": 25,
+      "name": "Ballistics"
+    },
+    "tech:chemistry": {
+      "node_id": 47,
+      "picture_index": 12,
+      "name": "Chemistry"
+    },
+    "tech:siegeEngineers": {
+      "node_id": 377,
+      "picture_index": 101,
+      "name": "Siege Engineers"
+    },
+    "tech:masonry": {
+      "node_id": 50,
+      "picture_index": 13,
+      "name": "Masonry"
+    },
+    "tech:architecture": {
+      "node_id": 51,
+      "picture_index": 14,
+      "name": "Architecture"
+    },
+    "tech:guardTower": {
+      "node_id": 140,
+      "picture_index": 76,
+      "name": "Guard Tower"
+    },
+    "tech:keep": {
+      "node_id": 63,
+      "picture_index": 16,
+      "name": "Keep"
+    },
+    "tech:murderHoles": {
+      "node_id": 322,
+      "picture_index": 61,
+      "name": "Murder Holes"
+    },
+    "tech:sanctity": {
+      "node_id": 231,
+      "picture_index": 83,
+      "name": "Sanctity"
+    },
+    "tech:fervor": {
+      "node_id": 252,
+      "picture_index": 73,
+      "name": "Fervor"
+    },
+    "tech:redemption": {
+      "node_id": 316,
+      "picture_index": 92,
+      "name": "Redemption"
+    },
+    "tech:atonement": {
+      "node_id": 319,
+      "picture_index": 93,
+      "name": "Atonement"
+    },
+    "tech:blockPrinting": {
+      "node_id": 230,
+      "picture_index": 82,
+      "name": "Block Printing"
+    },
+    "tech:illumination": {
+      "node_id": 233,
+      "picture_index": 84,
+      "name": "Illumination"
+    },
+    "tech:theocracy": {
+      "node_id": 438,
+      "picture_index": 109,
+      "name": "Theocracy"
+    },
+    "tech:faith": {
+      "node_id": 45,
+      "picture_index": 11,
+      "name": "Faith"
+    },
+    "tech:herbalMedicine": {
+      "node_id": 441,
+      "picture_index": 114,
+      "name": "Herbal Medicine"
+    },
+    "tech:guilds": {
+      "node_id": 15,
+      "picture_index": 58,
+      "name": "Guilds"
+    },
+    "tech:conscription": {
+      "node_id": 315,
+      "picture_index": 91,
+      "name": "Conscription"
+    },
+    "tech:eliteLongbowman": {
+      "upgradeTo": "eliteLongbowman"
+    },
+    "tech:eliteThrowingAxeman": {
+      "upgradeTo": "eliteThrowingAxeman"
+    },
+    "tech:eliteCataphract": {
+      "upgradeTo": "eliteCataphract"
+    },
+    "tech:yeomen": {
+      "node_id": 3,
+      "picture_index": 33,
+      "name": "Yeomen"
+    },
+    "tech:logistica": {
+      "node_id": 61,
+      "picture_index": 107,
+      "name": "Logistica"
+    },
+    "tech:warGalley": {
+      "node_id": 34,
+      "picture_index": 147,
+      "name": "Warships"
+    },
+    "tech:galleon": {
+      "node_id": 35,
+      "picture_index": 148,
+      "name": "Heavy Warships"
+    },
+    "tech:fastFireShip": {
+      "upgradeTo": "fastFireShip",
+      "note": "Legacy save compatibility only; not offered as separate DE research."
+    },
+    "tech:heavyDemolitionShip": {
+      "upgradeTo": "heavyDemolitionShip"
+    },
+    "tech:eliteCannonGalleon": {
+      "upgradeTo": "eliteCannonGalleon"
+    },
+    "tech:careening": {
+      "node_id": 374,
+      "picture_index": 98,
+      "name": "Careening"
+    },
+    "tech:dryDock": {
+      "node_id": 375,
+      "picture_index": 99,
+      "name": "Dry Dock"
+    },
+    "tech:shipwright": {
+      "node_id": 373,
+      "picture_index": 97,
+      "name": "Shipwright"
+    },
+    "tech:caravan": {
+      "node_id": 48,
+      "picture_index": 113,
+      "name": "Caravan"
+    },
+    "tech:fortifiedWall": {
+      "node_id": 194,
+      "picture_index": 46,
+      "name": "Fortified Wall"
+    },
+    "tech:bombardTower": {
+      "node_id": 64,
+      "picture_index": 47,
+      "name": "Bombard Tower"
+    },
+    "tech:hoardings": {
+      "node_id": 379,
+      "picture_index": 103,
+      "name": "Hoardings"
+    },
+    "tech:heatedShot": {
+      "node_id": 380,
+      "picture_index": 104,
+      "name": "Heated Shot"
+    },
+    "tech:sappers": {
+      "node_id": 321,
+      "picture_index": 5,
+      "name": "Sappers"
+    },
+    "tech:treadmillCrane": {
+      "node_id": 54,
+      "picture_index": 60,
+      "name": "Treadmill Crane"
+    },
+    "unit:ram": {
+      "node_id": 1258,
+      "picture_index": 74,
+      "name": "Battering Ram"
+    },
+    "unit:trebuchet": {
+      "node_id": 331,
+      "picture_index": 29,
+      "name": "Trebuchet (Packed)"
+    },
+    "tech:beardedAxe": {
+      "note": "Generic unique-technology crown for the implemented age; this legacy technology is absent from the pinned current DE tree.",
+      "legacy": "Compatibility only; replaced in this pinned DE reference by Ordonnance Companies."
+    },
+    "tech:cannonGalleon": {
+      "note": "Legacy save compatibility only; not offered as separate DE research."
+    },
+    "unit:fireGalley": {
+      "node_id": 1103,
+      "picture_index": 203,
+      "name": "Fire Galley"
+    },
+    "unit:demolitionRaft": {
+      "node_id": 1104,
+      "picture_index": 202,
+      "name": "Demolition Raft"
+    },
+    "tech:fishingLines": {
+      "node_id": 906,
+      "picture_index": 140,
+      "name": "Fishing Lines"
+    },
+    "tech:gillnets": {
+      "node_id": 65,
+      "picture_index": 41,
+      "name": "Gillnets"
+    },
+    "tech:clinkerConstruction": {
+      "node_id": 908,
+      "picture_index": 142,
+      "name": "Clinker Construction"
+    },
+    "tech:carvelHull": {
+      "node_id": 907,
+      "picture_index": 141,
+      "name": "Carvel Hull"
+    },
+    "tech:demolitionShip": {
+      "upgradeTo": "demolitionShip"
+    },
+    "unit:mountedCrossbowman": {
+      "node_id": 2700,
+      "picture_index": 900,
+      "name": "Mounted Crossbowman"
+    },
+    "unit:heavyMountedCrossbowman": {
+      "node_id": 2701,
+      "picture_index": 901,
+      "name": "Heavy Mounted Crossbowman"
+    },
+    "tech:arson": {
+      "node_id": 602,
+      "picture_index": 118,
+      "name": "Arson"
+    },
+    "tech:gambesons": {
+      "node_id": 875,
+      "picture_index": 116,
+      "name": "Gambesons"
+    },
+    "tech:cranequins": {
+      "node_id": 1452,
+      "picture_index": 56,
+      "name": "Cranequins"
+    },
+    "tech:ordonnanceCompanies": {
+      "node_id": 1496,
+      "picture_index": 33,
+      "name": "Ordonnance Companies"
+    },
+    "tech:chivalry": {
+      "node_id": 493,
+      "picture_index": 107,
+      "name": "Chivalry"
+    },
+    "tech:heavyMountedCrossbowman": {
+      "upgradeTo": "heavyMountedCrossbowman"
+    },
+    "unit:conquistador": {
+      "node_id": 771,
+      "picture_index": 106,
+      "name": "Conquistador"
+    },
+    "unit:eliteConquistador": {
+      "node_id": 773,
+      "picture_index": 489,
+      "name": "Elite Conquistador"
+    },
+    "unit:missionary": {
+      "node_id": 775,
+      "picture_index": 107,
+      "name": "Missionary"
+    },
+    "tech:inquisition": {
+      "node_id": 492,
+      "picture_index": 33,
+      "name": "Inquisition"
+    },
+    "tech:supremacy": {
+      "node_id": 440,
+      "picture_index": 107,
+      "name": "Supremacy"
+    },
+    "tech:eliteConquistador": {
+      "upgradeTo": "eliteConquistador"
+    },
+    "unit:dromon": {
+      "node_id": 1795,
+      "picture_index": 406,
+      "name": "Dromon"
+    },
+    "tech:warwolf": {
+      "node_id": 461,
+      "picture_index": 107,
+      "name": "Warwolf"
+    },
+    "tech:greekFire": {
+      "node_id": 464,
+      "picture_index": 33,
+      "name": "Greek Fire"
+    },
+    "unit:hulk": {
+      "node_id": 2626,
+      "picture_index": 566,
+      "name": "Hulk"
+    },
+    "unit:warHulk": {
+      "node_id": 2627,
+      "picture_index": 565,
+      "name": "War Hulk"
+    },
+    "unit:carrack": {
+      "node_id": 2628,
+      "picture_index": 567,
+      "name": "Carrack"
+    },
+    "unit:woadRaider": {
+      "node_id": 232,
+      "picture_index": 47,
+      "name": "Woad Raider"
+    },
+    "unit:eliteWoadRaider": {
+      "node_id": 534,
+      "picture_index": 475,
+      "name": "Elite Woad Raider"
+    },
+    "tech:stronghold": {
+      "node_id": 482,
+      "picture_index": 33,
+      "name": "Stronghold"
+    },
+    "tech:furorCeltica": {
+      "node_id": 5,
+      "picture_index": 107,
+      "name": "Furor Celtica"
+    },
+    "tech:eliteWoadRaider": {
+      "upgradeTo": "eliteWoadRaider"
+    },
+    "unit:huskarl": {
+      "node_id": 41,
+      "picture_index": 50,
+      "name": "Huskarl"
+    },
+    "unit:eliteHuskarl": {
+      "node_id": 555,
+      "picture_index": 478,
+      "name": "Elite Huskarl"
+    },
+    "tech:anarchy": {
+      "node_id": 16,
+      "picture_index": 33,
+      "name": "Anarchy"
+    },
+    "tech:perfusion": {
+      "node_id": 457,
+      "picture_index": 107,
+      "name": "Perfusion"
+    },
+    "tech:eliteHuskarl": {
+      "upgradeTo": "eliteHuskarl"
+    },
+    "unit:eagleScout": {
+      "node_id": 751,
+      "picture_index": 109,
+      "name": "Eagle Scout"
+    },
+    "unit:eagleWarrior": {
+      "node_id": 753,
+      "picture_index": 148,
+      "name": "Eagle Warrior"
+    },
+    "unit:eliteEagleWarrior": {
+      "node_id": 752,
+      "picture_index": 149,
+      "name": "Elite Eagle Warrior"
+    },
+    "unit:jaguarWarrior": {
+      "node_id": 725,
+      "picture_index": 110,
+      "name": "Jaguar Warrior"
+    },
+    "unit:eliteJaguarWarrior": {
+      "node_id": 726,
+      "picture_index": 486,
+      "name": "Elite Jaguar Warrior"
+    },
+    "tech:eagleWarrior": {
+      "upgradeTo": "eagleWarrior"
+    },
+    "tech:eliteEagleWarrior": {
+      "upgradeTo": "eliteEagleWarrior"
+    },
+    "tech:eliteJaguarWarrior": {
+      "upgradeTo": "eliteJaguarWarrior"
+    },
+    "tech:atlatl": {
+      "node_id": 460,
+      "picture_index": 33,
+      "name": "atlatl"
+    },
+    "tech:garlandWars": {
+      "node_id": 24,
+      "picture_index": 107,
+      "name": "garlandWars"
+    },
+    "tech:devotion": {
+      "node_id": 46,
+      "picture_index": 131,
+      "name": "Devotion"
+    },
+    "tech:heresy": {
+      "node_id": 439,
+      "picture_index": 108,
+      "name": "Heresy"
+    },
+    "unit:xolotlWarrior": {
+      "node_id": 1570,
+      "picture_index": 351,
+      "name": "Xolotl Warrior",
+      "source": "DE 147949 unit IconID; unit is absent from the current exported ordinary tree.",
+      "note": "The pinned UI repository omits picture 351. Use the ordinary native world-sprite portrait fallback; do not substitute another unit icon."
+    },
+    "unit:catapultGalleon": {
+      "node_id": 2633,
+      "picture_index": 591,
+      "name": "Catapult Galleon"
+    },
+    "unit:samurai": {
+      "node_id": 291,
+      "picture_index": 44,
+      "name": "Samurai"
+    },
+    "unit:eliteSamurai": {
+      "node_id": 560,
+      "picture_index": 483,
+      "name": "Elite Samurai"
+    },
+    "tech:yasama": {
+      "node_id": 484,
+      "picture_index": 33,
+      "name": "Yasama"
+    },
+    "tech:kataparuto": {
+      "node_id": 59,
+      "picture_index": 107,
+      "name": "Kataparuto"
+    },
+    "tech:eliteSamurai": {
+      "upgradeTo": "eliteSamurai"
+    },
+    "building:palisadeGate": {
+      "node_id": 792,
+      "picture_index": 44,
+      "name": "Palisade Gate"
+    },
+    "unit:siegeTower": {
+      "node_id": 1105,
+      "picture_index": 212,
+      "name": "Siege Tower"
+    },
+    "unit:varangianGuard": {
+      "node_id": 2703,
+      "picture_index": 902,
+      "name": "Varangian Guard"
+    },
+    "unit:eliteVarangianGuard": {
+      "node_id": 2704,
+      "picture_index": 903,
+      "name": "Elite Varangian Guard"
+    },
+    "tech:eliteVarangianGuard": {
+      "upgradeTo": "eliteVarangianGuard"
+    },
+    "tech:arrowslits": {
+      "node_id": 608,
+      "picture_index": 119,
+      "name": "Arrowslits"
+    },
+    "tech:parthianTactics": {
+      "node_id": 436,
+      "picture_index": 111,
+      "name": "Parthian Tactics"
+    },
+    "tech:coinage": {
+      "node_id": 23,
+      "picture_index": 7,
+      "name": "Coinage"
+    },
+    "tech:banking": {
+      "node_id": 17,
+      "picture_index": 3,
+      "name": "Banking"
+    },
+    "tech:spies": {
+      "node_id": 408,
+      "picture_index": 19,
+      "name": "Spies/Treason"
+    },
+    "unit:teutonicKnight": {
+      "node_id": 25,
+      "picture_index": 45,
+      "name": "Teutonic Knight"
+    },
+    "unit:eliteTeutonicKnight": {
+      "node_id": 554,
+      "picture_index": 477,
+      "name": "Elite Teutonic Knight"
+    },
+    "tech:ironclad": {
+      "node_id": 489,
+      "picture_index": 33,
+      "name": "Ironclad"
+    },
+    "tech:crenellations": {
+      "node_id": 11,
+      "picture_index": 107,
+      "name": "Crenellations"
+    },
+    "tech:eliteTeutonicKnight": {
+      "upgradeTo": "eliteTeutonicKnight"
+    },
+    "unit:tarkan": {
+      "node_id": 755,
+      "picture_index": 105,
+      "name": "Tarkan"
+    },
+    "unit:eliteTarkan": {
+      "node_id": 757,
+      "picture_index": 487,
+      "name": "Elite Tarkan"
+    },
+    "tech:marauders": {
+      "node_id": 483,
+      "picture_index": 33,
+      "name": "Marauders"
+    },
+    "tech:atheism": {
+      "node_id": 21,
+      "picture_index": 107,
+      "name": "Atheism"
+    },
+    "tech:eliteTarkan": {
+      "upgradeTo": "eliteTarkan"
+    },
+    "unit:berserk": {
+      "node_id": 692,
+      "picture_index": 38,
+      "name": "Berserk"
+    },
+    "unit:eliteBerserk": {
+      "node_id": 694,
+      "picture_index": 485,
+      "name": "Elite Berserk"
+    },
+    "unit:longship": {
+      "node_id": 250,
+      "picture_index": 40,
+      "name": "Longship"
+    },
+    "unit:eliteLongship": {
+      "node_id": 533,
+      "picture_index": 474,
+      "name": "Elite Longship"
+    },
+    "tech:eliteBerserk": {
+      "upgradeTo": "eliteBerserk"
+    },
+    "tech:eliteLongship": {
+      "upgradeTo": "eliteLongship"
+    },
+    "tech:chieftains": {
+      "node_id": 463,
+      "picture_index": 33,
+      "name": "Chieftains"
+    },
+    "tech:bogsveigar": {
+      "node_id": 49,
+      "picture_index": 107,
+      "name": "Bogsveigar"
+    },
+    "unit:mangudai": {
+      "node_id": 11,
+      "picture_index": 42,
+      "name": "Mangudai"
+    },
+    "unit:eliteMangudai": {
+      "node_id": 561,
+      "picture_index": 484,
+      "name": "Elite Mangudai"
+    },
+    "unit:steppeLancer": {
+      "node_id": 1370,
+      "picture_index": 273,
+      "name": "Steppe Lancer"
+    },
+    "unit:eliteSteppeLancer": {
+      "node_id": 1372,
+      "picture_index": 274,
+      "name": "Elite Steppe Lancer"
+    },
+    "tech:eliteMangudai": {
+      "upgradeTo": "eliteMangudai"
+    },
+    "tech:eliteSteppeLancer": {
+      "upgradeTo": "eliteSteppeLancer"
+    },
+    "tech:nomads": {
+      "node_id": 487,
+      "picture_index": 33,
+      "name": "Nomads"
+    },
+    "tech:drill": {
+      "node_id": 6,
+      "picture_index": 107,
+      "name": "Drill"
+    }
+  },
+  "missing": [
+    "unit:king",
+    "unit:commander",
+    "original HUD frame textures",
+    "original command/stance icons",
+    "original game fonts",
+    "unit:xolotlWarrior"
+  ],
+  "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git."
+}

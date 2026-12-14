@@ -1,0 +1,199 @@
+{
+  "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/b78805ea84d4728066ef4aaf49dc5071c11d24b4/data/data.json",
+  "note": "Secondary HD 5.8 reference. Only shared classic roster numeric facts; does not establish Conquerors 1.0c parity.",
+  "units": {
+    "fishingShip": {
+      "Attack": 0,
+      "Cost": {
+        "Wood": 75
+      },
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 13,
+      "MeleeArmor": 0,
+      "Name": "Fishing Ship",
+      "PierceArmor": 4,
+      "Range": 0,
+      "internal_name": "FSHSP"
+    },
+    "transportShip": {
+      "Attack": 0,
+      "Cost": {
+        "Wood": 125
+      },
+      "GarrisonCapacity": 5,
+      "HP": 100,
+      "ID": 545,
+      "MeleeArmor": 4,
+      "Name": "Transport Ship",
+      "PierceArmor": 8,
+      "Range": 0,
+      "internal_name": "XPORT"
+    },
+    "tradeCog": {
+      "Attack": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "GarrisonCapacity": 0,
+      "HP": 80,
+      "ID": 17,
+      "MeleeArmor": 0,
+      "Name": "Trade Cog",
+      "PierceArmor": 6,
+      "Range": 0,
+      "internal_name": "COGXX"
+    },
+    "tradeCart": {
+      "Attack": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 128,
+      "MeleeArmor": 0,
+      "Name": "Trade Cart",
+      "PierceArmor": 0,
+      "Range": 0,
+      "internal_name": "TCART"
+    },
+    "galley": {
+      "Attack": 6,
+      "Cost": {
+        "Gold": 30,
+        "Wood": 90
+      },
+      "GarrisonCapacity": 0,
+      "HP": 120,
+      "ID": 539,
+      "MeleeArmor": 0,
+      "Name": "Galley",
+      "PierceArmor": 6,
+      "Range": 5,
+      "internal_name": "SGALY"
+    },
+    "warGalley": {
+      "Attack": 7,
+      "Cost": {
+        "Gold": 30,
+        "Wood": 90
+      },
+      "GarrisonCapacity": 0,
+      "HP": 135,
+      "ID": 21,
+      "MeleeArmor": 0,
+      "Name": "War Galley",
+      "PierceArmor": 6,
+      "Range": 6,
+      "internal_name": "GALLY"
+    },
+    "galleon": {
+      "Attack": 8,
+      "Cost": {
+        "Gold": 30,
+        "Wood": 90
+      },
+      "GarrisonCapacity": 0,
+      "HP": 165,
+      "ID": 442,
+      "MeleeArmor": 0,
+      "Name": "Galleon",
+      "PierceArmor": 8,
+      "Range": 7,
+      "internal_name": "WARGA"
+    },
+    "fireShip": {
+      "Attack": 2,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "GarrisonCapacity": 0,
+      "HP": 120,
+      "ID": 529,
+      "MeleeArmor": 0,
+      "Name": "Fire Ship",
+      "PierceArmor": 6,
+      "Range": 2.49,
+      "internal_name": "FRGAL"
+    },
+    "fastFireShip": {
+      "Attack": 3,
+      "Cost": {
+        "Gold": 45,
+        "Wood": 75
+      },
+      "GarrisonCapacity": 0,
+      "HP": 140,
+      "ID": 532,
+      "MeleeArmor": 0,
+      "Name": "Fast Fire Ship",
+      "PierceArmor": 8,
+      "Range": 2.49,
+      "internal_name": "HFGAL"
+    },
+    "demolitionShip": {
+      "Attack": 110,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 70
+      },
+      "GarrisonCapacity": 0,
+      "HP": 60,
+      "ID": 527,
+      "MeleeArmor": 0,
+      "Name": "Demolition Ship",
+      "PierceArmor": 3,
+      "Range": 0,
+      "internal_name": "RMSHP"
+    },
+    "heavyDemolitionShip": {
+      "Attack": 140,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 70
+      },
+      "GarrisonCapacity": 0,
+      "HP": 70,
+      "ID": 528,
+      "MeleeArmor": 0,
+      "Name": "Heavy Demo Ship",
+      "PierceArmor": 5,
+      "Range": 0,
+      "internal_name": "CRMSH"
+    },
+    "cannonGalleon": {
+      "Attack": 35,
+      "Cost": {
+        "Gold": 150,
+        "Wood": 200
+      },
+      "GarrisonCapacity": 0,
+      "HP": 120,
+      "ID": 420,
+      "MeleeArmor": 0,
+      "Name": "Cannon Galleon",
+      "PierceArmor": 6,
+      "Range": 13,
+      "internal_name": "CANGA"
+    },
+    "eliteCannonGalleon": {
+      "Attack": 45,
+      "Cost": {
+        "Gold": 150,
+        "Wood": 200
+      },
+      "GarrisonCapacity": 0,
+      "HP": 150,
+      "ID": 691,
+      "MeleeArmor": 0,
+      "Name": "Elite Cannon Galleon",
+      "PierceArmor": 8,
+      "Range": 15,
+      "internal_name": "CNGAU"
+    }
+  }
+}

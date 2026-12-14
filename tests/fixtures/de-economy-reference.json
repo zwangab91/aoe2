@@ -1,0 +1,333 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Selected villager movement (attribute 5) and work-rate (attribute 13) multiply commands (type 5), plus baseline worker speed/work rates. Carry capacity and other effect commands are deliberately excluded. Older than DE 188329; native current-build behavior still needs comparison."
+  },
+  "techs": {
+    "wheelbarrow": {
+      "current": {
+        "Cost": {
+          "Food": 175,
+          "Wood": 50
+        },
+        "ID": 213,
+        "LanguageNameId": 7211,
+        "Repeatable": true,
+        "ResearchTime": 75,
+        "internal_name": "Wheel Barrow",
+        "help": "Research <b>Wheelbarrow</b> (\u2039cost\u203a)<br>\nVillagers +25% carry capacity and move +10% faster."
+      },
+      "olderEffectId": 200,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 4,
+          "C": 5,
+          "D": "1.1"
+        }
+      ]
+    },
+    "handCart": {
+      "current": {
+        "Cost": {
+          "Food": 300,
+          "Wood": 200
+        },
+        "ID": 249,
+        "LanguageNameId": 7246,
+        "Repeatable": true,
+        "ResearchTime": 55,
+        "internal_name": "Hand Cart",
+        "help": "Research <b>Hand Cart</b> (\u2039cost\u203a)<br>\nVillagers +50% carry capacity and move +10% faster."
+      },
+      "olderEffectId": 238,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 4,
+          "C": 5,
+          "D": "1.1"
+        }
+      ]
+    },
+    "doubleBitAxe": {
+      "current": {
+        "Cost": {
+          "Food": 100,
+          "Wood": 50
+        },
+        "ID": 202,
+        "LanguageNameId": 7189,
+        "Repeatable": true,
+        "ResearchTime": 25,
+        "internal_name": "Double Bit Axe",
+        "help": "Research <b>Double-Bit Axe</b> (\u2039cost\u203a)<br>\nVillagers gather wood +20% faster."
+      },
+      "olderEffectId": 195,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": 218,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        },
+        {
+          "Type": 5,
+          "A": 123,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        }
+      ]
+    },
+    "bowSaw": {
+      "current": {
+        "Cost": {
+          "Food": 150,
+          "Wood": 100
+        },
+        "ID": 203,
+        "LanguageNameId": 7190,
+        "Repeatable": true,
+        "ResearchTime": 50,
+        "internal_name": "Bow Saw",
+        "help": "Research <b>Bow Saw</b> (\u2039cost\u203a)<br>\nVillagers gather wood +20% faster."
+      },
+      "olderEffectId": 196,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": 218,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        },
+        {
+          "Type": 5,
+          "A": 123,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        }
+      ]
+    },
+    "twoManSaw": {
+      "current": {
+        "Cost": {
+          "Food": 300,
+          "Wood": 200
+        },
+        "ID": 221,
+        "LanguageNameId": 7231,
+        "Repeatable": true,
+        "ResearchTime": 100,
+        "internal_name": "Two Man Saw",
+        "help": "Research <b>Two-Man Saw</b> (\u2039cost\u203a)<br>\nVillagers gather wood +10% faster."
+      },
+      "olderEffectId": 210,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": 123,
+          "B": -1,
+          "C": 13,
+          "D": "1.1"
+        },
+        {
+          "Type": 5,
+          "A": 218,
+          "B": -1,
+          "C": 13,
+          "D": "1.1"
+        }
+      ]
+    },
+    "goldMining": {
+      "current": {
+        "Cost": {
+          "Food": 100,
+          "Wood": 75
+        },
+        "ID": 55,
+        "LanguageNameId": 7055,
+        "Repeatable": true,
+        "ResearchTime": 30,
+        "internal_name": "Gold Mining",
+        "help": "Research <b>Gold Mining</b> (\u2039cost\u203a)<br>\nVillagers gather gold +15% faster."
+      },
+      "olderEffectId": 55,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": 581,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        },
+        {
+          "Type": 5,
+          "A": 579,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        }
+      ]
+    },
+    "goldShaftMining": {
+      "current": {
+        "Cost": {
+          "Food": 175,
+          "Wood": 75
+        },
+        "ID": 182,
+        "LanguageNameId": 7180,
+        "Repeatable": true,
+        "ResearchTime": 75,
+        "internal_name": "Gold Shaft Mining",
+        "help": "Research <b>Gold Shaft Mining</b> (\u2039cost\u203a)<br>\nVillagers gather gold +15% faster."
+      },
+      "olderEffectId": 178,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": 579,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        },
+        {
+          "Type": 5,
+          "A": 581,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        }
+      ]
+    },
+    "stoneMining": {
+      "current": {
+        "Cost": {
+          "Food": 100,
+          "Wood": 75
+        },
+        "ID": 278,
+        "LanguageNameId": 7276,
+        "Repeatable": true,
+        "ResearchTime": 30,
+        "internal_name": "Stone Mining",
+        "help": "Research <b>Stone Mining</b> (\u2039cost\u203a)<br>\nVillagers gather stone +15% faster."
+      },
+      "olderEffectId": 278,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": 124,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        },
+        {
+          "Type": 5,
+          "A": 220,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        }
+      ]
+    },
+    "stoneShaftMining": {
+      "current": {
+        "Cost": {
+          "Food": 175,
+          "Wood": 75
+        },
+        "ID": 279,
+        "LanguageNameId": 7277,
+        "Repeatable": true,
+        "ResearchTime": 75,
+        "internal_name": "Stone Shaft Mining",
+        "help": "Research <b>Stone Shaft Mining</b> (\u2039cost\u203a)<br>\nVillagers gather stone +15% faster."
+      },
+      "olderEffectId": 279,
+      "selectedOlderCommands": [
+        {
+          "Type": 5,
+          "A": 220,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        },
+        {
+          "Type": 5,
+          "A": 124,
+          "B": -1,
+          "C": 13,
+          "D": "1.15"
+        }
+      ]
+    }
+  },
+  "olderWorkers": {
+    "83": {
+      "Name": "VMBAS",
+      "Speed": "0.8",
+      "WorkRate": 1
+    },
+    "293": {
+      "Name": "VFBAS",
+      "Speed": "0.8",
+      "WorkRate": 1
+    },
+    "123": {
+      "Name": "VMLUM",
+      "Speed": "0.8",
+      "WorkRate": "0.39"
+    },
+    "218": {
+      "Name": "VFLUM",
+      "Speed": "0.8",
+      "WorkRate": "0.39"
+    },
+    "579": {
+      "Name": "VMGLD",
+      "Speed": "0.8",
+      "WorkRate": "0.38"
+    },
+    "581": {
+      "Name": "VFGLD",
+      "Speed": "0.8",
+      "WorkRate": "0.38"
+    },
+    "124": {
+      "Name": "VMMIN",
+      "Speed": "0.8",
+      "WorkRate": "0.36"
+    },
+    "220": {
+      "Name": "VFMIN",
+      "Speed": "0.8",
+      "WorkRate": "0.36"
+    }
+  },
+  "limitations": [
+    "Only listed movement and wood/gold/stone work-rate effects are audited here; integer collection timing and carrying-capacity rounding are not validated.",
+    "Wheelbarrow/Hand Cart carrying and Heavy Plow interactions remain approximate. Native farm walking, gathering cycles and food added to existing farms remain unimplemented or unvalidated.",
+    "Current 188329 help corroborates the advertised percentages; multiplicative effect operators and worker baseline rates are from the explicitly older 147949 extraction. No native current-build benchmark is claimed."
+  ]
+}

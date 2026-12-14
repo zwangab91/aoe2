@@ -1,0 +1,34 @@
+{
+  "source": {
+    "repository": "SFTtech/openage",
+    "commit": "1d5fa9e5d47a95a4d114f992b4aa80b0c733b413",
+    "path": "doc/reverse_engineering/game_mechanics/town_bell.md",
+    "blob": "c8748b061c61ed5f6ab721e6a4a3b2a7a04a5843",
+    "edition": "Pre-DE reverse-engineering notes; not current DE 188329 validation",
+    "url": "https://github.com/SFTtech/openage/blob/1d5fa9e5d47a95a4d114f992b4aa80b0c733b413/doc/reverse_engineering/game_mechanics/town_bell.md"
+  },
+  "radius": 25,
+  "quotes": [
+    "The town bell has a range of 25 tiles with the measuring point being the middle of a town center.",
+    "If the town bell is rang a second time, all villagers within the 25 tile range will get back to work.",
+    "Villagers respect the garrison limit of nearby buildings.",
+    "Buildings will prefer villagers that are closest to them for garrisoning.",
+    "The tower has to be within 25 tiles *from the villager's position*."
+  ],
+  "implementationPolicies": [
+    "Recall only ungarrisoned owned villagers with no previous bell bookmark and no existing manual garrison order.",
+    "Consider completed owned Town Centers, Castles, towers and Bombard Towers within both radius limits and reachable by the worker.",
+    "Allocate available places by ascending worker-to-shelter distance, then unit and building IDs. Reserve places for other pending bell recalls.",
+    "Each Town Center tracks its own recalled villagers; a second ring restores only those work bookmarks.",
+    "Preserve current task, queued tasks and anchor through saves. Normal garrison entry deposits carried resources once.",
+    "Blocked exits retry while retaining the bookmark; ringing again keeps those workers sheltered.",
+    "An explicit new command or manual release clears its bookmark. Losing or filling the shelter restores a pending worker's previous task.",
+    "Losing the originating Town Center cancels pending recalls and leaves already sheltered workers inside.",
+    "This is a one-time recall. Workers created or entering range later are not continually recalled."
+  ],
+  "unresolved": [
+    "Native current-DE radius boundaries, assignment tie-breaking, eligible unit/building exceptions and overlapping-bell behavior.",
+    "Original task restoration, newly produced villagers, destruction/conversion handling and resource deposit semantics.",
+    "Original command icon, bell sound and exact interface presentation."
+  ]
+}

@@ -1,0 +1,1825 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/HUNS.json",
+    "treeSha256": "8b39c242efde396e36af7d5481f744f968ac3294a111f7d1ae379a757f6c3bcc",
+    "treeBlob": "977437455ef652a373193c3c66c34c0028e5ba4e"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Starting wood deduction, house/population and Trebuchet-accuracy effects, cavalry-archer discount class, Stable work rate, both Tarkan producer aliases, and Atheism resource effects. Native timer audience, stacking and application timing remain unvalidated."
+  },
+  "civilization": {
+    "Building": [
+      12,
+      45,
+      49,
+      50,
+      68,
+      72,
+      79,
+      82,
+      84,
+      87,
+      101,
+      103,
+      104,
+      109,
+      117,
+      199,
+      209,
+      276,
+      487,
+      562,
+      584,
+      598,
+      621,
+      792
+    ],
+    "Tech": [
+      8,
+      13,
+      14,
+      15,
+      17,
+      21,
+      22,
+      23,
+      34,
+      35,
+      39,
+      45,
+      46,
+      47,
+      48,
+      50,
+      55,
+      65,
+      67,
+      68,
+      74,
+      75,
+      76,
+      80,
+      81,
+      82,
+      93,
+      101,
+      102,
+      103,
+      182,
+      199,
+      200,
+      201,
+      202,
+      203,
+      211,
+      212,
+      213,
+      215,
+      221,
+      231,
+      233,
+      249,
+      252,
+      278,
+      280,
+      315,
+      319,
+      321,
+      322,
+      374,
+      375,
+      408,
+      435,
+      436,
+      437,
+      439,
+      483,
+      602,
+      906,
+      907,
+      908
+    ],
+    "Unit": [
+      4,
+      6,
+      7,
+      13,
+      17,
+      21,
+      24,
+      38,
+      39,
+      74,
+      75,
+      77,
+      83,
+      93,
+      125,
+      128,
+      279,
+      280,
+      283,
+      331,
+      358,
+      359,
+      422,
+      440,
+      441,
+      442,
+      448,
+      473,
+      474,
+      527,
+      528,
+      529,
+      539,
+      545,
+      546,
+      548,
+      569,
+      755,
+      757,
+      886,
+      887,
+      1103,
+      1104,
+      1105,
+      1258,
+      1795,
+      2626,
+      2627
+    ],
+    "era": "base",
+    "help_string_id": 120166,
+    "internal_name": "Huns",
+    "meta": {},
+    "name_string_id": 10287
+  },
+  "civilizationHelp": "Cavalry civilization<br>\n<br>\n\u2022 Do not need houses, but start with -100 wood<br>\n\u2022 Cavalry Archers cost -10/20% in Castle/Imperial Age<br>\n\u2022 Trebuchets fire more accurately at units and small targets<br>\n\u2022 On Nomadic maps, the first Town Center spawns a scouting Horse<br>\n<br>\n<b>Unique Unit:</b> <br>\nTarkan (Cavalry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n\u2022 Marauders (Tarkans can be trained at Stables)<br>\n\u2022 Atheism (Enemy Relics generate -50% resources; Wonder and Relic victory takes +100 years)<br>\n<br>\n<b>Team Bonus:</b> <br>\nStables work +20% faster",
+  "units": {
+    "tarkan": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 8,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 10,
+          "Class": 26
+        },
+        {
+          "Amount": 8,
+          "Class": 11
+        },
+        {
+          "Amount": 8,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 12,
+          "Class": 13
+        },
+        {
+          "Amount": 8,
+          "Class": 22
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 60
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 100,
+      "ID": 755,
+      "LanguageNameId": 5675,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 1.9,
+      "Speed": 1.4,
+      "TrainTime": 14,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "TARKAN"
+    },
+    "eliteTarkan": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 11,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 10,
+          "Class": 26
+        },
+        {
+          "Amount": 10,
+          "Class": 11
+        },
+        {
+          "Amount": 11,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 12,
+          "Class": 13
+        },
+        {
+          "Amount": 10,
+          "Class": 22
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 60
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 150,
+      "ID": 757,
+      "LanguageNameId": 5677,
+      "LineOfSight": 7,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 1.9,
+      "Speed": 1.4,
+      "TrainTime": 14,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UTARK"
+    }
+  },
+  "producerAliases": {
+    "886": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 8,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 10,
+          "Class": 26
+        },
+        {
+          "Amount": 8,
+          "Class": 11
+        },
+        {
+          "Amount": 8,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 12,
+          "Class": 13
+        },
+        {
+          "Amount": 8,
+          "Class": 22
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 60
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 100,
+      "ID": 886,
+      "LanguageNameId": 5675,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 1.9,
+      "Speed": 1.4,
+      "TrainTime": 14,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "TARKAN"
+    },
+    "887": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 4,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 11,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 10,
+          "Class": 26
+        },
+        {
+          "Amount": 10,
+          "Class": 11
+        },
+        {
+          "Amount": 11,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        },
+        {
+          "Amount": 12,
+          "Class": 13
+        },
+        {
+          "Amount": 10,
+          "Class": 22
+        },
+        {
+          "Amount": 0,
+          "Class": 21
+        },
+        {
+          "Amount": 0,
+          "Class": 38
+        },
+        {
+          "Amount": -3,
+          "Class": 39
+        },
+        {
+          "Amount": 0,
+          "Class": 20
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 60,
+        "Gold": 60
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 150,
+      "ID": 887,
+      "LanguageNameId": 5677,
+      "LineOfSight": 7,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 4,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 1.9,
+      "Speed": 1.4,
+      "TrainTime": 14,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UTARK"
+    }
+  },
+  "techs": {
+    "eliteTarkan": {
+      "Cost": {
+        "Food": 1000,
+        "Gold": 500
+      },
+      "ID": 2,
+      "ResearchTime": 45,
+      "internal_name": "Elite Tarkan"
+    },
+    "marauders": {
+      "Cost": {
+        "Gold": 200,
+        "Wood": 300
+      },
+      "ID": 483,
+      "LanguageNameId": 7370,
+      "Repeatable": false,
+      "ResearchTime": 40,
+      "internal_name": "Huns UT"
+    },
+    "atheism": {
+      "Cost": {
+        "Food": 500,
+        "Wood": 300
+      },
+      "ID": 21,
+      "LanguageNameId": 7428,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Hun Atheism"
+    }
+  },
+  "unitHelp": {
+    "tarkan": "Create <b>Tarkan</b> (\u2039cost\u203a)<br>\nHunnic unique Heavy Cavalry. Exceptionally strong vs. buildings. Weak vs. Spearman-line and Camel Riders.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed, to Elite Tarkan (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a",
+    "eliteTarkan": "Create <b>Elite Tarkan</b> (\u2039cost\u203a)<br>\nHunnic unique Heavy Cavalry. Exceptionally strong vs. buildings. Weak vs. Spearman-line and Camel Riders.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a"
+  },
+  "technologyHelp": {
+    "marauders": "Research <b>Marauders</b> (\u2039cost\u203a)<br>\nTarkans can be trained at Stables.",
+    "atheism": "Research <b>Atheism</b> (\u2039cost\u203a)<br>\nEnemy Relics generate -50% resources; Wonder and Relic victory takes +100 years."
+  },
+  "olderEffects": {
+    "214": {
+      "Name": "C-Bonus, -100w",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 92,
+          "B": 1,
+          "C": -1,
+          "D": -100
+        }
+      ]
+    },
+    "448": {
+      "Name": "Huns Tech Tree",
+      "EffectCommands": [
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 433
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 434
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 172
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 237
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 235
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 236
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 140
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 219
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 64
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 194
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 188
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 12
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 316
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 51
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 85
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 264
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 246
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 239
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 376
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 379
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 438
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 230
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 257
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 77
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 373
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 377
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 320
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 441
+        },
+        {
+          "Type": 4,
+          "A": 42,
+          "B": -1,
+          "C": 11,
+          "D": 35
+        },
+        {
+          "Type": 1,
+          "A": 4,
+          "B": 1,
+          "C": -1,
+          "D": 2000
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 380
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 63
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 279
+        },
+        {
+          "Type": 2,
+          "A": 70,
+          "B": 0,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 54
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 384
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 37
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 630
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 631
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 608
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 714
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 715
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 716
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 786
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 480
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 481
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 837
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 838
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 875
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1138
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1142
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1136
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1169
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1025
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1034
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1032
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 1033
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 979
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 980
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 981
+        },
+        {
+          "Type": 102,
+          "A": -1,
+          "B": -1,
+          "C": -1,
+          "D": 982
+        }
+      ]
+    },
+    "453": {
+      "Name": "Tarkan (make avail)",
+      "EffectCommands": [
+        {
+          "Type": 2,
+          "A": 755,
+          "B": 1,
+          "C": -1,
+          "D": 0
+        }
+      ]
+    },
+    "454": {
+      "Name": "Elite Tarkan",
+      "EffectCommands": [
+        {
+          "Type": 3,
+          "A": 755,
+          "B": 757,
+          "C": -1,
+          "D": 0
+        },
+        {
+          "Type": 3,
+          "A": 886,
+          "B": 887,
+          "C": -1,
+          "D": 0
+        }
+      ]
+    },
+    "464": {
+      "Name": "Atheism",
+      "EffectCommands": [
+        {
+          "Type": 1,
+          "A": 196,
+          "B": 1,
+          "C": -1,
+          "D": 1000
+        },
+        {
+          "Type": 26,
+          "A": 191,
+          "B": 0,
+          "C": -1,
+          "D": "0.5"
+        },
+        {
+          "Type": 26,
+          "A": 225,
+          "B": 0,
+          "C": -1,
+          "D": "0.5"
+        }
+      ]
+    },
+    "484": {
+      "Name": "Huns Team Bonus",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 101,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        },
+        {
+          "Type": 5,
+          "A": 86,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        },
+        {
+          "Type": 5,
+          "A": 153,
+          "B": -1,
+          "C": 13,
+          "D": "1.2"
+        }
+      ]
+    },
+    "497": {
+      "Name": "C-Bonus, 35% CA",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 36,
+          "C": 100,
+          "D": "0.9"
+        }
+      ]
+    },
+    "498": {
+      "Name": "C-Bonus, 40% CA",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": -1,
+          "B": 36,
+          "C": 100,
+          "D": "0.888889"
+        }
+      ]
+    },
+    "538": {
+      "Name": "Marauders",
+      "EffectCommands": [
+        {
+          "Type": 2,
+          "A": 886,
+          "B": 1,
+          "C": -1,
+          "D": 0
+        }
+      ]
+    }
+  },
+  "olderUnitClasses": {
+    "755": {
+      "class": 12,
+      "radius": 0.25
+    },
+    "757": {
+      "class": 12,
+      "radius": 0.25
+    },
+    "886": {
+      "class": 12,
+      "radius": 0.25
+    },
+    "887": {
+      "class": 12,
+      "radius": 0.25
+    },
+    "39": {
+      "class": 36,
+      "radius": 0.25
+    },
+    "474": {
+      "class": 36,
+      "radius": 0.25
+    },
+    "42": {
+      "class": 54,
+      "radius": 0.5
+    }
+  },
+  "tree": [
+    {
+      "age_id": 3,
+      "building_id": 101,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105675,
+      "id": "Unit_886_101",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Tarkan",
+      "name_string_id": 14675,
+      "node_id": 886,
+      "node_status": "ResearchRequired",
+      "node_type": "UniqueUnit",
+      "picture_index": 105,
+      "row": 4,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 101,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105677,
+      "id": "Unit_887_101",
+      "link_id": 886,
+      "link_node_type": "UniqueUnit",
+      "name": "Elite Tarkan",
+      "name_string_id": 14677,
+      "node_id": 887,
+      "node_status": "ResearchRequired",
+      "node_type": "UniqueUnit",
+      "picture_index": 487,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105675,
+      "id": "Unit_755_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Tarkan",
+      "name_string_id": 14675,
+      "node_id": 755,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 105,
+      "row": 5,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105677,
+      "id": "Unit_757_82",
+      "link_id": 755,
+      "link_node_type": "UniqueUnit",
+      "name": "Elite Tarkan",
+      "name_string_id": 14677,
+      "node_id": 757,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 487,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107370,
+      "id": "Tech_483_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Marauders",
+      "name_string_id": 17370,
+      "node_id": 483,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 33,
+      "row": 5,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107428,
+      "id": "Tech_21_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Atheism",
+      "name_string_id": 17428,
+      "node_id": 21,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 107,
+      "row": 6,
+      "use_type": "Tech"
+    }
+  ],
+  "limitations": [
+    "No houses and the configured population ceiling apply to both seats and supported start modes. Starting wood is reduced once after mode stockpiles; the original settlement preset omits its two houses for Huns.",
+    "Stable work rate applies to training and research. Allied team sharing is absent because current rooms have two opposing players.",
+    "Trebuchet accuracy adds the older 35 percentage points to the current 15-percent base. Native scatter, footprint and small-target hit behavior still require comparison.",
+    "Atheism halves enemy relic gold income. Other relic resources are not implemented. Its victory-delay policy adds 100 years (500 simulation seconds) to both players while at least one player has researched it, without stacking a second research from the opposing player. Native audience, stacking and mid-countdown handling remain unvalidated.",
+    "The current Repeatable export metadata is not used to permit repeating the unique technologies. Both are one-time research.",
+    "An original Nomad map family now grants a scouting Horse after the first completed Town Center; its separately scoped older data and event policies are recorded in de-nomad-bonuses-reference.json. Other nomadic maps, native AI/campaigns, team modes, exact animation/sound and full behavioral/pixel parity remain incomplete."
+  ],
+  "availability": {
+    "unitIds": {
+      "villager": 83,
+      "militia": 74,
+      "manAtArms": 75,
+      "longSwordsman": 77,
+      "twoHandedSwordsman": 473,
+      "champion": 567,
+      "spearman": 93,
+      "pikeman": 358,
+      "halberdier": 359,
+      "archer": 4,
+      "crossbowman": 24,
+      "arbalester": 492,
+      "skirmisher": 7,
+      "eliteSkirmisher": 6,
+      "scout": 448,
+      "lightCavalry": 546,
+      "hussar": 441,
+      "knight": 38,
+      "cavalier": 283,
+      "paladin": 569,
+      "camel": 329,
+      "heavyCamel": 330,
+      "cavalryArcher": 39,
+      "heavyCavalryArcher": 474,
+      "ram": 1258,
+      "cappedRam": 422,
+      "siegeRam": 548,
+      "mangonel": 280,
+      "onager": 550,
+      "siegeOnager": 588,
+      "scorpion": 279,
+      "heavyScorpion": 542,
+      "trebuchet": 331,
+      "bombardCannon": 36,
+      "handCannoneer": 5,
+      "monk": 125,
+      "longbowman": 8,
+      "eliteLongbowman": 530,
+      "throwingAxeman": 281,
+      "eliteThrowingAxeman": 531,
+      "cataphract": 40,
+      "eliteCataphract": 553,
+      "fishingShip": 13,
+      "transportShip": 545,
+      "tradeCog": 17,
+      "tradeCart": 128,
+      "galley": 539,
+      "warGalley": 21,
+      "galleon": 442,
+      "fireShip": 529,
+      "fastFireShip": 532,
+      "demolitionShip": 527,
+      "heavyDemolitionShip": 528,
+      "cannonGalleon": 420,
+      "eliteCannonGalleon": 691,
+      "petard": 440,
+      "fireGalley": 1103,
+      "demolitionRaft": 1104,
+      "mountedCrossbowman": 2700,
+      "heavyMountedCrossbowman": 2701,
+      "conquistador": 771,
+      "eliteConquistador": 773,
+      "missionary": 775,
+      "dromon": 1795,
+      "hulk": 2626,
+      "warHulk": 2627,
+      "carrack": 2628,
+      "woadRaider": 232,
+      "eliteWoadRaider": 534,
+      "huskarl": 41,
+      "eliteHuskarl": 555,
+      "eagleScout": 751,
+      "eagleWarrior": 753,
+      "eliteEagleWarrior": 752,
+      "jaguarWarrior": 725,
+      "eliteJaguarWarrior": 726,
+      "xolotlWarrior": 1570,
+      "catapultGalleon": 2633,
+      "samurai": 291,
+      "eliteSamurai": 560,
+      "siegeTower": 1105,
+      "varangianGuard": 2703,
+      "eliteVarangianGuard": 2704,
+      "teutonicKnight": 25,
+      "eliteTeutonicKnight": 554,
+      "tarkan": 755,
+      "eliteTarkan": 757,
+      "berserk": 692,
+      "eliteBerserk": 694,
+      "longship": 250,
+      "eliteLongship": 533,
+      "mangudai": 11,
+      "eliteMangudai": 561,
+      "steppeLancer": 1370,
+      "eliteSteppeLancer": 1372
+    },
+    "techIds": {
+      "spies": 408,
+      "coinage": 23,
+      "banking": 17,
+      "arrowslits": 608,
+      "parthianTactics": 436,
+      "feudal": 101,
+      "castleAge": 102,
+      "imperialAge": 103,
+      "loom": 22,
+      "wheelbarrow": 213,
+      "handCart": 249,
+      "townWatch": 8,
+      "townPatrol": 280,
+      "doubleBitAxe": 202,
+      "bowSaw": 203,
+      "twoManSaw": 221,
+      "horseCollar": 14,
+      "heavyPlow": 13,
+      "cropRotation": 12,
+      "goldMining": 55,
+      "goldShaftMining": 182,
+      "stoneMining": 278,
+      "stoneShaftMining": 279,
+      "forging": 67,
+      "ironCasting": 68,
+      "blastFurnace": 75,
+      "fletching": 199,
+      "bodkinArrow": 200,
+      "bracer": 201,
+      "scaleMailArmor": 74,
+      "chainMailArmor": 76,
+      "plateMailArmor": 77,
+      "paddedArcherArmor": 211,
+      "leatherArcherArmor": 212,
+      "ringArcherArmor": 219,
+      "scaleBardingArmor": 81,
+      "chainBardingArmor": 82,
+      "plateBardingArmor": 80,
+      "bloodlines": 435,
+      "husbandry": 39,
+      "thumbRing": 437,
+      "squires": 215,
+      "manAtArms": 222,
+      "longSwordsman": 207,
+      "twoHandedSwordsman": 217,
+      "champion": 264,
+      "pikeman": 197,
+      "halberdier": 429,
+      "crossbowman": 100,
+      "arbalester": 237,
+      "eliteSkirmisher": 98,
+      "lightCavalry": 254,
+      "hussar": 428,
+      "cavalier": 209,
+      "paladin": 265,
+      "heavyCamel": 236,
+      "heavyCavalryArcher": 218,
+      "cappedRam": 96,
+      "siegeRam": 255,
+      "onager": 257,
+      "siegeOnager": 320,
+      "heavyScorpion": 239,
+      "ballistics": 93,
+      "chemistry": 47,
+      "siegeEngineers": 377,
+      "masonry": 50,
+      "architecture": 51,
+      "guardTower": 140,
+      "keep": 63,
+      "murderHoles": 322,
+      "sanctity": 231,
+      "fervor": 252,
+      "redemption": 316,
+      "atonement": 319,
+      "blockPrinting": 230,
+      "illumination": 233,
+      "theocracy": 438,
+      "devotion": 46,
+      "heresy": 439,
+      "faith": 45,
+      "herbalMedicine": 441,
+      "guilds": 15,
+      "conscription": 315,
+      "eliteLongbowman": 360,
+      "eliteThrowingAxeman": 363,
+      "eliteCataphract": 361,
+      "yeomen": 3,
+      "logistica": 61,
+      "eliteVarangianGuard": 1454,
+      "warGalley": 34,
+      "galleon": 35,
+      "demolitionShip": 905,
+      "heavyDemolitionShip": 244,
+      "eliteCannonGalleon": 376,
+      "fishingLines": 906,
+      "gillnets": 65,
+      "careening": 374,
+      "dryDock": 375,
+      "clinkerConstruction": 908,
+      "carvelHull": 907,
+      "siphons": 909,
+      "incendiaries": 910,
+      "shipwright": 373,
+      "caravan": 48,
+      "fortifiedWall": 194,
+      "bombardTower": 64,
+      "hoardings": 379,
+      "heatedShot": 380,
+      "sappers": 321,
+      "treadmillCrane": 54,
+      "heavyMountedCrossbowman": 1451,
+      "arson": 602,
+      "gambesons": 875,
+      "cranequins": 1452,
+      "ordonnanceCompanies": 1496,
+      "chivalry": 493,
+      "eliteConquistador": 60,
+      "warwolf": 461,
+      "greekFire": 464,
+      "inquisition": 492,
+      "supremacy": 440,
+      "eliteWoadRaider": 370,
+      "stronghold": 482,
+      "furorCeltica": 5,
+      "eliteHuskarl": 365,
+      "anarchy": 16,
+      "perfusion": 457,
+      "eagleWarrior": 384,
+      "eliteEagleWarrior": 434,
+      "eliteJaguarWarrior": 432,
+      "atlatl": 460,
+      "garlandWars": 24,
+      "eliteSamurai": 366,
+      "yasama": 484,
+      "kataparuto": 59,
+      "eliteTeutonicKnight": 364,
+      "ironclad": 489,
+      "crenellations": 11,
+      "eliteTarkan": 2,
+      "marauders": 483,
+      "atheism": 21,
+      "eliteBerserk": 398,
+      "eliteLongship": 372,
+      "chieftains": 463,
+      "bogsveigar": 49,
+      "eliteMangudai": 371,
+      "eliteSteppeLancer": 715,
+      "nomads": 487,
+      "drill": 6
+    },
+    "units": {
+      "varangianGuard": false,
+      "eliteVarangianGuard": false,
+      "siegeTower": true,
+      "villager": true,
+      "militia": true,
+      "manAtArms": true,
+      "longSwordsman": true,
+      "twoHandedSwordsman": true,
+      "champion": false,
+      "spearman": true,
+      "pikeman": true,
+      "halberdier": true,
+      "archer": true,
+      "crossbowman": true,
+      "arbalester": false,
+      "skirmisher": true,
+      "eliteSkirmisher": true,
+      "scout": true,
+      "lightCavalry": true,
+      "hussar": true,
+      "knight": true,
+      "cavalier": true,
+      "paladin": true,
+      "camel": false,
+      "heavyCamel": false,
+      "cavalryArcher": true,
+      "heavyCavalryArcher": true,
+      "ram": true,
+      "cappedRam": true,
+      "siegeRam": true,
+      "mangonel": true,
+      "onager": false,
+      "siegeOnager": false,
+      "scorpion": true,
+      "heavyScorpion": false,
+      "trebuchet": true,
+      "dromon": true,
+      "bombardCannon": false,
+      "handCannoneer": false,
+      "monk": true,
+      "longbowman": false,
+      "eliteLongbowman": false,
+      "throwingAxeman": false,
+      "eliteThrowingAxeman": false,
+      "cataphract": false,
+      "eliteCataphract": false,
+      "fishingShip": true,
+      "transportShip": true,
+      "tradeCog": true,
+      "galley": true,
+      "warGalley": true,
+      "galleon": true,
+      "hulk": true,
+      "warHulk": true,
+      "carrack": false,
+      "fireShip": true,
+      "fastFireShip": false,
+      "demolitionShip": true,
+      "heavyDemolitionShip": true,
+      "cannonGalleon": false,
+      "eliteCannonGalleon": false,
+      "tradeCart": true,
+      "petard": true,
+      "fireGalley": true,
+      "demolitionRaft": true,
+      "mountedCrossbowman": false,
+      "heavyMountedCrossbowman": false,
+      "conquistador": false,
+      "eliteConquistador": false,
+      "missionary": false,
+      "woadRaider": false,
+      "eliteWoadRaider": false,
+      "huskarl": false,
+      "eliteHuskarl": false,
+      "eagleScout": false,
+      "eagleWarrior": false,
+      "eliteEagleWarrior": false,
+      "jaguarWarrior": false,
+      "eliteJaguarWarrior": false,
+      "xolotlWarrior": false,
+      "catapultGalleon": false,
+      "samurai": false,
+      "eliteSamurai": false,
+      "teutonicKnight": false,
+      "eliteTeutonicKnight": false,
+      "tarkan": true,
+      "eliteTarkan": true,
+      "berserk": false,
+      "eliteBerserk": false,
+      "longship": false,
+      "eliteLongship": false,
+      "mangudai": false,
+      "eliteMangudai": false,
+      "steppeLancer": false,
+      "eliteSteppeLancer": false
+    },
+    "techs": {
+      "spies": true,
+      "coinage": true,
+      "banking": true,
+      "arrowslits": false,
+      "parthianTactics": true,
+      "feudal": true,
+      "castleAge": true,
+      "imperialAge": true,
+      "loom": true,
+      "wheelbarrow": true,
+      "handCart": true,
+      "townWatch": true,
+      "townPatrol": true,
+      "doubleBitAxe": true,
+      "bowSaw": true,
+      "twoManSaw": true,
+      "horseCollar": true,
+      "heavyPlow": true,
+      "cropRotation": false,
+      "goldMining": true,
+      "goldShaftMining": true,
+      "stoneMining": true,
+      "stoneShaftMining": false,
+      "forging": true,
+      "ironCasting": true,
+      "blastFurnace": true,
+      "fletching": true,
+      "bodkinArrow": true,
+      "bracer": true,
+      "scaleMailArmor": true,
+      "chainMailArmor": true,
+      "plateMailArmor": false,
+      "paddedArcherArmor": true,
+      "leatherArcherArmor": true,
+      "ringArcherArmor": false,
+      "scaleBardingArmor": true,
+      "chainBardingArmor": true,
+      "plateBardingArmor": true,
+      "bloodlines": true,
+      "husbandry": true,
+      "thumbRing": true,
+      "squires": true,
+      "manAtArms": true,
+      "longSwordsman": true,
+      "twoHandedSwordsman": true,
+      "champion": false,
+      "pikeman": true,
+      "halberdier": true,
+      "crossbowman": true,
+      "arbalester": false,
+      "eliteSkirmisher": true,
+      "lightCavalry": true,
+      "hussar": true,
+      "cavalier": true,
+      "paladin": true,
+      "heavyCamel": false,
+      "heavyCavalryArcher": true,
+      "cappedRam": true,
+      "siegeRam": true,
+      "onager": false,
+      "siegeOnager": false,
+      "heavyScorpion": false,
+      "ballistics": true,
+      "chemistry": true,
+      "siegeEngineers": false,
+      "masonry": true,
+      "architecture": false,
+      "guardTower": false,
+      "keep": false,
+      "murderHoles": true,
+      "sanctity": true,
+      "fervor": true,
+      "redemption": false,
+      "atonement": true,
+      "blockPrinting": false,
+      "illumination": true,
+      "theocracy": false,
+      "devotion": true,
+      "heresy": true,
+      "faith": true,
+      "herbalMedicine": false,
+      "guilds": true,
+      "conscription": true,
+      "eliteLongbowman": false,
+      "eliteThrowingAxeman": false,
+      "eliteCataphract": false,
+      "yeomen": false,
+      "logistica": false,
+      "eliteVarangianGuard": false,
+      "warGalley": true,
+      "galleon": true,
+      "demolitionShip": true,
+      "heavyDemolitionShip": true,
+      "eliteCannonGalleon": false,
+      "fishingLines": true,
+      "gillnets": true,
+      "careening": true,
+      "dryDock": true,
+      "clinkerConstruction": true,
+      "carvelHull": true,
+      "siphons": false,
+      "incendiaries": false,
+      "shipwright": false,
+      "caravan": true,
+      "fortifiedWall": false,
+      "bombardTower": false,
+      "hoardings": false,
+      "heatedShot": false,
+      "sappers": true,
+      "treadmillCrane": false,
+      "heavyMountedCrossbowman": false,
+      "arson": true,
+      "gambesons": false,
+      "cranequins": false,
+      "ordonnanceCompanies": false,
+      "chivalry": false,
+      "eliteConquistador": false,
+      "warwolf": false,
+      "greekFire": false,
+      "inquisition": false,
+      "supremacy": false,
+      "eliteWoadRaider": false,
+      "stronghold": false,
+      "furorCeltica": false,
+      "eliteHuskarl": false,
+      "anarchy": false,
+      "perfusion": false,
+      "eagleWarrior": false,
+      "eliteEagleWarrior": false,
+      "eliteJaguarWarrior": false,
+      "atlatl": false,
+      "garlandWars": false,
+      "eliteSamurai": false,
+      "yasama": false,
+      "kataparuto": false,
+      "eliteTeutonicKnight": false,
+      "ironclad": false,
+      "crenellations": false,
+      "eliteTarkan": true,
+      "marauders": true,
+      "atheism": true,
+      "eliteBerserk": false,
+      "eliteLongship": false,
+      "chieftains": false,
+      "bogsveigar": false,
+      "eliteMangudai": false,
+      "eliteSteppeLancer": false,
+      "nomads": false,
+      "drill": false
+    }
+  }
+}

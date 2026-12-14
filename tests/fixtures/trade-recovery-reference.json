@@ -1,0 +1,32 @@
+{
+  "source": {
+    "repository": "SFTtech/openage",
+    "commit": "1d5fa9e5d47a95a4d114f992b4aa80b0c733b413",
+    "path": "doc/reverse_engineering/game_mechanics/market.md",
+    "blob": "7f02a3d6e07036e1e38526274c7a8ab124cbf7ce",
+    "date": "2018-06-29",
+    "edition": "Pre-DE reverse-engineering notes; not current DE equivalence evidence",
+    "url": "https://github.com/SFTtech/openage/blob/1d5fa9e5d47a95a4d114f992b4aa80b0c733b413/doc/reverse_engineering/game_mechanics/market.md"
+  },
+  "marketRecoveryQuotes": [
+    "Trade Carts will not seek an alternative market to trade with.",
+    "As soon as the market is destroyed, all of you trade carts that are trading with it return to your own market and stay there.",
+    "Trade carts that are already on their way back from your ally will still deliver the gold that they are carrying and then stop at your market.",
+    "If you only had one market, trade carts will stop and immediately lose all carried gold.",
+    "If you happen to have more than one market, trade carts will choose the market which is closest *from their current position* as their new trade destination."
+  ],
+  "implementationPolicies": [
+    "Apply the same recovery to Trade Cogs and Docks.",
+    "Captured, incomplete or wrong-kind endpoints are unavailable.",
+    "Select the nearest reachable completed owned home; break equal distances by entity ID.",
+    "Retain the amount already loaded when changing home.",
+    "If a surviving home becomes inaccessible, wait with cargo until a path opens.",
+    "Finish queued commands after the final home delivery; explicit cancellation discards the trade order and its cargo."
+  ],
+  "unresolved": [
+    "Current DE 188329 verification of market and dock recovery, endpoint conversion, fog-of-war detection and exact delivery timing.",
+    "Whether original loaded gold changes after substituting a home.",
+    "Trade payout formula and rounding remain the existing provisional implementation.",
+    "Trade cargo cancellation, transport boarding and interrupted-route resumption still need native comparison."
+  ]
+}
