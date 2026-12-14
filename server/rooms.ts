@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Game } from '../src/game/engine';
 import { applyCommand } from '../src/game/commands';
 import { CIVILIZATIONS } from '../src/game/data';
+import { GAME_MODES } from '../src/game/scenarios';
 import { playerView } from '../src/network/view';
 import { DEFAULT_ROOM_SETTINGS } from '../src/network/protocol';
 import type { RoomInfo, RoomSeat, RoomSession, RoomSettings, ServerMessage } from '../src/network/protocol';
@@ -25,9 +26,9 @@ function civilization(value: unknown): Civilization {
 }
 export function roomSettings(value: unknown): RoomSettings {
   const s = value as Partial<RoomSettings> | null;
-  if (!s || typeof s !== 'object' || Array.isArray(s) || !['randomMap', 'deathMatch', 'regicide'].includes(s.mode!) || !['arabia', 'blackForest', 'rivers', 'coastal', 'islands', 'nomad'].includes(s.map!) || !Number.isInteger(s.seed) || s.seed! < 1 || s.seed! > 999999 || !['conquest', 'standard'].includes(s.victory!) || ![50, 75, 100, 200].includes(s.populationLimit!)) throw new RoomError('Invalid match settings.');
+  if (!s || typeof s !== 'object' || Array.isArray(s) || !['randomMap', 'deathMatch', 'regicide', 'suddenDeath'].includes(s.mode!) || !['arabia', 'blackForest', 'rivers', 'coastal', 'islands', 'nomad'].includes(s.map!) || !Number.isInteger(s.seed) || s.seed! < 1 || s.seed! > 999999 || !['conquest', 'standard'].includes(s.victory!) || ![50, 75, 100, 200].includes(s.populationLimit!)) throw new RoomError('Invalid match settings.');
   if (s.map === 'nomad' && s.mode !== 'randomMap') throw new RoomError('Nomad requires Random Map mode.');
-  return { mode: s.mode!, map: s.map!, seed: s.seed!, victory: s.mode === 'regicide' ? 'conquest' : s.victory!, populationLimit: s.populationLimit! };
+  return { mode: s.mode!, map: s.map!, seed: s.seed!, victory: s.mode === 'regicide' || s.mode === 'suddenDeath' ? 'conquest' : s.victory!, populationLimit: s.populationLimit! };
 }
 
 /** A single authority advances each match. Clients submit bounded intents only. */
@@ -111,7 +112,7 @@ export class RoomService {
       if (seat.owner !== 1) throw new RoomError('Only the host can start the match.', 403);
       if (!room.seats[1] || room.seats.some(s => !s?.ready || !s.connected)) throw new RoomError('Both players must be connected and ready.', 409);
       room.game = new Game(room.settings.seed, 'standard', { ...room.settings, start: 'standard', scenario: null, civilization: room.seats[0].civilization, enemyCivilization: room.seats[1].civilization });
-      room.game.aiEnabled = false; room.game.notify('Build your economy, advance through four ages, and conquer your rival.', 'info', undefined, 2);
+      room.game.aiEnabled = false; room.game.notify(GAME_MODES[room.settings.mode].description, 'info', undefined, 2);
       room.accumulator = 0; room.lastTick = now; room.manualPause = false;
     } else throw new RoomError('Unknown room action.');
     this.broadcastRoom(room); if (room.game) this.sendState(room); return null;
@@ -136,7 +137,10 @@ export class RoomService {
       if (!room.game || room.game.state.status !== 'playing' || this.info(room).paused) { room.accumulator = 0; continue; }
       room.accumulator += elapsed * 1.7;
       while (room.accumulator + 1e-9 >= .05) { room.game.tick(.05); room.accumulator -= .05; }
-      this.finishIfNeeded(room); if (now - room.lastSend >= 100) this.sendState(room);
+      this.finishIfNeeded(room);
+      // A finished room is no longer advanced: its last snapshot cannot wait
+      // for the next periodic broadcast, even if the previous one was recent.
+      if (room.game.state.status !== 'playing' || now - room.lastSend >= 100) this.sendState(room);
     }
     this.sweep();
   }

@@ -206,6 +206,7 @@ export const buildingLevel = (kind: BuildingKind, p: Player) => kind === 'tower'
 export const buildingName = (kind: BuildingKind, p: Player) => kind === 'tower' ? ['Watch Tower','Guard Tower','Keep'][buildingLevel(kind,p)] : ['wall','gate'].includes(kind) && has(p,'fortifiedWall') ? kind === 'wall' ? 'Fortified Wall' : 'Fortified Gate' : BUILDINGS[kind].name;
 export function buildingRequirement(kind: BuildingKind, owner: Owner, state: GameState): string | null {
   const d = BUILDINGS[kind], p = state.players[owner];
+  if (kind === 'townCenter' && state.options.mode === 'suddenDeath') return 'Additional Town Centers cannot be built in Sudden Death.';
   if (CIVILIZATIONS[p.civilization].unavailableBuildings?.includes(kind)) return 'Unavailable to this civilization.';
   if (d.requiresTechs?.some(t => CIVILIZATIONS[p.civilization].unavailable.includes(t))) return 'Unavailable to this civilization.';
   const firstTown = kind === 'townCenter' && !state.buildings.some(b => b.owner === owner && b.kind === 'townCenter' && b.hp > 0);

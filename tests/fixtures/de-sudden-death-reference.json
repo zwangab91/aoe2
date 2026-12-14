@@ -1,0 +1,44 @@
+{
+  "sources": [
+    {
+      "repository": "aoe2control/AoE2RMSIDE",
+      "commit": "89ca58efa3d8eb9d3284755abe675521d62cfd4e",
+      "path": "connector/guide/map-nomad.md",
+      "blob": "7c9e4228e6e9a3e6d5e025e9a5faa65648673e2a",
+      "gameUpdate": null,
+      "excerpt": "Sudden Death: players lose with their Town Center and cannot build new ones (except nomad starts). Extra Town Centers placed by the map change this mode; avoid them."
+    },
+    {
+      "repository": "Divy1211/AoE2DE_UGC_Guide",
+      "commit": "5d8cdd0e269b20c7084bfff8793c35b50a4b5d6f",
+      "path": "docs/general/resources/resources.md",
+      "blob": "18e5c8dd73121d96a2dff5616b1897c3be37689e",
+      "gameUpdate": null,
+      "excerpt": "48. Town Center Unavailable. Purpose: Boolean: allow building extra tcs. Default Values: 0: No (Sudden Death); 1: Yes (Normal)."
+    },
+    {
+      "repository": "shellbear/aoe2-web",
+      "commit": "c27cccee4c30fe121a9c911e957cdf2c2fbd28d7",
+      "path": "platform/web/demo/strings-extra.txt",
+      "blob": "97db0713a24ca5d72868e27a5f46977249ddc771",
+      "gameUpdate": null,
+      "scope": "Supplementary browser-demo wording; not a DE 188329 dataset.",
+      "excerpt": "Sudden Death - A player who loses their town center is out of the game. No new town centers can be built."
+    }
+  ],
+  "rules": {
+    "startingTownCenters": 1,
+    "additionalTownCenters": false,
+    "lossOnTownCenterDestruction": true
+  },
+  "implementationScope": {
+    "maps": ["arabia", "blackForest", "rivers", "coastal", "islands"],
+    "opening": "Existing standard Dark Age opening, including civilization bonuses",
+    "victory": "Town Center destruction or resignation; no Wonder/relic countdown",
+    "limitations": [
+      "Nomad Sudden Death is not implemented; first-foundation, cancellation and defeat timing need separate reference validation.",
+      "Extra-Town-Center custom maps, teams, draws and native AI strategy are not validated.",
+      "These secondary references are pinned by commit but do not establish rule equivalence to DE update 188329."
+    ]
+  }
+}

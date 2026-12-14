@@ -6,6 +6,7 @@ export const GAME_MODES = {
   randomMap: { name: 'Random Map', description: 'Build an economy from three villagers. Explore a seeded map, advance through four ages, and defeat your rival.' },
   deathMatch: { name: 'Death Match', description: 'Begin in the Imperial Age with researched technologies and vast stockpiles: 20,000 food and wood, 10,000 gold, 5,000 stone.' },
   regicide: { name: 'Regicide', description: 'Protect your King. Begin with a Castle and ten villagers. Kill the enemy King to win, even if their army survives.' },
+  suddenDeath: { name: 'Sudden Death', description: 'Protect your only Town Center. Destroy the enemy Town Center to win, even if their army survives. Additional Town Centers cannot be built.' },
   campaign: { name: 'Historical Campaign', description: 'Follow a sequence of authored missions with unique armies, objectives, scripted events and persistent progression.' },
 };
 export const SCENARIOS: Record<ScenarioId,{title:string;subtitle:string;year:string;briefing:string;hint:string;seed:number;duration?:number}> = {

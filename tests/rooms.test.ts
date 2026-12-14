@@ -18,6 +18,47 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('Sudden Death room settings are host-controlled, clear readiness and reject the unsupported Nomad variant', () => {
+  const f = setup(), settings = { ...DEFAULT_ROOM_SETTINGS, mode: 'suddenDeath', victory: 'standard' };
+  assert.throws(() => f.action(f.guest, { type: 'settings', settings }), /Only the host/);
+  f.action(f.host, { type: 'ready', ready: true }); f.action(f.guest, { type: 'ready', ready: true });
+  assert.equal(f.action(f.host, { type: 'settings', settings }), null);
+  const room = f.service.get(f.host.code); assert.equal(room.settings.mode, 'suddenDeath'); assert.equal(room.settings.victory, 'conquest');
+  assert.ok(room.seats.every(s => !s!.ready));
+  assert.throws(() => roomSettings({ ...settings, map: 'nomad' }), /Nomad requires Random Map/);
+});
+
+test('Sudden Death authority rejects retried construction through reconnect and delivers opposite results after either player loses their Town Center', () => {
+  for (const victim of [1, 2] as const) {
+    const f = setup(); f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, mode: 'suddenDeath' } }); const g = f.start();
+    for (const seat of [f.host, f.guest]) {
+      const worker = g.units(seat.owner).find(u => u.kind === 'villager')!, before = structuredClone(g.state.players[seat.owner].resources);
+      const command = { type: 'command', id: 'extra-town', command: { type: 'place', kind: 'townCenter', point: { x: 45, y: 45 }, ids: [worker.id] } };
+      assert.match(f.action(seat, command)!, /cannot be built in Sudden Death/); assert.match(f.action(seat, command)!, /cannot be built in Sudden Death/);
+      const stream = f.streams[seat.owner - 1]; stream.disconnect(); f.service.connect(seat.code, seat.token, stream.stream);
+      assert.match(f.action(seat, command)!, /cannot be built in Sudden Death/); assert.deepEqual(g.state.players[seat.owner].resources, before);
+      assert.equal(stream.received.state!.options.mode, 'suddenDeath'); assert.equal(stream.received.state!.players[2].resources.wood, 0);
+    }
+    const seat = victim === 1 ? f.host : f.guest, town = g.buildings(victim)[0];
+    assert.equal(f.action(seat, { type: 'command', id: 'lose-town', command: { type: 'delete', ids: [town.id] } }), null); f.advance(.05);
+    assert.equal(f.service.info(f.service.get(f.host.code)).phase, 'finished');
+    assert.equal(f.service.info(f.service.get(f.host.code)).winner, victim === 1 ? 2 : 1);
+    assert.equal(f.streams[0].received.state!.status, victim === 1 ? 'defeat' : 'victory');
+    assert.equal(f.streams[1].received.state!.status, victim === 2 ? 'defeat' : 'victory'); assert.ok(g.units(victim).length > 0);
+  }
+});
+
+test('tick-based conquest and Regicide victories broadcast a final state before the periodic snapshot is due', () => {
+  for (const mode of ['randomMap', 'regicide'] as const) {
+    const f = setup(); f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, mode } }); const g = f.start();
+    if (mode === 'regicide') g.units(2).find(u => u.kind === 'king')!.hp = 0;
+    else for (const e of [...g.units(2), ...g.buildings(2)]) e.hp = 0;
+    const sequence = f.streams[0].received.sequence; f.advance(.05);
+    assert.equal(f.streams[0].received.state!.status, 'victory'); assert.equal(f.streams[1].received.state!.status, 'defeat');
+    assert.equal(f.streams[0].received.sequence, sequence + 1); f.advance(1); assert.equal(f.streams[0].received.sequence, sequence + 1);
+  }
+});
+
 test('a Viking guest retains paid Berserks, regional Guards and free economy upgrades through authenticated retries and reconnects', () => {
  const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'vikings'}),null);const g=f.start();g.state.nodes=[];g.state.terrain.fill(0);g.completeResearch(2,'imperialAge');const p=g.state.players[2];p.resources={food:10000,wood:10000,gold:10000,stone:10000};const castle=g.addBuilding('castle',2,45,45),barracks=g.addBuilding('barracks',2,52,45);g.rebuildGrid();
  const command={type:'command',id:'viking-berserk',command:{type:'train',id:castle.id,kind:'berserk'}};assert.match(f.action(f.host,command)!,/own living/);assert.equal(f.action(f.guest,command),null);assert.equal(f.action(f.guest,command),null);f.advance(5);f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,command),null);f.advance(10);

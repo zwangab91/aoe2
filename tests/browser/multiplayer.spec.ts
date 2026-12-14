@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
-async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'randomMap', fallback = false, civilization = 'franks', map = 'arabia') {
+async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' | 'suddenDeath' = 'randomMap', fallback = false, civilization = 'franks', map = 'arabia') {
   const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
   if (fallback) for (const context of contexts) {
     await context.route('**/de-assets/pack.json', route => route.fulfill({ status: 404, body: 'not installed' }));
@@ -23,6 +23,11 @@ async function battle(browser: Browser, mode: 'randomMap' | 'deathMatch' = 'rand
   await host.locator('#room-population').selectOption('75'); await expect(guest.locator('#room-population')).toHaveValue('75');
   if (mode !== 'randomMap') { await host.locator('#room-mode').selectOption(mode); await expect(guest.locator('#room-mode')).toHaveValue(mode); }
   if (map !== 'arabia') { await host.locator('#room-map').selectOption(map); await expect(guest.locator('#room-map')).toHaveValue(map); }
+  if (mode === 'suddenDeath') for (const page of [host, guest]) {
+    await expect(page.locator('#room-victory option:checked')).toHaveText('Destroy the enemy Town Center');
+    await expect(page.locator('#room-map option[value="nomad"]')).toHaveCount(0);
+    await expect(page.locator('#room-mode-description')).toContainText('Additional Town Centers cannot be built');
+  }
   await host.getByRole('button', { name: 'Mark ready', exact: true }).click();
   await guest.getByRole('button', { name: 'Mark ready', exact: true }).click();
   await expect(host.getByRole('button', { name: 'Start match', exact: true })).toBeEnabled();
@@ -36,6 +41,28 @@ async function worldClick(page: Page, point: { x: number; y: number }, button: '
   const box = await page.locator('#world').boundingBox(); if (!box) throw Error('Battlefield is missing');
   await page.mouse.click(box.x + p.x, box.y + p.y, { button });
 }
+
+test('Sudden Death multiplayer keeps its rules through rejoin and ends for both humans when the guest deletes their Town Center', async ({ browser }) => {
+  const f = await battle(browser, 'suddenDeath');
+  try {
+    await f.host.keyboard.press('Space'); await expect(f.guest.locator('#paused-banner')).toBeVisible();
+    await f.guest.reload(); await f.guest.getByRole('button', { name: /^Multiplayer/ }).click();
+    await f.guest.getByRole('button', { name: `Rejoin room ${f.code}`, exact: true }).click(); await expect(f.guest.locator('#dialog')).not.toBeVisible();
+    for (const page of [f.host, f.guest]) {
+      await expect(page.locator('.campaign-type')).toHaveText('Multiplayer · Sudden Death');
+      await expect(page.locator('#objective-list')).toContainText('Destroy the enemy Town Center');
+      expect((await state(page)).options.mode).toBe('suddenDeath'); expect((await state(page)).options.victory).toBe('conquest');
+      await page.evaluate(() => { const d = (window as any).__rts; d.select([d.game.units(1).find((u: any) => u.kind === 'villager').id]); });
+      await expect(page.getByRole('button', { name: 'Town Center', exact: true })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Town Center', exact: true })).toHaveAttribute('aria-description', /cannot be built in Sudden Death/);
+    }
+    await f.host.keyboard.press('Space'); await expect(f.guest.locator('#paused-banner')).not.toBeVisible();
+    await f.guest.keyboard.press('h'); await f.guest.getByRole('button', { name: 'Delete building', exact: true }).click();
+    await f.guest.getByRole('button', { name: 'Delete selection', exact: true }).click();
+    await expect(f.host.locator('#dialog-title')).toHaveText('A kingdom, forged.'); await expect(f.guest.locator('#dialog-title')).toHaveText('A crown, unclaimed.');
+    expect((await state(f.guest)).units.filter(u => u.owner === 1).length).toBe(4); expect(f.errors).toEqual([]);
+  } finally { await f.close(); }
+});
 
 test('a Huns guest builds a Stable without houses and rejoins a paid Elite Tarkan queue before both recruits emerge', async ({ browser }) => {
   test.setTimeout(120000); const f = await battle(browser, 'deathMatch', false, 'huns');

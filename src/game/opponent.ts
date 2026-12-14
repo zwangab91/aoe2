@@ -33,7 +33,7 @@ export function updateAI(game: Game) {
     }
     return false;
   };
-  if (!town) { recoverTown(game, build); return; }
+  if (!town) { if (game.state.options.mode !== 'suddenDeath') recoverTown(game, build); return; }
   if (town.progress < 1) {
     for (const worker of villagers) if (!worker.garrisonedIn && !worker.shelter && (worker.order.type !== 'build' || worker.order.target !== town.id)) game.setOrder(worker, { type: 'build', target: town.id });
     return;

@@ -44,7 +44,8 @@ export class Game {
   constructor(seed = 803, difficulty: Difficulty = 'standard', options: Partial<MatchOptions> = {}) {
     const settings = { ...DEFAULT_OPTIONS, ...options };
     if (settings.mode === 'campaign') { settings.scenario = settings.scenario ?? 'orleansRoad'; settings.map = 'arabia'; settings.start = 'standard'; settings.civilization = 'franks'; settings.enemyCivilization = 'britons'; seed = SCENARIOS[settings.scenario].seed; } else settings.scenario = null;
-    if (settings.mode === 'deathMatch' || settings.mode === 'regicide') settings.start = 'standard';
+    if (settings.mode === 'deathMatch' || settings.mode === 'regicide' || settings.mode === 'suddenDeath') settings.start = 'standard';
+    if (settings.mode === 'suddenDeath') settings.victory = 'conquest';
     if (settings.map === 'nomad') {
       if (settings.mode !== 'randomMap') settings.map = 'arabia';
       else { settings.start = 'standard'; if (settings.victory === 'strongholds') settings.victory = 'conquest'; }
@@ -1113,9 +1114,9 @@ export class Game {
   }
   private checkVictory(dt: number) {
     const { options } = this.state;
-    const eliminated = (o: Owner) => this.state.players[o].resigned || (options.mode === 'regicide' ? !this.units(o).some(u => u.kind === 'king') : (options.victory === 'strongholds' ? !this.buildings(o).some(b => b.kind === 'townCenter' || o === 2 && b.kind === 'castle') : !this.units(o).length && !this.buildings(o).some(b => !['wall', 'gate', 'palisade', 'palisadeGate', 'farm', 'fishTrap'].includes(b.kind))));
+    const eliminated = (o: Owner) => this.state.players[o].resigned || (options.mode === 'regicide' ? !this.units(o).some(u => u.kind === 'king') : options.mode === 'suddenDeath' ? !this.buildings(o).some(b => b.kind === 'townCenter') : (options.victory === 'strongholds' ? !this.buildings(o).some(b => b.kind === 'townCenter' || o === 2 && b.kind === 'castle') : !this.units(o).length && !this.buildings(o).some(b => !['wall', 'gate', 'palisade', 'palisadeGate', 'farm', 'fishTrap'].includes(b.kind))));
     let winner: Owner | null = this.state.players[1].resigned ? 2 : this.state.players[2].resigned ? 1 : options.mode === 'campaign' ? scenarioWinner(this) : eliminated(1) ? 2 : eliminated(2) ? 1 : null;
-    if (options.mode !== 'campaign' && options.mode !== 'regicide' && options.victory === 'standard') for (const o of [1, 2] as Owner[]) {
+    if (!['campaign', 'regicide', 'suddenDeath'].includes(options.mode) && options.victory === 'standard') for (const o of [1, 2] as Owner[]) {
       const timer = this.state.victoryTimers[o], bs = this.buildings(o);
       timer.wonder = bs.some(b => b.kind === 'wonder' && b.progress === 1) ? timer.wonder + dt : 0;
       const total = this.state.nodes.filter(n => n.kind === 'relic').length;

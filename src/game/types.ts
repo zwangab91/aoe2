@@ -42,7 +42,7 @@ export type Formation = 'line' | 'box' | 'spread' | 'flank';
 export type Civilization = 'mongols' | 'vikings' | 'huns' | 'teutons' | 'japanese' | 'britons' | 'franks' | 'byzantines' | 'spanish' | 'celts' | 'goths' | 'aztecs';
 export type MapKind = 'rivers' | 'arabia' | 'blackForest' | 'islands' | 'coastal' | 'nomad';
 export type ScenarioId = 'orleansRoad' | 'orleansSiege' | 'orleansRelief';
-export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'campaign';
+export type GameMode = 'randomMap' | 'deathMatch' | 'regicide' | 'suddenDeath' | 'campaign';
 export interface ScenarioProgress { id: ScenarioId; heroId: number; targets: number[]; flags: string[]; nextWave: number; waves: number; }
 export interface MatchOptions { mode: GameMode; scenario: ScenarioId | null; start: 'standard' | 'settlement'; map: MapKind; civilization: Civilization; enemyCivilization: Civilization; populationLimit: number; victory: 'conquest' | 'standard' | 'strongholds'; }
 

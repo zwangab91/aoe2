@@ -482,7 +482,7 @@ class App {
   }
   showHome() {
     let saved=false;try{saved=!!localStorage.getItem(SAVE_KEY);}catch{}
-    this.openDialog(`<div class="home-screen" style="background-image:url('${menuLandscape()}')"><div class="home-heading"><span class="eyebrow">A CHRONICLE OF EMPIRES</span><h2 id="dialog-title">Crown <i>&</i><br>Conquest</h2><span class="home-rule"></span><p>Build a kingdom. Write its history.</p></div><nav class="home-choices" aria-label="Main menu"><button data-action="single-player"><span>${icon('castle')}</span><div>Single Player<small>Random Map · Death Match · Regicide</small></div>${icon('chevron')}</button><button data-action="multiplayer"><span>${icon('sword')}</span><div>Multiplayer<small>Host or join a two-player match</small></div>${icon('chevron')}</button><button data-action="campaigns"><span>${icon('scroll')}</span><div>Historical Campaigns<small>The Loire campaign · France, 1429</small></div>${icon('chevron')}</button><button data-action="help"><span>${icon('shield')}</span><div>Learn to Play<small>Commands, economy, and battlefield tactics</small></div>${icon('chevron')}</button><button data-action="tech-tree"><span>${icon('gear')}</span><div>Technology Tree<small>Explore civilizations and advancement</small></div>${icon('chevron')}</button></nav><div class="home-footer">${this.started?'<button data-action="close">Return to current match</button>':''}${saved?'<button data-action="load">Continue saved game</button>':''}<span>Two-player rooms available</span><button data-action="credits">Credits</button></div><div class="home-caption"><span>THE KINGDOM AWAITS</span><p>Original browser RTS · Definitive Edition parity work in progress</p></div></div>`,'home');
+    this.openDialog(`<div class="home-screen" style="background-image:url('${menuLandscape()}')"><div class="home-heading"><span class="eyebrow">A CHRONICLE OF EMPIRES</span><h2 id="dialog-title">Crown <i>&</i><br>Conquest</h2><span class="home-rule"></span><p>Build a kingdom. Write its history.</p></div><nav class="home-choices" aria-label="Main menu"><button data-action="single-player"><span>${icon('castle')}</span><div>Single Player<small>Random Map · Special game modes</small></div>${icon('chevron')}</button><button data-action="multiplayer"><span>${icon('sword')}</span><div>Multiplayer<small>Host or join a two-player match</small></div>${icon('chevron')}</button><button data-action="campaigns"><span>${icon('scroll')}</span><div>Historical Campaigns<small>The Loire campaign · France, 1429</small></div>${icon('chevron')}</button><button data-action="help"><span>${icon('shield')}</span><div>Learn to Play<small>Commands, economy, and battlefield tactics</small></div>${icon('chevron')}</button><button data-action="tech-tree"><span>${icon('gear')}</span><div>Technology Tree<small>Explore civilizations and advancement</small></div>${icon('chevron')}</button></nav><div class="home-footer">${this.started?'<button data-action="close">Return to current match</button>':''}${saved?'<button data-action="load">Continue saved game</button>':''}<span>Two-player rooms available</span><button data-action="credits">Credits</button></div><div class="home-caption"><span>THE KINGDOM AWAITS</span><p>Original browser RTS · Definitive Edition parity work in progress</p></div></div>`,'home');
   }
   showCampaigns(selected:ScenarioId='orleansRoad') {
     if(!SCENARIO_ORDER.includes(selected))selected='orleansRoad';
@@ -509,7 +509,10 @@ class App {
     const option = map.querySelector<HTMLOptionElement>('[value="nomad"]')!; option.disabled = mode !== 'randomMap';
     if (option.disabled && map.value === 'nomad') map.value = 'arabia';
     const nomad = map.value === 'nomad'; start.disabled = mode !== 'randomMap' || nomad; if (start.disabled) start.value = 'standard';
-    victory.disabled = mode === 'regicide'; const strongholds = victory.querySelector<HTMLOptionElement>('[value="strongholds"]'); if (strongholds) strongholds.disabled = nomad;
+    victory.disabled = mode === 'regicide' || mode === 'suddenDeath';
+    if (victory.disabled) victory.value = 'conquest';
+    victory.querySelector<HTMLOptionElement>('[value="conquest"]')!.textContent = mode === 'suddenDeath' ? 'Destroy the enemy Town Center' : mode === 'regicide' ? 'Defeat the enemy King' : 'Conquest';
+    const strongholds = victory.querySelector<HTMLOptionElement>('[value="strongholds"]'); if (strongholds) strongholds.disabled = nomad;
     if (nomad && victory.value === 'strongholds') victory.value = 'conquest';
     $('#mode-description').textContent = nomad ? 'Start with three scattered villagers and extra wood and stone. Explore the coast, choose a site, and build your first Town Center.' : GAME_MODES[mode].description;
   }
@@ -616,8 +619,8 @@ class App {
     }
     const scenario = state.scenario ? SCENARIOS[state.scenario.id] : null;
     $('#objective-body>.eyebrow').textContent = scenario ? scenario.year.toUpperCase() : GAME_MODES[state.options.mode].name.toUpperCase();
-    $('#objective-body>h1').textContent = scenario ? scenario.title : state.options.mode === 'regicide' ? 'Protect the crown' : state.options.mode === 'deathMatch' ? 'Empires at war' : 'A kingdom begins';
-    $('#objective-body>p').textContent = scenario ? scenario.hint : state.options.mode === 'regicide' ? 'Your King must survive. Find and defeat the enemy King.' : 'Gather your people. Build your empire.';
+    $('#objective-body>h1').textContent = scenario ? scenario.title : state.options.mode === 'regicide' ? 'Protect the crown' : state.options.mode === 'suddenDeath' ? 'Protect your Town Center' : state.options.mode === 'deathMatch' ? 'Empires at war' : 'A kingdom begins';
+    $('#objective-body>p').textContent = scenario ? scenario.hint : state.options.mode === 'regicide' ? 'Your King must survive. Find and defeat the enemy King.' : state.options.mode === 'suddenDeath' ? 'Losing your Town Center ends the match. You cannot build another.' : 'Gather your people. Build your empire.';
     $('.minimap-header>span:first-child').textContent = state.options.start === 'settlement' ? 'THE BORDERLANDS' : state.options.map === 'blackForest' ? 'BLACK FOREST' : state.options.map.toUpperCase();
     $('.minimap-header>span:last-child').textContent = `${state.size} × ${state.size}`;
     $('#zoom-label').textContent = `${Math.round(this.renderer.zoom * 100)}%`;
@@ -625,13 +628,16 @@ class App {
     $('#player-score').textContent = `${Math.floor(this.game.population(1) * 10 + this.game.buildings(1).length * 20 + Object.values(player.resources).reduce((a, b) => a + b, 0) / 10)}`;
     const visibleEnemies = this.game.units(2).filter(u => !u.garrisonedIn && this.game.isVisible(u)).length;
     $('#enemy-score').textContent = visibleEnemies ? `${visibleEnemies} seen` : '—';
-    const objectives = this.network.session ? [{ text: state.options.mode === 'regicide' ? 'Keep your King alive and defeat the enemy King' : state.options.victory === 'standard' ? 'Win by conquest, relics, or Wonder' : 'Eliminate the rival civilization', done: state.status === 'victory' }] : state.scenario ? scenarioObjectives(this.game) : state.options.mode === 'regicide' ? [{text:'Keep your King alive',done:this.game.units(1).some(u=>u.kind==='king')},{text:'Defeat the enemy King',done:!this.game.units(2).some(u=>u.kind==='king')}] : [
+    const objectives = state.options.mode === 'suddenDeath' ? [
+      { text: 'Keep your Town Center standing', done: this.game.buildings(1).some(b => b.kind === 'townCenter') },
+      { text: 'Destroy the enemy Town Center', done: state.status === 'victory' },
+    ] : this.network.session ? [{ text: state.options.mode === 'regicide' ? 'Keep your King alive and defeat the enemy King' : state.options.victory === 'standard' ? 'Win by conquest, relics, or Wonder' : 'Eliminate the rival civilization', done: state.status === 'victory' }] : state.scenario ? scenarioObjectives(this.game) : state.options.mode === 'regicide' ? [{text:'Keep your King alive',done:this.game.units(1).some(u=>u.kind==='king')},{text:'Defeat the enemy King',done:!this.game.units(2).some(u=>u.kind==='king')}] : [
       { text: 'Put your villagers to work', done: Object.values(player.gathered).reduce((a, b) => a + b, 0) >= 20 },
       { text: 'Advance to the Feudal Age', done: player.age >= 2 },
       { text: 'Reach the Imperial Age', done: player.age >= 4 },
       { text: state.options.victory === 'strongholds' ? 'Destroy the rival strongholds' : state.options.victory === 'standard' ? 'Conquest, relics, or Wonder' : 'Eliminate the rival civilization', done: state.status === 'victory' },
     ];
-    if (state.options.victory === 'standard' && !['campaign', 'regicide'].includes(state.options.mode)) {
+    if (state.options.victory === 'standard' && !['campaign', 'regicide', 'suddenDeath'].includes(state.options.mode)) {
       const duration = state.observedVictoryDuration ?? standardVictoryDuration(state);
       for (const owner of [1, 2] as const) for (const kind of ['wonder', 'relic'] as const) {
         const elapsed = state.victoryTimers[owner][kind];
