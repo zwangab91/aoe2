@@ -79,8 +79,8 @@ export type Order =
   | { type: 'patrol'; x: number; y: number; origin: Point; returning: boolean }
   | { type: 'unload'; x: number; y: number; land: Point }
   | { type: 'trade'; home: number; partner: number; returning: boolean; loaded: number }
-  | { type: 'attack' | 'convert'; target: number; lastSeen?: Point }
-  | { type: 'gather' | 'build' | 'repair' | 'garrison' | 'heal' | 'relic' | 'follow' | 'guard' | 'board'; target: number }
+  | { type: 'attack' | 'convert' | 'gather' | 'relic'; target: number; lastSeen?: Point }
+  | { type: 'build' | 'repair' | 'garrison' | 'heal' | 'follow' | 'guard' | 'board'; target: number }
   | { type: 'return'; target: number; resume: number };
 
 export interface Unit extends Point {

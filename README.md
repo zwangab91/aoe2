@@ -56,6 +56,8 @@ To cross an island map, bring a Transport Ship (20 passengers) to the shore, sel
 
 Saves and 30-second autosaves share one browser-local slot. Versions 1–11 migrate to schema 12, retaining units, paid queues, mode, mission, objectives, cargo and previous upgrade state. Scouted enemy buildings retain their last observed appearance under fog and across saves; hidden changes become visible only when revisited. Older saves have no building observation history, so only current sight seeds those memories. The opponent keeps its own explored map and building observations, sends scouts to discover targets, and can land scouting parties on discovered shores. Incoming schema-9 shots retain their original impact rules; new shots use the revised piercing and area damage rules. Older queues keep their former cancellation prices, and legacy research definitions remain loadable. Campaign unlocks are stored separately in this browser. Prototype saves retain the established settlement and Strongholds rules. Start a new match to experience the new standard opening. Touch supports contextual commands, panning, and zoom; mouse and keyboard provide the full control scheme.
 
+Explored resources remain visible under fog. Gatherers and monks remember a resource's last observed position; if it moves into unexplored ground, they check that position instead of tracking its hidden movement. New workers use the saved rally point when the original resource is no longer known.
+
 ## Development
 
 Requires Node.js 22.12+ (or 20.19+) and npm.

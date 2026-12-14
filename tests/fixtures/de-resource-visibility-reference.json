@@ -1,0 +1,86 @@
+{
+  "targetUpdate": 188329,
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Gaia resource FogVisibility flags only. This does not establish native current-DE update timing, ownership exceptions or exhausted-resource graphics."
+  },
+  "fieldDocumentation": {
+    "repository": "Tapsa/AGE",
+    "commit": "cc28cba8df925dccb071163482528872871167e0",
+    "path": "AGE_Frame/Units.cpp",
+    "tooltip": "0   Not visible\n1   Always visible\n2   Visible if alive\n3   Inverted visibility\n4   Check doppelganger"
+  },
+  "resources": {
+    "tree": {
+      "ID": 349,
+      "Name": "FOAK",
+      "FogVisibility": 1
+    },
+    "berries": {
+      "ID": 59,
+      "Name": "FORAG",
+      "FogVisibility": 1
+    },
+    "gold": {
+      "ID": 66,
+      "Name": "GOLDM",
+      "FogVisibility": 1
+    },
+    "stone": {
+      "ID": 102,
+      "Name": "STONM",
+      "FogVisibility": 1
+    },
+    "sheep": {
+      "ID": 594,
+      "Name": "SHEEPG",
+      "FogVisibility": 1
+    },
+    "boar": {
+      "ID": 48,
+      "Name": "BOARX",
+      "FogVisibility": 1
+    },
+    "deer": {
+      "ID": 65,
+      "Name": "DEERX",
+      "FogVisibility": 1
+    },
+    "relic": {
+      "ID": 285,
+      "Name": "RELIC",
+      "FogVisibility": 1
+    },
+    "deepFish": {
+      "ID": 53,
+      "Name": "FISHX",
+      "FogVisibility": 1
+    },
+    "shoreFish": {
+      "ID": 69,
+      "Name": "FISHS",
+      "FogVisibility": 1
+    }
+  },
+  "comparison": {
+    "villager": {
+      "ID": 83,
+      "Name": "VMBAS",
+      "FogVisibility": 0
+    },
+    "militia": {
+      "ID": 74,
+      "Name": "SPRMN",
+      "FogVisibility": 0
+    },
+    "townCenter": {
+      "ID": 109,
+      "Name": "RTWC",
+      "FogVisibility": 0
+    }
+  }
+}

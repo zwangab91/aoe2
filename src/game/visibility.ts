@@ -9,8 +9,16 @@ export function pointVisible(state: GameState, point: Point, viewer: Owner = 1):
   return x >= 0 && y >= 0 && x < state.size && y < state.size && fogFor(state, viewer)[y * state.size + x] === 2;
 }
 
+export function pointExplored(state: GameState, point: Point, viewer: Owner = 1): boolean {
+  const x = Math.floor(point.x), y = Math.floor(point.y);
+  return x >= 0 && y >= 0 && x < state.size && y < state.size && fogFor(state, viewer)[y * state.size + x] > 0;
+}
+
 export function entityVisible(state: GameState, entity: Entity, viewer: Owner = 1): boolean {
-  return entity.entity !== 'resource' && entity.owner === viewer || pointVisible(state, entity, viewer);
+  // Supported Gaia resources have FogVisibility=1 in the pinned DE 147949
+  // extraction. Keep them visible on explored ground, unlike enemy units.
+  // Current-DE ownership exceptions and exact update timing remain unverified.
+  return entity.entity === 'resource' ? pointExplored(state, entity, viewer) : entity.owner === viewer || pointVisible(state, entity, viewer);
 }
 
 export function buildingAppearance(building: Building, state: GameState, viewer: Owner = 1) {

@@ -41,13 +41,13 @@ export function updateAI(game: Game) {
   }
   if (game.capacity(2) - game.reservedPopulation(2) < 3 && game.capacity(2) < game.state.options.populationLimit && !bs.some(b => b.kind === 'house' && b.progress < 1)) build('house');
   if (!has('lumberCamp')) {
-    const tree = game.state.nodes.filter(n => n.kind === 'tree' && n.amount > 0 && game.isExplored(n, 2)).sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0];
+    const tree = game.state.nodes.filter(n => n.kind === 'tree' && n.amount > 0 && game.isVisible(n, 2)).sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0];
     build('lumberCamp', tree);
   } else if (!has('mill') && villagers.length >= 6) {
-    const food = game.state.nodes.filter(n => n.kind === 'berries' && game.isExplored(n, 2)).sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0];
+    const food = game.state.nodes.filter(n => n.kind === 'berries' && game.isVisible(n, 2)).sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0];
     build('mill', food);
   } else if (p.age >= 2 && !has('miningCamp')) {
-    const gold = game.state.nodes.filter(n => n.kind === 'gold' && game.isExplored(n, 2)).sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0]; build('miningCamp', gold);
+    const gold = game.state.nodes.filter(n => n.kind === 'gold' && game.isVisible(n, 2)).sort((a, b) => Math.hypot(a.x-town.x,a.y-town.y)-Math.hypot(b.x-town.x,b.y-town.y))[0]; build('miningCamp', gold);
   }
   const workerTarget = p.age === 1 ? 22 : p.age === 2 ? 32 : p.age === 3 ? 48 : 60;
   const navalMap = ['islands','coastal'].includes(game.state.options.map);
@@ -61,7 +61,7 @@ export function updateAI(game: Game) {
   } else if (villagers.length > 16 && !has('barracks')) build('barracks');
   if (p.age >= 3) for (const kind of ['siegeWorkshop', 'monastery', 'university', 'castle'] as BuildingKind[]) if (!has(kind)) { build(kind); break; }
   // Farms replace exhausted natural food. One worker is reserved per farm.
-  const nearbyFood = game.state.nodes.filter(n => n.resource === 'food' && !['deepFish','shoreFish'].includes(n.kind) && n.amount > 0 && game.isExplored(n, 2) && Math.hypot(n.x-town.x,n.y-town.y) < 19).reduce((sum, n) => sum + n.amount, 0);
+  const nearbyFood = game.state.nodes.filter(n => n.resource === 'food' && !['deepFish','shoreFish'].includes(n.kind) && n.amount > 0 && game.isVisible(n, 2) && Math.hypot(n.x-town.x,n.y-town.y) < 19).reduce((sum, n) => sum + n.amount, 0);
   const farms = bs.filter(b => b.kind === 'farm');
   const urgentAge = nextAge && villagers.length >= workerTarget && p.resources.food < game.cost('tech', nextAge, 2).food!;
   const infrastructure: BuildingKind[] = p.age >= 2 ? ['miningCamp','barracks','archery','blacksmith','stable','market'] : ['lumberCamp','mill'];

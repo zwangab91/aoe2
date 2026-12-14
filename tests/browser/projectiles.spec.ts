@@ -40,7 +40,9 @@ test('battlefield attack commands prepare and launch an arrow that survives savi
   }, ids);
   await expect(page.locator('#selected-hp')).toHaveText('1000 / 1000');
   await page.keyboard.press('Control+s'); await page.reload();
-  await page.getByRole('button', { name: 'Continue saved game' }).click(); await page.keyboard.press('Space');
+  // Pause in the same click event; Playwright may return after the arrow lands.
+  await page.evaluate(() => window.addEventListener('click', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })), { once: true }));
+  await page.getByRole('button', { name: 'Continue saved game' }).click();
   expect(await page.evaluate(() => (window as any).__rts.game.state.projectiles.map((p: any) => p.id))).toEqual([shotId]);
   await page.evaluate(ids => {
     const d = (window as any).__rts; for (let i = 0; i < 7; i++) d.game.tick(.1); d.select([ids.target]);

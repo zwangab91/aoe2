@@ -5,7 +5,7 @@ import { findPath } from './pathfinding';
 import { grantFreeTechnologies, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
-import { entityVisible, fogFor, pointVisible, rememberBuildings } from './visibility';
+import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
 import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile } from './rules';
 import { classDamage, combatStats } from './rules';
 import { BUILDING_WEAPONS, UNIT_WEAPONS } from './ranged-data';
@@ -106,9 +106,9 @@ export class Game {
   isVisible(e: Entity, viewer: Owner = 1): boolean { return entityVisible(this.state, e, viewer); }
   isPointVisible(point: Point, viewer: Owner = 1): boolean { return pointVisible(this.state, point, viewer); }
   isSelectable(e: Entity): boolean {
-    return e.entity === 'resource' ? e.amount > 0 && this.isExplored(e) : e.hp > 0 && this.isVisible(e) && !(e.entity === 'unit' && e.garrisonedIn !== null);
+    return e.entity === 'resource' ? e.amount > 0 && this.isVisible(e) : e.hp > 0 && this.isVisible(e) && !(e.entity === 'unit' && e.garrisonedIn !== null);
   }
-  isExplored(p: Point, viewer: Owner = 1): boolean { const x = Math.floor(p.x), y = Math.floor(p.y); return x >= 0 && y >= 0 && x < this.state.size && y < this.state.size && fogFor(this.state, viewer)[y * this.state.size + x] > 0; }
+  isExplored(p: Point, viewer: Owner = 1): boolean { return pointExplored(this.state, p, viewer); }
   canPlace(kind: BuildingKind, x: number, y: number, owner: Owner = 1): string | null {
     const def = BUILDINGS[kind], half = def.size / 2;
     const requirement = buildingRequirement(kind,owner,this.state); if (requirement) return requirement;
@@ -190,20 +190,23 @@ export class Game {
     return true;
   }
   setOrder(unit: Unit, order: Order, queued = false) {
-    if ((order.type === 'attack' || order.type === 'convert') && !order.lastSeen) {
-      const target = this.get(order.target);
-      if (target && this.isVisible(target, unit.owner)) order = { ...order, lastSeen: { x: target.x, y: target.y } };
-    }
-    if (queued && unit.order.type !== 'idle') { if (unit.orders.length < 100) unit.orders.push(structuredClone(order)); return; }
+    if (queued && unit.order.type !== 'idle') { if (unit.orders.length < 100) unit.orders.push(structuredClone(this.observeOrder(unit, order))); return; }
     if (!queued) unit.orders = [];
     this.transition(unit, order); unit.anchor = { x: unit.x, y: unit.y };
   }
-  private transition(unit: Unit, order: Order) { unit.order = structuredClone(order); unit.path = []; unit.pathTimer = 0; unit.work = 0; unit.attackWindup = null; }
+  private observeOrder(unit: Unit, order: Order): Order {
+    if ((order.type === 'attack' || order.type === 'convert' || order.type === 'gather' || order.type === 'relic') && !order.lastSeen) {
+      const target = this.get(order.target);
+      if (target && this.isVisible(target, unit.owner) && (order.type === 'attack' || order.type === 'convert' || target.entity === 'resource')) return { ...order, lastSeen: { x: target.x, y: target.y } };
+    }
+    return order;
+  }
+  private transition(unit: Unit, order: Order) { unit.order = structuredClone(this.observeOrder(unit, order)); unit.path = []; unit.pathTimer = 0; unit.work = 0; unit.attackWindup = null; }
   private finish(unit: Unit) { this.transition(unit, unit.orders.shift() ?? { type: 'idle' }); unit.anchor = { x: unit.x, y: unit.y }; }
   setStance(ids: number[], stance: Stance) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) { u.stance = stance; u.anchor = { x: u.x, y: u.y }; if (stance === 'noAttack') u.attackWindup = null; } } }
   setFormation(ids: number[], formation: Formation) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === 1) u.formation = formation; } }
   command(ids: number[], point: Point, targetId?: number, attackMove = false, queued = false, mode?: 'garrison' | 'patrol' | 'guard' | 'follow' | 'unload' | 'attackGround') {
-    const target = targetId ? this.get(targetId) : undefined;
+    const candidate = targetId ? this.get(targetId) : undefined, target = candidate && this.isVisible(candidate) ? candidate : undefined;
     const units = ids.map(id => this.get(id)).filter((e): e is Unit => e?.entity === 'unit' && e.owner === 1 && e.hp > 0 && !e.garrisonedIn);
     for (const [i, u] of units.entries()) {
       let order: Order;
@@ -217,11 +220,11 @@ export class Game {
       else if (mode === 'patrol') order = { type: 'patrol', ...point, origin: { x: u.x, y: u.y }, returning: false };
       else if (mode && target && target.entity !== 'resource' && target.owner === 1) order = { type: mode, target: target.id };
       else if (target && isAlive(target) && this.isVisible(target) && target.entity !== 'resource' && target.owner === 2) order = { type: u.kind === 'monk' ? 'convert' : 'attack', target: target.id, lastSeen: { x: target.x, y: target.y } };
-      else if (u.kind === 'monk' && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0 && this.isExplored(target)) order = { type: 'relic', target: target.id };
+      else if (u.kind === 'monk' && target?.entity === 'resource' && target.kind === 'relic' && target.amount > 0) order = { type: 'relic', target: target.id };
       else if (u.kind === 'monk' && target?.entity === 'unit' && target.owner === 1) order = { type: 'heal', target: target.id };
       else if (u.kind === 'monk' && u.relicId && target?.entity === 'building' && target.kind === 'monastery' && target.owner === 1) order = { type: 'relic', target: target.id };
       else if (target?.entity === 'building' && u.kind === (BUILDINGS[target.kind].builder ?? 'villager') && target.owner === 1 && target.progress < 1) order = { type: 'build', target: target.id };
-      else if (target && canGather(u, target) && (target.entity === 'building' && target.autoReseed || isGatherable(target)) && (target.entity === 'resource' ? this.isExplored(target) : this.isVisible(target)) && (target.entity === 'resource' || target.owner === 1)) order = { type: 'gather', target: target.id };
+      else if (target && canGather(u, target) && (target.entity === 'building' && target.autoReseed || isGatherable(target)) && (target.entity === 'resource' || target.owner === 1)) order = { type: 'gather', target: target.id };
       else if (u.kind === 'villager' && target?.entity === 'building' && target.owner === 1 && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
       else if (u.kind === 'villager' && target?.entity === 'unit' && target.owner === 1 && isMechanical(target.kind) && target.hp < target.maxHp) order = { type: 'repair', target: target.id };
       else if (u.carrying > 0 && target?.entity === 'building' && isDropoff(u, target)) order = { type: 'return', target: target.id, resume: 0 };
@@ -236,7 +239,7 @@ export class Game {
       const e = this.get(id);
       if (e?.entity === 'building' && e.owner === 1) {
         if (target && target.entity !== 'resource' && target.owner !== e.owner && this.isVisible(target) && buildingStats(e.kind,this.state.players[e.owner]).attack) e.attackTarget = target.id;
-        else { e.attackTarget = null; e.rally = { ...point }; e.rallyTarget = target?.id ?? null; }
+        else { e.attackTarget = null; e.rally = { x: point.x, y: point.y }; e.rallyTarget = target?.id ?? null; }
       }
       if (e?.entity === 'resource' && e.kind === 'sheep' && e.owner === 1 && e.hp! > 0) e.destination = this.openPoint(point);
     }
@@ -425,6 +428,17 @@ export class Game {
     if (order.type === 'trade') { this.updateTrade(u, order, dt); return; }
     if (!('target' in order)) return;
     const target = this.get(order.target);
+    if ((order.type === 'gather' || order.type === 'relic') && (target?.entity === 'resource' || !target && order.lastSeen)) {
+      if (!target || !this.isVisible(target, u.owner)) {
+        // Losing a moving resource must not reveal its new location or death.
+        // Keep the original command while checking its last observed position.
+        if (!order.lastSeen || this.move(u, order.lastSeen, dt, .8)) {
+          if (u.orders.length || !u.carrying) this.finish(u); else this.returnResources(u, 0);
+        }
+        return;
+      }
+      order.lastSeen = { x: target.x, y: target.y };
+    }
     if (order.type === 'attack' || order.type === 'convert') {
       if (target && target.entity !== 'resource' && target.owner === u.owner) { this.finish(u); return; }
       if (target && !isAlive(target) && this.isVisible(target, u.owner)) { this.finish(u); return; }
@@ -496,7 +510,7 @@ export class Game {
       if (!isDropoff(u, target)) { this.returnResources(u, order.resume); return; }
       if (!this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) return;
       this.deposit(u); if (u.orders.length) { this.finish(u); return; }
-      const source = this.get(order.resume), replacement = source && canGather(u,source) && (source.entity === 'building' && source.autoReseed || isGatherable(source)) ? source : this.nearestResource(u, u.carryKind);
+      const source = this.get(order.resume), replacement = source && this.isVisible(source, u.owner) && canGather(u,source) && (source.entity === 'building' && source.autoReseed || isGatherable(source)) ? source : this.nearestResource(u, u.carryKind);
       this.transition(u, replacement ? { type: 'gather', target: replacement.id } : { type: 'idle' }); return;
     }
     if (order.type === 'gather' && canGather(u, target)) {
@@ -531,7 +545,7 @@ export class Game {
   }
   farmOccupied(id: number, except: number): boolean { return this.state.units.some(u => u.hp > 0 && u.id !== except && (u.order.type === 'gather' && u.order.target === id && u.id < except || u.order.type === 'return' && u.order.resume === id)); }
   nearestResource(u: Unit, kind: Resource): ResourceNode | Building | undefined {
-    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => canGather(u,n) && n.resource === kind && n.amount > 0 && this.isExplored(n, u.owner));
+    const candidates: (ResourceNode | Building)[] = this.state.nodes.filter(n => this.isVisible(n, u.owner) && canGather(u,n) && n.resource === kind && n.amount > 0);
     if (kind === 'food') candidates.push(...this.buildings(u.owner).filter(b => canGather(u,b) && b.progress === 1 && (b.amount > 0 || b.autoReseed && this.canAfford(this.cost('building',b.kind,u.owner),u.owner)) && !this.farmOccupied(b.id, u.id)));
     return candidates.sort((a, b) => entityDistance(u, a) - entityDistance(u, b)).find(e => this.canReach(u,e,1.15,e.entity === 'building' ? BUILDINGS[e.kind].size/2 : 0));
   }
@@ -721,7 +735,7 @@ export class Game {
       const rallyTarget = b.rallyTarget ? this.get(b.rallyTarget) : undefined;
       const route = rallyTarget?.entity === 'building' ? this.tradeRoute(u,rallyTarget) : null;
       if (route) this.setOrder(u,route);
-      else if (rallyTarget && canGather(u,rallyTarget) && isGatherable(rallyTarget)) this.setOrder(u, { type: 'gather', target: rallyTarget.id });
+      else if (rallyTarget && this.isVisible(rallyTarget, u.owner) && canGather(u,rallyTarget) && isGatherable(rallyTarget)) this.setOrder(u, { type: 'gather', target: rallyTarget.id });
       else if (b.rally) this.setOrder(u, { type: 'move', ...this.openPoint(b.rally,u.owner,isShip(u.kind) ? 'water' : 'land') });
       if (b.owner === 1) this.notify(UNITS[u.kind].name + ' ready.', 'success', u);
     } else this.completeResearch(b.owner, job.kind as Tech);

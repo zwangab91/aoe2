@@ -59,7 +59,7 @@ export function readSave(json: string): GameState {
     if (o.type === 'patrol') return !!point(o) && !!point(o.origin) && typeof o.returning === 'boolean';
     if (o.type === 'unload') return !!point(o) && !!point(o.land);
     if (o.type === 'trade') return integer(o.home) && integer(o.partner) && o.home !== o.partner && typeof o.returning === 'boolean' && finite(o.loaded) && o.loaded >= 0 && o.loaded <= 1000;
-    if (o.type === 'attack' || o.type === 'convert') return integer(o.target) && (o.lastSeen === undefined || !!point(o.lastSeen));
+    if (o.type === 'attack' || o.type === 'convert' || o.type === 'gather' || o.type === 'relic') return integer(o.target) && (o.lastSeen === undefined || !!point(o.lastSeen));
     if (!['board', 'gather', 'build', 'attack', 'repair', 'garrison', 'heal', 'convert', 'relic', 'follow', 'guard', 'return'].includes(o.type)) return false;
     return 'target' in o && integer(o.target) && (o.type !== 'return' || integer(o.resume));
   };

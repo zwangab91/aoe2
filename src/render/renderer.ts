@@ -202,8 +202,7 @@ export class Renderer {
       const p = iso(e.x, e.y);
       const sx = (p[0] - camera[0]) * z + this.width / 2, sy = (p[1] - camera[1]) * z + this.height / 2;
       if (sx < -180 || sy < -40 || sx > this.width + 180 || sy > this.height + 180) return false;
-      const fog = state.fog[Math.floor(e.y) * state.size + Math.floor(e.x)];
-      return e.entity === 'memory' || (e.entity === 'resource' ? fog > 0 : game.isVisible(e));
+      return e.entity === 'memory' || game.isVisible(e);
     }).sort((a, b) => {
       const da = a.x + a.y + (a.entity === 'building' || a.entity === 'memory' ? ['farm','fishTrap'].includes(a.kind) ? -15 : BUILDINGS[a.kind].size / 2 - .6 : 0);
       const db = b.x + b.y + (b.entity === 'building' || b.entity === 'memory' ? ['farm','fishTrap'].includes(b.kind) ? -15 : BUILDINGS[b.kind].size / 2 - .6 : 0);
@@ -336,7 +335,7 @@ export class Renderer {
       polygon(ctx, [[p.x, p.y], [p.x + 3.9 * scale, p.y + 2.1 * scale], [p.x, p.y + 4.2 * scale], [p.x - 3.9 * scale, p.y + 2.1 * scale]], color);
       if (f === 1) polygon(ctx, [[p.x, p.y], [p.x + 4 * scale, p.y + 2 * scale], [p.x, p.y + 4 * scale], [p.x - 4 * scale, p.y + 2 * scale]], '#00000070');
     }
-    for (const node of game.state.nodes) if (node.amount > 0 && game.isExplored(node)) {
+    for (const node of game.state.nodes) if (node.amount > 0 && game.isVisible(node)) {
       const p = this.miniPoint(node.x, node.y); ctx.fillStyle = node.kind === 'tree' ? '#3f5b3e' : node.kind === 'gold' ? '#d1b566' : node.kind === 'stone' ? '#b6bc9d' : '#8d7155'; ctx.fillRect(p.x - 1.5, p.y - 1, 3, 3);
     }
     for (const entity of [...game.state.buildings, ...game.state.units, ...hiddenBuildings(game.state)]) if (entity.entity === 'memory' || game.isVisible(entity) && !(entity.entity === 'unit' && entity.garrisonedIn)) {
