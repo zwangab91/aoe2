@@ -25,7 +25,8 @@ export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean
 }
 export function garrisonProfile(kind: BuildingKind, p: Player): GarrisonProfile | undefined {
   const key = kind === 'tower' ? has(p, 'keep') ? 'keep' : has(p, 'guardTower') ? 'guardTower' : 'tower' : kind;
-  return GARRISON_PROFILES[key as GarrisonProfileKey];
+  const profile = GARRISON_PROFILES[key as GarrisonProfileKey];
+  return profile && has(p, 'stronghold') && (kind === 'castle' || kind === 'tower') ? { ...profile, reload: profile.reload * .75 } : profile;
 }
 export const garrisonHealRate = (kind: BuildingKind, p: Player) => (garrisonProfile(kind, p)?.heal ?? 0) * (has(p, 'herbalMedicine') ? HERBAL_MEDICINE_MULTIPLIER : 1);
 
@@ -86,6 +87,11 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
     if (has(p, 'husbandry')) s.speed *= 1.1;
   }
   if (isInfantry(kind) && has(p, 'squires')) s.speed *= 1.1;
+  // DE 188329 scales this bonus by age; the older constant 15% is obsolete.
+  if (isInfantry(kind) && p.civilization === 'celts') s.speed *= 1 + .05 * p.age;
+  // The older extracted effects target Workshop siege and unpacked Trebuchets.
+  if (p.civilization === 'celts' && (d.building === 'siegeWorkshop' || kind === 'trebuchet' && !unit?.packed)) s.cooldown *= .8;
+  if (has(p, 'furorCeltica') && d.building === 'siegeWorkshop') s.hp = Math.round(s.hp * 1.4);
   if ((d.base ?? kind) === 'militia' && has(p, 'gambesons')) s.pierceArmor++;
   if (kind === 'scout' && p.age >= 2) { s.attack += 2; s.speed = 1.55 * (has(p, 'husbandry') ? 1.1 : 1); }
   if ((d.base ?? kind) === 'scout') s.vision = (d.vision ?? 4) + 2 * (p.age - 1);
@@ -166,6 +172,7 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
 }
 export function productionRate(building: BuildingKind, p: Player, type: 'unit' | 'tech', kind?: UnitKind) {
   let rate = p.civilization === 'britons' && building === 'archery' ? 1.1 : 1;
+  if (p.civilization === 'celts' && building === 'siegeWorkshop') rate *= 1.2;
   if (building === 'stable' && has(p, 'chivalry')) rate *= 1.4;
   if (type === 'unit') {
     if (['barracks', 'archery', 'stable', 'castle'].includes(building) && has(p, 'conscription')) rate *= 1.33;
@@ -213,7 +220,7 @@ export function carryCapacity(p: Player, source: ResourceNode | Building, kind: 
 export function gatherRate(p: Player, source: ResourceNode | Building, kind: UnitKind = 'villager'): number {
   if (kind === 'fishingShip') return (source.kind === 'deepFish' ? .49 : source.kind === 'fishTrap' ? .35 : .28) * 1.1 ** count(p, 'fishingLines', 'gillnets');
   switch (source.kind) {
-    case 'tree': return .39 * (1 + count(p, 'doubleBitAxe', 'bowSaw') * .2 + Number(has(p, 'twoManSaw')) * .1);
+    case 'tree': return .39 * (1 + count(p, 'doubleBitAxe', 'bowSaw') * .2 + Number(has(p, 'twoManSaw')) * .1) * (p.civilization === 'celts' ? 1.15 : 1);
     case 'gold': return .38 * (1 + count(p, 'goldMining', 'goldShaftMining') * .15);
     case 'stone': return .36 * (1 + count(p, 'stoneMining', 'stoneShaftMining') * .15);
     case 'berries': return .31 * (p.civilization === 'franks' ? 1.15 : 1);

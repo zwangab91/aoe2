@@ -54,6 +54,8 @@ export const UNIT_COMBAT: Record<Exclude<UnitKind, 'king' | 'commander'>, Combat
   conquistador: {"attacks":{"3":16,"11":0,"17":4,"39":-3},"armors":{"3":1,"4":2,"8":0,"15":0,"19":0,"23":0,"28":0,"31":0}},
   eliteConquistador: {"attacks":{"3":19,"11":2,"17":6,"39":-3},"armors":{"3":2,"4":2,"8":0,"15":0,"19":0,"23":0,"28":0,"31":0}},
   missionary: {"attacks":{},"armors":{"3":0,"4":0,"8":0,"19":0,"25":0,"31":0}},
+  woadRaider: {"attacks":{"4":11,"8":0,"15":0,"21":2,"29":2,"30":0},"armors":{"1":0,"3":1,"4":0,"19":0,"31":0}},
+  eliteWoadRaider: {"attacks":{"4":15,"8":0,"15":0,"21":3,"29":3,"30":0},"armors":{"1":0,"3":1,"4":0,"19":0,"31":0}},
   fishingShip: {"attacks":{},"armors":{"3":1,"4":1,"16":0,"31":0,"34":0}},
   transportShip: {"attacks":{},"armors":{"3":2,"4":0,"16":0,"31":0}},
   tradeCog: {"attacks":{},"armors":{"3":6,"4":0,"16":0,"31":0}},

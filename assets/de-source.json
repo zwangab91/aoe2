@@ -7,7 +7,8 @@
     "britons": 1,
     "franks": 2,
     "byzantines": 7,
-    "spanish": 14
+    "spanish": 14,
+    "celts": 13
   },
   "units": {
     "villager": 83,
@@ -76,7 +77,9 @@
     "dromon": 1795,
     "hulk": 2626,
     "warHulk": 2627,
-    "carrack": 2628
+    "carrack": 2628,
+    "woadRaider": 232,
+    "eliteWoadRaider": 534
   },
   "extraUnits": [
     293,

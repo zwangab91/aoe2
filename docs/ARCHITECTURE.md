@@ -51,7 +51,7 @@ With the development server running, `node scripts/benchmark.mjs` measures a cro
 
 ## Known limitations
 
-- Functional parity is unfinished. The current build supports four partial civilizations and common land/naval systems. Most unique naval units, the full civilization roster, diplomacy, multiplayer teams/larger lobbies, the original DE campaigns, and an editor remain absent.
+- Functional parity is unfinished. The current build supports five partial civilizations and common land/naval systems. Most unique naval units, the full civilization roster, diplomacy, multiplayer teams/larger lobbies, the original DE campaigns, and an editor remain absent.
 - No original-game binary/save/network compatibility. Active land/naval/base-building fixtures use the secondary DE update 188329 snapshot; inherited HD 5.8 fixtures are historical regression evidence. A complete DE build comparison is pending.
 - AI uses independent exploration and building observations, but its strategy is a heuristic rather than the native DE AI. Explored-resource visibility has older DE data support; current-DE ownership and update behavior remain unvalidated. Pathfinding, placement and landing reachability still consult the global collision map. Counter selection, coordinated siege, retreat and difficulty matching remain incomplete.
 - Terrain elevation, projectile travel/collision, exact accuracy/conversion distributions, formation cohesion, and original pathfinding behavior remain incomplete.

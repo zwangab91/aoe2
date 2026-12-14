@@ -6,7 +6,8 @@
     "data/trees/BRITONS.json",
     "data/trees/FRANKS.json",
     "data/trees/BYZANTINES.json",
-    "data/trees/SPANISH.json"
+    "data/trees/SPANISH.json",
+    "data/trees/CELTS.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -225,7 +226,12 @@
     "tech:greekFire": "img/Tech/33.png",
     "unit:hulk": "img/Unit/566.png",
     "unit:warHulk": "img/Unit/565.png",
-    "unit:carrack": "img/Unit/567.png"
+    "unit:carrack": "img/Unit/567.png",
+    "unit:woadRaider": "img/Unit/47.png",
+    "unit:eliteWoadRaider": "img/Unit/475.png",
+    "tech:stronghold": "img/Tech/33.png",
+    "tech:furorCeltica": "img/Tech/107.png",
+    "tech:eliteWoadRaider": "img/Unit/475.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1192,6 +1198,29 @@
       "node_id": 2628,
       "picture_index": 567,
       "name": "Carrack"
+    },
+    "unit:woadRaider": {
+      "node_id": 232,
+      "picture_index": 47,
+      "name": "Woad Raider"
+    },
+    "unit:eliteWoadRaider": {
+      "node_id": 534,
+      "picture_index": 475,
+      "name": "Elite Woad Raider"
+    },
+    "tech:stronghold": {
+      "node_id": 482,
+      "picture_index": 33,
+      "name": "Stronghold"
+    },
+    "tech:furorCeltica": {
+      "node_id": 5,
+      "picture_index": 107,
+      "name": "Furor Celtica"
+    },
+    "tech:eliteWoadRaider": {
+      "upgradeTo": "eliteWoadRaider"
     }
   },
   "missing": [

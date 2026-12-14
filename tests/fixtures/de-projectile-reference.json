@@ -1961,6 +1961,16 @@
     "carrack": {
       "ID": 2628,
       "radius": 0.5
+    },
+    "woadRaider": {
+      "ID": 232,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteWoadRaider": {
+      "ID": 534,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
     }
   },
   "provisionalFlight": {

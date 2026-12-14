@@ -2,7 +2,7 @@ import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './sce
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
 import { findPath } from './pathfinding';
-import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
+import { grantFreeTechnologies, constructionRate, isMonk, productionRate, adjustedCost, attackDamage, buildingStats, buildingRequirement, canBoard, isRam, carryCapacity, cargoCapacity, canGather, isDropoff, isInfantry, isMechanical, isShip, farmFood, gatherRate, isGatherable, refreshStats, resolvedUnit, upgradedUnit, techRequirement, unitRequirement, unitStats } from './rules';
 import { updateAI } from './opponent';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
@@ -358,7 +358,7 @@ export class Game {
     this.updateProjectiles(dt);
     for (const b of this.state.buildings) if (b.hp > 0 && b.progress === 1) this.updateBuilding(b, dt);
     for (const u of this.state.units) if (u.hp > 0) this.updateUnit(u, dt);
-    this.updateAnimals(dt); this.separateUnits(); this.cleanup();
+    this.updateCastleHealing(dt); this.updateAnimals(dt); this.separateUnits(); this.cleanup();
     this.state.fogTimer -= dt;
     if (this.state.fogTimer <= 0) { this.updateFog(); this.state.fogTimer = .35; }
     else { rememberBuildings(this.state); rememberBuildings(this.state, 2); }
@@ -768,14 +768,25 @@ export class Game {
     } else this.completeResearch(b.owner, job.kind as Tech, true);
     b.queue.shift();
   }
+  private updateCastleHealing(dt: number) {
+    // Stronghold's older Castle task records 30 HP/minute and range 7.
+    // Center distance, no stacking, and ungarrisoned infantry are this engine's
+    // explicit interpretation; native current-build geometry is unverified.
+    const castles = this.state.buildings.filter(b => b.kind === 'castle' && b.hp > 0 && b.progress === 1 && this.state.players[b.owner].techs.includes('stronghold'));
+    if (!castles.length) return;
+    for (const u of this.state.units) if (u.hp > 0 && u.hp < u.maxHp && !u.garrisonedIn && isInfantry(u.kind) && castles.some(b => b.owner === u.owner && distance(b, u) <= 7)) u.hp = Math.min(u.maxHp, u.hp + .5 * dt);
+  }
   private updateAnimals(dt: number) {
     for (const n of this.state.nodes) {
       if (!['sheep', 'boar', 'deer'].includes(n.kind) || n.amount <= 0) continue;
       if ((n.hp ?? 0) <= 0) { n.amount = Math.max(0, n.amount - dt * (n.kind === 'sheep' ? .25 : .4)); continue; }
       let destination = n.destination;
       if (n.kind === 'sheep') {
-        const near = this.state.units.filter(u => !u.garrisonedIn && u.hp > 0 && distance(u, n) < 3).sort((a, b) => distance(a, n) - distance(b, n))[0];
-        if (near) n.owner = near.owner;
+        const protectedByCelt = n.owner && this.state.players[n.owner].civilization === 'celts' && this.state.units.some(u => u.owner === n.owner && !u.garrisonedIn && u.hp > 0 && distance(u, n) < (unitStats(u.kind, this.state.players[u.owner]).vision ?? (u.kind === 'villager' ? 4 : 6)));
+        if (!protectedByCelt) {
+          const near = this.state.units.filter(u => !u.garrisonedIn && u.hp > 0 && distance(u, n) < 3).sort((a, b) => distance(a, n) - distance(b, n))[0];
+          if (near) n.owner = near.owner;
+        }
       }
       const target = n.target ? this.get(n.target) : undefined;
       if (n.kind === 'boar' && target?.entity === 'unit' && target.hp > 0 && !target.garrisonedIn && distance(n, target) < 15) {

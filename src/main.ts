@@ -488,7 +488,7 @@ class App {
   }
   showTechTree(civilization:Civilization=this.game.state.players[1].civilization,filter:BuildingKind|'all'='all') {
     this.openDialog(technologyTree(this.game,civilization,filter),'tech-tree');
-    requestAnimationFrame(()=>connectTechnologyTree());
+    requestAnimationFrame(()=>connectTechnologyTree(filter!=='all'));
   }
   showResult() {
     const victory = this.game.state.status === 'victory', player = this.game.state.players[1], scenario=this.game.state.scenario;

@@ -59,6 +59,23 @@ test('either human can pay for training, cancel, and issue orders; retries never
   assert.equal(v.order.type, 'move');
 });
 
+test('a Celt guest trains its own Woad Raiders through the authority and receives the correct private view', () => {
+  const f = setup(); f.action(f.guest, { type: 'civilization', civilization: 'celts' });
+  const game = f.start(), p = game.state.players[2]; p.age = 3;
+  const town = game.buildings(2).find(b => b.kind === 'townCenter')!;
+  const castle = game.addBuilding('castle', 2, town.x + 7, town.y);
+  game.state.nodes = []; game.state.terrain.fill(0); game.rebuildGrid();
+  const food = p.resources.food, gold = p.resources.gold;
+  assert.equal(f.action(f.guest, { type: 'command', id: 'woad', command: { type: 'train', id: castle.id, kind: 'woadRaider' } }), null);
+  assert.match(f.action(f.host, { type: 'command', id: 'foreign-woad', command: { type: 'train', id: castle.id, kind: 'woadRaider' } })!, /own living/);
+  f.advance(6.1);
+  const unit = game.units(2).find(u => u.kind === 'woadRaider')!; assert.ok(unit);
+  assert.equal(p.resources.food, food - 70); assert.equal(p.resources.gold, gold - 25);
+  const guest = f.streams[1].received.state!, host = f.streams[0].received.state!;
+  assert.equal(guest.players[1].civilization, 'celts'); assert.equal(guest.units.find(u => u.id === unit.id)?.owner, 1);
+  assert.equal(host.units.some(u => u.id === unit.id), false, 'unseen enemy army remains hidden');
+});
+
 test('shared pause and dropped streams freeze time; reconnect preserves queues, seat and fog', () => {
   const f = setup(), game = f.start(), town = game.buildings(2).find(b => b.kind === 'townCenter')!;
   f.action(f.guest, { type: 'command', id: 'train', command: { type: 'train', id: town.id, kind: 'villager' } });

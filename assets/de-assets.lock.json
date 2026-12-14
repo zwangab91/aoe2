@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 13352,
-  "pages": 247,
-  "packSha256": "cb9634473d64df4d42ecac8b150720cb8be031cccbc473bdb880200bc4fdb365",
+  "frames": 13450,
+  "pages": 254,
+  "packSha256": "49e90fd8ae951ee6434dcb913012538ba78a916ba674dfbe414529cfd4987da8",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
@@ -43,6 +43,16 @@
       "path": "b-byza-age3-0.e02c489ce7.webp",
       "bytes": 49466,
       "sha256": "67b77e916e1fddc5f02ea32385b0ff4de9657e6de1a681fc77b6620a3fb120dc"
+    },
+    {
+      "path": "b-celt-age3-0-mask.f87d8ea4f1.webp",
+      "bytes": 6980,
+      "sha256": "14573cfab2daafbf02e9498a6966b269eec5913ea5511977ee514566290ca321"
+    },
+    {
+      "path": "b-celt-age3-0.3f861eb843.webp",
+      "bytes": 39166,
+      "sha256": "3e6a4d47350424298957b60a6d2e8acb3958de3da3c37a5ec7aaff970d6158a6"
     },
     {
       "path": "b-dark-age1-0-mask.e7d71843c4.webp",
@@ -228,6 +238,11 @@
       "path": "source/byzantines.json",
       "bytes": 195251,
       "sha256": "396bb62672b2c6579977c9c55cc09f8d42af63b58d573a16d0056388f133518f"
+    },
+    {
+      "path": "source/celts.json",
+      "bytes": 195247,
+      "sha256": "8a8143e598e82ee3f4699c4c7689194e0686feafdc93f4a3e523ebc1bda21ae7"
     },
     {
       "path": "source/franks.json",
@@ -1308,6 +1323,66 @@
       "path": "u_inf_twohandedswordsman_walkA-0.e8b670259c.webp",
       "bytes": 79222,
       "sha256": "43033a0c0ddc165fe26eb909762e159da993b21cb9e2753201e651e4a9edd0a2"
+    },
+    {
+      "path": "u_inf_woadraider_attackA-0-mask.cc5a1f3470.webp",
+      "bytes": 10788,
+      "sha256": "777d7642d0bd7a60728494fb1bd60a78f13d70d770a65d38b1bb60f0935d920d"
+    },
+    {
+      "path": "u_inf_woadraider_attackA-0.91424ceb39.webp",
+      "bytes": 20398,
+      "sha256": "61edf01a3bba570db3e6e7b612123f17cee05b4ee50a0f2f3e568061b21b195f"
+    },
+    {
+      "path": "u_inf_woadraider_elite_attackA-0-mask.6b97076600.webp",
+      "bytes": 14076,
+      "sha256": "e669e721d8fbabfa92f77e1e00fb04f4f18ea5404226e4c74e111cadc344979b"
+    },
+    {
+      "path": "u_inf_woadraider_elite_attackA-0.3794d4e4a0.webp",
+      "bytes": 21994,
+      "sha256": "cc0a75c9e32bfb96f1669bc0f4b2fc76883c321f9dbbbce38a400f38332e0bdb"
+    },
+    {
+      "path": "u_inf_woadraider_elite_idleA-0-mask.5c438c66b7.webp",
+      "bytes": 4700,
+      "sha256": "6c4f88d7d4eea3a60bcaafc8a097a37ec1eee2e75cd9a7ca17251438685f34c8"
+    },
+    {
+      "path": "u_inf_woadraider_elite_idleA-0.40390f9f88.webp",
+      "bytes": 6802,
+      "sha256": "7b2673a33985c21a65af69681c8a98c3dda1fd1dc6a05592844352ec8cef1c42"
+    },
+    {
+      "path": "u_inf_woadraider_elite_walkA-0-mask.87ef4e554e.webp",
+      "bytes": 13284,
+      "sha256": "751948b88e2910fce2a4cbc66303460bacd97d47e8467b1087733ba5b6bd338a"
+    },
+    {
+      "path": "u_inf_woadraider_elite_walkA-0.a5c59d8ea9.webp",
+      "bytes": 18024,
+      "sha256": "6d5ca0f642da707a9bbe4cf586548d64e18bba7cc1f753243d3949c456b2a0d1"
+    },
+    {
+      "path": "u_inf_woadraider_idleA-0-mask.13408c26f0.webp",
+      "bytes": 3722,
+      "sha256": "0094a064f3deeba25decc5fa940cc6d060fa4d4dc538439c0cae48674c01cf88"
+    },
+    {
+      "path": "u_inf_woadraider_idleA-0.168ec8d2ed.webp",
+      "bytes": 6304,
+      "sha256": "d8af7acb3feb78021a4c49cd82893da9b93524587368475b4847938439e17ead"
+    },
+    {
+      "path": "u_inf_woadraider_walkA-0-mask.83042af35c.webp",
+      "bytes": 10090,
+      "sha256": "79c726b2e63d2e44e162462685661962da40b494e44ded32ff41a478ba0fa200"
+    },
+    {
+      "path": "u_inf_woadraider_walkA-0.9654a3d5fe.webp",
+      "bytes": 17410,
+      "sha256": "fa0777ce698ea9f5072bba812f8cc5c959285603b623ff42c579f578d9494517"
     },
     {
       "path": "u_misc_relic-0.3d3029e936.webp",

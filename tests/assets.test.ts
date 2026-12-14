@@ -12,7 +12,7 @@ test('curated asset coverage is explicit and the receipt is pinned to one genera
  assert.equal(source.commit,lock.commit);assert.match(lock.commit,/^[a-f0-9]{40}$/);assert.equal(source.generation,lock.generation);
  assert.deepEqual(Object.keys(UNITS).filter(k=>!(k in source.units)),['king','commander']);
  assert.deepEqual(Object.keys(BUILDINGS).filter(k=>!(k in source.buildings)),['farm']); // Farm uses the actual terrain texture.
- assert.ok(source.terrain.includes('g_fm1'));assert.equal(Object.keys(source.units).length,67);
+ assert.ok(source.terrain.includes('g_fm1'));assert.equal(Object.keys(source.units).length,69);
  assert.equal(new Set(lock.files.map((f:any)=>f.path)).size,lock.files.length);
  for(const f of lock.files){assert.ok(f.bytes>0);assert.match(f.sha256,/^[a-f0-9]{64}$/);assert.ok(!f.path.includes('..')&&!f.path.startsWith('/'));}
 });

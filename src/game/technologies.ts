@@ -119,4 +119,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   greekFire: { name: 'Greek Fire', description: 'Fire Ships gain +1 range. Dromons and Bombard Towers deal damage over a larger area.', building: 'castle', age: 3, civilization: 'byzantines', cost: { food: 250, gold: 300 }, time: 40 },
   inquisition: {"name":"Inquisition","description":"Monks and Missionaries convert faster. Missionaries gain +1 range.","building":"castle","age":3,"civilization":"spanish","cost":{"food":100,"gold":300},"time":40},
   supremacy: {"name":"Supremacy","description":"Villagers gain +40 HP, +6 attack and +2 melee/pierce armor.","building":"castle","age":4,"civilization":"spanish","cost":{"food":400,"gold":250},"time":60},
+  eliteWoadRaider: {"name":"Elite Woad Raider","description":"Upgrades existing and newly trained Woad Raiders.","building":"castle","age":4,"civilization":"celts","upgradeFrom":"woadRaider","upgradeTo":"eliteWoadRaider","cost":{"food":1000,"gold":800},"time":45},
+  stronghold: {"name":"Stronghold","description":"Castles and Watch Towers fire 33% faster. Castles heal nearby infantry within 7 tiles.","building":"castle","age":3,"civilization":"celts","cost":{"food":250,"gold":200},"time":30},
+  furorCeltica: {"name":"Furor Celtica","description":"Siege Workshop units gain 40% hit points.","building":"castle","age":4,"civilization":"celts","cost":{"food":750,"gold":450},"time":50},
 };

@@ -26,11 +26,15 @@ export function technologyTree(game:Game,civilization:Civilization,filter:Buildi
  }).join('');
  return `<div class="modal-heading tree-heading"><span class="eyebrow">CIVILIZATIONS & ADVANCEMENT</span><h2 id="dialog-title">Technology tree</h2><button class="icon-button dialog-close" data-action="close" aria-label="Close technology tree">${icon('close')}</button></div><div class="tree-layout"><aside class="tree-sidebar"><label>CIVILIZATION<select id="tree-civilization">${Object.entries(CIVILIZATIONS).map(([id,c])=>`<option value="${id}" ${id===civilization?'selected':''}>${c.name}</option>`).join('')}</select></label><p class="civilization-bonuses">${civ.description}</p><label>BUILDING<select id="tree-building"><option value="all">All branches</option>${Object.entries(BUILDINGS).map(([id,b])=>`<option value="${id}" ${id===filter?'selected':''}>${b.name}</option>`).join('')}</select></label><div class="tree-key"><span><i class="key-unit"></i>Unit</span><span><i class="key-tech"></i>Technology</span><span><i class="key-done"></i>Researched</span><span>× Unavailable</span></div><p id="tree-info" aria-live="polite">Select a card for its effects and requirements. Lines connect prerequisite technologies and unit upgrades.</p></aside><div class="tree-scroll" tabindex="0" aria-label="Technology branches; scroll to explore"><div class="tree-content"><div class="tree-age-head">${AGE_NAMES.map((age,i)=>`<div><span>${['I','II','III','IV'][i]}</span>${age}</div>`).join('')}</div><svg class="tree-connections" aria-hidden="true"></svg>${branches||'<p class="tree-empty">This building has no production or research branch.</p>'}</div></div></div>`;
 }
-export function connectTechnologyTree() {
+export function connectTechnologyTree(focusFirstAge=false) {
  const root=document.querySelector<HTMLElement>('.tree-content'),svg=document.querySelector<SVGSVGElement>('.tree-connections');if(!root||!svg)return;
  const r=root.getBoundingClientRect(),nodes=new Map<string,HTMLElement>();root.querySelectorAll<HTMLElement>('[data-node]').forEach(n=>nodes.set(n.dataset.node!,n));
  svg.setAttribute('width',String(root.scrollWidth));svg.setAttribute('height',String(root.scrollHeight));
  const paths:string[]=[];
  for(const node of nodes.values())for(const parent of (node.dataset.parents??'').split(' ')){const from=nodes.get(parent);if(!from)continue;const a=from.getBoundingClientRect(),b=node.getBoundingClientRect();const x1=a.right-r.left,y1=a.top+a.height/2-r.top,x2=b.left-r.left,y2=b.top+b.height/2-r.top;paths.push(`<path d="M${x1},${y1} C${x1+24},${y1} ${x2-24},${y2} ${x2},${y2}"/>`);}
  svg.innerHTML=paths.join('');
+ if(focusFirstAge){
+  const scroll=root.parentElement,cell=Array.from(root.querySelectorAll<HTMLElement>('.tree-age-cell')).find(c=>c.querySelector('.tree-node'));
+  if(scroll&&cell&&scroll.scrollWidth>scroll.clientWidth)scroll.scrollLeft=Math.max(0,cell.getBoundingClientRect().left-r.left-20);
+ }
 }

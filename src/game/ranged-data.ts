@@ -115,6 +115,8 @@ export const UNIT_RADII: Record<Exclude<UnitKind, 'king' | 'commander'>, number>
   hulk: 0.5,
   warHulk: 0.5,
   carrack: 0.5,
+  woadRaider: 0.2,
+  eliteWoadRaider: 0.2,
 };
 
 // Dromon: DE 147949 count/spawn. Hulk: corroborated count, chosen spawn area. Native release geometry is unverified.
