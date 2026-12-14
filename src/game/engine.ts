@@ -157,7 +157,7 @@ export class Game {
     if (def.building !== b.kind) return 'Select the correct production building.';
     const error = unitRequirement(kind, p); if (error) return error;
     if (b.queue.length >= 15) return 'Production queue is full.';
-    if (this.population(b.owner) >= this.capacity(b.owner)) return 'Population limit reached. Build another house.';
+    // Housing pauses production progress, not purchases into the queue.
     const paidCost = this.cost('unit', kind, b.owner);
     if (!this.pay(paidCost, b.owner)) return 'Not enough resources.';
     const rate = productionRate(b.kind, p, 'unit', kind);

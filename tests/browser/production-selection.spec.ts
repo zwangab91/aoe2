@@ -54,7 +54,7 @@ test('global queue tracks separate production buildings, preserves focus, naviga
   expect(await page.evaluate(() => (window as any).__rts.game.state.players[1].techs)).toContain('fletching');
 });
 
-test('global queue shows the population block and resumes after housing is available', async ({ page }) => {
+test('train buttons accept housed orders, explain the wait, refund, save and resume when housing is available', async ({ page }) => {
   await begin(page);
   const id = await page.evaluate(() => {
     const d = (window as any).__rts, g = d.game;
@@ -62,19 +62,37 @@ test('global queue shows the population block and resumes after housing is avail
     const town = g.buildings(1).find((b: any) => b.kind === 'townCenter');
     g.state.buildings = g.state.buildings.filter((b: any) => b.owner !== 1 || b.id === town.id);
     for (let i = 0; i < 5; i++) g.addUnit('villager', 1, 20 + i, 40);
-    const house = g.addBuilding('house', 1, 30, 40); const error = g.train(town.id, 'villager'); if (error) throw new Error(error);
-    g.deleteEntity(house.id); g.tick(.1); d.select([]); return town.id;
+    g.rebuildGrid(); d.select([town.id]); return town.id;
   });
+  const train = page.getByRole('button', { name: 'Train villager', exact: true });
+  await expect(train).toBeEnabled(); await train.hover();
+  await expect(page.locator('#command-tooltip')).toContainText('Queued units wait for population space.');
+  await expect(train).toHaveAttribute('aria-description', /wait for population space/);
+  await train.click(); await train.click();
+  expect(await page.evaluate(() => (window as any).__rts.game.state.players[1].resources.food)).toBe(9900);
   const job = page.locator(`#global-queue [data-kind="${id}"]`);
   await expect(job).toHaveAccessibleName(/Population limit/);
   await expect(job).toHaveClass(/queue-blocked/);
   await expect(job.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await page.evaluate(() => { for (let i = 0; i < 100; i++) (window as any).__rts.game.tick(.1); });
+  await expect(job.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await page.locator('.queue-item').last().click();
+  expect(await page.evaluate(() => (window as any).__rts.game.state.players[1].resources.food)).toBe(9950);
+  await page.keyboard.press('Control+s'); await page.reload();
+  await page.evaluate(() => window.addEventListener('click', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })), { once: true }));
+  await page.getByRole('button', { name: 'Continue saved game' }).click();
+  await expect(job).toHaveAccessibleName(/Population limit/);
+  expect(await page.evaluate(id => (window as any).__rts.game.get(id).queue, id)).toMatchObject([{ kind: 'villager', elapsed: 0, paidCost: { food: 50 } }]);
+  await page.evaluate(id => (window as any).__rts.select([id]), id); await train.hover();
+  await expect(page.locator('#command-tooltip')).toContainText('Queued units wait for population space.');
   await page.evaluate(() => {
     const g = (window as any).__rts.game; g.addBuilding('house', 1, 30, 40);
     for (let i = 0; i < 251; i++) g.tick(.1);
   });
   await expect(page.locator('#global-queue')).toBeHidden();
   expect(await page.evaluate(() => (window as any).__rts.game.population(1))).toBe(6);
+  await train.hover(); await expect(page.locator('#command-tooltip')).not.toContainText('wait for population space');
+  await expect(train).toBeEnabled();
 });
 
 test('group portraits include every unit, show live damage and upgrades, and work in portrait layout', async ({ page }) => {

@@ -42,9 +42,11 @@ test('training queues ahead of housing, takes 25 game seconds, and pauses when h
   assert.equal(g.train(tc.id,'villager'),null);assert.equal(g.train(tc.id,'villager'),null);
   advance(g,24);assert.equal(g.population(1),4);
   advance(g,1);assert.equal(g.population(1),5);assert.equal(tc.queue.length,2);
-  assert.match(g.train(tc.id,'villager')!,/Population/);advance(g,30);assert.equal(g.population(1),5);
+  assert.equal(g.train(tc.id,'villager'),null);assert.equal(g.state.players[1].resources.food,0);
+  advance(g,30);assert.equal(g.population(1),5);assert.equal(tc.queue.length,3);assert.equal(tc.queue[0].elapsed,0);
   g.addBuilding('house',1,30,50);advance(g,25);assert.equal(g.population(1),6);
-  assert.equal(g.cancelProduction(tc.id,0),true);assert.equal(g.state.players[1].resources.food,100);
+  assert.equal(g.cancelProduction(tc.id,0),true);assert.equal(g.state.players[1].resources.food,50);
+  assert.equal(g.cancelProduction(tc.id,0),true);assert.equal(g.state.players[1].resources.food,100);assert.equal(tc.queue.length,0);
 });
 
 test('villagers gather at standard rates, carry to matching drop-offs, and resume',()=>{

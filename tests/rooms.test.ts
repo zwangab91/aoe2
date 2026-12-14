@@ -59,6 +59,21 @@ test('either human can pay for training, cancel, and issue orders; retries never
   assert.equal(v.order.type, 'move');
 });
 
+test('a housed guest queues once through retries and the authority resumes production after housing', () => {
+  const f = setup(), game = f.start(), town = game.buildings(2).find(b => b.kind === 'townCenter')!;
+  game.state.nodes = []; game.state.terrain.fill(0); game.addUnit('villager', 2, town.x + 4, town.y + 4); game.rebuildGrid();
+  assert.equal(game.population(2), game.capacity(2)); const food = game.state.players[2].resources.food;
+  const order = { type: 'command', id: 'housed-villager', command: { type: 'train', id: town.id, kind: 'villager' } };
+  assert.equal(f.action(f.guest, order), null); assert.equal(f.action(f.guest, order), null);
+  assert.equal(town.queue.length, 1); assert.equal(game.state.players[2].resources.food, food - 50); f.advance(2);
+  assert.equal(town.queue[0].elapsed, 0);
+  const view = f.streams[1].received.state!;
+  assert.equal(view.buildings.find(b => b.id === town.id)!.queue[0].elapsed, 0); assert.equal(view.players[1].resources.food, food - 50);
+  game.addBuilding('house', 2, town.x + 8, town.y + 8); game.rebuildGrid(); f.advance(15);
+  assert.equal(game.population(2), 6); assert.equal(town.queue.length, 0); assert.equal(game.state.players[2].resources.food, food - 50);
+  assert.equal(f.action(f.guest, order), null); assert.equal(town.queue.length, 0, 'late retry cannot create a second purchase');
+});
+
 test('a Celt guest trains its own Woad Raiders through the authority and receives the correct private view', () => {
   const f = setup(); f.action(f.guest, { type: 'civilization', civilization: 'celts' });
   const game = f.start(), p = game.state.players[2]; p.age = 3;

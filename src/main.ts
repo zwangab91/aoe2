@@ -680,7 +680,7 @@ class App {
     if (this.tooltipButton !== button) this.tooltipButton?.removeAttribute('aria-describedby');
     this.tooltipButton = button; button.setAttribute('aria-describedby', 'command-tooltip');
     const tooltip = $('#command-tooltip'), reason = button.querySelector<HTMLElement>('.command-lock');
-    const content = `<strong>${escape(button.getAttribute('aria-label')!)}${button.dataset.hotkey ? `<kbd>${escape(button.dataset.hotkey)}</kbd>` : ''}</strong><div class="tooltip-cost">${button.querySelector('.command-cost')?.innerHTML ?? ''}</div><p>${escape(button.dataset.description ?? '')}</p>${reason && !reason.hidden ? `<p class="tooltip-requirement">${escape(reason.textContent ?? '')}</p>` : ''}`;
+    const content = `<strong>${escape(button.getAttribute('aria-label')!)}${button.dataset.hotkey ? `<kbd>${escape(button.dataset.hotkey)}</kbd>` : ''}</strong><div class="tooltip-cost">${button.querySelector('.command-cost')?.innerHTML ?? ''}</div><p>${escape(button.dataset.description ?? '')}</p>${reason && !reason.hidden ? `<p class="tooltip-requirement">${escape(reason.textContent ?? '')}</p>` : ''}${button.dataset.queueWait ? `<p class="tooltip-requirement">${escape(button.dataset.queueWait)}</p>` : ''}`;
     if (content !== this.tooltipContent) { this.tooltipContent = content; tooltip.innerHTML = content; deUI.hydrate(tooltip); }
     tooltip.hidden = false;
     tooltip.style.bottom = `${window.innerHeight - $('.command-deck').getBoundingClientRect().top + 8}px`;
@@ -746,14 +746,14 @@ class App {
         else if (action === 'train') error = unitRequirement(kind as UnitKind,player) ?? '';
         else error = buildingRequirement(kind as BuildingKind,1,this.game.state) ?? '';
         if (!error && !this.game.canAfford(this.game.cost(action === 'build' ? 'building' : action === 'train' ? 'unit' : 'tech', kind as UnitKind))) error = 'Need resources';
-        if (!error && action === 'train' && this.game.population(1) >= this.game.capacity(1)) error = 'Build houses';
         if (!error && action !== 'build' && entity?.entity === 'building' && entity.queue.length >= 15) error = 'Queue full';
         if (this.game.state.status !== 'playing') error = 'Battle ended';
       }
       if (action === 'trade-buy' && !this.game.canAfford({gold:this.game.marketPrice(kind as 'food',true)})) error = 'Need gold';
       if (action === 'trade-sell' && !this.game.canAfford({[kind]:100})) error = 'Need resources';
       button.disabled = !!error;
-      button.setAttribute('aria-description', [button.dataset.description, error].filter(Boolean).join(' '));
+      button.dataset.queueWait = !error && action === 'train' && this.game.population(1) >= this.game.capacity(1) ? 'Queued units wait for population space.' : '';
+      button.setAttribute('aria-description', [button.dataset.description, error, button.dataset.queueWait].filter(Boolean).join(' '));
       button.classList.toggle('command-active', (action === 'stance' && entity?.entity === 'unit' && entity.stance === kind) || (action === 'formation' && entity?.entity === 'unit' && entity.formation === kind));
       const lock = button.querySelector<HTMLElement>('.command-lock')!; lock.hidden = !error; lock.textContent = error;
     }
