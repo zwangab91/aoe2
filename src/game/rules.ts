@@ -19,6 +19,7 @@ export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].clas
 export const cargoCapacity = (kind: UnitKind, _p: Player) => UNITS[kind].cargo ?? 0;
 export const canBoard = (passenger: Unit, carrier: Unit) => passenger.id !== carrier.id && passenger.owner === carrier.owner && !passenger.garrisonedIn && !carrier.garrisonedIn && !passenger.cargo.length && (carrier.kind === 'transportShip' ? !isShip(passenger.kind) : isRam(carrier.kind) && isInfantry(passenger.kind));
 export const isGate = (kind: BuildingKind) => kind === 'gate' || kind === 'palisadeGate';
+export const isAnimalCarcass = (node: Pick<ResourceNode, 'kind' | 'hp'>) => ['sheep', 'boar', 'deer'].includes(node.kind) && (node.hp ?? 1) <= 0;
 export function canGarrisonKind(unit: UnitKind, building: BuildingKind): boolean {
   const unitClass = UNITS[unit].class;
   return !!BUILDINGS[building].garrison && !['siege', 'ship', 'trade'].includes(unitClass)

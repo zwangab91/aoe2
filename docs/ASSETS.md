@@ -8,7 +8,7 @@ Source: [AoE2 Replays](https://github.com/sk8erlucas/aoe2-replays/tree/88bcd1de9
 
 - `assets/de-source.json` records the source pin, entity-ID mapping, selected terrain, and missing categories.
 - `scripts/curate-de-assets.mjs` downloads static JSON/WebP only, checks generation compatibility and WebP signatures, extracts the referenced frame subset, and checks SHA-256 integrity against `assets/de-assets.lock.json`.
-- The current selection has **15,504 frames, 314 atlas pages, and 634 source files** including base/color-mask pages, terrain and manifests: **41,870,628 bytes** before the generated subset manifest.
+- The current selection has **15,552 frames, 317 atlas pages, and 638 source files** including base/color-mask pages, terrain and manifests: **41,902,950 bytes** before the generated subset manifest.
 - `public/de-assets/` is deliberately gitignored. Run `npm run assets:de` to reproduce it, then `npm run build`. No API key, game installation or paid generation service is needed.
 - In this Cloud environment, Node 24 needs `NODE_USE_ENV_PROXY=1 npm run assets:de` to use the configured network proxy. Normal direct internet connections need no extra variable.
 - Re-running verifies cached bytes. An importer/source selection change must deliberately run the affected `node scripts/curate-de-assets.mjs --update-lock` or `node scripts/curate-de-ui.mjs --update-lock` after review; unexpected source file hashes still fail.
@@ -79,3 +79,8 @@ Japanese curation adds architecture civilization 5 and Samurai/Elite Samurai spr
 
 
 Palisade Gate curation adds building 792 and picture-index 44 from the existing pins. Two additional frames provide native posts and a central panel across all eight supported architecture mappings. Existing atlas pages already contain both frames, so all 634 world files were reused; one UI portrait was downloaded. Open gates omit the central panel using the shared gate adapter. Native opening animation, rotation and multipart footprints remain unimplemented.
+
+
+The animal-carcass extension uses the same source commit and atlas generation. DE 147949 unit associations identify deer 65 → carcass 43, boar 48 → carcass 356, and sheep 594 → carcass 595; the newer primary tech-tree source omits wildlife. The corresponding three atlas pages contain 48 static frames, adding four WebP files (including a sheep player-color mask) and 32,322 bytes. The existing importer admits only static JSON/WebP, checks previously locked bytes, validates resource/frame references, and records the added file hashes. Raw art remains gitignored.
+
+The renderer selects living or carcass frames from HP, keeps their click masks consistent, omits exhausted carcasses and tints sheep by owner. The procedural fallback also has grounded carcass poses. These are static remains: original death transitions, walk/run cycles, decay-stage animation and native-resolution fidelity remain unfinished.

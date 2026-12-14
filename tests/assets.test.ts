@@ -17,11 +17,21 @@ test('curated asset coverage is explicit and the receipt is pinned to one genera
  for(const f of lock.files){assert.ok(f.bytes>0);assert.match(f.sha256,/^[a-f0-9]{64}$/);assert.ok(!f.path.includes('..')&&!f.path.startsWith('/'));}
 });
 
+test('animal carcass mappings retain older unit associations and the pinned static-art source',()=>{
+ const ref=JSON.parse(readFileSync(new URL('./fixtures/de-animal-art-reference.json',import.meta.url),'utf8'));
+ assert.equal(ref.dataSource.gameUpdate,147949);assert.equal(ref.artSource.commit,source.commit);assert.equal(ref.artSource.generation,source.generation);
+ for(const [kind,record] of Object.entries(ref.animals) as [string,any][]){
+  assert.equal(record.living.ID,source.resources[kind]);assert.equal(record.living.DeadUnitID,record.carcass.ID);assert.equal(source.deadResources[kind],record.carcass.ID);assert.equal(record.frames.length,16);
+ }
+ assert.match(ref.limitations.join(' '),/not the full death transition/);
+});
+
 test('installed DE pack matches every locked byte and has no dangling frame references',{skip:!existsSync('public/de-assets/pack.json')},()=>{
  const root='public/de-assets',bytes=readFileSync(join(root,'pack.json')),p=JSON.parse(bytes.toString());assert.equal(hash(bytes),lock.packSha256);
  for(const f of lock.files){const b=readFileSync(join(root,f.path));assert.equal(b.length,f.bytes,f.path);assert.equal(hash(b),f.sha256,f.path);}
  const frames=(a:any)=>{if(Array.isArray(a))for(const v of a)frames(v);else if(a!==undefined&&a!==null)assert.ok(p.frames[a],`Missing frame ${a}`);};
  for(const c of Object.values(p.civilizations) as any[]){for(const ages of Object.values(c.buildings) as any[])for(const parts of Object.values(ages) as any[])for(const part of parts)frames(part[0]);for(const u of Object.values(c.units) as any[])for(const key of ['idle','walk','attack','sails'])frames(u[key]);}
+ for(const id of [...Object.values(source.resources),...Object.values(source.deadResources),...source.extraResources] as number[]){assert.ok(p.gaia[id]?.length,`Missing Gaia ${id}`);frames(p.gaia[id]);}
  for(const frame of Object.values(p.frames) as number[][]){assert.ok(p.pages[frame[0]]);assert.ok(frame[1]>=0&&frame[2]>=0&&frame[3]>0&&frame[4]>0);}
  for(const file of Object.values(p.pages).flat().filter(Boolean) as string[])assert.ok(lock.files.some((f:any)=>f.path===file),file);
 });

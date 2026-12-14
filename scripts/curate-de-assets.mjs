@@ -58,7 +58,10 @@ for (const [name, id] of Object.entries(source.civilizations)) {
   civilizations[name] = { buildings, units };
 }
 const gaia = {}, fish = {}, textures = {};
-for (const id of [...Object.values(source.resources), ...source.extraResources]) { gaia[id] = manifest.gaia[id]; add(gaia[id]); }
+for (const id of [...Object.values(source.resources), ...Object.values(source.deadResources ?? {}), ...source.extraResources]) {
+  if (!manifest.gaia[id]?.length) throw Error(`Missing Gaia resource ${id}`);
+  gaia[id] = manifest.gaia[id]; add(gaia[id]);
+}
 for (const id of source.fish) { fish[id] = manifest.fish[id]; add(fish[id].frames); }
 for (const sex of Object.values(manifest.villagers)) for (const job of Object.values(sex)) { add(job.task); add(job.walk); add(job.carry); add(job.attack); }
 for (const id of frames) {

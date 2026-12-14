@@ -5,14 +5,24 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 15504,
-  "pages": 314,
-  "packSha256": "a1b53e8358f99097e28fd621d98e28728395324544d4637a67ae3f3f4b7669bc",
+  "frames": 15552,
+  "pages": 317,
+  "packSha256": "3f092badd63082e852c452e5398505c72b5d106ab9bce29bd5ea8f5f0c0bce6a",
   "files": [
     {
       "path": "a_fish-0.f86bbfd437.webp",
       "bytes": 233960,
       "sha256": "07168feda28603c4de261d0fed134d0a11915e215576d73a4635d8bd2de05fa0"
+    },
+    {
+      "path": "a_herd_sheep_decayA-0-mask.6fcdbbcf59.webp",
+      "bytes": 2996,
+      "sha256": "408ab70ff4a38bf259988ec696fd1732670863e44f5fc5e95694bd03e6ee9fe1"
+    },
+    {
+      "path": "a_herd_sheep_decayA-0.4421fcaba0.webp",
+      "bytes": 8530,
+      "sha256": "2ff249445d91a170d8785431a8cb062937c9fe24b03ef57013ae4d6674a34738"
     },
     {
       "path": "a_herd_sheep_idleA-0-mask.026cbd4505.webp",
@@ -25,9 +35,19 @@
       "sha256": "9ad12eaafdbbfb66a967f8eb46f2bcd6ed493606e10a699dc516e1aae295944a"
     },
     {
+      "path": "a_hunt_boar_decayA-0.bcbe436ed3.webp",
+      "bytes": 10876,
+      "sha256": "6c6bffcb45404e74046b2c4953478a0df356858915dd8b911a29e6e863a08ef8"
+    },
+    {
       "path": "a_hunt_boar_idleA-0.9e7db9e58e.webp",
       "bytes": 12748,
       "sha256": "a1af375e8ec19d05d6c3be8c20389e72b10d50894a51c153965aa5f08dda16a4"
+    },
+    {
+      "path": "a_hunt_deer_decayA-0.c03b52e7b7.webp",
+      "bytes": 9920,
+      "sha256": "cb753078bab7596e329b26ee99cc205123166aa26438ab100819f2b2979a8c00"
     },
     {
       "path": "a_hunt_deer_idleA-0.fb083e8e98.webp",

@@ -1,8 +1,8 @@
 import source from '../../assets/de-source.json';
 import { BUILDINGS } from '../game/data';
-import { buildingLevel, isGate } from '../game/rules';
+import { buildingLevel, isGate, isAnimalCarcass } from '../game/rules';
 import type { Game } from '../game/engine';
-import type { Building, BuildingKind, Civilization, ResourceNode, Unit, UnitKind } from '../game/types';
+import type { Building, BuildingKind, Civilization, NodeKind, ResourceNode, Unit, UnitKind } from '../game/types';
 
 type Ctx = CanvasRenderingContext2D;
 type Frame = [number,number,number,number,number,number,number,number];
@@ -19,6 +19,7 @@ interface Pack {
 }
 const COLORS:Record<number,string> = {0:'#d9d4c7',1:'#2f54e8',2:'#de3030'};
 const resourceIds:Record<string,number> = source.resources;
+const deadResourceIds:Partial<Record<NodeKind,number>> = source.deadResources;
 const unitIds:Partial<Record<UnitKind,number>> = source.units;
 const buildingIds:Partial<Record<BuildingKind,number>> = source.buildings;
 const cycle=(frames:number[],time:number,period=.11)=>frames[Math.floor(time/period)%frames.length];
@@ -156,17 +157,19 @@ export class DEAssets {
     if(result)this.stats.unitDraws++;
     return result;
   }
-  drawResource(ctx:Ctx,node:Pick<ResourceNode,'kind'|'variant'|'amount'>,time=0):boolean {
+  drawResource(ctx:Ctx,node:Pick<ResourceNode,'kind'|'variant'|'amount'|'hp'|'owner'>,time=0):boolean {
     if(!this.pack)return false;
+    if(deadResourceIds[node.kind]!==undefined&&node.amount<=0)return true;
     if(node.kind==='deepFish'||node.kind==='shoreFish'){
       const fish=this.pack.fish[node.kind==='deepFish'?53:69];
       const frame=fish.frames[Math.floor((time*1000+node.variant*71)/fish.ms)%fish.frames.length];
       if(frame==null)return true;
       return this.blit(ctx,frame,null);
     }
-    const keys=this.pack.gaia[node.kind==='tree'&&node.amount<=0?415:resourceIds[node.kind]];
+    const id=isAnimalCarcass(node)?deadResourceIds[node.kind]:node.kind==='tree'&&node.amount<=0?415:resourceIds[node.kind];
+    const keys=id===undefined?undefined:this.pack.gaia[id];
     if(!keys?.length)return false;
-    const result=this.blit(ctx,keys[Math.abs(Math.floor(node.variant))%keys.length],node.kind==='sheep'?COLORS[0]:null);
+    const result=this.blit(ctx,keys[Math.abs(Math.floor(node.variant))%keys.length],node.kind==='sheep'?COLORS[node.owner??0]:null);
     if(result)this.stats.resourceDraws++;return result;
   }
   drawTerrain(ctx:Ctx,key:string,x:number,y:number,edges=0):boolean {
