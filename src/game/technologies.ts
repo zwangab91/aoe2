@@ -93,7 +93,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   yeomen: { ...t('Yeomen', 'Foot archers and skirmishers gain 1 range. Watch Towers gain 2 attack.', 'castle', 3, 60, { gold: 450, wood: 750 }), civilization: 'britons' },
   beardedAxe: { legacy: true, ...t('Bearded Axe (legacy)', 'Retained for older saves; current Throwing Axemen include their updated range.', 'castle', 3, 60, { food: 400, gold: 400 }), civilization: 'franks' },
   logistica: { ...t('Logistica', 'Cataphracts and Varangian Guards deal trample damage.', 'castle', 4, 50, { food: 800, gold: 600 }), civilization: 'byzantines' },
-  eliteVarangianGuard: { ...upgrade('Elite Varangian Guard', 'barracks', 4, 50, { food: 750, gold: 475 }, 'varangianGuard', 'eliteVarangianGuard'), civilization: 'byzantines' },
+  eliteVarangianGuard: { ...upgrade('Elite Varangian Guard', 'barracks', 4, 50, { food: 750, gold: 475 }, 'varangianGuard', 'eliteVarangianGuard') },
   warGalley: { ...upgrade('Warships', 'dock', 3, 50, { wood: 150, gold: 100 }, 'galley', 'warGalley'), upgrades: [{ from: 'fireGalley', to: 'fireShip' }, { from: 'hulk', to: 'warHulk' }], description: 'Upgrades Galleys to War Galleys, Fire Galleys to Fire Ships, and Hulks to War Hulks.' },
   galleon: { ...upgrade('Heavy Warships', 'dock', 4, 65, { wood: 400, gold: 315 }, 'warGalley', 'galleon', ['warGalley']), upgrades: [{ from: 'fireShip', to: 'fastFireShip' }, { from: 'warHulk', to: 'carrack' }], description: 'Upgrades War Galleys to Galleons, Fire Ships to Fast Fire Ships, and War Hulks to Carracks where available.' },
   // Retained only so old completed research and queues can be loaded.
@@ -149,4 +149,8 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteTarkan: {"name":"Elite Tarkan","description":"Upgrades existing and newly trained Tarkans at Castles and Stables.","cost":{"food":1000,"gold":500},"time":45,"age":4,"building":"castle","civilization":"huns","upgradeFrom":"tarkan","upgradeTo":"eliteTarkan"},
   marauders: {"name":"Marauders","description":"Tarkans can also be trained at Stables.","cost":{"gold":200,"wood":300},"time":40,"age":3,"building":"castle","civilization":"huns"},
   atheism: {"name":"Atheism","description":"Enemy relics generate 50% less gold. Wonder and relic victories take 100 additional years for both players.","cost":{"food":500,"wood":300},"time":60,"age":4,"building":"castle","civilization":"huns"},
+  eliteBerserk: {"name":"Elite Berserk","description":"Upgrades existing and newly trained Berserks.","cost":{"food":1075,"gold":475},"time":45,"age":4,"building":"castle","civilization":"vikings","upgradeFrom":"berserk","upgradeTo":"eliteBerserk"},
+  eliteLongship: {"name":"Elite Longship","description":"Upgrades existing and newly trained Longships.","cost":{"food":750,"gold":475},"time":60,"age":4,"building":"dock","upgradeFrom":"longship","upgradeTo":"eliteLongship"},
+  chieftains: {"name":"Chieftains","description":"Infantry gain +5 attack against cavalry and +4 against camels.","cost":{"food":600,"gold":450},"time":40,"age":3,"building":"castle","civilization":"vikings"},
+  bogsveigar: {"name":"Bogsveigar","description":"The Archer line and Longships gain +1 attack.","cost":{"food":650,"gold":500},"time":40,"age":4,"building":"castle","civilization":"vikings"},
 };

@@ -1,5 +1,6 @@
 import { hasSinkingBlast, isFireShip, SIPHON_BURST, SINKING_BLAST, unitCharge } from './naval-fire';
 import { NOMAD_RESOURCES, nomadVillagers, completeNomadTown, updateNomadBonus } from './nomad';
+import { BERSERK_REGEN_PER_SECOND, LONGSHIP_SECONDARY_ATTACKS } from './vikings';
 import { initializeMode, updateScenario, scenarioWinner, SCENARIOS } from './scenarios';
 import { AGE_NAMES, BUILDINGS, DEFAULT_OPTIONS, STARTING_RESOURCES, TECHS, UNITS } from './data';
 import { generateMap, generateRandomMap, terrainAt } from './map';
@@ -604,6 +605,7 @@ export class Game {
       if (charge.maximum - u.charge < 1e-9) u.charge = charge.maximum;
     }
     if (isMonk(u.kind)) u.faith = Math.min(100, u.faith + dt * (p.techs.includes('illumination') ? 6.6 : 3.3));
+    if ((UNITS[u.kind].base ?? u.kind) === 'berserk') u.hp = Math.min(u.maxHp, u.hp + dt * BERSERK_REGEN_PER_SECOND);
     this.updateShelter(u);
     if (u.garrisonedIn) { u.attackWindup = null; const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * garrisonHealRate(host.kind, this.state.players[host.owner])); } return; }
     const order = u.order;
@@ -816,10 +818,11 @@ export class Game {
         x: Math.max(0, Math.min(this.state.size - .001, source.x + Math.cos(angle) * volley.spawn[0] / 2)),
         y: Math.max(0, Math.min(this.state.size - .001, source.y + Math.sin(angle) * volley.spawn[1] / 2)),
       } : source;
-      this.launchProjectile(source, point, target, weapon, ground, origin);
+      const secondary = i > 0 && (UNITS[source.kind].base ?? source.kind) === 'longship' ? LONGSHIP_SECONDARY_ATTACKS : undefined;
+      this.launchProjectile(source, point, target, weapon, ground, origin, secondary);
     }
   }
-  private launchProjectile(source: Unit | Building, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false, origin: Point = source) {
+  private launchProjectile(source: Unit | Building, point: Point, target: Unit | Building | null, weapon: RangedWeapon, ground = false, origin: Point = source, attacks?: Projectile['attacks']) {
     const p = this.state.players[source.owner];
     const spanishCannon = p.civilization === 'spanish' && source.entity === 'unit' && (UNITS[source.kind].base ?? source.kind) === 'cannonGalleon';
     if (spanishCannon) weapon = { ...weapon, speed: 7 };
@@ -845,7 +848,7 @@ export class Game {
     this.state.projectiles.push({
       id: this.state.nextId++, sourceId: source.id, owner: source.owner, target: target?.id ?? null,
       x: origin.x, y: origin.y, tx: aim.x, ty: aim.y, elapsed: 0, duration: Math.max(.05, distance(origin, aim) / weapon.speed),
-      attacks: { ...combatStats(source, p).attacks }, radius: weapon.radius, blastRadius: splash ?? (ground ? .35 : 0),
+      attacks: { ...(attacks ?? combatStats(source, p).attacks) }, radius: weapon.radius, blastRadius: splash ?? (ground ? .35 : 0),
       splashAllies: ground || !!def?.splashAllies, splashScale: weapon.blastScale, ground, hitIds: weapon.piercing ? [] : null,
       volley: 1,
       ...(ground && def?.cutsTrees ? { cutsTrees: def.cutsTrees } : {}),

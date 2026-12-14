@@ -265,3 +265,17 @@ test('a Nomad guest settles a generated coast, reconnects during paid constructi
     const host = await state(f.host), guest = await state(f.guest); expect(host.players[1].resources.wood).toBe(475); expect(host.players[2].resources.wood).toBe(0); expect(guest.players[1].resources).toEqual({ food: 150, wood: 100, gold: 100, stone: 200 }); expect(host.players[2].nomadOpening).toBeUndefined(); expect(guest.units.filter((u: any) => u.kind === 'horse' && u.owner === 1)).toHaveLength(1); expect(f.errors).toEqual([]);
   } finally { await f.close(); }
 });
+
+test('a Viking guest builds a Barracks and rejoins paid regional Guards with the infantry HP bonus and free economy upgrades',async({browser})=>{
+ test.setTimeout(100000);const f=await battle(browser,'deathMatch',false,'vikings');
+ try{
+  const initial=await state(f.guest);expect(initial.players[1].techs).toEqual(expect.arrayContaining(['wheelbarrow','handCart','eliteVarangianGuard','chieftains']));
+  for(const [kind,label] of [['house','House'],['barracks','Barracks']]){
+  const site=await f.guest.evaluate(kind=>{const d=(window as any).__rts,g=d.game,town=g.buildings(1).find((b:any)=>b.kind==='townCenter');d.select(g.units(1).filter((u:any)=>u.kind==='villager').map((u:any)=>u.id));for(let r=4;r<11;r++)for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const p={x:Math.floor(town.x)+x+.5,y:Math.floor(town.y)+y+.5};if(!g.canPlace(kind,p.x,p.y)){d.renderer.center(p);return p;}}throw Error('No '+kind+' site');},kind);
+  await f.guest.getByRole('button',{name:label,exact:true}).click();await worldClick(f.guest,site);await expect.poll(async()=>(await state(f.guest)).buildings.some((b:any)=>b.owner===1&&b.kind===kind&&b.progress===1),{timeout:40000}).toBe(true);
+  }
+  const id=await f.guest.evaluate(()=>{const d=(window as any).__rts,b=d.game.buildings(1).find((b:any)=>b.kind==='barracks');d.select([b.id]);d.renderer.center(b);return b.id;});await f.guest.getByRole('button',{name:'Train elite varangian guard',exact:true}).click();await f.guest.getByRole('button',{name:'Train elite varangian guard',exact:true}).click();await expect.poll(async()=>(await state(f.guest)).buildings.find((b:any)=>b.id===id).queue.length).toBe(2);await f.host.keyboard.press('Space');await expect(f.guest.locator('#paused-banner')).toBeVisible();const before=(await state(f.guest)).buildings.find((b:any)=>b.id===id).queue;
+  await f.guest.reload();await f.guest.getByRole('button',{name:/^Multiplayer/}).click();await f.guest.getByRole('button',{name:`Rejoin room ${f.code}`,exact:true}).click();await expect(f.guest.locator('#dialog')).not.toBeVisible();expect((await state(f.guest)).buildings.find((b:any)=>b.id===id).queue).toEqual(before);await f.host.keyboard.press('Space');
+  await expect.poll(async()=>(await state(f.guest)).units.filter((u:any)=>u.owner===1&&u.kind==='eliteVarangianGuard').length,{timeout:40000}).toBe(2);const guest=await state(f.guest),host=await state(f.host);expect(guest.units.filter((u:any)=>u.owner===1&&u.kind==='eliteVarangianGuard').every((u:any)=>u.hp===96&&u.maxHp===96)).toBe(true);expect(guest.players[1].resources).toEqual({food:19870,wood:19800,gold:9910,stone:5000});expect(host.players[1].resources.wood).toBe(20000);expect(host.players[2].resources.wood).toBe(0);expect(f.errors).toEqual([]);
+ }finally{await f.close();}
+});

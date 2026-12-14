@@ -5093,7 +5093,163 @@
     "Trait": 0,
     "TraitPiece": 0,
     "internal_name": "JAGUARX"
-  }
+  },
+    "berserk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 12,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 65,
+        "Gold": 20
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 54,
+      "ID": 692,
+      "LanguageNameId": 5574,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 14,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "VBRSK"
+    },
+    "eliteBerserk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 14,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 29
+        },
+        {
+          "Amount": 3,
+          "Class": 21
+        },
+        {
+          "Amount": 14,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 65,
+        "Gold": 20
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 62,
+      "ID": 694,
+      "LanguageNameId": 5576,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UVBRK"
+    }
   },
   "packedTrebuchet": {
     "AccuracyPercent": 92,
@@ -6407,7 +6563,38 @@
     "Repeatable": false,
     "ResearchTime": 60,
     "internal_name": "Heresy"
-  }
+  },
+    "eliteBerserk": {
+      "Cost": {
+        "Food": 1075,
+        "Gold": 475
+      },
+      "ID": 398,
+      "ResearchTime": 45,
+      "internal_name": "Elite Berserk"
+    },
+    "chieftains": {
+      "Cost": {
+        "Food": 600,
+        "Gold": 450
+      },
+      "ID": 463,
+      "LanguageNameId": 7312,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Viking Chieftains"
+    },
+    "bogsveigar": {
+      "Cost": {
+        "Food": 650,
+        "Gold": 500
+      },
+      "ID": 49,
+      "LanguageNameId": 7431,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Bogsveigar"
+    }
   },
   "civilizations": {
     "huns": {
@@ -7926,7 +8113,163 @@
     "internal_name": "Aztecs",
     "meta": {},
     "name_string_id": 10285
-  }
+  },
+    "vikings": {
+      "Building": [
+        12,
+        45,
+        49,
+        50,
+        68,
+        70,
+        72,
+        79,
+        82,
+        84,
+        87,
+        101,
+        103,
+        104,
+        109,
+        117,
+        155,
+        199,
+        209,
+        234,
+        276,
+        487,
+        562,
+        584,
+        598,
+        621,
+        792
+      ],
+      "Tech": [
+        8,
+        12,
+        13,
+        14,
+        17,
+        22,
+        23,
+        34,
+        35,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        54,
+        55,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        77,
+        81,
+        82,
+        93,
+        101,
+        102,
+        103,
+        140,
+        182,
+        194,
+        199,
+        200,
+        201,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        219,
+        221,
+        230,
+        249,
+        252,
+        278,
+        280,
+        315,
+        319,
+        321,
+        322,
+        374,
+        375,
+        377,
+        379,
+        380,
+        408,
+        439,
+        463,
+        602,
+        608,
+        906,
+        907,
+        908,
+        909
+      ],
+      "Unit": [
+        4,
+        6,
+        7,
+        13,
+        17,
+        21,
+        24,
+        38,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        250,
+        279,
+        280,
+        283,
+        331,
+        358,
+        422,
+        440,
+        442,
+        448,
+        473,
+        492,
+        529,
+        533,
+        539,
+        542,
+        545,
+        546,
+        548,
+        550,
+        567,
+        692,
+        694,
+        1103,
+        1105,
+        1258,
+        2626,
+        2627,
+        2628,
+        2633,
+        2700,
+        2703,
+        2704
+      ],
+      "era": "base",
+      "help_string_id": 120160,
+      "internal_name": "Vikings",
+      "meta": {},
+      "name_string_id": 10281
+    }
   },
   "trees": {
     "huns": {
@@ -16298,7 +16641,203 @@
       "row": 6,
       "use_type": "Tech"
     }
-  ]
+  ],
+    "vikings": {
+      "buildings": [
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": -1,
+          "grid": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "Unit_692_82",
+              "Unit_440_82",
+              "Tech_463_82",
+              null,
+              null
+            ],
+            [
+              "Unit_694_82",
+              "Unit_331_82",
+              "Tech_49_82",
+              "Tech_379_82",
+              "Tech_315_82"
+            ],
+            [
+              null,
+              null,
+              null,
+              "Tech_321_82",
+              "Tech_408_82"
+            ]
+          ],
+          "help_string_id": 105142,
+          "id": "Building_82_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Castle",
+          "name_string_id": 14142,
+          "node_id": 82,
+          "node_status": "ResearchedCompleted",
+          "node_type": "BuildingTech",
+          "picture_index": 7,
+          "row": 4,
+          "use_type": "Building"
+        }
+      ],
+      "units_techs": [
+        {
+          "age_id": 3,
+          "building_id": 45,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105106,
+          "id": "Unit_250_45",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Longship",
+          "name_string_id": 14106,
+          "node_id": 250,
+          "node_status": "ResearchedCompleted",
+          "node_type": "RegionalUnit",
+          "picture_index": 40,
+          "row": 4,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 4,
+          "building_id": 45,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105457,
+          "id": "Unit_533_45",
+          "link_id": 250,
+          "link_node_type": "RegionalUnit",
+          "name": "Elite Longship",
+          "name_string_id": 14457,
+          "node_id": 533,
+          "node_status": "ResearchedCompleted",
+          "node_type": "RegionalUnit",
+          "picture_index": 474,
+          "row": 6,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105574,
+          "id": "Unit_692_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Berserk",
+          "name_string_id": 14574,
+          "node_id": 692,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 38,
+          "row": 5,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105576,
+          "id": "Unit_694_82",
+          "link_id": 692,
+          "link_node_type": "UniqueUnit",
+          "name": "Elite Berserk",
+          "name_string_id": 14576,
+          "node_id": 694,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 485,
+          "row": 6,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107312,
+          "id": "Tech_463_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Chieftains",
+          "name_string_id": 17312,
+          "node_id": 463,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 33,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107431,
+          "id": "Tech_49_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Bogsveigar",
+          "name_string_id": 17431,
+          "node_id": 49,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 107,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    }
   },
   "help": {
     "28054": "Research <b>Treadmill Crane</b> (‹cost›)<br>\nVillagers construct buildings +20% faster.",

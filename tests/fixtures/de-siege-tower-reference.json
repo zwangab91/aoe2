@@ -297,6 +297,28 @@
         "row": 5,
         "use_type": "Unit"
       }
+    },
+    "vikings": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
     }
   },
   "olderUnit": {

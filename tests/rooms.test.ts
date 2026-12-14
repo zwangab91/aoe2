@@ -18,6 +18,13 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a Viking guest retains paid Berserks, regional Guards and free economy upgrades through authenticated retries and reconnects', () => {
+ const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'vikings'}),null);const g=f.start();g.state.nodes=[];g.state.terrain.fill(0);g.completeResearch(2,'imperialAge');const p=g.state.players[2];p.resources={food:10000,wood:10000,gold:10000,stone:10000};const castle=g.addBuilding('castle',2,45,45),barracks=g.addBuilding('barracks',2,52,45);g.rebuildGrid();
+ const command={type:'command',id:'viking-berserk',command:{type:'train',id:castle.id,kind:'berserk'}};assert.match(f.action(f.host,command)!,/own living/);assert.equal(f.action(f.guest,command),null);assert.equal(f.action(f.guest,command),null);f.advance(5);f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,command),null);f.advance(10);
+ const berserks=g.units(2).filter(u=>u.kind==='berserk');assert.equal(berserks.length,1);assert.equal(berserks[0].maxHp,65);assert.ok(p.techs.includes('wheelbarrow')&&p.techs.includes('handCart'));
+ assert.equal(f.action(f.guest,{type:'command',id:'viking-guard',command:{type:'train',id:barracks.id,kind:'varangianGuard'}}),null);f.advance(31);assert.equal(g.units(2).filter(u=>u.kind==='varangianGuard').length,1);assert.equal(g.units(2).find(u=>u.kind==='varangianGuard')!.maxHp,84);assert.equal(p.resources.food,9870);assert.equal(p.resources.gold,9935);assert.equal(f.streams[0].received.state!.players[2].resources.gold,0);assert.ok(packets.some(m=>m.type==='state'));
+});
+
 test('a Hunnic Nomad reward is private, survives a reconnect and cannot be duplicated by retried construction or rebuilding', () => {
   const f = setup(); f.action(f.guest, { type: 'civilization', civilization: 'huns' });
   f.action(f.host, { type: 'settings', settings: { ...DEFAULT_ROOM_SETTINGS, map: 'nomad' } }); const g = f.start();

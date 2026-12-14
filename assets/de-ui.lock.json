@@ -3,7 +3,7 @@
   "repository": "https://github.com/SiegeEngineers/aoe2techtree",
   "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
   "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git.",
-  "packSha256": "f733f88c23c7262cf42e1becca64589a1490c4eb57f415badda47afb3b1ccaf9",
+  "packSha256": "4afb6bbc061c51c220dd3b2121436cc48766c5387faf8ec185167a640668e66b",
   "files": [
     {
       "path": "data/trees/AZTECS.json",
@@ -54,6 +54,11 @@
       "path": "data/trees/TEUTONS.json",
       "bytes": 102215,
       "sha256": "3a10023df3f2b2b2ebf8c6a7ce9991fe7b8ddc3ebb51007fdb68f2d8a3da2645"
+    },
+    {
+      "path": "data/trees/VIKINGS.json",
+      "bytes": 104970,
+      "sha256": "764aeff6595ea8099d23e8321f3f66edc374b3250a8d3d6bc5e79ece1fc90382"
     },
     {
       "path": "img/Ages/base_castle_age.png",
@@ -861,6 +866,16 @@
       "sha256": "2e434777f0b05881cdcc687a889af1d26498e2800f73538f7f4e59829f4eee5b"
     },
     {
+      "path": "img/Unit/38.png",
+      "bytes": 2400,
+      "sha256": "99b05ee7a0babdbf15377006837644a7ab9d3823ae159936b71e32ebd01f32db"
+    },
+    {
+      "path": "img/Unit/40.png",
+      "bytes": 2526,
+      "sha256": "4dfae49f30302db5ef5b818e3ccedca85860c98aadaa5f83f70b285645a51cf4"
+    },
+    {
       "path": "img/Unit/406.png",
       "bytes": 2869,
       "sha256": "56294ef8920262511b9b35e6fe1a75341f4b089735c6893af8394846e90cf3f2"
@@ -901,6 +916,11 @@
       "sha256": "5af8fb631c0767654377f9d81c76daa811750d8fedac51c0cbe979e5c6f6a903"
     },
     {
+      "path": "img/Unit/474.png",
+      "bytes": 2594,
+      "sha256": "f94393392203ce0b8e2433b4778de842c56223c2c8f273a51dba70a89a77916c"
+    },
+    {
       "path": "img/Unit/475.png",
       "bytes": 2260,
       "sha256": "a9d97a19c705589712ab18556b25e90eb17ad8f2aedd76c40382367e0ac201ec"
@@ -924,6 +944,11 @@
       "path": "img/Unit/483.png",
       "bytes": 2330,
       "sha256": "89aa307b5b7cdcf2b7277bc5be3460a5c9fc21e98aec1e1d2f28cb3dd77be551"
+    },
+    {
+      "path": "img/Unit/485.png",
+      "bytes": 2430,
+      "sha256": "65644429081480e04aa53604f68d2a2d506652ca4d2ea08a04faced020e2623a"
     },
     {
       "path": "img/Unit/486.png",

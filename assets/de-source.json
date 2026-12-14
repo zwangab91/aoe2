@@ -13,7 +13,8 @@
     "aztecs": 15,
     "japanese": 5,
     "teutons": 4,
-    "huns": 17
+    "huns": 17,
+    "vikings": 11
   },
   "units": {
     "villager": 83,
@@ -102,7 +103,11 @@
     "teutonicKnight": 25,
     "eliteTeutonicKnight": 554,
     "tarkan": 755,
-    "eliteTarkan": 757
+    "eliteTarkan": 757,
+    "berserk": 692,
+    "eliteBerserk": 694,
+    "longship": 250,
+    "eliteLongship": 533
   },
   "extraUnits": [
     293,

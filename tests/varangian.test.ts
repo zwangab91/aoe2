@@ -20,7 +20,7 @@ function field() {
 }
 function opponent(g:Game,kind:UnitKind='knight',x=40.7,y=40){const e=g.addUnit(kind,2,x,y);e.stance='noAttack';return e;}
 
-test('Guard base stats, Elite price, Byzantine access and native artwork retain pinned DE evidence',()=>{
+test('Guard base stats, Elite price, regional access and native artwork retain pinned DE evidence',()=>{
   assert.equal(ref.primarySource.gameUpdate,188329);
   for(const kind of ['varangianGuard','eliteVarangianGuard'] as const){
     const d=UNITS[kind],r=ref.units[kind];
@@ -31,7 +31,7 @@ test('Guard base stats, Elite price, Byzantine access and native artwork retain 
   }
   assert.deepEqual(TECHS.eliteVarangianGuard.cost,{food:ref.upgrade.Cost.Food,gold:ref.upgrade.Cost.Gold});assert.equal(TECHS.eliteVarangianGuard.time,ref.upgrade.ResearchTime);
   const g=field(),p=g.state.players[1];p.age=4;p.techs=['eliteVarangianGuard'];
-  for(const civ of Object.keys(CIVILIZATIONS) as Civilization[]){p.civilization=civ;assert.equal(unitRequirement('varangianGuard',p)===null,ref.civilizations[civ].includes(2703));assert.equal(techRequirement('eliteVarangianGuard',1,g.state)==='Unavailable to this civilization.',civ!=='byzantines');}
+  for(const civ of Object.keys(CIVILIZATIONS) as Civilization[]){p.civilization=civ;assert.equal(unitRequirement('varangianGuard',p)===null,ref.civilizations[civ].includes(2703));assert.equal(techRequirement('eliteVarangianGuard',1,g.state)==='Unavailable to this civilization.',!ref.civilizations[civ].includes(2704));}
   p.civilization='byzantines';p.age=2;assert.match(unitRequirement('varangianGuard',p)!,/Castle/);
   const source=JSON.parse(readFileSync('assets/de-source.json','utf8')),ui=JSON.parse(readFileSync('assets/de-ui-source.json','utf8'));
   assert.equal(source.units.varangianGuard,2703);assert.equal(source.units.eliteVarangianGuard,2704);assert.equal(ui.icons['unit:varangianGuard'],'img/Unit/902.png');assert.equal(ui.icons['tech:eliteVarangianGuard'],'img/Unit/903.png');

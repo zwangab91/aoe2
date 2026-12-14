@@ -39,6 +39,8 @@ export const UNIT_WEAPONS: Partial<Record<UnitKind, RangedWeapon>> = {
   hulk: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bolt"},
   warHulk: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bolt"},
   carrack: {"accuracy":100,"delay":0,"minRange":0,"speed":3,"dispersion":0,"radius":0.1,"arc":0,"ballistics":false,"piercing":false,"blastScale":1,"visual":"bolt"},
+  longship: {"accuracy":100,"delay":0,"minRange":0,"speed":6,"dispersion":0,"radius":0.1,"arc":-0.05,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
+  eliteLongship: {"accuracy":100,"delay":0,"minRange":0,"speed":6,"dispersion":0,"radius":0.1,"arc":-0.05,"ballistics":true,"piercing":false,"blastScale":1,"visual":"arrow"},
 };
 
 export const BUILDING_WEAPONS: Partial<Record<BuildingKind, RangedWeapon>> = {
@@ -136,11 +138,17 @@ export const UNIT_RADII: Record<Exclude<UnitKind, 'horse' | 'king' | 'commander'
   siegeTower: 0.45,
   varangianGuard: 0.2,
   eliteVarangianGuard: 0.2,
+  berserk: 0.2,
+  eliteBerserk: 0.2,
+  longship: 0.5,
+  eliteLongship: 0.5,
 };
 
 // Dromon: DE 147949 count/spawn. Hulk: corroborated count, chosen spawn area. Native release geometry is unverified.
 export const UNIT_VOLLEYS: Partial<Record<UnitKind, { count: number; spawn: [number, number] }>> = {
   dromon: {"count":5,"spawn":[1.5,1.5]},
+  longship: {"count":4,"spawn":[2,2]},
+  eliteLongship: {"count":4,"spawn":[1,1]},
   hulk: {"count":3,"spawn":[0.5,0.5]},
   warHulk: {"count":3,"spawn":[0.5,0.5]},
   carrack: {"count":3,"spawn":[0.5,0.5]},

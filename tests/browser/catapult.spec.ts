@@ -58,6 +58,6 @@ test('the phone tree shows Aztec Catapults and Heavy Warships without inventing 
   await expect(page.locator('[data-node="tech-galleon"]')).not.toHaveClass(/unavailable/);
   for(const kind of ['fastFireShip','carrack']){const upgrade=page.locator(`[data-node="unit-${kind}"]`);await expect(upgrade).not.toHaveClass(/unavailable/);await expect(upgrade).toHaveAttribute('data-parents','tech-galleon');}
   await expect(page.locator('[data-node="unit-galleon"]')).toHaveClass(/unavailable/);
-  for(const civ of ['britons','franks','byzantines','spanish','celts','goths']){await page.locator('#tree-civilization').selectOption(civ);await expect(node).toHaveCount(0);}
+  for(const civ of ['britons','franks','byzantines','spanish','celts','goths']){await page.locator('#tree-civilization').selectOption(civ);await expect(node).toHaveClass(/unavailable/);}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

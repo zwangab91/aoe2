@@ -12,7 +12,8 @@
     "data/trees/AZTECS.json",
     "data/trees/JAPANESE.json",
     "data/trees/TEUTONS.json",
-    "data/trees/HUNS.json"
+    "data/trees/HUNS.json",
+    "data/trees/VIKINGS.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -281,7 +282,15 @@
     "unit:eliteTarkan": "img/Unit/487.png",
     "tech:marauders": "img/Tech/33.png",
     "tech:atheism": "img/Tech/107.png",
-    "tech:eliteTarkan": "img/Unit/487.png"
+    "tech:eliteTarkan": "img/Unit/487.png",
+    "unit:berserk": "img/Unit/38.png",
+    "unit:eliteBerserk": "img/Unit/485.png",
+    "unit:longship": "img/Unit/40.png",
+    "unit:eliteLongship": "img/Unit/474.png",
+    "tech:eliteBerserk": "img/Unit/485.png",
+    "tech:eliteLongship": "img/Unit/474.png",
+    "tech:chieftains": "img/Tech/33.png",
+    "tech:bogsveigar": "img/Tech/107.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1477,6 +1486,42 @@
     },
     "tech:eliteTarkan": {
       "upgradeTo": "eliteTarkan"
+    },
+    "unit:berserk": {
+      "node_id": 692,
+      "picture_index": 38,
+      "name": "Berserk"
+    },
+    "unit:eliteBerserk": {
+      "node_id": 694,
+      "picture_index": 485,
+      "name": "Elite Berserk"
+    },
+    "unit:longship": {
+      "node_id": 250,
+      "picture_index": 40,
+      "name": "Longship"
+    },
+    "unit:eliteLongship": {
+      "node_id": 533,
+      "picture_index": 474,
+      "name": "Elite Longship"
+    },
+    "tech:eliteBerserk": {
+      "upgradeTo": "eliteBerserk"
+    },
+    "tech:eliteLongship": {
+      "upgradeTo": "eliteLongship"
+    },
+    "tech:chieftains": {
+      "node_id": 463,
+      "picture_index": 33,
+      "name": "Chieftains"
+    },
+    "tech:bogsveigar": {
+      "node_id": 49,
+      "picture_index": 107,
+      "name": "Bogsveigar"
     }
   },
   "missing": [

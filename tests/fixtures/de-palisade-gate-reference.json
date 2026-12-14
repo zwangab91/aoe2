@@ -543,6 +543,54 @@
         "use_type": "Building"
       },
       "available": true
+    },
+    "Vikings": {
+      "sha256": "764aeff6595ea8099d23e8321f3f66edc374b3250a8d3d6bc5e79ece1fc90382",
+      "node": {
+        "age_id": 1,
+        "building_id": 792,
+        "building_in_new_column": false,
+        "building_upgraded_from_id": -1,
+        "grid": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "help_string_id": 105186,
+        "id": "Building_792_792",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Palisade Gate",
+        "name_string_id": 14186,
+        "node_id": 792,
+        "node_status": "ResearchedCompleted",
+        "node_type": "BuildingNonTech",
+        "picture_index": 44,
+        "row": 0,
+        "use_type": "Building"
+      },
+      "available": true
     }
   },
   "olderUnit": {

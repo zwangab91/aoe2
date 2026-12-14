@@ -1,0 +1,1678 @@
+{
+  "primarySource": {
+    "repository": "SiegeEngineers/aoe2techtree",
+    "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+    "gameUpdate": 188329,
+    "commitMessage": "Implement DE Update 188329",
+    "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
+    "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
+    "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
+    "treePath": "data/trees/VIKINGS.json",
+    "treeSha256": "764aeff6595ea8099d23e8321f3f66edc374b3250a8d3d6bc5e79ece1fc90382",
+    "treeBlob": "04983e3d2c0030493063851b79ce62972d5726c9"
+  },
+  "olderSource": {
+    "repository": "HSZemi/aoe2dat",
+    "commit": "c0cec9bacd7414a95d1b3ba465a53cb122158f8d",
+    "gameUpdate": 147949,
+    "path": "data/full.json.xz",
+    "blob": "d0e9d3967c5c85b206f595396dd56c3183b017c3",
+    "scope": "Berserk regeneration attribute, Chieftains counter classes, Bogsveigar target unit IDs, Dock discount, and Longship projectile/volley/collision records. Current 188329 base combat values replace the old Longboat damage and armor. Native regeneration intervals and current Longship secondary-shot strength/count remain unvalidated."
+  },
+  "civilization": {
+    "Building": [
+      12,
+      45,
+      49,
+      50,
+      68,
+      70,
+      72,
+      79,
+      82,
+      84,
+      87,
+      101,
+      103,
+      104,
+      109,
+      117,
+      155,
+      199,
+      209,
+      234,
+      276,
+      487,
+      562,
+      584,
+      598,
+      621,
+      792
+    ],
+    "Tech": [
+      8,
+      12,
+      13,
+      14,
+      17,
+      22,
+      23,
+      34,
+      35,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      54,
+      55,
+      65,
+      67,
+      68,
+      74,
+      75,
+      76,
+      77,
+      81,
+      82,
+      93,
+      101,
+      102,
+      103,
+      140,
+      182,
+      194,
+      199,
+      200,
+      201,
+      202,
+      203,
+      211,
+      212,
+      213,
+      215,
+      219,
+      221,
+      230,
+      249,
+      252,
+      278,
+      280,
+      315,
+      319,
+      321,
+      322,
+      374,
+      375,
+      377,
+      379,
+      380,
+      408,
+      439,
+      463,
+      602,
+      608,
+      906,
+      907,
+      908,
+      909
+    ],
+    "Unit": [
+      4,
+      6,
+      7,
+      13,
+      17,
+      21,
+      24,
+      38,
+      74,
+      75,
+      77,
+      83,
+      93,
+      125,
+      128,
+      250,
+      279,
+      280,
+      283,
+      331,
+      358,
+      422,
+      440,
+      442,
+      448,
+      473,
+      492,
+      529,
+      533,
+      539,
+      542,
+      545,
+      546,
+      548,
+      550,
+      567,
+      692,
+      694,
+      1103,
+      1105,
+      1258,
+      2626,
+      2627,
+      2628,
+      2633,
+      2700,
+      2703,
+      2704
+    ],
+    "era": "base",
+    "help_string_id": 120160,
+    "internal_name": "Vikings",
+    "meta": {},
+    "name_string_id": 10281
+  },
+  "civilizationHelp": "Infantry and Naval civilization<br>\n<br>\n• Wheelbarrow, Hand Cart free<br>\n• Infantry +20% HP starting in Feudal Age<br>\n• Warships cost -10/15/20% in Feudal/Castle/Imperial Age<br>\n<br>\n<b>Unique Units:</b> <br>\nBerserk (Infantry)<br>\n<br>\n<b>Unique Techs:</b> <br>\n• Chieftains (Infantry +5 attack vs. Cavalry, +4 vs. Camel Units)<br>\n• Bogsveigar (Archer-line and Longships +1 attack)<br>\n<br>\n<b>Team Bonus:</b> <br>\nDocks cost -15%",
+  "units": {
+    "berserk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 12,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 2,
+          "Class": 29
+        },
+        {
+          "Amount": 2,
+          "Class": 21
+        },
+        {
+          "Amount": 12,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 65,
+        "Gold": 20
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 54,
+      "ID": 692,
+      "LanguageNameId": 5574,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 14,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "VBRSK"
+    },
+    "eliteBerserk": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 2,
+          "Class": 4
+        },
+        {
+          "Amount": 1,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 14,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 3,
+          "Class": 29
+        },
+        {
+          "Amount": 3,
+          "Class": 21
+        },
+        {
+          "Amount": 14,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 65,
+        "Gold": 20
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 62,
+      "ID": 694,
+      "LanguageNameId": 5576,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 2,
+      "MinRange": 0,
+      "PierceArmor": 1,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 1.05,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UVBRK"
+    },
+    "longship": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 5,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 5,
+          "Class": 3
+        },
+        {
+          "Amount": 2,
+          "Class": 17
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 125,
+      "ID": 250,
+      "LanguageNameId": 5106,
+      "LineOfSight": 8,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 6,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.46,
+      "TrainTime": 25,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "LNGBT"
+    },
+    "eliteLongship": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 7,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 2,
+          "Class": 17
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 130,
+      "ID": 533,
+      "LanguageNameId": 5457,
+      "LineOfSight": 9,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 7,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.46,
+      "TrainTime": 25,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "ULNGB"
+    }
+  },
+  "techs": {
+    "eliteBerserk": {
+      "Cost": {
+        "Food": 1075,
+        "Gold": 475
+      },
+      "ID": 398,
+      "ResearchTime": 45,
+      "internal_name": "Elite Berserk"
+    },
+    "eliteLongship": {
+      "Cost": {
+        "Food": 750,
+        "Gold": 475
+      },
+      "ID": 372,
+      "ResearchTime": 60,
+      "internal_name": "Unique Heroic Viking LBT"
+    },
+    "chieftains": {
+      "Cost": {
+        "Food": 600,
+        "Gold": 450
+      },
+      "ID": 463,
+      "LanguageNameId": 7312,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Viking Chieftains"
+    },
+    "bogsveigar": {
+      "Cost": {
+        "Food": 650,
+        "Gold": 500
+      },
+      "ID": 49,
+      "LanguageNameId": 7431,
+      "Repeatable": true,
+      "ResearchTime": 40,
+      "internal_name": "Bogsveigar"
+    }
+  },
+  "unitHelp": {
+    "berserk": "Create <b>Berserk</b> (‹cost›)<br>\nViking unique Infantry that regenerates HP. Strong vs. Infantry and Siege Weapons. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed, to Elite Berserk (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "eliteBerserk": "Create <b>Elite Berserk</b> (‹cost›)<br>\nViking unique Infantry that regenerates HP. Strong vs. Infantry and Siege Weapons. Weak vs. Archery Units and Gunners.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "longship": "Build <b>Longship</b> (‹cost›)<br>\nFast moving Warship that fires multiple arrows. Strong vs. Fire Galleys, land units and buildings. Weak vs. Galley-line.<br>\n<i>Upgrades: armor, speed, cost, creation speed, to Elite Longship (Dock); attack, range (Blacksmith); attack, accuracy (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+    "eliteLongship": "Build <b>Elite Longship</b> (‹cost›)<br>\nFast moving Warship that fires multiple arrows. Strong vs. Fire Galleys, land units and buildings. Weak vs. Galley-line.<br>\n<i>Upgrades: armor, speed, cost, creation speed (Dock); attack, range (Blacksmith); attack, accuracy (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+  },
+  "technologyHelp": {
+    "chieftains": "Research <b>Chieftains</b> (‹cost›)<br>\nInfantry +5 attack vs. Cavalry, +4 vs. Camel Units.",
+    "bogsveigar": "Research <b>Bogsveigar</b> (‹cost›)<br>\nArcher-line and Longships +1 attack."
+  },
+  "olderEffects": {
+    "411": {
+      "Name": "Vikings Team Bonus",
+      "EffectCommands": [
+        {
+          "Type": 5,
+          "A": 45,
+          "B": -1,
+          "C": 100,
+          "D": "0.85"
+        },
+        {
+          "Type": 5,
+          "A": 133,
+          "B": -1,
+          "C": 100,
+          "D": "0.85"
+        },
+        {
+          "Type": 5,
+          "A": 47,
+          "B": -1,
+          "C": 100,
+          "D": "0.85"
+        },
+        {
+          "Type": 5,
+          "A": 51,
+          "B": -1,
+          "C": 100,
+          "D": "0.85"
+        },
+        {
+          "Type": 5,
+          "A": 1189,
+          "B": -1,
+          "C": 100,
+          "D": "0.85"
+        }
+      ]
+    },
+    "467": {
+      "Name": "Bogsveigar",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": 4,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 24,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 492,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 250,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        },
+        {
+          "Type": 4,
+          "A": 533,
+          "B": -1,
+          "C": 9,
+          "D": 769
+        }
+      ]
+    },
+    "517": {
+      "Name": "Chieftains",
+      "EffectCommands": [
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 6,
+          "C": 9,
+          "D": 2053
+        },
+        {
+          "Type": 4,
+          "A": -1,
+          "B": 6,
+          "C": 9,
+          "D": 7684
+        },
+        {
+          "Type": 1,
+          "A": 274,
+          "B": 1,
+          "C": -1,
+          "D": 1
+        }
+      ]
+    }
+  },
+  "olderUnits": {
+    "250": {
+      "ID": 250,
+      "Name": "LNGBT",
+      "Class": 22,
+      "CollisionSize": {
+        "x": "0.5",
+        "y": "0.5",
+        "z": 2
+      },
+      "Speed": "1.54",
+      "Type50": {
+        "BaseArmor": 10000,
+        "Attacks": [
+          {
+            "Class": 11,
+            "Amount": 7
+          },
+          {
+            "Class": 16,
+            "Amount": 9
+          },
+          {
+            "Class": 3,
+            "Amount": 7
+          },
+          {
+            "Class": 17,
+            "Amount": 4
+          },
+          {
+            "Class": 34,
+            "Amount": 9
+          }
+        ],
+        "Armours": [
+          {
+            "Class": 16,
+            "Amount": 0
+          },
+          {
+            "Class": 4,
+            "Amount": 0
+          },
+          {
+            "Class": 3,
+            "Amount": 6
+          },
+          {
+            "Class": 19,
+            "Amount": 0
+          },
+          {
+            "Class": 31,
+            "Amount": 0
+          }
+        ],
+        "DefenseTerrainBonus": -1,
+        "BonusDamageResistance": 0,
+        "MaxRange": 6,
+        "BlastWidth": 0,
+        "ReloadTime": 3,
+        "ProjectileUnitID": 512,
+        "AccuracyPercent": 100,
+        "BreakOffCombat": 2,
+        "FrameDelay": 0,
+        "GraphicDisplacement": [
+          "0.000000",
+          "0.000000",
+          "0.000000"
+        ],
+        "BlastAttackLevel": 0,
+        "BlastDamage": "1.000000",
+        "MinRange": 0,
+        "AccuracyDispersion": 0,
+        "AttackGraphic": 953,
+        "DisplayedMeleeArmour": 0,
+        "DisplayedAttack": 7,
+        "DisplayedRange": 6,
+        "DisplayedReloadTime": 3
+      },
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 1,
+            "Amount": 100,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 50,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 25,
+        "TrainLocationID": 45,
+        "ButtonID": 24,
+        "RearAttackModifier": 0,
+        "FlankAttackModifier": "0.75",
+        "CreatableType": 3,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 4,
+        "MaxTotalProjectiles": 4,
+        "ProjectileSpawningArea": [
+          "2.000000",
+          "2.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": 512,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 6,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12221,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 2,
+        "MaxConversionTimeMod": 2,
+        "ConversionChanceMod": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.000000"
+      }
+    },
+    "512": {
+      "ID": 512,
+      "Name": "Projectile LBT",
+      "Class": 11,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Speed": 6,
+      "Type50": {
+        "BaseArmor": 10000,
+        "Attacks": [
+          {
+            "Class": 16,
+            "Amount": 1
+          },
+          {
+            "Class": 30,
+            "Amount": 1
+          },
+          {
+            "Class": 34,
+            "Amount": 1
+          }
+        ],
+        "Armours": [],
+        "DefenseTerrainBonus": -1,
+        "BonusDamageResistance": 0,
+        "MaxRange": 20,
+        "BlastWidth": 0,
+        "ReloadTime": 1,
+        "ProjectileUnitID": -1,
+        "AccuracyPercent": 100,
+        "BreakOffCombat": 0,
+        "FrameDelay": 0,
+        "GraphicDisplacement": [
+          "0.000000",
+          "0.000000",
+          "0.000000"
+        ],
+        "BlastAttackLevel": 3,
+        "BlastDamage": "1.000000",
+        "MinRange": 0,
+        "AccuracyDispersion": 0,
+        "AttackGraphic": -1,
+        "DisplayedMeleeArmour": 1000,
+        "DisplayedAttack": 1,
+        "DisplayedRange": 20,
+        "DisplayedReloadTime": 1
+      },
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": -1,
+            "Amount": 0,
+            "Flag": 0
+          },
+          {
+            "Type": -1,
+            "Amount": 0,
+            "Flag": 0
+          },
+          {
+            "Type": -1,
+            "Amount": 0,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 0,
+        "TrainLocationID": -1,
+        "ButtonID": 0,
+        "RearAttackModifier": 0,
+        "FlankAttackModifier": 0,
+        "CreatableType": 0,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 0,
+        "MaxTotalProjectiles": 0,
+        "ProjectileSpawningArea": [
+          "0.000000",
+          "0.000000",
+          "0.000000"
+        ],
+        "SecondaryProjectileUnit": -1,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 0,
+        "SpawningGraphic": -1,
+        "UpgradeGraphic": -1,
+        "HeroGlowGraphic": -1,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 0,
+        "MaxConversionTimeMod": 0,
+        "ConversionChanceMod": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.050000"
+      }
+    },
+    "533": {
+      "ID": 533,
+      "Name": "ULNGB",
+      "Class": 22,
+      "CollisionSize": {
+        "x": "0.5",
+        "y": "0.5",
+        "z": 2
+      },
+      "Speed": "1.54",
+      "Type50": {
+        "BaseArmor": 10000,
+        "Attacks": [
+          {
+            "Class": 11,
+            "Amount": 7
+          },
+          {
+            "Class": 16,
+            "Amount": 10
+          },
+          {
+            "Class": 3,
+            "Amount": 8
+          },
+          {
+            "Class": 17,
+            "Amount": 4
+          },
+          {
+            "Class": 34,
+            "Amount": 10
+          }
+        ],
+        "Armours": [
+          {
+            "Class": 16,
+            "Amount": 0
+          },
+          {
+            "Class": 4,
+            "Amount": 0
+          },
+          {
+            "Class": 3,
+            "Amount": 8
+          },
+          {
+            "Class": 19,
+            "Amount": 0
+          },
+          {
+            "Class": 31,
+            "Amount": 0
+          }
+        ],
+        "DefenseTerrainBonus": -1,
+        "BonusDamageResistance": 0,
+        "MaxRange": 7,
+        "BlastWidth": 0,
+        "ReloadTime": 3,
+        "ProjectileUnitID": 512,
+        "AccuracyPercent": 100,
+        "BreakOffCombat": 2,
+        "FrameDelay": 0,
+        "GraphicDisplacement": [
+          "0.000000",
+          "0.000000",
+          "0.000000"
+        ],
+        "BlastAttackLevel": 0,
+        "BlastDamage": "1.000000",
+        "MinRange": 0,
+        "AccuracyDispersion": 0,
+        "AttackGraphic": 2870,
+        "DisplayedMeleeArmour": 0,
+        "DisplayedAttack": 8,
+        "DisplayedRange": 7,
+        "DisplayedReloadTime": 3
+      },
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 1,
+            "Amount": 100,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 50,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 25,
+        "TrainLocationID": 45,
+        "ButtonID": 24,
+        "RearAttackModifier": 0,
+        "FlankAttackModifier": "0.75",
+        "CreatableType": 3,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 4,
+        "MaxTotalProjectiles": 4,
+        "ProjectileSpawningArea": [
+          "1.000000",
+          "1.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": 512,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 8,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12221,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 2,
+        "MaxConversionTimeMod": 2,
+        "ConversionChanceMod": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.000000"
+      }
+    },
+    "692": {
+      "ID": 692,
+      "Name": "VBRSK",
+      "Class": 6,
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "Speed": "1.05",
+      "Type50": {
+        "BaseArmor": 10000,
+        "Attacks": [
+          {
+            "Class": 29,
+            "Amount": 2
+          },
+          {
+            "Class": 21,
+            "Amount": 2
+          },
+          {
+            "Class": 4,
+            "Amount": 12
+          },
+          {
+            "Class": 8,
+            "Amount": 0
+          },
+          {
+            "Class": 30,
+            "Amount": 0
+          },
+          {
+            "Class": 15,
+            "Amount": 0
+          }
+        ],
+        "Armours": [
+          {
+            "Class": 1,
+            "Amount": 0
+          },
+          {
+            "Class": 4,
+            "Amount": 1
+          },
+          {
+            "Class": 3,
+            "Amount": 1
+          },
+          {
+            "Class": 19,
+            "Amount": 0
+          },
+          {
+            "Class": 31,
+            "Amount": 0
+          }
+        ],
+        "DefenseTerrainBonus": -1,
+        "BonusDamageResistance": 0,
+        "MaxRange": 0,
+        "BlastWidth": 0,
+        "ReloadTime": 2,
+        "ProjectileUnitID": -1,
+        "AccuracyPercent": 100,
+        "BreakOffCombat": 0,
+        "FrameDelay": 0,
+        "GraphicDisplacement": [
+          "0.000000",
+          "0.000000",
+          "0.000000"
+        ],
+        "BlastAttackLevel": 2,
+        "BlastDamage": "-5.000000",
+        "MinRange": 0,
+        "AccuracyDispersion": 0,
+        "AttackGraphic": 4235,
+        "DisplayedMeleeArmour": 1,
+        "DisplayedAttack": 12,
+        "DisplayedRange": 0,
+        "DisplayedReloadTime": 2
+      },
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 0,
+            "Amount": 65,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 20,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 14,
+        "TrainLocationID": 82,
+        "ButtonID": 1,
+        "RearAttackModifier": 40,
+        "FlankAttackModifier": 1,
+        "CreatableType": 2,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 1,
+        "MaxTotalProjectiles": 1,
+        "ProjectileSpawningArea": [
+          "1.000000",
+          "1.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": -1,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 1,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12218,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 0,
+        "MaxConversionTimeMod": 0,
+        "ConversionChanceMod": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.000000"
+      }
+    },
+    "694": {
+      "ID": 694,
+      "Name": "UVBRK",
+      "Class": 6,
+      "CollisionSize": {
+        "x": "0.2",
+        "y": "0.2",
+        "z": 2
+      },
+      "Speed": "1.05",
+      "Type50": {
+        "BaseArmor": 10000,
+        "Attacks": [
+          {
+            "Class": 29,
+            "Amount": 3
+          },
+          {
+            "Class": 21,
+            "Amount": 3
+          },
+          {
+            "Class": 4,
+            "Amount": 14
+          },
+          {
+            "Class": 8,
+            "Amount": 0
+          },
+          {
+            "Class": 30,
+            "Amount": 0
+          },
+          {
+            "Class": 15,
+            "Amount": 0
+          }
+        ],
+        "Armours": [
+          {
+            "Class": 1,
+            "Amount": 0
+          },
+          {
+            "Class": 4,
+            "Amount": 2
+          },
+          {
+            "Class": 3,
+            "Amount": 1
+          },
+          {
+            "Class": 19,
+            "Amount": 0
+          },
+          {
+            "Class": 31,
+            "Amount": 0
+          }
+        ],
+        "DefenseTerrainBonus": -1,
+        "BonusDamageResistance": 0,
+        "MaxRange": 0,
+        "BlastWidth": 0,
+        "ReloadTime": 2,
+        "ProjectileUnitID": -1,
+        "AccuracyPercent": 100,
+        "BreakOffCombat": 0,
+        "FrameDelay": 0,
+        "GraphicDisplacement": [
+          "0.000000",
+          "0.000000",
+          "0.000000"
+        ],
+        "BlastAttackLevel": 2,
+        "BlastDamage": "-5.000000",
+        "MinRange": 0,
+        "AccuracyDispersion": 0,
+        "AttackGraphic": 4222,
+        "DisplayedMeleeArmour": 2,
+        "DisplayedAttack": 14,
+        "DisplayedRange": 0,
+        "DisplayedReloadTime": 2
+      },
+      "Creatable": {
+        "ResourceCosts": [
+          {
+            "Type": 0,
+            "Amount": 65,
+            "Flag": 1
+          },
+          {
+            "Type": 3,
+            "Amount": 20,
+            "Flag": 1
+          },
+          {
+            "Type": 4,
+            "Amount": 1,
+            "Flag": 0
+          }
+        ],
+        "TrainTime": 12,
+        "TrainLocationID": 82,
+        "ButtonID": 1,
+        "RearAttackModifier": 40,
+        "FlankAttackModifier": 1,
+        "CreatableType": 2,
+        "HeroMode": 0,
+        "GarrisonGraphic": -1,
+        "TotalProjectiles": 1,
+        "MaxTotalProjectiles": 1,
+        "ProjectileSpawningArea": [
+          "1.000000",
+          "1.000000",
+          "1.000000"
+        ],
+        "SecondaryProjectileUnit": -1,
+        "SpecialGraphic": -1,
+        "SpecialAbility": 0,
+        "DisplayedPierceArmour": 1,
+        "SpawningGraphic": 12262,
+        "UpgradeGraphic": 12263,
+        "HeroGlowGraphic": 12218,
+        "MaxCharge": 0,
+        "RechargeRate": 0,
+        "ChargeEvent": 0,
+        "ChargeType": 0,
+        "MinConversionTimeMod": 0,
+        "MaxConversionTimeMod": 0,
+        "ConversionChanceMod": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "0.000000"
+      }
+    }
+  },
+  "tree": [
+    {
+      "age_id": 3,
+      "building_id": 45,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105106,
+      "id": "Unit_250_45",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Longship",
+      "name_string_id": 14106,
+      "node_id": 250,
+      "node_status": "ResearchedCompleted",
+      "node_type": "RegionalUnit",
+      "picture_index": 40,
+      "row": 4,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 45,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105457,
+      "id": "Unit_533_45",
+      "link_id": 250,
+      "link_node_type": "RegionalUnit",
+      "name": "Elite Longship",
+      "name_string_id": 14457,
+      "node_id": 533,
+      "node_status": "ResearchedCompleted",
+      "node_type": "RegionalUnit",
+      "picture_index": 474,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105574,
+      "id": "Unit_692_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Berserk",
+      "name_string_id": 14574,
+      "node_id": 692,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 38,
+      "row": 5,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 105576,
+      "id": "Unit_694_82",
+      "link_id": 692,
+      "link_node_type": "UniqueUnit",
+      "name": "Elite Berserk",
+      "name_string_id": 14576,
+      "node_id": 694,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueUnit",
+      "picture_index": 485,
+      "row": 6,
+      "use_type": "Unit"
+    },
+    {
+      "age_id": 3,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107312,
+      "id": "Tech_463_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Chieftains",
+      "name_string_id": 17312,
+      "node_id": 463,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 33,
+      "row": 5,
+      "use_type": "Tech"
+    },
+    {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107431,
+      "id": "Tech_49_82",
+      "link_id": null,
+      "link_node_type": "BuildingTech",
+      "name": "Bogsveigar",
+      "name_string_id": 17431,
+      "node_id": 49,
+      "node_status": "ResearchedCompleted",
+      "node_type": "UniqueTech",
+      "picture_index": 107,
+      "row": 6,
+      "use_type": "Tech"
+    }
+  ],
+  "limitations": [
+    "Base statistics, current costs, technology durations, roster and named bonuses use DE 188329. Older Chieftains plunder income is intentionally omitted because current help no longer grants it.",
+    "Infantry receive 20 percent HP from Feudal Age. Maximum HP, Viking warship prices and discounted Dock wood are rounded to the nearest integer; Shipwright then uses the existing floor policy. Native fractional accounting remains unvalidated.",
+    "Berserks regenerate continuously at the older 40 HP/minute attribute, including combat and garrisoning. Native tick cadence and stacking with other healing require comparison.",
+    "Longships use one current-strength arrow plus three secondary arrows with the older projectile 512 counter profile; their current secondary-shot profile, count, spread and Ballistics behavior remain unvalidated. Current primary attacks and armor replace obsolete older Longboat values.",
+    "Longships are regional units in the current reference (Vikings, Danes, Saxons and Varangians); only Vikings are implemented among those civilizations.",
+    "Free Wheelbarrow and Hand Cart follow Feudal/Castle age prerequisites and survive saving. The Dock discount applies to the owner; allied team sharing is absent in two-opponent rooms.",
+    "Native AI, original campaigns, team modes, complete animation/audio and full behavioral/pixel parity remain incomplete."
+  ],
+  "availability": {
+    "units": {
+      "varangianGuard": true,
+      "eliteVarangianGuard": true,
+      "siegeTower": true,
+      "villager": true,
+      "militia": true,
+      "manAtArms": true,
+      "longSwordsman": true,
+      "twoHandedSwordsman": true,
+      "champion": true,
+      "spearman": true,
+      "pikeman": true,
+      "halberdier": false,
+      "archer": true,
+      "crossbowman": true,
+      "arbalester": true,
+      "skirmisher": true,
+      "eliteSkirmisher": true,
+      "scout": true,
+      "lightCavalry": true,
+      "hussar": false,
+      "knight": true,
+      "cavalier": true,
+      "paladin": false,
+      "camel": false,
+      "heavyCamel": false,
+      "cavalryArcher": false,
+      "heavyCavalryArcher": false,
+      "ram": true,
+      "cappedRam": true,
+      "siegeRam": true,
+      "mangonel": true,
+      "onager": true,
+      "siegeOnager": false,
+      "scorpion": true,
+      "heavyScorpion": true,
+      "trebuchet": true,
+      "dromon": false,
+      "bombardCannon": false,
+      "handCannoneer": false,
+      "monk": true,
+      "longbowman": false,
+      "eliteLongbowman": false,
+      "throwingAxeman": false,
+      "eliteThrowingAxeman": false,
+      "cataphract": false,
+      "eliteCataphract": false,
+      "fishingShip": true,
+      "transportShip": true,
+      "tradeCog": true,
+      "galley": true,
+      "warGalley": true,
+      "galleon": true,
+      "hulk": true,
+      "warHulk": true,
+      "carrack": true,
+      "fireShip": true,
+      "fastFireShip": false,
+      "demolitionShip": false,
+      "heavyDemolitionShip": false,
+      "cannonGalleon": false,
+      "eliteCannonGalleon": false,
+      "tradeCart": true,
+      "petard": true,
+      "fireGalley": true,
+      "demolitionRaft": false,
+      "mountedCrossbowman": true,
+      "heavyMountedCrossbowman": false,
+      "conquistador": false,
+      "eliteConquistador": false,
+      "missionary": false,
+      "woadRaider": false,
+      "eliteWoadRaider": false,
+      "huskarl": false,
+      "eliteHuskarl": false,
+      "eagleScout": false,
+      "eagleWarrior": false,
+      "eliteEagleWarrior": false,
+      "jaguarWarrior": false,
+      "eliteJaguarWarrior": false,
+      "xolotlWarrior": false,
+      "catapultGalleon": true,
+      "samurai": false,
+      "eliteSamurai": false,
+      "teutonicKnight": false,
+      "eliteTeutonicKnight": false,
+      "tarkan": false,
+      "eliteTarkan": false,
+      "berserk": true,
+      "eliteBerserk": true,
+      "longship": true,
+      "eliteLongship": true
+    },
+    "techs": {
+      "spies": true,
+      "coinage": true,
+      "banking": true,
+      "arrowslits": true,
+      "parthianTactics": false,
+      "feudal": true,
+      "castleAge": true,
+      "imperialAge": true,
+      "loom": true,
+      "wheelbarrow": true,
+      "handCart": true,
+      "townWatch": true,
+      "townPatrol": true,
+      "doubleBitAxe": true,
+      "bowSaw": true,
+      "twoManSaw": true,
+      "horseCollar": true,
+      "heavyPlow": true,
+      "cropRotation": true,
+      "goldMining": true,
+      "goldShaftMining": true,
+      "stoneMining": true,
+      "stoneShaftMining": false,
+      "forging": true,
+      "ironCasting": true,
+      "blastFurnace": true,
+      "fletching": true,
+      "bodkinArrow": true,
+      "bracer": true,
+      "scaleMailArmor": true,
+      "chainMailArmor": true,
+      "plateMailArmor": true,
+      "paddedArcherArmor": true,
+      "leatherArcherArmor": true,
+      "ringArcherArmor": true,
+      "scaleBardingArmor": true,
+      "chainBardingArmor": true,
+      "plateBardingArmor": false,
+      "bloodlines": false,
+      "husbandry": false,
+      "thumbRing": false,
+      "squires": true,
+      "manAtArms": true,
+      "longSwordsman": true,
+      "twoHandedSwordsman": true,
+      "champion": true,
+      "pikeman": true,
+      "halberdier": false,
+      "crossbowman": true,
+      "arbalester": true,
+      "eliteSkirmisher": true,
+      "lightCavalry": true,
+      "hussar": false,
+      "cavalier": true,
+      "paladin": false,
+      "heavyCamel": false,
+      "heavyCavalryArcher": false,
+      "cappedRam": true,
+      "siegeRam": true,
+      "onager": true,
+      "siegeOnager": false,
+      "heavyScorpion": true,
+      "ballistics": true,
+      "chemistry": true,
+      "siegeEngineers": true,
+      "masonry": true,
+      "architecture": true,
+      "guardTower": true,
+      "keep": false,
+      "murderHoles": true,
+      "sanctity": false,
+      "fervor": true,
+      "redemption": false,
+      "atonement": true,
+      "blockPrinting": true,
+      "illumination": false,
+      "theocracy": false,
+      "devotion": true,
+      "heresy": true,
+      "faith": true,
+      "herbalMedicine": false,
+      "guilds": false,
+      "conscription": true,
+      "eliteLongbowman": false,
+      "eliteThrowingAxeman": false,
+      "eliteCataphract": false,
+      "yeomen": false,
+      "logistica": false,
+      "eliteVarangianGuard": true,
+      "warGalley": true,
+      "galleon": true,
+      "demolitionShip": false,
+      "heavyDemolitionShip": false,
+      "eliteCannonGalleon": false,
+      "fishingLines": true,
+      "gillnets": true,
+      "careening": true,
+      "dryDock": true,
+      "clinkerConstruction": true,
+      "carvelHull": true,
+      "siphons": true,
+      "incendiaries": false,
+      "shipwright": false,
+      "caravan": true,
+      "fortifiedWall": true,
+      "bombardTower": false,
+      "hoardings": true,
+      "heatedShot": true,
+      "sappers": true,
+      "treadmillCrane": true,
+      "heavyMountedCrossbowman": false,
+      "arson": true,
+      "gambesons": false,
+      "cranequins": false,
+      "ordonnanceCompanies": false,
+      "chivalry": false,
+      "eliteConquistador": false,
+      "warwolf": false,
+      "greekFire": false,
+      "inquisition": false,
+      "supremacy": false,
+      "eliteWoadRaider": false,
+      "stronghold": false,
+      "furorCeltica": false,
+      "eliteHuskarl": false,
+      "anarchy": false,
+      "perfusion": false,
+      "eagleWarrior": false,
+      "eliteEagleWarrior": false,
+      "eliteJaguarWarrior": false,
+      "atlatl": false,
+      "garlandWars": false,
+      "eliteSamurai": false,
+      "yasama": false,
+      "kataparuto": false,
+      "eliteTeutonicKnight": false,
+      "ironclad": false,
+      "crenellations": false,
+      "eliteTarkan": false,
+      "marauders": false,
+      "atheism": false,
+      "eliteBerserk": true,
+      "eliteLongship": true,
+      "chieftains": true,
+      "bogsveigar": true
+    }
+  }
+}

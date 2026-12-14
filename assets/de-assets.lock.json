@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 16125,
-  "pages": 345,
-  "packSha256": "9aee050b7a70c026c7eca022d8fe4889e9ffee4f27515ee614610d64a403eb16",
+  "frames": 16540,
+  "pages": 364,
+  "packSha256": "25a39b22a9e32954cf1022bbf3241c0479c406327cf9434d0850cfa2c3999c70",
   "supplements": {
     "construction": {
       "repository": "https://github.com/robfulcher321-cloud/Extra-sprites-for-aoe2-companion",
@@ -376,6 +376,56 @@
       "sha256": "9320b83aad3f75db45493f5a0eb5303af9f6a7f457e534c83d8381739e1c773b"
     },
     {
+      "path": "b-nors-age2-0-mask.385b0e1f07.webp",
+      "bytes": 38728,
+      "sha256": "53b1c317e25718ac8e8cc6db041c97e9247fbea115badb994d474edf10e48c6a"
+    },
+    {
+      "path": "b-nors-age2-0.9a07911959.webp",
+      "bytes": 207870,
+      "sha256": "bf4a39d58ba0831b0cce49e275d5e5c60328da34e2bce8e2f3ad47c163ccac1b"
+    },
+    {
+      "path": "b-nors-age3-0-mask.bad56eec31.webp",
+      "bytes": 50370,
+      "sha256": "821dad01eb773782791c6b22e22aef7d38cf9349dba7e2cdc6e9c7e2e82f9790"
+    },
+    {
+      "path": "b-nors-age3-0.8e9c54d44a.webp",
+      "bytes": 307598,
+      "sha256": "5257d65c6e59ac7d9b1027669fcbc357e8a15f195f3d5df8a6758ede2c9e5f42"
+    },
+    {
+      "path": "b-nors-age4-0-mask.52b78e38e9.webp",
+      "bytes": 40090,
+      "sha256": "ee466d2c122e455c5babd6263edb406b97c955f2ec0605dd208ca7125ab34cec"
+    },
+    {
+      "path": "b-nors-age4-0.8cb0b74548.webp",
+      "bytes": 160782,
+      "sha256": "0d0a3cfd6c3f0c834dd3a89cdf3a7b1c95a468de6dbbe87cf895a0b6752c506c"
+    },
+    {
+      "path": "b-nors-house-0-mask.e405defe38.webp",
+      "bytes": 9404,
+      "sha256": "1317687323c84ed090d14e26d50227cc905f0ed356d2c7595d0c62d5e0825abd"
+    },
+    {
+      "path": "b-nors-house-0.b4eddb2434.webp",
+      "bytes": 53352,
+      "sha256": "fcbb3726293432e5bfd4d51efaa2ada6e0e8b2d004f9071c7034bc79a5d55ac9"
+    },
+    {
+      "path": "b-nors-other-0-mask.b2583edd7c.webp",
+      "bytes": 35606,
+      "sha256": "d82476dbd83d2b004b09f9b8821584a565879d57b318e6396ad239ad8cd50b33"
+    },
+    {
+      "path": "b-nors-other-0.67a4e56a49.webp",
+      "bytes": 235082,
+      "sha256": "11c304ba5ea9735863f337bbf2ad5ac5fe537c62d12b2c721bbe7fb0fe423679"
+    },
+    {
       "path": "b-scen-other-0-mask.65a8cc1321.webp",
       "bytes": 55234,
       "sha256": "df2e4ae3327b6742951f32df2ff0b2eb4f49a9b48cd8f3c917fab5fb26618418"
@@ -394,6 +444,16 @@
       "path": "b-span-age3-0.ed55538ac3.webp",
       "bytes": 41466,
       "sha256": "2063e92a13ebac51d5ed0f398c68c6255956dba21cabfec9a45088f7ac7fa67c"
+    },
+    {
+      "path": "b-viki-age3-0-mask.cfd4ed81d5.webp",
+      "bytes": 8854,
+      "sha256": "2351b134134538a149bfa961cc72bee1ce87c1b15962b45883919dd9c98bb2c1"
+    },
+    {
+      "path": "b-viki-age3-0.0ee74fa257.webp",
+      "bytes": 41770,
+      "sha256": "4c35f16281ab9f0495d2371db5b27a36f1984c0495ec8b20da5a0835e6404d84"
     },
     {
       "path": "b-west-age2-0-mask.ce89caa7d9.webp",
@@ -559,6 +619,11 @@
       "path": "source/teutons.json",
       "bytes": 195249,
       "sha256": "4782eb039bb3bcf9b849ce61f3b199b95ca775425e30992e88d3d692be0dd38d"
+    },
+    {
+      "path": "source/vikings.json",
+      "bytes": 195318,
+      "sha256": "d2ede622b60ad032498bf1bd51917fcdb065ee14eb7d1796684537fb23e9ce31"
     },
     {
       "path": "terrain/g_bch.298c725470.webp",
@@ -1409,6 +1474,66 @@
       "path": "u_cav_tarkan_walkA-0.d2450e6fc0.webp",
       "bytes": 43238,
       "sha256": "ce57f1a2e82a428f46df3156e772adf8c83009df448e1b7e4172bc3df71665a8"
+    },
+    {
+      "path": "u_inf_berserk_attackA-0-mask.0aab1168f0.webp",
+      "bytes": 9058,
+      "sha256": "a944823c789d536c699401ca54bc980ec78c690de28294e523e0cc7855593392"
+    },
+    {
+      "path": "u_inf_berserk_attackA-0.fdad516298.webp",
+      "bytes": 13332,
+      "sha256": "e73d5d9d79fa5fc9143fe8402e93c34a23fbae18283cc2c52bcdbb2d35237065"
+    },
+    {
+      "path": "u_inf_berserk_elite_attackA-0-mask.7d1a4a559b.webp",
+      "bytes": 8012,
+      "sha256": "e0598fe42af16ac5a15347dd33b68d35c9cf09fac70efb1831e8e8c4eefc3fcd"
+    },
+    {
+      "path": "u_inf_berserk_elite_attackA-0.18648026f9.webp",
+      "bytes": 13064,
+      "sha256": "b802f1441556724414d9ce13a94e58fa0188d330b49547ed703016ea3c6fa4c3"
+    },
+    {
+      "path": "u_inf_berserk_elite_idleA-0-mask.46c3984cf2.webp",
+      "bytes": 4322,
+      "sha256": "15009b38db84760acd36190d3820e055b173ee199aac584a8c52c1181d72e5a5"
+    },
+    {
+      "path": "u_inf_berserk_elite_idleA-0.7b550ade3c.webp",
+      "bytes": 6778,
+      "sha256": "0a440344c0e7b12e5f28906abc8e5d4b3887bce323c0263b32ee3865311c7e56"
+    },
+    {
+      "path": "u_inf_berserk_elite_walkA-0-mask.8b7da26077.webp",
+      "bytes": 12116,
+      "sha256": "a2621bf108c052b2475ef4189a6b0728075d156f26ecfb8ede96c4b280023bd9"
+    },
+    {
+      "path": "u_inf_berserk_elite_walkA-0.c653c18d78.webp",
+      "bytes": 19618,
+      "sha256": "ec8190178258c2c36b6d3116e2ad127103f257807f4bfc738e54f88afd79a784"
+    },
+    {
+      "path": "u_inf_berserk_idleA-0-mask.6fe69afe40.webp",
+      "bytes": 4666,
+      "sha256": "01792a02ef2d4231155e5ce1040d3a795d16b1a3268721c970a85cf41965b927"
+    },
+    {
+      "path": "u_inf_berserk_idleA-0.ca4d0b08ff.webp",
+      "bytes": 6242,
+      "sha256": "f51c577ff0858dbc91978430d6c5e38d1fc9ee108b9c9c936905bac0dd6cad5c"
+    },
+    {
+      "path": "u_inf_berserk_walkA-0-mask.4cc57dd422.webp",
+      "bytes": 13520,
+      "sha256": "059c7dda2885f2be06f91f39b0a50d5233210dd4dd9bb53f504be364bc96831c"
+    },
+    {
+      "path": "u_inf_berserk_walkA-0.eac1595c3c.webp",
+      "bytes": 19500,
+      "sha256": "4d89feff054a68e83549906c48accde8e8f255b5ed1749257d5dcca149d5e7fb"
     },
     {
       "path": "u_inf_champion_attackA-0-mask.b4c32987d1.webp",
@@ -2316,6 +2441,36 @@
       "sha256": "45e8b4aa6df097598634d774712932fb0d8cec7eb303dd9e90b83419377fe9c8"
     },
     {
+      "path": "u_monk_nors_attackB-0-mask.246e383710.webp",
+      "bytes": 48782,
+      "sha256": "0d40a57b213220a28ac2a90b3b3ad5e71e4432bcda880c14030f6cf8d4c7276d"
+    },
+    {
+      "path": "u_monk_nors_attackB-0.559517974c.webp",
+      "bytes": 78018,
+      "sha256": "deaa22e02fef5dd6cd62a88acf13d4af2d39e7c172b6f21f1aa6eb733afa081b"
+    },
+    {
+      "path": "u_monk_nors_idleA-0-mask.02d9e1f537.webp",
+      "bytes": 9296,
+      "sha256": "f8fbdc1353a10f2501758ef5baaa3e864bc30fa8d1df2cf01714629d5b4579d2"
+    },
+    {
+      "path": "u_monk_nors_idleA-0.7a5b72b3ee.webp",
+      "bytes": 14220,
+      "sha256": "f9e58254c8ecbab4ee5e0cec244788f5bed5ae7974975df9240761317768a137"
+    },
+    {
+      "path": "u_monk_nors_walkA-0-mask.61d34fb38e.webp",
+      "bytes": 54088,
+      "sha256": "317376629283524ec9c07cc2a8c5db2845fa9481f8a0653f38afc950b37788cc"
+    },
+    {
+      "path": "u_monk_nors_walkA-0.54efebdd94.webp",
+      "bytes": 87484,
+      "sha256": "7feceecb7c5e72c545f0e4f1349adc08433af8b98864098c83394593f76537d0"
+    },
+    {
       "path": "u_monk_slav_attackB-0-mask.439b5d797d.webp",
       "bytes": 51326,
       "sha256": "393504cebdadc7bdd948cdcd654b52612a77c477bfa4b8277115892db41cdfd1"
@@ -2539,6 +2694,46 @@
       "path": "u_shp_holk-0.7f0bd39e1e.webp",
       "bytes": 38330,
       "sha256": "a6599347a674f2edf5b9e38d000cb014e3423472ada21c315d76b7d5d9d8612d"
+    },
+    {
+      "path": "u_shp_longboat_elite_walk-0-mask.b092ae4be7.webp",
+      "bytes": 100528,
+      "sha256": "10cbdb4b64c656c9cc2c5cb0273d7ca4c6dedf283294cb12068f3d45c0630b2b"
+    },
+    {
+      "path": "u_shp_longboat_elite_walk-0.b5a355f8d8.webp",
+      "bytes": 89340,
+      "sha256": "c8821039bd9c9afb76048ab54343333c26f00406174bac1ef0d242cae914d9b5"
+    },
+    {
+      "path": "u_shp_longboat_elite-0-mask.243f8d11a5.webp",
+      "bytes": 34550,
+      "sha256": "58d08e05daed7d0efe3a3234b3a3acb4c3e40c6e6042087ab89d33793006c048"
+    },
+    {
+      "path": "u_shp_longboat_elite-0.42e8be49d4.webp",
+      "bytes": 30636,
+      "sha256": "90923fda3d39354921ec5c693c9487c9c9049ba3edcf9e9dd6796e173a86c2c0"
+    },
+    {
+      "path": "u_shp_longboat_walk-0-mask.c667e3942c.webp",
+      "bytes": 88192,
+      "sha256": "a1c2427aebafba962112ad9c812f5a4a4a79a8311a7bd642f09146503ac92312"
+    },
+    {
+      "path": "u_shp_longboat_walk-0.f1529bd927.webp",
+      "bytes": 84150,
+      "sha256": "18f92c24fd5871333db809ec991c16b8640686b304a6e01a902dec516537060c"
+    },
+    {
+      "path": "u_shp_longboat-0-mask.bc26fa1e03.webp",
+      "bytes": 29142,
+      "sha256": "d8cd913a539193a1491e1b16fcb9862f788a1df2b0ed79d5f39d38d38a51e4ae"
+    },
+    {
+      "path": "u_shp_longboat-0.065616637e.webp",
+      "bytes": 28704,
+      "sha256": "1791e19dcb539c9b53a54c2af4b711cc0f6c4230f038cb906084a7ca1418198e"
     },
     {
       "path": "u_shp_sail_asia-0-mask.8d844e3db8.webp",

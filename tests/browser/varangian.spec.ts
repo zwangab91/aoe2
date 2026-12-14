@@ -51,6 +51,6 @@ test('portrait technology tree links the Byzantine Guard upgrade and exposes its
   const base=page.locator('[data-node="unit-varangianGuard"]'),elite=page.locator('[data-node="tech-eliteVarangianGuard"]');await expect(base).toBeVisible();await expect(elite).toHaveAttribute('data-parents','unit-varangianGuard');await base.click();await expect(page.locator('#tree-info')).toContainText('earns gold');
   await page.locator('[data-node="tech-gambesons"]').click();await expect(page.locator('#tree-info')).toContainText('Varangian Guards');
   await page.locator('#tree-building').selectOption('castle');await page.locator('[data-node="tech-logistica"]').click();await expect(page.locator('#tree-info')).toContainText('Cataphracts and Varangian Guards deal trample');
-  await page.locator('#tree-civilization').selectOption('britons');await page.locator('#tree-building').selectOption('barracks');await expect(base).toHaveCount(0);await expect(elite).toHaveCount(0);
+  await page.locator('#tree-civilization').selectOption('britons');await page.locator('#tree-building').selectOption('barracks');await expect(base).toHaveClass(/unavailable/);await expect(elite).toHaveClass(/unavailable/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
 });

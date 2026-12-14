@@ -92,9 +92,11 @@ export const resolvedUnit = (kind: UnitKind, p: Player) => upgradedUnit(UNITS[ki
 export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' | 'packed' | 'militaryKills'>) {
   const d = UNITS[kind], s = { ...d, ...(unit?.packed ? d.packedStats : {}), accuracy: UNIT_WEAPONS[kind]?.accuracy ?? 100, minRange: UNIT_WEAPONS[kind]?.minRange ?? d.minRange };
   const melee = isInfantry(kind) || ['cavalry', 'camel'].includes(d.class) || (d.base ?? kind) === 'hulk';
-  const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && !isGunpowder(kind) || (d.base ?? kind) === 'galley';
+  const arrows = ['archer', 'skirmisher', 'cavalryArcher'].includes(d.class) && !isGunpowder(kind) || ['galley', 'longship'].includes(d.base ?? kind);
   if (melee) s.attack += count(p, 'forging', 'ironCasting') + Number(has(p, 'blastFurnace')) * 2;
   if (isInfantry(kind) && has(p, 'garlandWars')) s.attack += 4;
+  if (has(p, 'bogsveigar') && ['archer', 'longship'].includes(d.base ?? kind)) s.attack++;
+  if (isInfantry(kind) && p.civilization === 'vikings' && p.age >= 2) s.hp = Math.round(s.hp * 1.2);
   if ((d.base ?? kind) === 'jaguarWarrior') s.attack += unit?.militaryKills ?? 0;
   if (arrows) {
     const n = count(p, 'fletching', 'bodkinArrow', 'bracer');
@@ -215,11 +217,14 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
   if (type === 'unit' && p.civilization === 'huns' && isMountedArcher(kind as UnitKind)) factor = p.age >= 4 ? .8 : p.age >= 3 ? .9 : 1;
   if (type === 'unit' && p.civilization === 'byzantines' && ['spearman', 'skirmisher', 'camel'].includes(UNITS[kind as UnitKind].class)) factor = .75;
   if (type === 'tech' && p.civilization === 'byzantines' && kind === 'imperialAge') factor = .67;
-  for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = Math.floor(cost[key]! * factor);
+  const vikingWarship = type === 'unit' && p.civilization === 'vikings' && isShip(kind as UnitKind) && UNITS[kind as UnitKind].attack > 0;
+  if (vikingWarship && p.age >= 2) factor = 1 - .05 * p.age;
+  for (const key of Object.keys(cost) as (keyof Cost)[]) cost[key] = (vikingWarship ? Math.round : Math.floor)(cost[key]! * factor);
   if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * (p.age >= 4 ? .75 : .85));
   if (type === 'building' && p.civilization === 'britons' && p.age >= 3 && kind === 'townCenter') cost.wood = Math.floor(cost.wood! * .5);
   if (type === 'building' && p.civilization === 'japanese' && ['mill', 'lumberCamp', 'miningCamp'].includes(kind)) cost.wood = Math.floor(cost.wood! * .5);
   if (type === 'building' && p.civilization === 'teutons' && kind === 'farm') cost.wood = Math.floor(cost.wood! * .6);
+  if (type === 'building' && p.civilization === 'vikings' && kind === 'dock') cost.wood = Math.round(cost.wood! * .85);
   if (type === 'tech' && p.civilization === 'spanish' && TECHS[kind as Tech].building === 'blacksmith' && cost.gold !== undefined) cost.gold = 0;
   if (type === 'unit' && isShip(kind as UnitKind) && has(p, 'shipwright') && cost.wood) cost.wood = Math.floor(cost.wood * .8);
   if (type === 'unit' && (UNITS[kind as UnitKind].base ?? kind) === 'mountedCrossbowman' && has(p, 'ordonnanceCompanies') && cost.gold) cost.gold = Math.floor(cost.gold * .6);
@@ -253,7 +258,7 @@ export function constructionRate(kind: BuildingKind, p: Player, builder: UnitKin
   return (spanish ? kind === 'wonder' ? 1.2 : 1.3 : 1) * (has(p, 'treadmillCrane') ? 1.2 : 1);
 }
 export function grantFreeTechnologies(p: Player) {
-  const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : p.civilization === 'teutons' ? ['murderHoles', 'herbalMedicine'] : [];
+  const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : p.civilization === 'teutons' ? ['murderHoles', 'herbalMedicine'] : p.civilization === 'vikings' ? ['wheelbarrow', 'handCart'] : [];
   for (const t of free) if (p.age >= TECHS[t].age && !has(p, t)) p.techs.push(t);
 }
 export function unitRequirement(kind: UnitKind, p: Player, building?: BuildingKind): string | null {
@@ -333,6 +338,7 @@ export function combatStats(entity: Unit | Building, p: Player): CombatProfile {
   };
   if (kind === 'villager' && has(p, 'sappers')) { add(11, 15); add(13, 15); add(17, 3); }
   if (isInfantry(kind) && has(p, 'arson')) add(21, 2);
+  if (isInfantry(kind) && has(p, 'chieftains')) { add(8, 5); add(30, 4); }
   if (isInfantry(kind) && p.civilization === 'goths') add(21, p.age - 1);
   if (kind === 'eagleScout' && p.age >= 3) { add(8, 2); add(16, 1); add(30, 1); add(34, 1); }
   if (base === 'mountedCrossbowman' && has(p, 'cranequins')) add(1, 2);

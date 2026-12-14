@@ -162,7 +162,7 @@ test('DE naval research prices, times, ages and locations match the pinned tree'
   const ref=JSON.parse(readFileSync(new URL('./fixtures/de-naval-reference.json',import.meta.url),'utf8'));
   for(const [kind,r] of Object.entries(ref.techs) as [Tech,any][]){
     const d=TECHS[kind];assert.deepEqual(d.cost,Object.fromEntries(Object.entries(r.Cost).map(([k,v])=>[k.toLowerCase(),v])),kind);assert.equal(d.time,r.ResearchTime,kind);
-    const node=ref.navalTrees.britons.find((n:any)=>n.node_type==='Research'&&n.node_id===r.ID)??ref.navalTrees.britons.find((n:any)=>n.node_type==='UnitUpgrade'&&n.node_id===ref.units[d.upgradeTo!]?.ID);
+    const nodes=Object.values(ref.navalTrees).flat() as any[];const node=nodes.find(n=>n.use_type==='Tech'&&n.node_id===r.ID)??nodes.find(n=>n.use_type==='Unit'&&n.node_id===ref.units[d.upgradeTo!]?.ID);
     assert.ok(node,kind);assert.equal(d.age,node.age_id,kind);assert.equal(d.building,node.building_id===45?'dock':'university',kind);
   }
   for(const [civilization,r] of Object.entries(ref.civilizations) as [Civilization,any][]){

@@ -667,7 +667,7 @@ class App {
     const hint = $('#placement-hint');
     hint.hidden = !this.placement && !this.attackMove && !this.forceMove && !this.commandMode;
     const passenger = typeof this.commandMode === 'object' ? this.game.get(this.commandMode.unitId) : undefined;
-    hint.innerHTML = this.placement ? `${icon('hammer')} Place ${BUILDINGS[this.placement].name.toLowerCase()} <span>Click or drag walls · Shift to queue · Esc to cancel</span>` : passenger?.entity === 'unit' ? `${icon('arrow')} Unload ${UNITS[passenger.kind].name} <span>Choose a reachable shore · Shift to queue · Esc to cancel</span>` : `${icon(this.attackMove ? 'sword' : 'arrow')} ${this.commandMode ?? (this.attackMove ? 'Attack-move' : 'Move')} <span>Click a destination · Esc to cancel</span>`;
+    hint.innerHTML = this.placement ? `${icon('hammer')} Place ${BUILDINGS[this.placement].name.toLowerCase()} <span>Click or drag walls · Shift to queue · Esc to cancel</span>` : passenger?.entity === 'unit' ? `${icon('arrow')} Unload ${UNITS[passenger.kind].name} <span>Choose a reachable shore · Shift to queue · Esc to cancel</span>` : `${icon(this.attackMove ? 'sword' : 'arrow')} ${this.commandMode ?? (this.attackMove ? 'Attack-move' : this.forceMove && selected?.entity === 'building' ? 'Set rally point' : 'Move')} <span>Click or tap a destination · Esc to cancel</span>`;
     for (const event of state.events.filter(e => e.id > this.lastEvent && (e.owner ?? 1) === 1)) {
       this.lastEvent = event.id;
       if (!this.started) continue;
@@ -820,7 +820,7 @@ class App {
           html += this.commandCard('trade-buy',r,`Buy 100 ${r}`,`Spend ${this.game.marketPrice(r,true)} gold. Market prices change after every trade.`,'gold',{gold:this.game.marketPrice(r,true)}) + this.commandCard('trade-sell',r,`Sell 100 ${r}`,`Receive ${this.game.marketPrice(r,false)} gold.`,r,{[r]:100});
         }
         if (canHoldProduction(entity.kind)) html += this.commandCard('hold-production','',entity.rallyTarget === entity.id ? 'Train outside' : 'Train inside',entity.rallyTarget === entity.id ? 'Send future recruits outside. Units already inside stay until you release them.' : `Keep new recruits inside, up to ${garrisonCapacity(entity.kind, this.game.state.players[1])} units. When full, recruits appear outside if an exit is free. You can also right-click this building to set its rally point inside.`, 'castle');
-        if (BUILDINGS[entity.kind].garrison) html += this.commandCard('ungarrison','',`Ungarrison (${entity.garrison.length})`,'Release units through free exits and follow the current rally point. Blocked units stay inside.','arrow');
+        if (BUILDINGS[entity.kind].garrison) html += this.commandCard('move','','Set rally point','Choose a destination for newly trained or released units.','flag') + this.commandCard('ungarrison','',`Ungarrison (${entity.garrison.length})`,'Release units through free exits and follow the current rally point. Blocked units stay inside.','arrow');
         if (isGate(entity.kind)) html += this.commandCard('gate','',entity.gateLocked ? 'Unlock gate' : 'Lock gate','Control friendly passage.','shield');
         if (entity.kind === 'farm' || entity.kind === 'fishTrap') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off',`Reseeding costs ${this.game.cost('building',entity.kind,entity.owner).wood} wood.`,'food');
         html += this.commandCard('delete','','Delete building','Remove the selected building.','close',{},'Del');

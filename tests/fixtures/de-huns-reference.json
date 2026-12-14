@@ -1412,7 +1412,11 @@
       "teutonicKnight": 25,
       "eliteTeutonicKnight": 554,
       "tarkan": 755,
-      "eliteTarkan": 757
+      "eliteTarkan": 757,
+      "berserk": 692,
+      "eliteBerserk": 694,
+      "longship": 250,
+      "eliteLongship": 533
     },
     "techIds": {
       "spies": 408,
@@ -1555,7 +1559,11 @@
       "crenellations": 11,
       "eliteTarkan": 2,
       "marauders": 483,
-      "atheism": 21
+      "atheism": 21,
+      "eliteBerserk": 398,
+      "eliteLongship": 372,
+      "chieftains": 463,
+      "bogsveigar": 49
     },
     "units": {
       "villager": true,
@@ -1644,7 +1652,11 @@
       "teutonicKnight": false,
       "eliteTeutonicKnight": false,
       "tarkan": true,
-      "eliteTarkan": true
+      "eliteTarkan": true,
+      "berserk": false,
+      "eliteBerserk": false,
+      "longship": false,
+      "eliteLongship": false
     },
     "techs": {
       "spies": true,
@@ -1787,7 +1799,11 @@
       "crenellations": false,
       "eliteTarkan": true,
       "marauders": true,
-      "atheism": true
+      "atheism": true,
+      "eliteBerserk": false,
+      "eliteLongship": false,
+      "chieftains": false,
+      "bogsveigar": false
     }
   }
 }

@@ -1642,7 +1642,11 @@
       "teutonicKnight": 25,
       "eliteTeutonicKnight": 554,
       "tarkan": 755,
-      "eliteTarkan": 757
+      "eliteTarkan": 757,
+      "berserk": 692,
+      "eliteBerserk": 694,
+      "longship": 250,
+      "eliteLongship": 533
     },
     "techIds": {
       "spies": 408,
@@ -1790,7 +1794,11 @@
       "incendiaries": 910,
       "eliteTarkan": 2,
       "marauders": 483,
-      "atheism": 21
+      "atheism": 21,
+      "eliteBerserk": 398,
+      "eliteLongship": 372,
+      "chieftains": 463,
+      "bogsveigar": 49
     },
     "units": {
       "varangianGuard": false,
@@ -1879,7 +1887,11 @@
       "teutonicKnight": true,
       "eliteTeutonicKnight": true,
       "tarkan": false,
-      "eliteTarkan": false
+      "eliteTarkan": false,
+      "berserk": false,
+      "eliteBerserk": false,
+      "longship": false,
+      "eliteLongship": false
     },
     "techs": {
       "spies": true,
@@ -2022,7 +2034,11 @@
       "incendiaries": false,
       "eliteTarkan": false,
       "marauders": false,
-      "atheism": false
+      "atheism": false,
+      "eliteBerserk": false,
+      "eliteLongship": false,
+      "chieftains": false,
+      "bogsveigar": false
     }
   },
   "olderMechanicsSource": {

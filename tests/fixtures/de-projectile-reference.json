@@ -206,6 +206,154 @@
       "AccuracyPercent": 100,
       "AttackDelaySeconds": 0,
       "MinRange": 0
+    },
+    "longship": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 0,
+          "Class": 4
+        },
+        {
+          "Amount": 3,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 5,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 5,
+          "Class": 3
+        },
+        {
+          "Amount": 2,
+          "Class": 17
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 125,
+      "ID": 250,
+      "LanguageNameId": 5106,
+      "LineOfSight": 8,
+      "MaxCharge": 0,
+      "MeleeArmor": 0,
+      "MinRange": 0,
+      "PierceArmor": 3,
+      "Range": 6,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.46,
+      "TrainTime": 25,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "LNGBT"
+    },
+    "eliteLongship": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 1,
+          "Class": 4
+        },
+        {
+          "Amount": 6,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        },
+        {
+          "Amount": 0,
+          "Class": 60
+        }
+      ],
+      "Attack": 7,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 0,
+          "Class": 11
+        },
+        {
+          "Amount": 0,
+          "Class": 16
+        },
+        {
+          "Amount": 7,
+          "Class": 3
+        },
+        {
+          "Amount": 2,
+          "Class": 17
+        },
+        {
+          "Amount": 1,
+          "Class": 60
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Gold": 50,
+        "Wood": 100
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 130,
+      "ID": 533,
+      "LanguageNameId": 5457,
+      "LineOfSight": 9,
+      "MaxCharge": 0,
+      "MeleeArmor": 1,
+      "MinRange": 0,
+      "PierceArmor": 6,
+      "Range": 7,
+      "RechargeRate": 0,
+      "ReloadTime": 3,
+      "Speed": 1.46,
+      "TrainTime": 25,
+      "Trait": 2,
+      "TraitPiece": 0,
+      "internal_name": "ULNGB"
     }
   },
   "buildingAccuracy": {
@@ -407,6 +555,18 @@
       "ID": 1795,
       "ProjectileUnitID": 508,
       "SecondaryProjectileUnit": -1,
+      "AccuracyDispersion": 0
+    },
+    "longship": {
+      "ID": 250,
+      "ProjectileUnitID": 512,
+      "SecondaryProjectileUnit": 512,
+      "AccuracyDispersion": 0
+    },
+    "eliteLongship": {
+      "ID": 533,
+      "ProjectileUnitID": 512,
+      "SecondaryProjectileUnit": 512,
       "AccuracyDispersion": 0
     }
   },
@@ -877,6 +1037,24 @@
         "VanishMode": 0,
         "AreaEffectSpecials": 0,
         "ProjectileArc": "0.400000"
+      }
+    },
+    "512": {
+      "ID": 512,
+      "Name": "Projectile LBT",
+      "Speed": 6,
+      "CollisionSize": {
+        "x": "0.1",
+        "y": "0.1",
+        "z": 0
+      },
+      "Projectile": {
+        "ProjectileType": 0,
+        "SmartMode": 0,
+        "HitMode": 0,
+        "VanishMode": 0,
+        "AreaEffectSpecials": 0,
+        "ProjectileArc": "-0.050000"
       }
     }
   },
@@ -2067,6 +2245,26 @@
       "ID": 2704,
       "radius": 0.2,
       "source": "de-varangian-reference extractionSource; base shares Elite radius provisionally"
+    },
+    "berserk": {
+      "ID": 692,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteBerserk": {
+      "ID": 694,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "longship": {
+      "ID": 250,
+      "radius": 0.5,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteLongship": {
+      "ID": 533,
+      "radius": 0.5,
+      "source": "DE 147949 full extraction"
     }
   },
   "provisionalFlight": {
@@ -2145,6 +2343,26 @@
         "4.000000"
       ],
       "SecondaryProjectileUnit": -1
+    },
+    "longship": {
+      "TotalProjectiles": 4,
+      "MaxTotalProjectiles": 4,
+      "ProjectileSpawningArea": [
+        "2.000000",
+        "2.000000",
+        "1.000000"
+      ],
+      "SecondaryProjectileUnit": 512
+    },
+    "eliteLongship": {
+      "TotalProjectiles": 4,
+      "MaxTotalProjectiles": 4,
+      "ProjectileSpawningArea": [
+        "1.000000",
+        "1.000000",
+        "1.000000"
+      ],
+      "SecondaryProjectileUnit": 512
     }
   },
   "provisionalWeapons": {
