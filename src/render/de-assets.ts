@@ -189,20 +189,36 @@ export class DEAssets {
     const result=this.blit(ctx,frame,node.kind==='sheep'?COLORS[node.owner??0]:null);
     if(result)this.stats.resourceDraws++;return result;
   }
+  drawTerrainBase(ctx:Ctx,key:string,minX:number,minY:number,maxX:number,maxY:number):boolean {
+    const info=this.pack?.terrain.textures[key];if(!info)return false;
+    const image=this.image(info[0]);if(!image)return false;
+    const size=this.pack!.terrain.tilePx;
+    ctx.save();ctx.transform(32/size,16/size,-32/size,16/size,0,0);
+    ctx.fillStyle=ctx.createPattern(image,'repeat')!;
+    ctx.fillRect(minX*size,minY*size,(maxX-minX)*size,(maxY-minY)*size);
+    ctx.restore();this.stats.terrainDraws++;return true;
+  }
   drawTerrain(ctx:Ctx,key:string,x:number,y:number,edges=0):boolean {
     const info=this.pack?.terrain.textures[key];if(!info)return false;
     const image=this.image(info[0]);if(!image)return false;
     const size=this.pack!.terrain.tilePx,repeat=info[1],sx=((Math.floor(x)%repeat)+repeat)%repeat*size,sy=((Math.floor(y)%repeat)+repeat)%repeat*size;
     ctx.save();ctx.transform(32/size,16/size,-32/size,16/size,0,0);
-    // Small overlap avoids hairline cracks at fractional zoom.
+    // Project neighboring texels into the overlap, without stretching the tile.
+    // Three source pixels cover both raster passes (tile cache and zoomed world),
+    // including the minimum zoom. Repeating the atlas also handles its border.
+    const bleed=3;
+    const fill=(target:Ctx)=>{
+      target.save();target.translate(-sx,-sy);target.fillStyle=target.createPattern(image,'repeat')!;
+      target.fillRect(sx-bleed,sy-bleed,size+bleed*2,size+bleed*2);target.restore();
+    };
     if(edges){
-      const tile=canvas(size,size),out=tile.getContext('2d')!;out.drawImage(image,sx,sy,size,size,0,0,size,size);out.globalCompositeOperation='destination-out';
+      const tile=canvas(size+bleed*2,size+bleed*2),out=tile.getContext('2d')!;out.translate(bleed,bleed);fill(out);out.globalCompositeOperation='destination-out';
       for(let side=0;side<4;side++)if(edges&(1<<side)){
         const pts=[[0,0,8,0],[size,0,size-8,0],[0,0,0,8],[0,size,0,size-8]][side];
-        const fade=out.createLinearGradient(pts[0],pts[1],pts[2],pts[3]);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');out.fillStyle=fade;out.fillRect(0,0,size,size);
+        const fade=out.createLinearGradient(pts[0],pts[1],pts[2],pts[3]);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');out.fillStyle=fade;out.fillRect(-bleed,-bleed,size+bleed*2,size+bleed*2);
       }
-      ctx.drawImage(tile,-.08,-.08,size+.16,size+.16);
-    }else ctx.drawImage(image,sx,sy,size,size,-.08,-.08,size+.16,size+.16);
+      ctx.drawImage(tile,-bleed,-bleed);
+    }else fill(ctx);
     ctx.restore();this.stats.terrainDraws++;return true;
   }
   portrait(kind:UnitKind|BuildingKind,owner=1,level=0,civ:Civilization='britons',age=3):string|null {

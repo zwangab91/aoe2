@@ -6,6 +6,7 @@ import type { Building, BuildingKind, BuildingMemory, Entity, Point, ResourceNod
 import { drawBuilding, drawResource, drawUnit, iso, polygon } from './art';
 import { sheepDirection, sheepStep } from './sheep-motion';
 import { deAssets } from './de-assets';
+import { tileMask } from './tile-mask';
 
 export interface RenderOptions {
   selected: Set<number>; hover: number | null; showHealth: boolean;
@@ -152,8 +153,8 @@ export class Renderer {
     const texture=type===0?'g_grs':type===1?'g_ds3':type===2?'g_wtr':type===4?'g_bch':null;
     const key = deAssets.status==='ready'&&texture?`de-terrain:${texture}:${x%16}:${y%16}:${edges}`:`terrain:${type}:${variant}:${patch}:${above}:${below}`;
     let sprite=this.sprites.get(key);if(sprite)return sprite;
-    sprite=document.createElement('canvas');sprite.width=72;sprite.height=44;
-    const ctx=sprite.getContext('2d')!;ctx.translate(36,7);const r=variant/8;
+    sprite=document.createElement('canvas');sprite.width=80;sprite.height=48;
+    const ctx=sprite.getContext('2d')!;ctx.translate(40,8);const r=variant/8;
     if(edges)deAssets.drawTerrain(ctx,'g_grs',x,y);
     if(texture&&deAssets.drawTerrain(ctx,texture,x,y,edges)){this.sprites.set(key,sprite);return sprite;}
     const color=type===-1?'#000000':type===2?`rgb(${63+r*5},${97+r*7},${95+r*6})`:type===1?`rgb(${137+r*8+patch},${132+r*7+patch},${92+r*8})`:type===4?`rgb(${146+r*8},${144+r*7},${105+r*5})`:type===3?'#a8a68b':`rgb(${110+r*3+patch},${130+r*4+patch},${78+r*3+patch})`;
@@ -186,19 +187,23 @@ export class Renderer {
     const minY = Math.max(0, Math.floor(Math.min(...corners.map(p => p.y)))), maxY = Math.min(state.size - 1, Math.ceil(Math.max(...corners.map(p => p.y))));
     ctx.save(); ctx.translate(this.width / 2, this.height / 2); ctx.scale(z, z);
     const camera = iso(this.camera.x, this.camera.y); ctx.translate(-camera[0], -camera[1]);
+    const ground=deAssets.drawTerrainBase(ctx,'g_grs',minX,minY,maxX+1,maxY+1);
     for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
       const p = iso(x,y), type=state.terrain[y*state.size+x], fog=state.fog[y*state.size+x];
-      if (fog === 0) { ctx.drawImage(this.terrainSprite(-1,0,0,false,false),p[0]-36,p[1]-7); continue; }
+      if (fog === 0) continue;
       const variant=Math.floor(hash(x,y,state.seed)*8), patch=Math.round(Math.sin(x*.6+y*.18)*4+Math.cos(y*.5-x*.2)*3);
       const above=type===3&&y>0&&state.terrain[(y-1)*state.size+x]===3, below=type===3&&state.terrain[(y+1)*state.size+x]===3;
       const edges=type===1?[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].reduce((bits,[xx,yy],i)=>bits|(state.terrain[yy*state.size+xx]!==type?1<<i:0),0):0;
-      ctx.drawImage(this.terrainSprite(type,variant,patch,above,below,x,y,edges),p[0]-36,p[1]-7);
+      if(type!==0||!ground)ctx.drawImage(this.terrainSprite(type,variant,patch,above,below,x,y,edges),p[0]-40,p[1]-8);
       if (type === 2) {
         ctx.strokeStyle='rgba(169,195,170,.10)';ctx.lineWidth=1;
         const xx=p[0]-7+Math.sin(realTime*.4+x)*4;ctx.beginPath();ctx.moveTo(xx,p[1]+15);ctx.lineTo(xx+14,p[1]+16);ctx.stroke();
       }
-      if (fog === 1) polygon(ctx,[[p[0],p[1]],[p[0]+32,p[1]+16],[p[0],p[1]+32],[p[0]-32,p[1]+16]],'#00000070');
     }
+    // Composite each fog region once, after terrain overlap. Shared tile edges
+    // must not darken twice or let a later visible tile paint into unseen land.
+    ctx.fillStyle='#000000';ctx.fill(tileMask(state.fog,state.size,minX,minY,maxX,maxY,0));
+    ctx.fillStyle='#00000070';ctx.fill(tileMask(state.fog,state.size,minX,minY,maxX,maxY,1));
     const visible = [...state.nodes, ...state.buildings, ...state.units, ...hiddenBuildings(state)].filter(e => {
       if (e.entity === 'unit' && e.garrisonedIn || e.entity === 'resource' && e.amount <= 0 && e.kind !== 'tree') return false;
       const p = iso(e.x, e.y);

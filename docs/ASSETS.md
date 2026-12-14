@@ -97,3 +97,7 @@ Siege Tower artwork uses unit 1105 from the same pinned replay export for all ei
 The existing pinned world source supplies unit IDs 2703/2704 for both Guard variants in all eight civilization atlases, including converted units. This extension adds 96 directional idle/walk/attack frames across six pages (12 image files, 159,898 bytes). The current technology-tree source maps unit portraits 902/903 and reuses the Elite portrait for its research button, adding two files and 4,667 bytes. Both receipts retain exact source revisions and hashes. Native animation timing remains unvalidated; the no-pack renderer uses a separate original axe-and-shield fallback.
 
 Arrowslits and Parthian Tactics use current DE technology picture indices 119 and 111. Their two additional pinned UI files add 5,377 bytes; the world atlas is unchanged.
+
+### Terrain composition
+
+The grass atlas is projected as a continuous repeating ground layer. Other terrain and farm tiles sample neighboring texels into their borders instead of stretching each tile, avoiding black cracks between cached diamonds. Fog traces region boundaries, including holes and diagonal contacts, and composites each region once after the ground. These renderer changes require no new artwork or source receipts. Native terrain resolution, biome coverage, elevation and DE blending remain unfinished.
