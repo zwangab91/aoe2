@@ -164,7 +164,7 @@ export interface GameState {
   players: Record<Owner, Player>; time: number; nextId: number; eventId: number;
   events: GameEvent[]; effects: Effect[]; difficulty: Difficulty; status: 'playing' | 'victory' | 'defeat';
   projectiles: Projectile[]; randomState: number;
-  ai: { nextThink: number; nextRaid: number; raids: number; scout: number | null }; fogTimer: number;
+  ai: { nextThink: number; nextRaid: number; raids: number; scout: number | null; shelterUntil?: Record<string, number> }; fogTimer: number;
   scenario: ScenarioProgress | null; options: MatchOptions; market: Record<'food' | 'wood' | 'stone', number>;
   victoryTimers: Record<Owner, { wonder: number; relic: number }>;
   /** Display-only authenticated snapshot data, discarded when loading saves. */

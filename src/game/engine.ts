@@ -475,7 +475,7 @@ export class Game {
     this.state.players[owner].resources[buy ? resource : 'gold'] += buy ? 100 : price;
     this.state.market[resource] = Math.max(20, Math.min(999, this.state.market[resource] + (buy ? 3 : -3))); return null;
   }
-  townBell(id: number, owner: Owner = 1): string | null {
+  townBell(id: number, owner: Owner = 1, workerIds?: ReadonlySet<number>): string | null {
     const bell = this.get(id);
     if (this.state.status !== 'playing') return 'The battle has ended.';
     if (bell?.entity !== 'building' || bell.kind !== 'townCenter' || bell.owner !== owner || bell.hp <= 0 || bell.progress !== 1) return 'Select your completed Town Center.';
@@ -486,9 +486,17 @@ export class Game {
     }
     // A second recall can keep workers whose requested exit is still blocked.
     for (const u of this.units(owner)) if (u.shelter?.bell === id) u.shelter.returning = false;
+    const recalled = this.recallVillagers(id, owner, workerIds);
+    this.notify(recalled ? `Town Bell: ${recalled} villagers seeking shelter.` : 'Town Bell: no free shelter for nearby villagers.', 'warning', bell, owner);
+    return null;
+  }
+  /** Shared admission and work bookmarks; AI may recall only endangered workers. */
+  recallVillagers(id: number, owner: Owner, workerIds?: ReadonlySet<number>): number {
+    const bell = this.get(id);
+    if (this.state.status !== 'playing' || bell?.entity !== 'building' || bell.kind !== 'townCenter' || bell.owner !== owner || bell.hp <= 0 || bell.progress !== 1 || !bell.bellRinging) return 0;
     const shelters = this.buildings(owner).filter(b => b.progress === 1 && ['townCenter', 'castle', 'tower', 'bombardTower'].includes(b.kind) && distance(b, bell) <= 25);
     const vacancies = new Map(shelters.map(b => [b.id, garrisonCapacity(b.kind, this.state.players[owner]) - b.garrison.length - this.units(owner).filter(u => !u.garrisonedIn && u.shelter?.target === b.id && !u.shelter.returning).length]));
-    const workers = this.units(owner).filter(u => u.kind === 'villager' && !u.garrisonedIn && !u.shelter && u.order.type !== 'garrison' && distance(u, bell) <= 25);
+    const workers = this.units(owner).filter(u => u.kind === 'villager' && !u.garrisonedIn && !u.shelter && u.order.type !== 'garrison' && (!workerIds || workerIds.has(u.id)) && distance(u, bell) <= 25);
     const pairs = workers.flatMap(u => shelters.filter(b => (vacancies.get(b.id) ?? 0) > 0 && distance(u, b) <= 25 && this.canReach(u, b, .9, BUILDINGS[b.kind].size / 2)).map(b => ({ u, b, distance: distance(u, b) })));
     pairs.sort((a, b) => a.distance - b.distance || a.u.id - b.u.id || a.b.id - b.b.id);
     let recalled = 0;
@@ -498,8 +506,7 @@ export class Game {
       this.setOrder(u, { type: 'garrison', target: b.id }); u.shelter = bookmark;
       vacancies.set(b.id, free - 1); recalled++;
     }
-    this.notify(recalled ? `Town Bell: ${recalled} villagers seeking shelter.` : 'Town Bell: no free shelter for nearby villagers.', 'warning', bell, owner);
-    return null;
+    return recalled;
   }
   private restoreWork(u: Unit) {
     const bookmark = u.shelter; if (!bookmark) return;

@@ -623,7 +623,7 @@ class App {
     $('#zoom-label').textContent = `${Math.round(this.renderer.zoom * 100)}%`;
     $('#idle-count').textContent = `${this.game.units(1).filter(u => u.kind === 'villager' && u.order.type === 'idle').length}`;
     $('#player-score').textContent = `${Math.floor(this.game.population(1) * 10 + this.game.buildings(1).length * 20 + Object.values(player.resources).reduce((a, b) => a + b, 0) / 10)}`;
-    const visibleEnemies = this.game.units(2).filter(u => this.game.isVisible(u)).length;
+    const visibleEnemies = this.game.units(2).filter(u => !u.garrisonedIn && this.game.isVisible(u)).length;
     $('#enemy-score').textContent = visibleEnemies ? `${visibleEnemies} seen` : '—';
     const objectives = this.network.session ? [{ text: state.options.mode === 'regicide' ? 'Keep your King alive and defeat the enemy King' : state.options.victory === 'standard' ? 'Win by conquest, relics, or Wonder' : 'Eliminate the rival civilization', done: state.status === 'victory' }] : state.scenario ? scenarioObjectives(this.game) : state.options.mode === 'regicide' ? [{text:'Keep your King alive',done:this.game.units(1).some(u=>u.kind==='king')},{text:'Defeat the enemy King',done:!this.game.units(2).some(u=>u.kind==='king')}] : [
       { text: 'Put your villagers to work', done: Object.values(player.gathered).reduce((a, b) => a + b, 0) >= 20 },

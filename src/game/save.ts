@@ -164,6 +164,8 @@ export function readSave(json: string): GameState {
   }
   for (const u of state.units) { if (u.relicId) checkRelic(u.relicId); if (u.garrisonedIn && !garrisoned.has(u.id)) fail(); }
   if (!state.ai || !finite(state.ai.nextThink) || !finite(state.ai.nextRaid) || !finite(state.ai.raids) || state.ai.scout !== null && (!integer(state.ai.scout) || state.ai.scout >= state.nextId) || !finite(state.fogTimer) || !integer(state.eventId)) fail();
+  const alarms = state.ai.shelterUntil;
+  if (alarms !== undefined && (!alarms || typeof alarms !== 'object' || Array.isArray(alarms) || Object.keys(alarms).length > 512 || !Object.entries(alarms).every(([id, until]) => /^[1-9]\d*$/.test(id) && integer(Number(id)) && Number(id) < state.nextId && finite(until) && until >= 0))) fail();
   if (!Array.isArray(state.events) || state.events.length > 100 || !state.events.every(e => e && typeof e.text === 'string' && finite(e.time) && integer(e.id) && (e.owner === undefined || [1, 2].includes(e.owner)) && ['info','success','warning','battle'].includes(e.type))) fail();
   if (legacyBuildings) {
     for (const b of state.buildings) if (b.progress < 1 && !b.paidCost) {

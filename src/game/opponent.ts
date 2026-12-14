@@ -1,6 +1,7 @@
 import { isFireShip } from './naval-fire';
 import { recoverTown } from './ai-recovery';
 import { baseThreats, counterResearch, counterUnit, defendBase, visibleMilitary } from './ai-counters';
+import { shelterEconomy } from './ai-shelter';
 import { BUILDINGS, CIVILIZATIONS, TECHS, UNITS } from './data';
 import { cargoCapacity, isMonk, isMountedArcher, isShip, populationBonus, resolvedUnit, unitRequirement, unitStats } from './rules';
 import { approachTarget, explore, explorationLanding, explorationTarget, knownTargets, updateScout } from './scouting';
@@ -9,6 +10,7 @@ import type { BuildingKind, Point, Resource, Tech, Unit, UnitKind } from './type
 
 export function updateAI(game: Game) {
   const seen = visibleMilitary(game), nearbyThreats = baseThreats(game, seen);
+  shelterEconomy(game, seen);
   // Keep the existing scout, but do not take a fresh defender away from a raid.
   if (!nearbyThreats.length || game.units(2).some(u => u.id === game.state.ai.scout && !u.garrisonedIn)) updateScout(game);
   else game.state.ai.scout = null;
@@ -18,7 +20,7 @@ export function updateAI(game: Game) {
   const available = (kind: BuildingKind) => !CIVILIZATIONS[p.civilization].unavailableBuildings?.includes(kind);
   const has = (kind: BuildingKind) => bs.some(b => b.kind === kind);
   const build = (kind: BuildingKind, near?: Point, preferred?: Unit) => {
-    const workers = villagers.filter(v => !v.garrisonedIn && v.order.type !== 'build');
+    const workers = villagers.filter(v => !v.garrisonedIn && !v.shelter && v.order.type !== 'build');
     const worker = preferred && workers.includes(preferred) ? preferred : workers.sort((a, b) => Number(a.order.type !== 'idle') - Number(b.order.type !== 'idle'))[0];
     if (!worker || !game.canAfford(game.cost('building', kind, 2), 2)) return false;
     const center = near ?? town ?? worker, half = BUILDINGS[kind].size / 2;
@@ -33,7 +35,7 @@ export function updateAI(game: Game) {
   };
   if (!town) { recoverTown(game, build); return; }
   if (town.progress < 1) {
-    for (const worker of villagers) if (!worker.garrisonedIn && (worker.order.type !== 'build' || worker.order.target !== town.id)) game.setOrder(worker, { type: 'build', target: town.id });
+    for (const worker of villagers) if (!worker.garrisonedIn && !worker.shelter && (worker.order.type !== 'build' || worker.order.target !== town.id)) game.setOrder(worker, { type: 'build', target: town.id });
     return;
   }
   // An observed attack can buy an affordable counter before optional spending.
@@ -44,14 +46,14 @@ export function updateAI(game: Game) {
   }
   // Resume unfinished construction if a builder has been killed or diverted.
   const orphan = bs.find(b => b.kind !== 'fishTrap' && b.progress < 1 && !villagers.some(v => v.order.type === 'build' && v.order.target === b.id));
-  if (orphan) { const worker = villagers.find(v => !v.garrisonedIn && v.order.type !== 'build'); if (worker) game.setOrder(worker, { type: 'build', target: orphan.id }); }
+  if (orphan) { const worker = villagers.find(v => !v.garrisonedIn && !v.shelter && v.order.type !== 'build'); if (worker) game.setOrder(worker, { type: 'build', target: orphan.id }); }
   const gatherers = { food: 0, wood: 0, gold: 0, stone: 0 };
   for (const v of villagers) if (v.order.type === 'gather' || v.order.type === 'return') {
     const target = game.get(v.order.type === 'return' ? v.order.resume : v.order.target);
     if (target?.entity === 'resource') gatherers[target.resource]++; else if (target?.entity === 'building' && target.kind === 'farm') gatherers.food++;
   }
   const shares: Record<Resource, number> = p.age === 1 ? { food: .62, wood: .38, gold: 0, stone: 0 } : p.age === 2 ? { food: .48, wood: .32, gold: .2, stone: 0 } : { food: .43, wood: .27, gold: .23, stone: .07 };
-  for (const v of villagers) if (!v.garrisonedIn && v.order.type === 'idle') {
+  for (const v of villagers) if (!v.garrisonedIn && !v.shelter && v.order.type === 'idle') {
     const resources = (Object.keys(shares) as Resource[]).sort((a, b) => shares[b] * villagers.length - gatherers[b] - (shares[a] * villagers.length - gatherers[a]));
     for (const r of resources) {
       const target = game.nearestResource(v, r);
