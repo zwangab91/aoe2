@@ -2,6 +2,8 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 
 async function battle(browser: Browser) {
   const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  // LAN HTTP does not provide the secure-context-only randomUUID helper.
+  await contexts[1].addInitScript(() => { Object.defineProperty(crypto, 'randomUUID', { value: undefined }); });
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage()));
   const errors: string[] = []; for (const page of [host, guest]) page.on('pageerror', error => errors.push(error.message));
   await Promise.all([host, guest].map(page => page.goto('/?test=1')));
@@ -111,4 +113,13 @@ test('portrait lobbies keep both seats and controls usable and leaving a live ma
     await f.guest.getByRole('button', { name: 'Leave room', exact: true }).click();
     await expect(f.guest.getByRole('button', { name: /^Single Player/ })).toBeVisible(); expect(f.errors).toEqual([]);
   } finally { await f.close(); }
+});
+
+test('static-only hosting explains unavailable multiplayer without trapping the player', async ({ page }) => {
+  await page.route('**/api/rooms', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Static site</title>' }));
+  await page.goto('/'); await page.getByRole('button', { name: /^Multiplayer/ }).click();
+  await page.getByRole('button', { name: 'Create room', exact: true }).click();
+  await expect(page.locator('#toast')).toContainText('does not have a multiplayer server');
+  await page.getByRole('button', { name: 'Main menu', exact: false }).click();
+  await expect(page.getByRole('button', { name: /^Single Player/ })).toBeVisible();
 });

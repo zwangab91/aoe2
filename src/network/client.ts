@@ -34,7 +34,7 @@ export class RoomClient {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: `Bearer ${session.token}` } : {}) },
       body: JSON.stringify(body), signal: AbortSignal.timeout(12000),
     });
-    const result = await response.json().catch(() => ({ error: 'This address does not have a multiplayer server.' }));
+    const result = await response.json().catch(() => { throw Error('This address does not have a multiplayer server. Use the game server to create or join rooms.'); });
     if (!response.ok) throw Error(result.error || 'The server could not complete that request.');
     return result;
   }
@@ -124,7 +124,8 @@ export class RoomClient {
   }
   command(command: GameCommand): Promise<string | null> {
     if (this.connection !== 'connected') return Promise.resolve('Connection interrupted. Orders are disabled until you reconnect.');
-    const epoch = this.epoch, action: RoomAction = { type: 'command', command, id: crypto.randomUUID() };
+    // getRandomValues also works on local-network HTTP, where randomUUID is unavailable.
+    const epoch = this.epoch, action: RoomAction = { type: 'command', command, id: Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('') };
     const result = this.pending.then(async () => {
       if (epoch !== this.epoch) return 'This room has closed.';
       try { return await this.action(action); }

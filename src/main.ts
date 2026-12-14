@@ -428,7 +428,7 @@ class App {
         const session = savedRoom(); if (!session) throw Error('No room session is saved in this tab.'); this.network.attach(session); this.showRoom();
       } else if (action === 'room-ready') await this.sendRoomAction({ type: 'ready', ready: !this.network.room?.seats.find(s => s.owner === this.network.session?.owner)?.ready });
       else if (action === 'room-start') await this.sendRoomAction({ type: 'start' });
-      else if (action === 'room-copy') { await navigator.clipboard.writeText(this.network.session!.code); this.toast('Room code copied.'); }
+      else if (action === 'room-copy') { if (navigator.clipboard) { await navigator.clipboard.writeText(this.network.session!.code); this.toast('Room code copied.'); } else this.toast(`Room code: ${this.network.session!.code}`); }
       else if (action === 'room-confirm-leave') {
         if (['closed','replaced'].includes(this.network.connection)) this.network.detach(true); else await this.network.leave();
         this.started = false; this.paused = false; this.selected.clear(); this.groups.clear(); this.notifiedEnd = true;
