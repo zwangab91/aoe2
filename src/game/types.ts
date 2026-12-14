@@ -101,6 +101,8 @@ export interface Unit extends Point {
   militaryKills?: number;
   /** Intrinsic or researched rechargeable attack ability. Absent on ordinary units. */
   charge?: number;
+  /** An automatic engagement interrupted an idle post or standing route. */
+  autoCombat?: boolean;
   attackWindup: { target: number | null; point: Point; elapsed: number } | null;
   /** Town Bell work bookmark; absent on older saves and unrelated garrisons. */
   shelter?: { bell: number; target: number; order: Order; orders: Order[]; anchor: Point; returning: boolean };

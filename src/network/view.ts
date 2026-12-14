@@ -25,6 +25,7 @@ export function playerView(state: GameState, viewer: Owner): GameState {
     if (!local) {
       delete shown.charge;
       delete shown.shelter;
+      delete shown.autoCombat;
       const next = u.path[0], length = next ? Math.hypot(next.x - u.x, next.y - u.y) : 0;
       // Retain only the visible movement heading, not the enemy's route or destination.
       shown.path = length ? [{ x: u.x + (next.x - u.x) / length * Math.min(length, .1), y: u.y + (next.y - u.y) / length * Math.min(length, .1) }] : [];

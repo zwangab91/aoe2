@@ -34,13 +34,14 @@ test('hidden buildings retain only this viewer’s observed appearance through e
 test('visible enemy stats and architecture stay accurate while stockpiles, queues, cargo, research and routes are withheld', () => {
   const g = field(), soldier = g.addUnit('militia', 1, 40.5, 40.5), tower = g.addBuilding('tower', 1, 43, 40);
   g.completeResearch(1, 'forging'); g.completeResearch(1, 'keep'); g.completeResearch(1, 'loom'); g.completeResearch(1, 'wheelbarrow');
-  soldier.path = [{ x: 41.5, y: 40.5 }, { x: 80, y: 80 }]; soldier.anchor = { x: 80, y: 80 }; soldier.orders = [{ type: 'move', x: 80, y: 80 }]; soldier.order = { type: 'move', x: 80, y: 80 };
+  soldier.path = [{ x: 41.5, y: 40.5 }, { x: 80, y: 80 }]; soldier.anchor = { x: 80, y: 80 }; soldier.orders = [{ type: 'move', x: 80, y: 80 }]; soldier.order = { type: 'move', x: 80, y: 80 }; soldier.autoCombat = true;
   tower.rally = { x: 80, y: 80 }; tower.queue.push({ type: 'tech', kind: 'guardTower', elapsed: 1, duration: 10, paidCost: { wood: 1 } }); g.state.players[1].research.push('guardTower');
   reveal(g.state.opponentView.fog, g.state.size, 40.5, 40.5); reveal(g.state.opponentView.fog, g.state.size, 43, 40);
   const view = playerView(g.state, 2), shown = view.units.find(u => u.id === soldier.id)!, shownTower = view.buildings.find(b => b.id === tower.id)!;
   assert.equal(shown.owner, 2); assert.equal(shown.observedCombat!.attack, unitStats('militia', g.state.players[1]).attack);
   assert.deepEqual(shown.orders, []); assert.deepEqual(shown.order, { type: 'idle' }); assert.deepEqual(shown.anchor, { x: 40.5, y: 40.5 });
   assert.equal(shown.path.length, 1); assert.ok(shown.path[0].x < 41); assert.equal(shown.attackWindup, null);
+  assert.equal(shown.autoCombat, undefined); assert.equal(playerView(g.state, 1).units.find(u => u.id === soldier.id)!.autoCombat, true);
   assert.deepEqual(shownTower.queue, []); assert.equal(shownTower.rally, null); assert.equal(shownTower.paidCost, undefined);
   assert.deepEqual(view.players[2].resources, { food: 0, wood: 0, gold: 0, stone: 0 }); assert.deepEqual(view.players[2].research, []); assert.deepEqual(view.players[2].techs, ['keep']);
 });

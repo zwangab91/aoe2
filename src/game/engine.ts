@@ -248,7 +248,7 @@ export class Game {
     }
     return order;
   }
-  private transition(unit: Unit, order: Order) { unit.order = structuredClone(this.observeOrder(unit, order)); unit.path = []; unit.pathTimer = 0; unit.work = 0; unit.attackWindup = null; }
+  private transition(unit: Unit, order: Order) { unit.order = structuredClone(this.observeOrder(unit, order)); unit.path = []; unit.pathTimer = 0; unit.work = 0; unit.attackWindup = null; delete unit.autoCombat; }
   private finish(unit: Unit) { this.transition(unit, unit.orders.shift() ?? { type: 'idle' }); unit.anchor = { x: unit.x, y: unit.y }; }
   setStance(ids: number[], stance: Stance, owner: Owner = 1) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === owner) { u.stance = stance; u.anchor = { x: u.x, y: u.y }; if (stance === 'noAttack') u.attackWindup = null; } } }
   setFormation(ids: number[], formation: Formation, owner: Owner = 1) { for (const id of ids) { const u = this.get(id); if (u?.entity === 'unit' && u.owner === owner) u.formation = formation; } }
@@ -587,10 +587,10 @@ export class Game {
     }
     return false;
   }
-  private enemyInRange(e: Unit | Building, radius: number, minimum = 0): Unit | Building | undefined {
+  private enemyInRange(e: Unit | Building, radius: number, minimum = 0, eligible?: (target: Unit | Building) => boolean): Unit | Building | undefined {
     let nearest: Unit | Building | undefined, best = radius;
     for (const target of [...this.state.units, ...this.state.buildings]) {
-      if (target.owner === e.owner || target.hp <= 0 || target.entity === 'unit' && target.garrisonedIn || !this.isVisible(target, e.owner)) continue;
+      if (target.owner === e.owner || target.hp <= 0 || target.entity === 'unit' && target.garrisonedIn || !this.isVisible(target, e.owner) || eligible && !eligible(target)) continue;
       const d = entityDistance(e, target); if (d >= minimum && d <= best) { nearest = target; best = d; }
     }
     return nearest;
@@ -610,15 +610,24 @@ export class Game {
     if (u.garrisonedIn) { u.attackWindup = null; const host = this.get(u.garrisonedIn); if (host) { u.x = host.x; u.y = host.y; if (host.entity === 'building') u.hp = Math.min(u.maxHp, u.hp + dt * garrisonHealRate(host.kind, this.state.players[host.owner])); } return; }
     const order = u.order;
     if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {
+      // A standing route advances the defensive post until combat interrupts
+      // it. Keep that post fixed throughout pursuit, including saved games.
+      if (order.type !== 'idle' && !u.autoCombat) u.anchor = { x: u.x, y: u.y };
       if (isMonk(u.kind)) {
         const hurt = this.units(u.owner).find(t => t.id !== u.id && !t.garrisonedIn && t.hp < t.maxHp && !isMechanical(t.kind) && distance(u, t) < Math.max(6, healingRange(p)));
         if (hurt) { this.heal(u, hurt, dt); return; }
       } else if (u.kind !== 'villager' && UNITS[u.kind].attack > 0 && u.stance !== 'noAttack') {
         const stats = unitStats(u.kind, p), radius = u.stance === 'standGround' ? stats.range : Math.max(stats.range, 6);
-        const enemy = this.enemyInRange(u, radius, stats.minRange ?? 0);
-        if (enemy && (u.stance !== 'defensive' || distance(u.anchor, enemy) <= 6)) { this.fight(u, enemy, dt, u.stance !== 'standGround', attackDt); return; }
+        // Limit pursuit rather than weapon range, and filter before choosing
+        // the nearest target so an ineligible enemy cannot mask another one.
+        const eligible = u.stance === 'defensive' ? (target: Unit | Building) => entityDistance(u, target) <= stats.range || entityDistance(u.anchor, target) <= 6 : undefined;
+        const enemy = this.enemyInRange(u, radius, stats.minRange ?? 0, eligible);
+        if (enemy) { u.autoCombat = true; this.fight(u, enemy, dt, u.stance !== 'standGround', attackDt); return; }
       }
       u.attackWindup = null;
+      // A chase path is not a path back to the post or along the interrupted
+      // route. Replan immediately when automatic combat ends.
+      if (u.autoCombat) { delete u.autoCombat; u.path = []; u.pathTimer = 0; }
       if (order.type === 'idle') { if (u.stance === 'defensive' && distance(u, u.anchor) > .7) this.move(u, u.anchor, dt); else if (u.orders.length) this.finish(u); return; }
     }
     if (order.type === 'move' || order.type === 'attackMove') { if (this.move(u, order, dt)) this.finish(u); return; }
