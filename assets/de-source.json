@@ -11,7 +11,8 @@
     "celts": 13,
     "goths": 3,
     "aztecs": 15,
-    "japanese": 5
+    "japanese": 5,
+    "teutons": 4
   },
   "units": {
     "villager": 83,
@@ -96,7 +97,9 @@
     "eliteSamurai": 560,
     "siegeTower": 1105,
     "varangianGuard": 2703,
-    "eliteVarangianGuard": 2704
+    "eliteVarangianGuard": 2704,
+    "teutonicKnight": 25,
+    "eliteTeutonicKnight": 554
   },
   "extraUnits": [
     293,

@@ -7,7 +7,13 @@
     "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
     "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
     "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
-    "scope": "Siege Tower 1105 numeric stats, help, civilization availability and Castle-Age Siege Workshop tree nodes."
+    "scope": "Siege Tower 1105 numeric stats, help, civilization availability and Castle-Age Siege Workshop tree nodes.",
+    "additionalTrees": {
+      "teutons": {
+        "path": "data/trees/TEUTONS.json",
+        "sha256": "3a10023df3f2b2b2ebf8c6a7ce9991fe7b8ddc3ebb51007fdb68f2d8a3da2645"
+      }
+    }
   },
   "olderSource": {
     "repository": "HSZemi/aoe2dat",
@@ -70,7 +76,7 @@
     "TraitPiece": 0,
     "internal_name": "SIEGTWR"
   },
-  "help": "Build <b>Siege Tower</b> (\u2039cost\u203a)<br>\nQuick land transport used to unload units over enemy walls. Resistant to most ranged attacks. Weak vs. melee units. Cannot be converted by enemy Monks from distance. Cannot be used by Mounted Units.<br>\n<i>Upgrades: more resistant to Monks (Monastery).</i>\u2039DEFAULT\u203a<br>\n\u2039hp\u203a \u2039attack\u203a \u2039armor\u203a \u2039piercearmor\u203a \u2039range\u203a \u2039garrison\u203a",
+  "help": "Build <b>Siege Tower</b> (‹cost›)<br>\nQuick land transport used to unload units over enemy walls. Resistant to most ranged attacks. Weak vs. melee units. Cannot be converted by enemy Monks from distance. Cannot be used by Mounted Units.<br>\n<i>Upgrades: more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range› ‹garrison›",
   "civilizations": {
     "britons": {
       "available": true,
@@ -227,6 +233,28 @@
       }
     },
     "japanese": {
+      "available": true,
+      "treeNode": {
+        "age_id": 3,
+        "building_id": 49,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 105445,
+        "id": "Unit_1105_49",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Siege Tower",
+        "name_string_id": 14445,
+        "node_id": 1105,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Unit",
+        "picture_index": 212,
+        "row": 5,
+        "use_type": "Unit"
+      }
+    },
+    "teutons": {
       "available": true,
       "treeNode": {
         "age_id": 3,

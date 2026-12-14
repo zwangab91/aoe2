@@ -5,9 +5,9 @@
   "generation": "adae443c49fa",
   "rights": "Microsoft game artwork, not covered by the upstream code's MIT license. Upstream cites Game Content Usage Rules; permission for this project has not been independently verified. Downloaded art stays outside Git.",
   "fidelity": "Extracted DE art: cropped WebP atlases, sprite scale 0.75, terrain 32 texels/tile. These are resized exports, not native-resolution or byte-identical assets.",
-  "frames": 15720,
-  "pages": 327,
-  "packSha256": "95c53f647ce313e85f7c07386a91f936812c09e29f31f939bf1a666a40878930",
+  "frames": 15818,
+  "pages": 333,
+  "packSha256": "7075e9208fa69e5bc92e40ee5119e13c1094e19e4fb3334c0b510f805d8eaaf9",
   "supplements": {
     "construction": {
       "repository": "https://github.com/robfulcher321-cloud/Extra-sprites-for-aoe2-companion",
@@ -524,6 +524,11 @@
       "path": "source/terrain.json",
       "bytes": 5924,
       "sha256": "5794a7c113cd1c94574eab4f30de97f8f1430816cc5e621137f71226ca8a9954"
+    },
+    {
+      "path": "source/teutons.json",
+      "bytes": 195249,
+      "sha256": "4782eb039bb3bcf9b849ce61f3b199b95ca775425e30992e88d3d692be0dd38d"
     },
     {
       "path": "terrain/g_bch.298c725470.webp",
@@ -1794,6 +1799,66 @@
       "path": "u_inf_spearman_walkA-0.7ae1ad65f9.webp",
       "bytes": 91206,
       "sha256": "5b7b702ef4286c6bf42727023e460e26a572b049a4f5e40de39eb527f353b634"
+    },
+    {
+      "path": "u_inf_teutonic_knight_attackA-0-mask.4cba03a382.webp",
+      "bytes": 8874,
+      "sha256": "3fb1a2291cbb400974bda66131f0c524131bdb1052b5f0da271afaffe7821dd9"
+    },
+    {
+      "path": "u_inf_teutonic_knight_attackA-0.71b24f3fd8.webp",
+      "bytes": 12696,
+      "sha256": "5ec9f5203758e54fcb38977d2f98f79e7c020da60726d3ca58aea2611d2459cc"
+    },
+    {
+      "path": "u_inf_teutonic_knight_elite_attackA-0-mask.9a1a1f4e76.webp",
+      "bytes": 8480,
+      "sha256": "541609558ad081835aa32b030e14d5a693db13129dd1f9a7aa8a5b5774fc1790"
+    },
+    {
+      "path": "u_inf_teutonic_knight_elite_attackA-0.550e5262fe.webp",
+      "bytes": 14590,
+      "sha256": "a7f6ad0a08fbf9e17b9022697f61e3724ca097bf9f070d4ed442eb961fc94add"
+    },
+    {
+      "path": "u_inf_teutonic_knight_elite_idleA-0-mask.fcfd46356a.webp",
+      "bytes": 4930,
+      "sha256": "776c3e36b3bc4892babdd69528ff1ac686ce06733bb162d2be13b412753e4250"
+    },
+    {
+      "path": "u_inf_teutonic_knight_elite_idleA-0.8a84c86727.webp",
+      "bytes": 6154,
+      "sha256": "8a025ea3cc540dec896bd69b2027fc0895b30f3268a6813f991f2175d8b0e2a1"
+    },
+    {
+      "path": "u_inf_teutonic_knight_elite_walkA-0-mask.b5b3cbb12d.webp",
+      "bytes": 14804,
+      "sha256": "b6f7eb1a337fc6f9e288326d62346af26e8375c65962781acea712092dbba34e"
+    },
+    {
+      "path": "u_inf_teutonic_knight_elite_walkA-0.d9f8d7a56e.webp",
+      "bytes": 21132,
+      "sha256": "d006e659c23e5f181bf5ff314247606e097147b96bff55c331cddd79cb62d782"
+    },
+    {
+      "path": "u_inf_teutonic_knight_idleA-0-mask.abdc3b0180.webp",
+      "bytes": 5126,
+      "sha256": "bf346702ecfa6fcb05a59024c4568fa15ee4cf6542d6035070338b62bc6758f2"
+    },
+    {
+      "path": "u_inf_teutonic_knight_idleA-0.302fc73e92.webp",
+      "bytes": 4900,
+      "sha256": "25d8eb30bf4bfe5f61ef01c8e9a1de43e14e7f3565e852c93e9e19467eb683f1"
+    },
+    {
+      "path": "u_inf_teutonic_knight_walkA-0-mask.b5b08b864c.webp",
+      "bytes": 16070,
+      "sha256": "16a820d5bdf085d62606ea3ba1df04d4e1480473d07bbbca01d612f5db1ab2db"
+    },
+    {
+      "path": "u_inf_teutonic_knight_walkA-0.53659f77d5.webp",
+      "bytes": 17780,
+      "sha256": "dbc232235db5fa4bddc96945dbabb01c1879ce6e484cf7e32803765b893b06ab"
     },
     {
       "path": "u_inf_throwingaxeman_attackA-0-mask.0e189f681c.webp",

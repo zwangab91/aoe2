@@ -15,7 +15,7 @@ function field(civilization:Civilization='japanese'){
   g.rebuildGrid();return g;
 }
 
-test('Imperial research prices, producers, availability and portrait indices match all eight current DE trees',()=>{
+test('Imperial research prices, producers, availability and portrait indices match all nine current DE trees',()=>{
   assert.equal(ref.primarySource.gameUpdate,188329);const g=field(),p=g.state.players[1],ui=JSON.parse(readFileSync('assets/de-ui-source.json','utf8'));
   for(const tech of ['arrowslits','parthianTactics'] as const){const d=TECHS[tech],r=ref.technologies[tech];assert.deepEqual(d.cost,Object.fromEntries(Object.entries(r.Cost).map(([k,v])=>[k.toLowerCase(),v])));assert.equal(d.time,r.ResearchTime);
     for(const civ of Object.keys(CIVILIZATIONS) as Civilization[]){p.civilization=civ;const n=ref.trees[tech][civ];assert.equal(d.age,n.age_id);assert.equal(n.building_id,tech==='arrowslits'?209:87);assert.equal(techRequirement(tech,1,g.state)===null,n.node_status==='ResearchedCompleted');assert.equal(ui.icons['tech:'+tech],`img/Tech/${n.picture_index}.png`);assert.equal(n.link_id,null);}

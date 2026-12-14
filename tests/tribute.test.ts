@@ -16,7 +16,7 @@ function field(){
   g.rebuildGrid();return g;
 }
 
-test('tribute research matches pinned DE prices, producer, prerequisites and all eight civilization trees',()=>{
+test('tribute research matches pinned DE prices, producer, prerequisites and all nine civilization trees',()=>{
   const g=field(),p=g.state.players[1],ui=JSON.parse(readFileSync('assets/de-ui-source.json','utf8'));assert.equal(ref.primarySource.gameUpdate,188329);
   for(const tech of ['coinage','banking'] as const){
     const d=TECHS[tech],record=ref.technologies[tech];assert.deepEqual(d.cost,Object.fromEntries(Object.entries(record.Cost).map(([k,v])=>[k.toLowerCase(),v])));assert.equal(d.time,record.ResearchTime);assert.equal(d.building,'market');assert.deepEqual(d.requires,tech==='banking'?['coinage']:[]);

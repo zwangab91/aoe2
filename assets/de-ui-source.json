@@ -10,7 +10,8 @@
     "data/trees/CELTS.json",
     "data/trees/GOTHS.json",
     "data/trees/AZTECS.json",
-    "data/trees/JAPANESE.json"
+    "data/trees/JAPANESE.json",
+    "data/trees/TEUTONS.json"
   ],
   "icons": {
     "unit:villager": "img/Unit/15.png",
@@ -267,7 +268,12 @@
     "tech:parthianTactics": "img/Tech/111.png",
     "tech:coinage": "img/Tech/7.png",
     "tech:banking": "img/Tech/3.png",
-    "tech:spies": "img/Tech/19.png"
+    "tech:spies": "img/Tech/19.png",
+    "unit:teutonicKnight": "img/Unit/45.png",
+    "unit:eliteTeutonicKnight": "img/Unit/477.png",
+    "tech:ironclad": "img/Tech/33.png",
+    "tech:crenellations": "img/Tech/107.png",
+    "tech:eliteTeutonicKnight": "img/Unit/477.png"
   },
   "mapping": {
     "unit:villager": {
@@ -1417,6 +1423,29 @@
       "node_id": 408,
       "picture_index": 19,
       "name": "Spies/Treason"
+    },
+    "unit:teutonicKnight": {
+      "node_id": 25,
+      "picture_index": 45,
+      "name": "Teutonic Knight"
+    },
+    "unit:eliteTeutonicKnight": {
+      "node_id": 554,
+      "picture_index": 477,
+      "name": "Elite Teutonic Knight"
+    },
+    "tech:ironclad": {
+      "node_id": 489,
+      "picture_index": 33,
+      "name": "Ironclad"
+    },
+    "tech:crenellations": {
+      "node_id": 11,
+      "picture_index": 107,
+      "name": "Crenellations"
+    },
+    "tech:eliteTeutonicKnight": {
+      "upgradeTo": "eliteTeutonicKnight"
     }
   },
   "missing": [

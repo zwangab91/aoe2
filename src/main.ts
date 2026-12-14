@@ -14,7 +14,7 @@ import { Game } from './game/engine';
 import { TREASON_GOLD, TREASON_SECONDS } from './game/intelligence';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
 import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate } from './game/rules';
-import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
+import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, garrisonCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
 import { Renderer } from './render/renderer';
@@ -633,7 +633,7 @@ class App {
       const shots = $('#selected-projectiles'); if (shots && selected.entity === 'building') shots.textContent = String(buildingVolley(selected, state));
       const bar = $('#selected-health-fill'); if (bar) bar.style.width = `${Math.max(0, selected.hp / selected.maxHp) * 100}%`;
       const order = $('#selected-status'); if (order) order.textContent = selected.owner === 2 ? selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : 'Enemy building' : 'Enemy unit' : selected.entity === 'building' ? selected.progress < 1 ? `Constructing · ${Math.floor(selected.progress * 100)}%` : selected.queue.length ? `Producing · ${selected.queue.length} queued` : ['farm','fishTrap'].includes(selected.kind) ? `${Math.floor(selected.amount)} food remaining` : selected.attackTarget ? 'Focusing selected enemy' : 'Ready for your command' : this.unitStatus(selected);
-      if (order && selected.entity === 'building' && selected.owner === 1 && (selected.garrison.length || selected.rallyTarget === selected.id && canHoldProduction(selected.kind))) order.textContent += ` · ${selected.garrison.length} / ${BUILDINGS[selected.kind].garrison} garrisoned`;
+      if (order && selected.entity === 'building' && selected.owner === 1 && (selected.garrison.length || selected.rallyTarget === selected.id && canHoldProduction(selected.kind))) order.textContent += ` · ${selected.garrison.length} / ${garrisonCapacity(selected.kind, state.players[selected.owner])} garrisoned`;
       if (order && selected.entity === 'unit' && selected.owner === 1 && UNITS[selected.kind].charge) order.textContent += (selected.charge ?? 1) >= 1 ? ' · Charge ready' : ` · Charge ${Math.floor((selected.charge ?? 0) * 100)}%`;
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining${selected.kind === 'sheep' && selected.owner === 1 && selected.hp! > 0 ? selected.destination ? ' · Moving' + (selected.herdQueue?.length ? ` · ${selected.herdQueue.length} queued` : '') : ' · Idle' : ''}`; }
     this.renderGarrison(selected); this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
@@ -717,7 +717,7 @@ class App {
     const ids = entity.entity === 'building' ? entity.garrison : UNITS[entity.kind].cargo ? entity.cargo : [];
     const units = ids.map(id => this.game.get(id)).filter((u): u is Unit => u?.entity === 'unit' && u.hp > 0 && u.owner === 1 && u.garrisonedIn === entity.id);
     if (!units.length) { el.innerHTML = ''; el.dataset.garrison = ''; return; }
-    const capacity = entity.entity === 'building' ? BUILDINGS[entity.kind].garrison : cargoCapacity(entity.kind, this.game.state.players[1]);
+    const capacity = entity.entity === 'building' ? garrisonCapacity(entity.kind, this.game.state.players[1]) : cargoCapacity(entity.kind, this.game.state.players[1]);
     const signature = `${deUI.revision}:${entity.id}:${capacity}:` + units.map(u => `${u.id}:${u.kind}`).join('|');
     if (el.dataset.garrison === signature) return;
     el.dataset.garrison = signature;
@@ -792,10 +792,10 @@ class App {
         if (entity.kind === 'market') for (const r of ['food','wood','stone'] as const) {
           html += this.commandCard('trade-buy',r,`Buy 100 ${r}`,`Spend ${this.game.marketPrice(r,true)} gold. Market prices change after every trade.`,'gold',{gold:this.game.marketPrice(r,true)}) + this.commandCard('trade-sell',r,`Sell 100 ${r}`,`Receive ${this.game.marketPrice(r,false)} gold.`,r,{[r]:100});
         }
-        if (canHoldProduction(entity.kind)) html += this.commandCard('hold-production','',entity.rallyTarget === entity.id ? 'Train outside' : 'Train inside',entity.rallyTarget === entity.id ? 'Send future recruits outside. Units already inside stay until you release them.' : `Keep new recruits inside, up to ${BUILDINGS[entity.kind].garrison} units. When full, recruits appear outside if an exit is free. You can also right-click this building to set its rally point inside.`, 'castle');
+        if (canHoldProduction(entity.kind)) html += this.commandCard('hold-production','',entity.rallyTarget === entity.id ? 'Train outside' : 'Train inside',entity.rallyTarget === entity.id ? 'Send future recruits outside. Units already inside stay until you release them.' : `Keep new recruits inside, up to ${garrisonCapacity(entity.kind, this.game.state.players[1])} units. When full, recruits appear outside if an exit is free. You can also right-click this building to set its rally point inside.`, 'castle');
         if (BUILDINGS[entity.kind].garrison) html += this.commandCard('ungarrison','',`Ungarrison (${entity.garrison.length})`,'Release units through free exits and follow the current rally point. Blocked units stay inside.','arrow');
         if (isGate(entity.kind)) html += this.commandCard('gate','',entity.gateLocked ? 'Unlock gate' : 'Lock gate','Control friendly passage.','shield');
-        if (entity.kind === 'farm' || entity.kind === 'fishTrap') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off',`Reseeding costs ${BUILDINGS[entity.kind].cost.wood} wood.`,'food');
+        if (entity.kind === 'farm' || entity.kind === 'fishTrap') html += this.commandCard('reseed','',entity.autoReseed ? 'Auto-reseed: on' : 'Auto-reseed: off',`Reseeding costs ${this.game.cost('building',entity.kind,entity.owner).wood} wood.`,'food');
         html += this.commandCard('delete','','Delete building','Remove the selected building.','close',{},'Del');
       }
       if(entity.kind==='castle'&&this.game.state.options.mode==='regicide')html+=this.commandCard('treason','','Treason',`Reveal enemy Kings with flashing minimap markers for ${TREASON_SECONDS} seconds. Each use costs ${TREASON_GOLD} gold.`,'target',{gold:TREASON_GOLD});

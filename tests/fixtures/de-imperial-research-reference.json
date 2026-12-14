@@ -7,7 +7,13 @@
     "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
     "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
     "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
-    "scope": "Arrowslits and Parthian Tactics current prices, times, help, age/producer links and eight-civilization availability."
+    "scope": "Arrowslits and Parthian Tactics current prices, times, help, age/producer links and eight-civilization availability.",
+    "additionalTrees": {
+      "teutons": {
+        "path": "data/trees/TEUTONS.json",
+        "sha256": "3a10023df3f2b2b2ebf8c6a7ce9991fe7b8ddc3ebb51007fdb68f2d8a3da2645"
+      }
+    }
   },
   "technologies": {
     "arrowslits": {
@@ -190,6 +196,25 @@
         "picture_index": 119,
         "row": 6,
         "use_type": "Tech"
+      },
+      "teutons": {
+        "age_id": 4,
+        "building_id": 209,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107278,
+        "id": "Tech_608_209",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Arrowslits",
+        "name_string_id": 17278,
+        "node_id": 608,
+        "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 119,
+        "row": 6,
+        "use_type": "Tech"
       }
     },
     "parthianTactics": {
@@ -340,6 +365,25 @@
         "name_string_id": 17415,
         "node_id": 436,
         "node_status": "ResearchedCompleted",
+        "node_type": "Research",
+        "picture_index": 111,
+        "row": 6,
+        "use_type": "Tech"
+      },
+      "teutons": {
+        "age_id": 4,
+        "building_id": 87,
+        "building_in_new_column": null,
+        "building_upgraded_from_id": null,
+        "grid": null,
+        "help_string_id": 107415,
+        "id": "Tech_436_87",
+        "link_id": null,
+        "link_node_type": "BuildingTech",
+        "name": "Parthian Tactics",
+        "name_string_id": 17415,
+        "node_id": 436,
+        "node_status": "NotAvailable",
         "node_type": "Research",
         "picture_index": 111,
         "row": 6,

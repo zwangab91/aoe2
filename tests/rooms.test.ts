@@ -18,6 +18,16 @@ function setup() {
   return { service, host, guest, streams, action, start, advance, jump(seconds: number) { now += seconds * 1000; service.advance(); } };
 }
 
+test('a Teuton guest buys unique research once, reconnects mid-upgrade and retains its native production and private bonuses',()=>{
+ const f=setup();assert.equal(f.action(f.guest,{type:'civilization',civilization:'teutons'}),null);const g=f.start(),p=g.state.players[2];g.aiEnabled=false;g.state.ai.nextThink=g.state.ai.nextRaid=1e9;g.state.units=[];g.state.nodes=[];g.state.terrain.fill(0);g.state.fog.fill(2);g.state.opponentView.fog.fill(2);g.state.fogTimer=1e9;
+ g.completeResearch(2,'imperialAge');p.resources={food:10000,wood:10000,gold:10000,stone:10000};const castle=g.addBuilding('castle',2,42,42),u=g.addUnit('teutonicKnight',2,45,42);u.hp=70;u.stance='noAttack';g.rebuildGrid();
+ const research={type:'command',id:'teuton-elite-once',command:{type:'research',id:castle.id,kind:'eliteTeutonicKnight'}};assert.match(f.action(f.host,research)!,/own living/);assert.equal(f.action(f.guest,research),null);assert.equal(f.action(f.guest,research),null);f.advance(20);
+ f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,research),null);f.advance(30);
+ assert.equal(u.kind,'eliteTeutonicKnight');assert.equal(u.hp,90);const train={type:'command',id:'teuton-train-once',command:{type:'train',id:castle.id,kind:'teutonicKnight'}};assert.equal(f.action(f.guest,train),null);assert.equal(f.action(f.guest,train),null);f.advance(12);assert.equal(g.units(2).filter(x=>x.kind==='eliteTeutonicKnight').length,2);
+ assert.deepEqual(p.resources,{food:8965,wood:10000,gold:9470,stone:10000});const view=packets.filter(m=>m.type==='state').at(-1)!;if(view.type==='state'){assert.equal(view.state.players[1].civilization,'teutons');assert.ok(view.state.players[1].techs.includes('eliteTeutonicKnight'));assert.ok(view.state.players[1].techs.includes('herbalMedicine'));assert.equal(view.state.units.find(x=>x.id===u.id)!.owner,1);}
+ assert.deepEqual(f.streams[0].received.state!.players[2].resources,{food:0,wood:0,gold:0,stone:0});assert.deepEqual(f.streams[0].received.state!.players[2].techs,[]);
+});
+
 test('guest Spies quotes hidden villagers, charges a paid queue once and retains shared sight with private economies after reconnect',()=>{
  const f=setup(),g=f.start(),p=g.state.players[2];g.aiEnabled=false;p.age=4;p.resources.gold=5000;const castle=g.addBuilding('castle',2,72,40);g.rebuildGrid();g.updateFog();f.advance(.2);
  const before=f.streams[1].received.state!;assert.equal(before.observedIntelligence?.spiesGold,600);assert.equal(before.units.some(u=>u.owner===2),false);

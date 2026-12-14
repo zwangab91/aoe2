@@ -13,7 +13,7 @@ function field(civilization:Civilization='goths'){
  for(const p of Object.values(g.state.players))p.resources={food:1000,wood:1000,gold:1000,stone:1000};g.rebuildGrid();return g;
 }
 
-test('all eight supported civilizations have a Dark Age palisade gate under the current DE tree',()=>{
+test('all nine supported civilizations have a Dark Age palisade gate under the current DE tree',()=>{
  assert.equal(ref.primarySource.gameUpdate,188329);assert.equal(ref.building.ID,792);assert.equal(ref.building.TrainTime,30);assert.equal(ref.feudalEffect.id,293);
  assert.match(ref.help,/Cannot be converted/);assert.match(ref.limitations.join(' '),/rotation/);
  for(const c of Object.keys(CIVILIZATIONS) as Civilization[]){const g=field(c),r=ref.trees[CIVILIZATIONS[c].name];assert.equal(r.available,true);assert.equal(r.node.age_id,1);assert.equal(r.node.picture_index,44);assert.equal(buildingRequirement('palisadeGate',1,g.state),null);}

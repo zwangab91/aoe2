@@ -7,7 +7,13 @@
     "officialNotes": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-188329/",
     "dataBlob": "ef614bb8aecfda4705dcb0c04c2bc7d5d6d1058d",
     "stringsBlob": "c3db0331c195b389615f3353c76561f57556ec02",
-    "scope": "Spies base price per enemy villager, research time, Imperial Castle requirements, eight-civilization availability and current Spies/Treason help. Exact Treason presentation/timing is not supplied."
+    "scope": "Spies base price per enemy villager, research time, Imperial Castle requirements, eight-civilization availability and current Spies/Treason help. Exact Treason presentation/timing is not supplied.",
+    "additionalTrees": {
+      "teutons": {
+        "path": "data/trees/TEUTONS.json",
+        "sha256": "3a10023df3f2b2b2ebf8c6a7ce9991fe7b8ddc3ebb51007fdb68f2d8a3da2645"
+      }
+    }
   },
   "technology": {
     "Cost": {
@@ -156,6 +162,25 @@
       "use_type": "Tech"
     },
     "japanese": {
+      "age_id": 4,
+      "building_id": 82,
+      "building_in_new_column": null,
+      "building_upgraded_from_id": null,
+      "grid": null,
+      "help_string_id": 107408,
+      "id": "Tech_408_82",
+      "link_id": 315,
+      "link_node_type": "BuildingTech",
+      "name": "Spies/Treason",
+      "name_string_id": 17408,
+      "node_id": 408,
+      "node_status": "ResearchedCompleted",
+      "node_type": "Research",
+      "picture_index": 19,
+      "row": 7,
+      "use_type": "Tech"
+    },
+    "teutons": {
       "age_id": 4,
       "building_id": 82,
       "building_in_new_column": null,

@@ -21,6 +21,8 @@ export const isRam = (kind: UnitKind) => (UNITS[kind].base ?? kind) === 'ram';
 export const isLandCarrier = (kind: UnitKind) => isRam(kind) || kind === 'siegeTower';
 export const isMechanical = (kind: UnitKind) => isShip(kind) || UNITS[kind].class === 'siege' || kind === 'tradeCart';
 export const cargoCapacity = (kind: UnitKind, _p: Player) => UNITS[kind].cargo ?? 0;
+export const garrisonCapacity = (kind: BuildingKind, p: Player) => (BUILDINGS[kind].garrison ?? 0) + (p.civilization === 'teutons' ? kind === 'townCenter' ? 10 : kind === 'tower' || kind === 'bombardTower' ? 5 : 0 : 0);
+export const healingRange = (p: Player) => p.civilization === 'teutons' ? 8 : 4;
 /** Share the passenger whitelist with save validation. Mounted and mechanical units cannot board a tower. */
 export const canCarryKind = (passenger: UnitKind, carrier: UnitKind) => carrier === 'transportShip' ? !isShip(passenger)
   : carrier === 'siegeTower' ? !isMounted(passenger) && (['villager', 'infantry', 'spearman', 'archer', 'skirmisher', 'monk', 'king'].includes(UNITS[passenger].class) || passenger === 'petard')
@@ -40,6 +42,8 @@ export function garrisonProfile(kind: BuildingKind, p: Player): GarrisonProfile 
   const profile = { ...original };
   if (kind === 'tower' && has(p, 'yasama')) { profile.base += 2; profile.max += 2; }
   if (has(p, 'stronghold') && (kind === 'castle' || kind === 'tower')) profile.reload *= .75;
+  // Older DE capacity effects; native current-build arrow thresholds remain unvalidated.
+  if (p.civilization === 'teutons') profile.max += kind === 'townCenter' ? 5 : kind === 'tower' || kind === 'bombardTower' ? 4 : 0;
   return profile;
 }
 export const garrisonHealRate = (kind: BuildingKind, p: Player) => (garrisonProfile(kind, p)?.heal ?? 0) * (has(p, 'herbalMedicine') ? HERBAL_MEDICINE_MULTIPLIER : 1);
@@ -57,7 +61,9 @@ export function buildingVolley(building: Building, state: GameState): number {
     if (!ids.has(u.id) || u.hp <= 0 || u.owner !== building.owner || u.garrisonedIn !== building.id || !canGarrisonKind(u.kind, building.kind)) continue;
     if (building.kind === 'bombardTower' && u.kind !== 'handCannoneer') continue;
     const stats = unitStats(u.kind, state.players[u.owner], u);
-    contribution += u.kind === 'villager' ? VILLAGER_GARRISON_DPS : stats.damageType === 'pierce' ? stats.attack / stats.cooldown : 0;
+    const crenellations = building.kind === 'castle' && has(p, 'crenellations') && isInfantry(u.kind);
+    // Older attribute 130 is -2.5: fixed firepower, independent of infantry attack upgrades.
+    contribution += u.kind === 'villager' || crenellations ? VILLAGER_GARRISON_DPS : stats.damageType === 'pierce' ? stats.attack / stats.cooldown : 0;
   }
   const ratio = contribution / (attack / profile.reload);
   const extra = Math.floor(Math.max(0, ratio - (building.kind === 'bombardTower' ? 1 : 0)) + 1e-9);
@@ -95,6 +101,9 @@ export function unitStats(kind: UnitKind, p: Player, unit?: Pick<Unit, 'cargo' |
   else if (isMounted(kind)) armor = ['scaleBardingArmor', 'chainBardingArmor', 'plateBardingArmor'];
   s.armor += count(p, ...armor); s.pierceArmor += count(p, ...armor) + Number(armor.length > 0 && has(p, armor[2]));
   if (isMountedArcher(kind) && has(p, 'parthianTactics')) { s.armor++; s.pierceArmor += 2; }
+  // Current DE help broadens the old Barracks/Stable-only list to infantry and mounted units.
+  if (p.civilization === 'teutons' && (isInfantry(kind) || isMounted(kind))) s.armor += Math.max(0, p.age - 2);
+  if (has(p, 'ironclad') && d.class === 'siege' && kind !== 'petard') s.armor += 4;
   if (kind === 'villager') {
     if (has(p, 'loom')) { s.hp += 15; s.armor++; s.pierceArmor += 2; }
     if (has(p, 'supremacy')) { s.hp += 40; s.attack += 6; s.armor += 2; s.pierceArmor += 2; }
@@ -178,8 +187,8 @@ export function buildingStats(kind: BuildingKind, p: Player) {
   if (kind === 'castle' && has(p,'hoardings')) hp += 1000;
   const vision = d.vision ?? (kind === 'townCenter' || kind === 'castle' ? 8 : 6);
   return { hp: Math.round(hp), bonuses, splash: kind === 'bombardTower' && has(p, 'greekFire') ? .5 : 0, attack: attack ? attack + (kind === 'bombardTower' ? 0 : arrows + Number(has(p, 'chemistry'))) : 0,
-    range: attack ? (d.range ?? 0) + (kind === 'townCenter' ? 0 : arrows) : 0, armor: armor + n, pierceArmor: pierceArmor + n, bonusArmor: n * 3,
-    vision: vision + (kind === 'outpost' ? (p.age-1)*2 : 0) + (attack ? arrows : 0) + 4 * count(p, 'townWatch', 'townPatrol') };
+    range: attack ? (d.range ?? 0) + (kind === 'townCenter' ? 0 : arrows) + (kind === 'castle' && has(p, 'crenellations') ? 3 : 0) : 0, armor: armor + n, pierceArmor: pierceArmor + n, bonusArmor: n * 3,
+    vision: vision + (kind === 'outpost' ? (p.age-1)*2 : 0) + (attack ? arrows : 0) + 4 * count(p, 'townWatch', 'townPatrol') + (kind === 'castle' && has(p, 'crenellations') ? 3 : 0) };
 }
 export const buildingLevel = (kind: BuildingKind, p: Player) => kind === 'tower' ? has(p,'keep') ? 2 : Number(has(p,'guardTower')) : ['wall','gate'].includes(kind) ? Number(has(p,'fortifiedWall')) : 0;
 export const buildingName = (kind: BuildingKind, p: Player) => kind === 'tower' ? ['Watch Tower','Guard Tower','Keep'][buildingLevel(kind,p)] : ['wall','gate'].includes(kind) && has(p,'fortifiedWall') ? kind === 'wall' ? 'Fortified Wall' : 'Fortified Gate' : BUILDINGS[kind].name;
@@ -202,6 +211,7 @@ export function adjustedCost(type: 'unit' | 'building' | 'tech', kind: UnitKind 
   if (type === 'building' && p.civilization === 'franks' && kind === 'castle') cost.stone = Math.floor(cost.stone! * (p.age >= 4 ? .75 : .85));
   if (type === 'building' && p.civilization === 'britons' && p.age >= 3 && kind === 'townCenter') cost.wood = Math.floor(cost.wood! * .5);
   if (type === 'building' && p.civilization === 'japanese' && ['mill', 'lumberCamp', 'miningCamp'].includes(kind)) cost.wood = Math.floor(cost.wood! * .5);
+  if (type === 'building' && p.civilization === 'teutons' && kind === 'farm') cost.wood = Math.floor(cost.wood! * .6);
   if (type === 'tech' && p.civilization === 'spanish' && TECHS[kind as Tech].building === 'blacksmith' && cost.gold !== undefined) cost.gold = 0;
   if (type === 'unit' && isShip(kind as UnitKind) && has(p, 'shipwright') && cost.wood) cost.wood = Math.floor(cost.wood * .8);
   if (type === 'unit' && (UNITS[kind as UnitKind].base ?? kind) === 'mountedCrossbowman' && has(p, 'ordonnanceCompanies') && cost.gold) cost.gold = Math.floor(cost.gold * .6);
@@ -234,8 +244,8 @@ export function constructionRate(kind: BuildingKind, p: Player, builder: UnitKin
   return (p.civilization === 'spanish' ? kind === 'wonder' ? 1.2 : 1.3 : 1) * (has(p, 'treadmillCrane') ? 1.2 : 1);
 }
 export function grantFreeTechnologies(p: Player) {
-  const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : [];
-  for (const [i, t] of free.entries()) if (p.age >= i + 2 && !has(p, t)) p.techs.push(t);
+  const free: Tech[] = p.civilization === 'franks' ? ['horseCollar', 'heavyPlow', 'cropRotation'] : p.civilization === 'byzantines' ? ['townWatch', 'townPatrol'] : p.civilization === 'teutons' ? ['murderHoles', 'herbalMedicine'] : [];
+  for (const t of free) if (p.age >= TECHS[t].age && !has(p, t)) p.techs.push(t);
 }
 export function unitRequirement(kind: UnitKind, p: Player, building?: BuildingKind): string | null {
   const d = UNITS[kind], civ = CIVILIZATIONS[p.civilization];

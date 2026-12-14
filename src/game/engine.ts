@@ -14,7 +14,7 @@ import { isLandCarrier } from './rules';
 import { isTowerWall, towerCrossings, validTowerUnload } from './siege-tower';
 import { readSave } from './save';
 import { entityVisible, fogFor, pointExplored, pointVisible, rememberBuildings } from './visibility';
-import { buildingVolley, canGarrisonKind, garrisonHealRate, garrisonProfile, unitHasProducer } from './rules';
+import { buildingVolley, canGarrisonKind, garrisonCapacity, garrisonHealRate, garrisonProfile, healingRange, unitHasProducer } from './rules';
 import { classDamage, combatStats } from './rules';
 import { populationBonus, researchTime } from './rules';
 import { BUILDING_WEAPONS, UNIT_VOLLEYS, UNIT_WEAPONS } from './ranged-data';
@@ -529,7 +529,7 @@ export class Game {
     const order = u.order;
     if (order.type === 'idle' || order.type === 'attackMove' || order.type === 'patrol' || order.type === 'guard') {
       if (isMonk(u.kind)) {
-        const hurt = this.units(u.owner).find(t => t.id !== u.id && !t.garrisonedIn && t.hp < t.maxHp && !isMechanical(t.kind) && distance(u, t) < 6);
+        const hurt = this.units(u.owner).find(t => t.id !== u.id && !t.garrisonedIn && t.hp < t.maxHp && !isMechanical(t.kind) && distance(u, t) < Math.max(6, healingRange(p)));
         if (hurt) { this.heal(u, hurt, dt); return; }
       } else if (u.kind !== 'villager' && UNITS[u.kind].attack > 0 && u.stance !== 'noAttack') {
         const stats = unitStats(u.kind, p), radius = u.stance === 'standGround' ? stats.range : Math.max(stats.range, 6);
@@ -599,7 +599,7 @@ export class Game {
       return;
     }
     if (order.type === 'garrison' && target.entity === 'building') {
-      const cap = BUILDINGS[target.kind].garrison ?? 0;
+      const cap = garrisonCapacity(target.kind, p);
       if (target.owner !== u.owner || target.progress < 1 || !cap || target.garrison.length >= cap || !canGarrisonKind(u.kind, target.kind)) { this.finish(u); return; }
       if (this.move(u, target, dt, .9, BUILDINGS[target.kind].size / 2)) { this.deposit(u); u.garrisonedIn = target.id; target.garrison.push(u.id); u.x = target.x; u.y = target.y; this.finish(u); } return;
     }
@@ -688,7 +688,7 @@ export class Game {
     this.transition(u, drop ? { type: 'return', target: drop.id, resume } : { type: 'idle' });
   }
   private deposit(u: Unit) { const p = this.state.players[u.owner]; p.resources[u.carryKind] += u.carrying; p.gathered[u.carryKind] += u.carrying; u.carrying = 0; }
-  private heal(u: Unit, target: Unit, dt: number) { if (this.move(u, target, dt, 4)) target.hp = Math.min(target.maxHp, target.hp + dt * (this.state.players[u.owner].civilization === 'byzantines' ? 5 : 2.5)); }
+  private heal(u: Unit, target: Unit, dt: number) { const p = this.state.players[u.owner]; if (this.move(u, target, dt, healingRange(p))) target.hp = Math.min(target.maxHp, target.hp + dt * (p.civilization === 'byzantines' ? 5 : 2.5)); }
   private convert(u: Unit, target: Unit | Building, dt: number) {
     const p = this.state.players[u.owner], enemy = this.state.players[target.owner], techs = p.techs;
     if (target.owner === u.owner || u.relicId || target.entity === 'building' && (['townCenter', 'castle', 'wall', 'palisade', 'palisadeGate', 'gate', 'wonder'].includes(target.kind) || !techs.includes('redemption')) || target.entity === 'unit' && (['king','commander'].includes(target.kind) || isMonk(target.kind) && !techs.includes('atonement') || UNITS[target.kind].class === 'siege' && target.kind !== 'siegeTower' && !techs.includes('redemption'))) { this.finish(u); return; }
@@ -905,7 +905,7 @@ export class Game {
     job.elapsed += dt; if (job.elapsed + 1e-8 < job.duration) return;
     if (job.type === 'unit') {
       const kind = upgradedUnit(job.kind as UnitKind, this.state.players[b.owner]);
-      const hold = b.rallyTarget === b.id && unitHasProducer(kind, b.kind) && b.garrison.length < (BUILDINGS[b.kind].garrison ?? 0);
+      const hold = b.rallyTarget === b.id && unitHasProducer(kind, b.kind) && b.garrison.length < garrisonCapacity(b.kind, this.state.players[b.owner]);
       const spawn = hold ? b : this.spawnPoint(b, kind);
       if (!spawn) { job.elapsed = job.duration; return; }
       const u = this.addUnit(kind, b.owner, spawn.x, spawn.y);

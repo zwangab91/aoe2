@@ -9,6 +9,162 @@
   },
   "note": "Pinned secondary DE reference. Base statistics are distinct from age/civilization effects. Zero melee ranges use the engine contact distance. Trebuchet movement/armor depends on packed state. Tree layout links alone do not establish research prerequisites. Projectile, blast and conversion behavior remains approximate.",
   "units": {
+    "teutonicKnight": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 7,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 14,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 4,
+          "Class": 29
+        },
+        {
+          "Amount": 4,
+          "Class": 21
+        },
+        {
+          "Amount": 14,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 85,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 90,
+      "ID": 25,
+      "LanguageNameId": 5112,
+      "LineOfSight": 3,
+      "MaxCharge": 0,
+      "MeleeArmor": 7,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 0.8,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "TKNIT"
+    },
+    "eliteTeutonicKnight": {
+      "AccuracyPercent": 100,
+      "Armours": [
+        {
+          "Amount": 0,
+          "Class": 1
+        },
+        {
+          "Amount": 8,
+          "Class": 4
+        },
+        {
+          "Amount": 2,
+          "Class": 3
+        },
+        {
+          "Amount": 0,
+          "Class": 19
+        },
+        {
+          "Amount": 0,
+          "Class": 31
+        }
+      ],
+      "Attack": 17,
+      "AttackDelaySeconds": 0,
+      "Attacks": [
+        {
+          "Amount": 4,
+          "Class": 29
+        },
+        {
+          "Amount": 4,
+          "Class": 21
+        },
+        {
+          "Amount": 17,
+          "Class": 4
+        },
+        {
+          "Amount": 0,
+          "Class": 8
+        },
+        {
+          "Amount": 0,
+          "Class": 30
+        },
+        {
+          "Amount": 0,
+          "Class": 15
+        }
+      ],
+      "BlastWidth": 0,
+      "ChargeEvent": 0,
+      "ChargeType": 0,
+      "Cost": {
+        "Food": 85,
+        "Gold": 30
+      },
+      "FrameDelay": 0,
+      "GarrisonCapacity": 0,
+      "HP": 110,
+      "ID": 554,
+      "LanguageNameId": 5462,
+      "LineOfSight": 5,
+      "MaxCharge": 0,
+      "MeleeArmor": 8,
+      "MinRange": 0,
+      "PierceArmor": 2,
+      "Range": 0,
+      "RechargeRate": 0,
+      "ReloadTime": 2,
+      "Speed": 0.8,
+      "TrainTime": 12,
+      "Trait": 0,
+      "TraitPiece": 0,
+      "internal_name": "UTKNI"
+    },
     "samurai": {
       "AccuracyPercent": 100,
       "Armours": [
@@ -4802,6 +4958,37 @@
     "internal_name": "PTREB"
   },
   "techs": {
+    "eliteTeutonicKnight": {
+      "Cost": {
+        "Food": 950,
+        "Gold": 500
+      },
+      "ID": 364,
+      "ResearchTime": 50,
+      "internal_name": "Elite Teutonic Knight"
+    },
+    "ironclad": {
+      "Cost": {
+        "Gold": 350,
+        "Wood": 400
+      },
+      "ID": 489,
+      "LanguageNameId": 7283,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Teutons UT"
+    },
+    "crenellations": {
+      "Cost": {
+        "Food": 600,
+        "Stone": 400
+      },
+      "ID": 11,
+      "LanguageNameId": 7426,
+      "Repeatable": true,
+      "ResearchTime": 60,
+      "internal_name": "Teuton Crenellations"
+    },
     "eliteSamurai": {
       "Cost": {
         "Food": 750,
@@ -5996,6 +6183,174 @@
   }
   },
   "civilizations": {
+    "teutons": {
+      "Building": [
+        12,
+        45,
+        49,
+        50,
+        68,
+        70,
+        72,
+        79,
+        82,
+        84,
+        87,
+        101,
+        103,
+        104,
+        109,
+        117,
+        155,
+        199,
+        209,
+        234,
+        235,
+        236,
+        276,
+        487,
+        562,
+        584,
+        598,
+        621,
+        792
+      ],
+      "Tech": [
+        8,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        22,
+        23,
+        34,
+        35,
+        45,
+        46,
+        47,
+        48,
+        50,
+        55,
+        63,
+        64,
+        65,
+        67,
+        68,
+        74,
+        75,
+        76,
+        77,
+        80,
+        81,
+        82,
+        93,
+        101,
+        102,
+        103,
+        140,
+        194,
+        199,
+        200,
+        202,
+        203,
+        211,
+        212,
+        213,
+        215,
+        219,
+        221,
+        230,
+        231,
+        233,
+        249,
+        252,
+        278,
+        279,
+        280,
+        315,
+        316,
+        319,
+        321,
+        322,
+        374,
+        377,
+        379,
+        380,
+        408,
+        435,
+        438,
+        439,
+        441,
+        489,
+        602,
+        608,
+        875,
+        906,
+        907,
+        908,
+        909
+      ],
+      "Unit": [
+        4,
+        5,
+        6,
+        7,
+        13,
+        17,
+        21,
+        24,
+        25,
+        36,
+        38,
+        74,
+        75,
+        77,
+        83,
+        93,
+        125,
+        128,
+        279,
+        280,
+        283,
+        331,
+        358,
+        359,
+        420,
+        422,
+        440,
+        442,
+        448,
+        473,
+        527,
+        528,
+        529,
+        532,
+        539,
+        542,
+        545,
+        550,
+        554,
+        567,
+        569,
+        588,
+        1103,
+        1104,
+        1105,
+        1258,
+        2626,
+        2627,
+        2628,
+        2700,
+        2701
+      ],
+      "era": "base",
+      "help_string_id": 120153,
+      "internal_name": "Teutons",
+      "meta": {},
+      "name_string_id": 10274
+    },
     "japanese": {
       "Building": [
         12,
@@ -7199,6 +7554,164 @@
   }
   },
   "trees": {
+    "teutons": {
+      "buildings": [
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": -1,
+          "grid": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "Unit_25_82",
+              "Unit_440_82",
+              "Tech_489_82",
+              null,
+              null
+            ],
+            [
+              "Unit_554_82",
+              "Unit_331_82",
+              "Tech_11_82",
+              "Tech_379_82",
+              "Tech_315_82"
+            ],
+            [
+              null,
+              null,
+              null,
+              "Tech_321_82",
+              "Tech_408_82"
+            ]
+          ],
+          "help_string_id": 105142,
+          "id": "Building_82_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Castle",
+          "name_string_id": 14142,
+          "node_id": 82,
+          "node_status": "ResearchedCompleted",
+          "node_type": "BuildingTech",
+          "picture_index": 7,
+          "row": 4,
+          "use_type": "Building"
+        }
+      ],
+      "units_techs": [
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105112,
+          "id": "Unit_25_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Teutonic Knight",
+          "name_string_id": 14112,
+          "node_id": 25,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 45,
+          "row": 5,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 105462,
+          "id": "Unit_554_82",
+          "link_id": 25,
+          "link_node_type": "UniqueUnit",
+          "name": "Elite Teutonic Knight",
+          "name_string_id": 14462,
+          "node_id": 554,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueUnit",
+          "picture_index": 477,
+          "row": 6,
+          "use_type": "Unit"
+        },
+        {
+          "age_id": 3,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107283,
+          "id": "Tech_489_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Ironclad",
+          "name_string_id": 17283,
+          "node_id": 489,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 33,
+          "row": 5,
+          "use_type": "Tech"
+        },
+        {
+          "age_id": 4,
+          "building_id": 82,
+          "building_in_new_column": null,
+          "building_upgraded_from_id": null,
+          "grid": null,
+          "help_string_id": 107426,
+          "id": "Tech_11_82",
+          "link_id": null,
+          "link_node_type": "BuildingTech",
+          "name": "Crenellations",
+          "name_string_id": 17426,
+          "node_id": 11,
+          "node_status": "ResearchedCompleted",
+          "node_type": "UniqueTech",
+          "picture_index": 107,
+          "row": 6,
+          "use_type": "Tech"
+        }
+      ]
+    },
     "japanese": {
       "buildings": [
         {

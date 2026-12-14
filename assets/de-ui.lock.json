@@ -3,7 +3,7 @@
   "repository": "https://github.com/SiegeEngineers/aoe2techtree",
   "commit": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
   "rights": "Age of Empires II artwork © Microsoft Corporation. Upstream credits Hidden Path Entertainment, Forgotten Empires, SkyBox Labs and Ensemble Studios. Artwork is not covered by the source-code license; redistribution permission for this project remains unverified. Downloaded files stay outside Git.",
-  "packSha256": "33bb7c02f4ad9d927a7cda1057b50e40f321b5fe72a6a6f9d84412cb1e8acf73",
+  "packSha256": "f8739a44084cce6c8353c453d0ec77fdf041835ca2c41115cc527131c92a4190",
   "files": [
     {
       "path": "data/trees/AZTECS.json",
@@ -44,6 +44,11 @@
       "path": "data/trees/SPANISH.json",
       "bytes": 103018,
       "sha256": "0b0f0d3699a42cf2e456474a153127915896cd0eb88b38207e87cc7d8e3e47c3"
+    },
+    {
+      "path": "data/trees/TEUTONS.json",
+      "bytes": 102215,
+      "sha256": "3a10023df3f2b2b2ebf8c6a7ce9991fe7b8ddc3ebb51007fdb68f2d8a3da2645"
     },
     {
       "path": "img/Ages/base_castle_age.png",
@@ -851,6 +856,11 @@
       "sha256": "073efab62c63563e98b47f076c33a24e6469f47603ce61bf3cbc7df97e22c8e4"
     },
     {
+      "path": "img/Unit/45.png",
+      "bytes": 2188,
+      "sha256": "e977033d895970370b1dc7da0c181406984fefa7b262a83090c26d87855f279f"
+    },
+    {
       "path": "img/Unit/46.png",
       "bytes": 2342,
       "sha256": "81b9a6750346946a2b3bada933d2eed4f6f2ab07b638bd6eaf26a7e27e76f23c"
@@ -879,6 +889,11 @@
       "path": "img/Unit/476.png",
       "bytes": 2452,
       "sha256": "c72ff52ff15dcced56fc7c0ab0b837ce61a3cc2c1cae0a89b0daaa3f6b873e5e"
+    },
+    {
+      "path": "img/Unit/477.png",
+      "bytes": 2367,
+      "sha256": "09172e79b45edcda8071b0a9f4b17b116c6be750b1fadf1000ad5f5bd092d077"
     },
     {
       "path": "img/Unit/478.png",

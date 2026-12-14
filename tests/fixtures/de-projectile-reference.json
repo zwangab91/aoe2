@@ -1696,6 +1696,16 @@
     "scope": "Unit collision radii; export build is unrecorded."
   },
   "unitRadii": {
+    "teutonicKnight": {
+      "ID": 25,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
+    "eliteTeutonicKnight": {
+      "ID": 554,
+      "radius": 0.2,
+      "source": "DE 147949 full extraction"
+    },
     "samurai": {
       "ID": 291,
       "radius": 0.2,

@@ -17,7 +17,7 @@ function field(mode:GameMode='randomMap'){
  for(const owner of [1,2] as Owner[]){g.state.players[owner].age=4;g.state.players[owner].resources={food:5000,wood:5000,gold:5000,stone:5000};g.addBuilding('townCenter',owner,owner===1?8:80,owner===1?8:80);if(mode==='regicide')g.addUnit('king',owner,owner===1?10.5:78.5,owner===1?14.5:70.5);}
  g.rebuildGrid();g.updateFog();return g;
 }
-test('Spies prices, time, Castle age and eight supported trees match the current DE reference; Treason timing stays explicitly provisional',()=>{
+test('Spies prices, time, Castle age and nine supported trees match the current DE reference; Treason timing stays explicitly provisional',()=>{
  const g=field(),p=g.state.players[1],ui=JSON.parse(readFileSync('assets/de-ui-source.json','utf8'));assert.equal(ref.primarySource.gameUpdate,188329);assert.deepEqual(TECHS.spies.cost,{gold:ref.technology.Cost.Gold});assert.equal(TECHS.spies.time,ref.technology.ResearchTime);assert.equal(TECHS.spies.building,'castle');assert.equal(ref.technology.Repeatable,false);
  for(const civ of Object.keys(CIVILIZATIONS) as Civilization[]){p.civilization=civ;const n=ref.trees[civ];assert.equal(n.building_id,82);assert.equal(n.age_id,TECHS.spies.age);assert.equal(n.node_status,'ResearchedCompleted');assert.equal(ui.icons['tech:spies'],`img/Tech/${n.picture_index}.png`);assert.equal(techRequirement('spies',1,g.state),null);}
  assert.match(ref.help,/Gold,200.*enemy Villager/s);assert.match(ref.help,/Gold,400.*Treason/s);assert.match(ref.help,/few seconds/);assert.equal(TREASON_GOLD,400);assert.match(ref.implementationBoundary.status,/Provisional/);assert.equal(TREASON_SECONDS,ref.implementationBoundary.treasonSeconds);

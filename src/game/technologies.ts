@@ -141,4 +141,7 @@ export const TECHS: Record<Tech, TechDefinition> = {
   eliteSamurai: {"name":"Elite Samurai","description":"Upgrades existing and newly trained Samurai. Extends the charged approach range to 7 tiles.","cost":{"food":750,"gold":650},"time":60,"age":4,"building":"castle","civilization":"japanese","upgradeFrom":"samurai","upgradeTo":"eliteSamurai"},
   yasama: {"name":"Yasama","description":"Watch Towers, Guard Towers and Keeps fire two additional arrows.","cost":{"food":300,"wood":300},"time":40,"age":3,"building":"castle","civilization":"japanese"},
   kataparuto: {"name":"Kataparuto","description":"Trebuchet reload time is 25% shorter; packing and unpacking are four times as fast.","cost":{"gold":300,"wood":550},"time":60,"age":4,"building":"castle","civilization":"japanese"},
+  eliteTeutonicKnight: {"name":"Elite Teutonic Knight","description":"Upgrades existing and newly trained Teutonic Knights.","cost":{"food":950,"gold":500},"time":50,"age":4,"building":"castle","civilization":"teutons","upgradeFrom":"teutonicKnight","upgradeTo":"eliteTeutonicKnight"},
+  ironclad: {"name":"Ironclad","description":"Siege weapons gain +4 melee armor, including packed and deployed Trebuchets.","cost":{"gold":350,"wood":400},"time":60,"age":3,"building":"castle","civilization":"teutons"},
+  crenellations: {"name":"Crenellations","description":"Castles gain +3 range and sight. Garrisoned infantry contributes arrows.","cost":{"food":600,"stone":400},"time":60,"age":4,"building":"castle","civilization":"teutons"},
 };
