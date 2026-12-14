@@ -338,12 +338,38 @@
 .group-health i { display: block; height: 100%; background: #579328; }
 [data-health="medium"] .group-health i { background: #d5a521; }
 [data-health="low"] .group-health i { background: #c73e25; }
+#garrison-units { display: flex; flex: 0 0 46px; min-width: 0; gap: 7px; align-items: center; }
+#garrison-units:empty { display: none; }
+.garrison-label { flex: none; width: 43px; font: 9px Arial, sans-serif; color: #493b25; }
+.garrison-label strong { display: block; margin-top: 3px; font-size: 11px; }
+.garrison-portraits { display: flex; flex: 1; gap: 3px; min-width: 0; padding: 2px 2px 4px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #80663e #c8ae83; }
+.garrison-unit { position: relative; flex: 0 0 36px; width: 36px; height: 38px; padding: 1px 1px 5px; border: 2px outset #887247; background: #1c1810; }
+.garrison-unit:hover, .garrison-unit:focus-visible { outline: 1px solid #51350c; border-color: #eac57b; }
+@media (min-width: 561px) {
+  .selection-panel:has(.garrison-unit) .selection-heading h2 { font-size: 16px; }
+  .selection-panel:has(.garrison-unit) .selection-detail { margin-top: 4px; gap: 9px; }
+  .selection-panel:has(.garrison-unit) .portrait-frame { width: 43px; height: 43px; }
+  .selection-panel:has(.garrison-unit):has(.queue-item) #selected-status { display: none; }
+}
+@media (max-height: 500px) and (min-width: 561px) {
+  .selection-panel:has(.garrison-unit) #selection-content { display: flex; align-items: flex-start; gap: 9px; }
+  .selection-panel:has(.garrison-unit) .selection-heading { flex: 0 1 100px; }
+  .selection-panel:has(.garrison-unit) .selection-detail { margin: 0; }
+  .selection-panel:has(.garrison-unit) .portrait-frame, .selection-panel:has(.garrison-unit) #selected-status { display: none; }
+}
 @media (max-width: 560px) {
   #selection-content.multi-selection { flex-direction: row; gap: 8px; }
   .multi-selection .selection-heading { flex: 0 0 96px; min-width: 0; }
   .multi-selection .selection-heading h2 { font-size: 13px; }
   .multi-selection .group-units { grid-template-columns: repeat(auto-fill, 32px); grid-auto-rows: 38px; }
   .multi-selection .group-units button { width: 32px; height: 38px; }
+  #app:has(.garrison-unit) { --deck-height: 284px; }
+  .command-deck:has(.garrison-unit) { grid-template-rows: minmax(0, 1fr) 120px; }
+  .selection-panel:has(.garrison-unit) { display: grid; grid-template-columns: minmax(0, 1fr) 95px; grid-template-rows: minmax(0, 1fr) 46px; gap: 3px 8px; }
+  .selection-panel:has(.garrison-unit) #selection-content { grid-column: 1 / -1; grid-row: 1; }
+  .selection-panel:has(.garrison-unit):has(.queue-item) #selection-content { grid-column: 1; }
+  .selection-panel:has(.garrison-unit) #production-queue { grid-column: 2; grid-row: 1; }
+  #garrison-units { grid-column: 1 / -1; grid-row: 2; }
 }
 #action-grid.tribute-grid{grid-template-rows:max-content}
 .tribute-summary{grid-column:1/-1;display:grid;gap:3px;min-width:0;padding:4px 2px 6px;font-size:11px;line-height:1.3;color:#eadbb8;overflow-wrap:anywhere}

@@ -349,12 +349,16 @@ export class Game {
     if (u?.entity === 'unit' && u.hp > 0) { u.garrisonedIn = null; Object.assign(u,order.land); this.finish(u); }
     if (!ship.cargo.length) this.finish(ship);
   }
-  private releaseLandCarrier(ram: Unit) {
+  private releaseLandCarrier(ram: Unit, unitId?: number): number {
     // Land-carrier passengers emerge on its walkable tile; normal separation spreads them.
     const point = this.openPoint(ram,ram.owner);
-    if (distance(point,ram) > 1.6) return;
-    for (const id of ram.cargo) { const u = this.get(id); if (u?.entity === 'unit' && u.hp > 0) { u.garrisonedIn = null; Object.assign(u,point); this.finish(u); } }
-    ram.cargo = [];
+    if (distance(point,ram) > 1.6) return 0;
+    const remaining: number[] = []; let released = 0;
+    for (const id of ram.cargo) {
+      if (unitId !== undefined && id !== unitId) { remaining.push(id); continue; }
+      const u = this.get(id); if (u?.entity === 'unit' && u.hp > 0 && u.garrisonedIn === ram.id) { u.garrisonedIn = null; Object.assign(u,point); this.finish(u); released++; }
+    }
+    ram.cargo = remaining; return released;
   }
   tradeRoute(u: Unit, partner: Building): Extract<Order,{type:'trade'}> | null {
     const kind = u.kind === 'tradeCog' ? 'dock' : u.kind === 'tradeCart' ? 'market' : null;
@@ -418,19 +422,20 @@ export class Game {
     else if (target?.entity === 'building' && target.owner === u.owner && target.hp > 0 && target.progress === 1 && canGarrisonKind(u.kind, target.kind)) this.setOrder(u, { type: 'garrison', target: target.id });
     else this.setOrder(u, { type: 'move', ...this.openPoint(b.rally, u.owner, isShip(u.kind) ? 'water' : 'land') });
   }
-  ungarrison(id: number, forced = false) {
-    const b = this.get(id); if (b?.entity === 'unit' && isLandCarrier(b.kind)) { this.releaseLandCarrier(b); return; } if (b?.entity !== 'building') return;
-    const remaining: number[] = [];
+  ungarrison(id: number, forced = false, unitId?: number): number {
+    const b = this.get(id); if (b?.entity === 'unit' && isLandCarrier(b.kind)) return this.releaseLandCarrier(b, unitId); if (b?.entity !== 'building') return 0;
+    const remaining: number[] = []; let released = 0;
     for (const uid of b.garrison) {
-      const u = this.get(uid); if (u?.entity !== 'unit' || u.hp <= 0) continue;
+      if (unitId !== undefined && uid !== unitId) { remaining.push(uid); continue; }
+      const u = this.get(uid); if (u?.entity !== 'unit' || u.hp <= 0 || u.garrisonedIn !== b.id) continue;
       // Normal unloading uses distinct free perimeter tiles in the unit's domain.
       // Destruction/conversion retains the existing emergency evacuation policy.
       const point = this.spawnPoint(b, u.kind) ?? (forced ? this.openPoint({ x: b.x, y: b.y + BUILDINGS[b.kind].size / 2 + 1 }, u.owner, isShip(u.kind) ? 'water' : 'land') : null);
       if (!point) { remaining.push(uid); continue; }
-      u.garrisonedIn = null; Object.assign(u, point);
+      u.garrisonedIn = null; Object.assign(u, point); released++;
       if (forced) this.setOrder(u, { type: 'idle' }); else this.followRally(u, b);
     }
-    b.garrison = remaining;
+    b.garrison = remaining; return released;
   }
   toggleGate(id: number, owner: Owner = 1) { const b = this.get(id); if (b?.entity === 'building' && b.owner === owner && isGate(b.kind)) { b.gateLocked = !b.gateLocked; this.rebuildGrid(); } }
   resign(owner: Owner = 1) { this.state.players[owner].resigned = true; this.checkVictory(0); }

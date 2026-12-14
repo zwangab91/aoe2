@@ -1,5 +1,6 @@
 import { BUILDINGS, TECHS, UNITS } from './data';
 import { stopHerd } from './animal-movement';
+import { isLandCarrier } from './rules';
 import type { Game } from './engine';
 import type { BuildingKind, Formation, Owner, Point, Resource, Stance, Tech, UnitKind } from './types';
 
@@ -14,7 +15,8 @@ export type GameCommand =
   | { type: 'stance'; ids: number[]; stance: Stance }
   | { type: 'formation'; ids: number[]; formation: Formation }
   | { type: 'stop' | 'pack' | 'unpack' | 'delete'; ids: number[] }
-  | { type: 'ungarrison' | 'gate' | 'reseed' | 'treason'; id: number }
+  | { type: 'ungarrison'; id: number; unitId?: number }
+  | { type: 'gate' | 'reseed' | 'treason'; id: number }
   | { type: 'trade'; resource: 'food' | 'wood' | 'stone'; buy: boolean }
   | { type: 'tribute'; resource: Resource; amount: 100 | 500 }
   | { type: 'resign' };
@@ -36,7 +38,8 @@ export function validCommand(value: unknown, size: number): value is GameCommand
     case 'stance': return ids(c.ids) && ['aggressive', 'defensive', 'standGround', 'noAttack'].includes(c.stance);
     case 'formation': return ids(c.ids) && ['line', 'box', 'spread', 'flank'].includes(c.formation);
     case 'stop': case 'pack': case 'unpack': case 'delete': return ids(c.ids);
-    case 'ungarrison': case 'gate': case 'reseed': case 'treason': return id(c.id);
+    case 'ungarrison': return id(c.id) && (c.unitId === undefined || id(c.unitId));
+    case 'gate': case 'reseed': case 'treason': return id(c.id);
     case 'trade': return ['food', 'wood', 'stone'].includes(c.resource) && typeof c.buy === 'boolean';
     case 'tribute': return ['food', 'wood', 'gold', 'stone'].includes(c.resource) && [100,500].includes(c.amount);
     case 'resign': return true;
@@ -68,7 +71,13 @@ export function applyCommand(game: Game, actor: Owner, value: unknown): string |
       }
       return null;
     case 'delete': c.ids.forEach(id => game.deleteEntity(id, actor)); return null;
-    case 'ungarrison': game.ungarrison(c.id); return null;
+    case 'ungarrison': {
+      if (c.unitId === undefined) { game.ungarrison(c.id); return null; }
+      const host = game.get(c.id)!, unit = game.get(c.unitId);
+      const occupants = host.entity === 'building' ? host.garrison : host.entity === 'unit' && isLandCarrier(host.kind) ? host.cargo : [];
+      if (unit?.entity !== 'unit' || unit.owner !== actor || unit.hp <= 0 || unit.garrisonedIn !== host.id || !occupants.includes(unit.id)) return 'That unit is no longer garrisoned here.';
+      return game.ungarrison(host.id, false, unit.id) ? null : 'There is no clear exit for that unit.';
+    }
     case 'gate': game.toggleGate(c.id, actor); return null;
     case 'reseed': { const b = game.get(c.id)!; if (b.entity !== 'building' || !['farm', 'fishTrap'].includes(b.kind)) return 'Select a farm or fish trap.'; b.autoReseed = !b.autoReseed; return null; }
     case 'trade': return game.trade(c.resource, c.buy, actor);

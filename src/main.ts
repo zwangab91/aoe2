@@ -13,7 +13,7 @@ import { deUI } from './ui/de-ui';
 import { Game } from './game/engine';
 import { TREASON_GOLD, TREASON_SECONDS } from './game/intelligence';
 import { AGE_NAMES, BUILDINGS, CIVILIZATIONS, NODE_NAMES, RESOURCE_NAMES, TECHS, UNITS } from './game/data';
-import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate } from './game/rules';
+import { researchTime, unitHasProducer, trebuchetSetupTime, isGate, isAnimalCarcass, tributeRate, canHoldProduction, garrisonHealRate, isLandCarrier } from './game/rules';
 import { constructionRate, isMonk, productionRate, buildingStats, buildingName, buildingLevel, buildingRequirement, cargoCapacity, resolvedUnit, techRequirement, unitRequirement, unitStats } from './game/rules';
 import type { Building, BuildingKind, Civilization, Cost, Difficulty, Entity, Formation, GameMode, MatchOptions, ScenarioId, Point, Resource, Stance, Tech, Unit, UnitKind } from './game/types';
 import { deAssets } from './render/de-assets';
@@ -53,7 +53,7 @@ $('#app').innerHTML = `
     <div id="paused-banner" hidden>${icon('pause')} GAME PAUSED <small>Press Space to resume</small></div>
   </main>
   <footer class="command-deck">
-    <section class="selection-panel" aria-label="Selected unit"><div id="selection-content"></div><div id="production-queue"></div></section>
+    <section class="selection-panel" aria-label="Selected unit"><div id="selection-content"></div><div id="garrison-units" role="group" aria-label="Garrisoned units; select a portrait to release that unit"></div><div id="production-queue"></div></section>
     <section class="actions-panel" aria-label="Commands"><div class="actions-heading"><div id="action-tabs"></div><span id="action-caption"></span></div><div id="action-grid" tabindex="0" aria-label="Available commands; scroll for more"></div><span class="command-scroll-hint" aria-hidden="true">Scroll for more ▾</span></section>
     <section class="minimap-panel" aria-label="Minimap"><div class="minimap-header"><span>${icon('flag')} THE RIVER VALLEY</span><span>60 × 60</span></div><canvas id="minimap" aria-label="Minimap. Click or drag to move the camera."></canvas><div class="minimap-footer"><span><i class="legend-blue"></i>You</span><span><i class="legend-red"></i>Enemy</span><button data-action="town" title="Center on town (H)">${icon('target')}</button></div></section>
   </footer>
@@ -376,6 +376,7 @@ class App {
       this.signature = '';
     }
     else if (action === 'ungarrison') { const b = this.firstSelected(); if (b) this.execute({ type: 'ungarrison', id: b.id }); this.signature = ''; }
+    else if (action === 'release-one') { const host = this.firstSelected(); if (host) this.execute({ type: 'ungarrison', id: host.id, unitId: Number(kind) }); }
     else if (action === 'gate') { const b = this.firstSelected(); if (b) this.execute({ type: 'gate', id: b.id }); this.signature = ''; }
     else if (action === 'reseed') { const b = this.firstSelected(); if (b?.entity === 'building') this.execute({ type: 'reseed', id: b.id }); this.signature = ''; }
     else if (action === 'trade-buy' || action === 'trade-sell') { this.execute({ type: 'trade', resource: kind as 'food' | 'wood' | 'stone', buy: action === 'trade-buy' }); this.signature = ''; }
@@ -621,7 +622,7 @@ class App {
       if (order && selected.entity === 'building' && selected.owner === 1 && (selected.garrison.length || selected.rallyTarget === selected.id && canHoldProduction(selected.kind))) order.textContent += ` · ${selected.garrison.length} / ${BUILDINGS[selected.kind].garrison} garrisoned`;
       if (order && selected.entity === 'unit' && selected.owner === 1 && UNITS[selected.kind].charge) order.textContent += (selected.charge ?? 1) >= 1 ? ' · Charge ready' : ` · Charge ${Math.floor((selected.charge ?? 0) * 100)}%`;
     } else if (selected?.entity === 'resource') { const amount = $('#selected-status'); if (amount) amount.textContent = selected.kind === 'relic' ? 'Collect with a monk' : `${Math.ceil(selected.amount)} ${RESOURCE_NAMES[selected.resource].toLowerCase()} remaining${selected.kind === 'sheep' && selected.owner === 1 && selected.hp! > 0 ? selected.destination ? ' · Moving' + (selected.herdQueue?.length ? ` · ${selected.herdQueue.length} queued` : '') : ' · Idle' : ''}`; }
-    this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
+    this.renderGarrison(selected); this.updateGroupHealth(); this.updateCommandAvailability(); this.renderQueue(selected); this.renderGlobalQueue();
     if (!$('#command-tooltip').hidden && this.tooltipButton?.isConnected) this.showCommandTooltip(this.tooltipButton);
     const grid = $('#action-grid'); $('.command-scroll-hint').hidden = grid.scrollHeight <= grid.clientHeight + 2;
     const hint = $('#placement-hint');
@@ -682,16 +683,30 @@ class App {
   }
 
   updateGroupHealth() {
-    $('#selection-content').querySelectorAll<HTMLButtonElement>('[data-unit-id]').forEach(button => {
+    $('.selection-panel').querySelectorAll<HTMLButtonElement>('[data-unit-id]').forEach(button => {
       const unit = this.game.get(Number(button.dataset.unitId)); if (unit?.entity !== 'unit') return;
       const health = Math.max(0, Math.ceil(unit.hp)), fraction = Math.max(0, Math.min(1, unit.hp / unit.maxHp));
-      const label = `${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP. Select this unit.`;
+      const label = button.dataset.action === 'release-one' ? `Release ${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP.` : `${UNITS[unit.kind].name}: ${health} / ${unit.maxHp} HP. Select this unit.`;
       button.title = label; button.setAttribute('aria-label', label);
       button.dataset.health = fraction < 1/3 ? 'low' : fraction < 2/3 ? 'medium' : 'high';
       const meter = button.querySelector<HTMLElement>('.group-health')!;
       meter.setAttribute('aria-valuenow', String(health)); meter.setAttribute('aria-valuemax', String(unit.maxHp));
       meter.firstElementChild!.setAttribute('style', `width:${fraction * 100}%`);
     });
+  }
+
+  renderGarrison(entity?: Entity) {
+    const el = $('#garrison-units');
+    if (!entity || entity.entity === 'resource' || entity.owner !== 1 || this.selected.size !== 1) { el.innerHTML = ''; el.dataset.garrison = ''; return; }
+    const ids = entity.entity === 'building' ? entity.garrison : isLandCarrier(entity.kind) ? entity.cargo : [];
+    const units = ids.map(id => this.game.get(id)).filter((u): u is Unit => u?.entity === 'unit' && u.hp > 0 && u.owner === 1 && u.garrisonedIn === entity.id);
+    if (!units.length) { el.innerHTML = ''; el.dataset.garrison = ''; return; }
+    const capacity = entity.entity === 'building' ? BUILDINGS[entity.kind].garrison : cargoCapacity(entity.kind, this.game.state.players[1]);
+    const signature = `${deUI.revision}:${entity.id}:${capacity}:` + units.map(u => `${u.id}:${u.kind}`).join('|');
+    if (el.dataset.garrison === signature) return;
+    el.dataset.garrison = signature;
+    el.innerHTML = `<span class="garrison-label">Garrison<strong>${units.length} / ${capacity}</strong></span><div class="garrison-portraits">${units.map(u => `<button class="garrison-unit" data-action="release-one" data-kind="${u.id}" data-unit-id="${u.id}"><span class="group-portrait">${deUI.image('unit:'+u.kind,icon(unitIcon[u.kind]))}</span><span class="group-health" role="meter" aria-label="Health" aria-valuemin="0"><i></i></span></button>`).join('')}</div>`;
+    deUI.hydrate(el);
   }
 
   commandCard(action: string, kind: string, label: string, description: string, glyph: string, cost: Cost = {}, hotkey = '', extra = '') {

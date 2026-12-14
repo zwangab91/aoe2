@@ -389,3 +389,14 @@ test('guest production storage charges once, keeps recruits private, survives sh
  f.streams[1].disconnect();const messages:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){messages.push(m);},close(){}});assert.equal(f.action(f.guest,train),null);f.advance(.2);assert.equal(p.resources.food,950);assert.equal(b.garrison.length,1);const view=messages.filter(m=>m.type==='state').at(-1)!;if(view.type==='state'){assert.deepEqual(view.state.buildings.find(x=>x.id===b.id)!.garrison,[id]);assert.equal(view.state.units.find(u=>u.id===id)!.owner,1);}
  const release={type:'command',id:'release-held',command:{type:'ungarrison',id:b.id,owner:1}};assert.match(f.action(f.host,release)!,/own living/);assert.equal(f.action(f.guest,release),null);assert.equal(f.action(f.guest,release),null);f.advance(.2);assert.equal(b.garrison.length,0);assert.equal(g.units(2).filter(u=>u.kind==='militia').length,1);assert.equal(g.units(2).find(u=>u.id===id)!.garrisonedIn,null);assert.equal(p.resources.food,950);
 });
+
+test('selective release authenticates both occupant and host, deduplicates retries and preserves remaining occupants on rejoin',()=>{
+ const f=setup(),g=f.start(),b=g.addBuilding('castle',2,40,40),units=[g.addUnit('militia',2,40,40),g.addUnit('militia',2,40,40)];
+ for(const u of units){u.garrisonedIn=b.id;b.garrison.push(u.id);}g.addBuilding('outpost',1,44.5,40.5);g.rebuildGrid();g.updateFog();const resources={...g.state.players[2].resources};
+ const release={type:'command',id:'release-one',command:{type:'ungarrison',id:b.id,unitId:units[1].id,owner:1}};
+ assert.match(f.action(f.host,release)!,/own living/);assert.equal(f.action(f.guest,release),null);assert.equal(f.action(f.guest,release),null);assert.deepEqual(b.garrison,[units[0].id]);assert.equal(units[1].garrisonedIn,null);f.advance(.2);
+ assert.ok(!f.streams[0].received.state!.units.some(u=>u.id===units[0].id));assert.deepEqual(f.streams[0].received.state!.buildings.find(x=>x.id===b.id)!.garrison,[]);
+ f.streams[1].disconnect();const packets:ServerMessage[]=[];f.service.connect(f.guest.code,f.guest.token,{send(m){packets.push(m);},close(){}});assert.equal(f.action(f.guest,release),null);f.advance(.2);
+ const view=packets.filter(m=>m.type==='state').at(-1)!;if(view.type==='state'){assert.deepEqual(view.state.buildings.find(x=>x.id===b.id)!.garrison,[units[0].id]);assert.equal(view.state.units.find(u=>u.id===units[0].id)!.owner,1);assert.equal(view.state.units.find(u=>u.id===units[1].id)!.garrisonedIn,null);}
+ assert.deepEqual(g.state.players[2].resources,resources);assert.match(f.action(f.guest,{...release,id:'stale-release'})!,/no longer garrisoned/);assert.deepEqual(b.garrison,[units[0].id]);
+});
